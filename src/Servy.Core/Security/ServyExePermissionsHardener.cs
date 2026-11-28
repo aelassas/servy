@@ -246,7 +246,8 @@ namespace Servy.Core.Security
             }
             catch (Exception ex)
             {
-                // Already reported with its cause; there is no per-item outcome to list
+                // The only report of this failure, with its cause: PurgeVault returned no result, so there is no
+                // per-item outcome for ReportPurgeResult to list
                 Logger.Error("Purging the non-administrative entries of Servy's vault failed.", ex);
             }
 
