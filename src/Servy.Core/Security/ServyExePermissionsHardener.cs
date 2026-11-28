@@ -340,7 +340,8 @@ namespace Servy.Core.Security
         /// </summary>
         /// <param name="relativePath">The item, relative to <see cref="VaultDirectory"/>.</param>
         /// <param name="result">Receives the item as revoked when it was changed, or as failed.</param>
-        /// <returns><see langword="true"/> when the item may be walked: it is not a link and its ACL could be read.</returns>
+        /// <returns><see langword="true"/> when the item may be walked: it is not a link, its ACL could be read and,
+        /// when it had to change, written back. A folder whose ACL could not be rewritten is reported as failed and not walked.</returns>
         private bool PurgeEntries(string relativePath, ExePermissionsHardeningResult result)
         {
             var path = Path.Combine(VaultDirectory, relativePath);
