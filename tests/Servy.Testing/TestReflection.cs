@@ -6,7 +6,7 @@ namespace Servy.Testing
     /// <summary>
     /// Reflection helpers for tests: non-public instance and static fields (get and set),
     /// public and non-public constructors, non-public instance and static methods,
-    /// public static methods, and enumeration of public instance properties.
+    /// and enumeration of public instance properties.
     /// </summary>
     /// <remarks>
     /// Field access is non-public only, so a public field is reported as not found. The property
@@ -19,7 +19,6 @@ namespace Servy.Testing
     {
         private const BindingFlags PrivateInstanceFlags = BindingFlags.NonPublic | BindingFlags.Instance;
         private const BindingFlags PrivateStaticFlags = BindingFlags.NonPublic | BindingFlags.Static;
-        private const BindingFlags PublicStaticFlags = BindingFlags.Public | BindingFlags.Static;
 
         /// <summary>
         /// Creates an instance of <typeparamref name="T"/> using a constructor (public or non-public) that matches the provided argument types.
@@ -174,25 +173,6 @@ namespace Servy.Testing
 
             var method = FindInHierarchy(type, methodName, "Static method",
                 t => t.GetMethod(methodName, PrivateStaticFlags));
-
-            return InvokeUnwrapped(method, null, args);
-        }
-
-        /// <summary>
-        /// Invokes a public static method on the specified type, searching base types if needed, and unwraps <see cref="TargetInvocationException"/>.
-        /// </summary>
-        /// <param name="type">The target type.</param>
-        /// <param name="methodName">The name of the public static method.</param>
-        /// <param name="args">The arguments to pass to the method.</param>
-        /// <returns>The return value of the static method, or null if void.</returns>
-        /// <exception cref="ArgumentNullException">Thrown when <paramref name="type"/> is null.</exception>
-        /// <exception cref="ArgumentException">Thrown when <paramref name="methodName"/> is not found on <paramref name="type"/> or its base classes.</exception>
-        public static object? InvokePublicStatic(Type type, string methodName, params object?[]? args)
-        {
-            if (type == null) throw new ArgumentNullException(nameof(type));
-
-            var method = FindInHierarchy(type, methodName, "Public static method",
-                t => t.GetMethod(methodName, PublicStaticFlags));
 
             return InvokeUnwrapped(method, null, args);
         }
