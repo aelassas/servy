@@ -434,11 +434,12 @@ namespace Servy.Infrastructure.Data
         }
 
         /// <summary>
-        /// Retrieves the existing runtime state from the database and applies it to the incoming DTO.
-        /// This ensures that importing a configuration over a running service does not clobber
-        /// its PID or active log paths, which would break Manager tracking.
+        /// Reads the stored row of the same service and copies its runtime state, its credentials, or both into the
+        /// incoming DTO, as the two flags ask. This ensures that a write over a running service does not clobber
+        /// its PID or active log paths, which would break Manager tracking, and that an import does not erase the
+        /// stored account.
         /// </summary>
-        /// <param name="incoming">The DTO deserialized from an import file.</param>
+        /// <param name="incoming">The encrypted clone <see cref="UpsertAsync"/> is about to write; it is modified in place.</param>
         /// <param name="preserveExistingRuntimeState">Required flag to preserve runtime state (PID, ActiveStdoutPath, ActiveStderrPath, PreviousStopTimeout, RestartAttempts and its timestamp).</param>
         /// <param name="preserveExistingCredentials">Required flag to preserve existing credentials (RunAsLocalSystem, UserAccount, Password).</param>
         /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
