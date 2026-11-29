@@ -2396,6 +2396,54 @@ namespace Servy.Manager.UnitTests.ViewModels
             }, createApp: true);
         }
 
+        [Fact]
+        public async Task SetLanguageCommand_UserConfirmsEnglishThenSystem_ChecksOnlyThatMenuItem()
+        {
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange
+                var currentDispatcher = Dispatcher.CurrentDispatcher;
+                var vm = CreateViewModel(currentDispatcher);
+                var directory = Path.Combine(Path.GetTempPath(), "ServyManagerLanguageMenuTests_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(directory);
+                try
+                {
+                    var settingsPath = Path.Combine(directory, "appsettings.manager.json");
+                    File.WriteAllText(settingsPath, "{\"Language\": \"en\"}");
+                    vm.LanguageSettingsPath = settingsPath;
+                    vm.RestartApplication = () => { };
+                    _messageBoxServiceMock.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption)).ReturnsAsync(true);
+                    // Leave both items first, so each selection below is a real change whatever language the view model started with
+                    RunOnPump(currentDispatcher, async () =>
+                    {
+                        await vm.SetLanguageCommand.ExecuteAsync(AppLanguage.ChineseSimplified);
+                    });
+
+                    // Act
+                    RunOnPump(currentDispatcher, async () =>
+                    {
+                        await vm.SetLanguageCommand.ExecuteAsync(AppLanguage.English);
+                    });
+                    var afterEnglish = LanguageMenuState(vm);
+                    RunOnPump(currentDispatcher, async () =>
+                    {
+                        await vm.SetLanguageCommand.ExecuteAsync(AppLanguage.System);
+                    });
+                    var afterSystem = LanguageMenuState(vm);
+
+                    // Assert
+                    Assert.Equal(new[] { nameof(MainViewModel.IsEnglishSelected) }, afterEnglish.Where(item => item.Value).Select(item => item.Key));
+                    Assert.Equal(new[] { nameof(MainViewModel.IsSystemLanguageSelected) }, afterSystem.Where(item => item.Value).Select(item => item.Key));
+                }
+                finally
+                {
+                    Directory.Delete(directory, true);
+                }
+
+                await Task.CompletedTask;
+            }, createApp: true);
+        }
+
         private static Dictionary<string, bool> LanguageMenuState(MainViewModel viewModel)
         {
             return new Dictionary<string, bool>
