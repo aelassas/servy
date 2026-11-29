@@ -205,6 +205,29 @@ namespace Servy.CLI.UnitTests.Commands
             Assert.False(File.Exists(filePath));
         }
 
+        [Theory]
+        [InlineData("xml")]
+        [InlineData("json")]
+        public async Task Execute_ShouldFailAndKeepTheExistingFile_WhenTheRepositoryReturnsNoContent(string format)
+        {
+            // Arrange: the row passed the existence check but the export returns nothing (deleted in between), and a
+            // previous export already sits at the target path
+            var filePath = Path.Combine(TempDirectory, "out." + format);
+            File.WriteAllText(filePath, "previous export");
+            _serviceRepoMock.Setup(r => r.GetByNameAsync("svc", false, It.IsAny<CancellationToken>())).ReturnsAsync(new ServiceDto { Name = "svc" });
+            _serviceRepoMock.Setup(r => r.ExportXmlAsync("svc", It.IsAny<CancellationToken>())).ReturnsAsync(string.Empty);
+            _serviceRepoMock.Setup(r => r.ExportJsonAsync("svc", It.IsAny<CancellationToken>())).ReturnsAsync(string.Empty);
+            var opts = new ExportServiceOptions { ServiceName = "svc", ConfigFileType = format, Path = filePath };
+
+            // Act
+            var result = await _command.ExecuteAsync(opts, TestContext.Current.CancellationToken);
+
+            // Assert: no success is reported and the previous export is not truncated
+            Assert.False(result.IsSuccess);
+            Assert.Equal(Core.Resources.Strings.Msg_ServiceNotFound, result.Message);
+            Assert.Equal("previous export", File.ReadAllText(filePath));
+        }
+
         [Fact]
         public async Task Execute_ShouldHandleException()
         {

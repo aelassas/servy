@@ -134,6 +134,11 @@ namespace Servy.CLI.Commands
                     return CommandResult.Fail(string.Format(refusal, opts.ServiceName));
                 }
 
+                // An empty export is never written: the row was deleted after the existence check above, and saving the
+                // empty string would truncate an existing file at that path and still report success.
+                if (string.IsNullOrEmpty(content))
+                    return CommandResult.Fail(Core.Resources.Strings.Msg_ServiceNotFound);
+
                 // 2. Save the file (Logic extracted from the switch to avoid duplication)
                 SaveFile(opts.Path, content);
 

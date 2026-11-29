@@ -1300,6 +1300,52 @@ namespace Servy.Infrastructure.UnitTests.Data
             Assert.Equal(expectedJson, json);
         }
 
+        [Fact]
+        public async Task ExportXmlAsync_SerializerReturnsNull_ThrowsInvalidOperationException()
+        {
+            // Arrange: the service exists, but the serializer swallowed its failure and returned null
+            var dto = new ServiceDto { Name = "A" };
+
+            _mockDapper.Setup(d => d.QuerySingleOrDefaultAsync<ServiceDto>(
+                It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(dto);
+
+            _mockXmlServiceSerializer
+                .Setup(s => s.Serialize(It.IsAny<ServiceDto>()))
+                .Returns((string?)null);
+
+            var repo = CreateRepository();
+
+            // Act
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => repo.ExportXmlAsync("A", TestContext.Current.CancellationToken));
+
+            // Assert: a failed serialization is not returned as the empty string that means "no such service"
+            Assert.Equal("The configuration of service 'A' could not be serialized to XML.", ex.Message);
+        }
+
+        [Fact]
+        public async Task ExportJsonAsync_SerializerReturnsNull_ThrowsInvalidOperationException()
+        {
+            // Arrange: the service exists, but the serializer swallowed its failure and returned null
+            var dto = new ServiceDto { Name = "A" };
+
+            _mockDapper.Setup(d => d.QuerySingleOrDefaultAsync<ServiceDto>(
+                It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(dto);
+
+            _mockJsonServiceSerializer
+                .Setup(s => s.Serialize(It.IsAny<ServiceDto>()))
+                .Returns((string?)null);
+
+            var repo = CreateRepository();
+
+            // Act
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => repo.ExportJsonAsync("A", TestContext.Current.CancellationToken));
+
+            // Assert: a failed serialization is not returned as the empty string that means "no such service"
+            Assert.Equal("The configuration of service 'A' could not be serialized to JSON.", ex.Message);
+        }
+
         #endregion
 
         #region Private Helper Branch Coverage Tests

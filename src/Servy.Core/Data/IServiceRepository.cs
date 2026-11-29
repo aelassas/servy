@@ -130,6 +130,7 @@ namespace Servy.Core.Data
         /// <returns>An XML string representing the service, or <see cref="string.Empty"/> if
         /// <paramref name="name"/> is null/whitespace or no matching service exists.</returns>
         /// <exception cref="Servy.Core.Security.ServiceDecryptionFailedException">Thrown when the stored row has a sensitive field that no longer decrypts with the current key, in which case the export would otherwise be written without its parameters and environment variables, or that still uses the disabled pre-v2 encryption, in which case <see cref="Servy.Core.Security.ServiceDecryptionFailedException.IsLegacyEncryption"/> is <see langword="true"/>.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when the service exists but its configuration could not be serialized to XML, so that a failed serialization is never returned as an empty export.</exception>
         Task<string> ExportXmlAsync(string? name, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -140,6 +141,7 @@ namespace Servy.Core.Data
         /// <returns>A JSON string representing the service, or <see cref="string.Empty"/> if
         /// <paramref name="name"/> is null/whitespace or no matching service exists.</returns>
         /// <exception cref="Servy.Core.Security.ServiceDecryptionFailedException">Thrown when the stored row has a sensitive field that no longer decrypts with the current key, in which case the export would otherwise be written without its parameters and environment variables, or that still uses the disabled pre-v2 encryption, in which case <see cref="Servy.Core.Security.ServiceDecryptionFailedException.IsLegacyEncryption"/> is <see langword="true"/>.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when the service exists but its configuration could not be serialized to JSON, so that a failed serialization is never returned as an empty export.</exception>
         Task<string> ExportJsonAsync(string? name, CancellationToken cancellationToken = default);
 
     }
