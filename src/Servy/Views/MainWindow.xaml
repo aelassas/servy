@@ -199,7 +199,7 @@
                   CommandParameter="{x:Static loc:AppLanguage.French}"
                   AutomationProperties.Name="{x:Static uires:Strings.Language_French}"
                   AutomationProperties.AutomationId="LanguageFrenchMenuItem"
-                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_LanguageFrenchMenuItem_HelpText}" />        
+                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_LanguageFrenchMenuItem_HelpText}" />
         <MenuItem Header="{x:Static uires:Strings.Language_German}"
                   IsCheckable="True"
                   IsChecked="{Binding IsGermanSelected, Mode=OneWay}"
