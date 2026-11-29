@@ -275,7 +275,10 @@ namespace Servy.Infrastructure.Data
                     ? ServiceDecryptionFailedException.ForLegacyEncryption(service.Name, null, null)
                     : new ServiceDecryptionFailedException(service.Name, null);
 
-            return _xmlServiceSerializer.Serialize(service) ?? string.Empty;
+            // The serializer logs and swallows its own failure and returns null. An empty string here would read as "no such
+            // service" and be written to the export file as an empty export, so a failure for a service that exists is thrown.
+            return _xmlServiceSerializer.Serialize(service)
+                ?? throw new InvalidOperationException($"The configuration of service '{service.Name}' could not be serialized to XML.");
         }
 
         /// <inheritdoc />
@@ -293,7 +296,10 @@ namespace Servy.Infrastructure.Data
                     ? ServiceDecryptionFailedException.ForLegacyEncryption(service.Name, null, null)
                     : new ServiceDecryptionFailedException(service.Name, null);
 
-            return _jsonServiceSerializer.Serialize(service) ?? string.Empty;
+            // The serializer logs and swallows its own failure and returns null. An empty string here would read as "no such
+            // service" and be written to the export file as an empty export, so a failure for a service that exists is thrown.
+            return _jsonServiceSerializer.Serialize(service)
+                ?? throw new InvalidOperationException($"The configuration of service '{service.Name}' could not be serialized to JSON.");
         }
 
         #endregion
