@@ -1498,6 +1498,38 @@ namespace Servy.UnitTests.ViewModels
             }
         }
 
+        [Fact]
+        public async Task SetLanguageCommand_UserConfirmsEnglishThenSystem_ChecksOnlyThatMenuItem()
+        {
+            // Arrange
+            var directory = Path.Combine(Path.GetTempPath(), "ServyLanguageMenuTests_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                var settingsPath = Path.Combine(directory, "Servy.exe.config");
+                File.WriteAllText(settingsPath, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<configuration>\r\n  <appSettings>\r\n    <add key=\"Language\" value=\"en\" />\r\n  </appSettings>\r\n</configuration>\r\n");
+                _viewModel.LanguageSettingsPath = settingsPath;
+                _viewModel.RestartApplication = () => { };
+                _messageBoxService.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption)).ReturnsAsync(true);
+                // Leave both items first, so each selection below is a real change whatever language the view model started with
+                await _viewModel.SetLanguageCommand.ExecuteAsync(AppLanguage.ChineseSimplified);
+
+                // Act
+                await _viewModel.SetLanguageCommand.ExecuteAsync(AppLanguage.English);
+                var afterEnglish = LanguageMenuState(_viewModel);
+                await _viewModel.SetLanguageCommand.ExecuteAsync(AppLanguage.System);
+                var afterSystem = LanguageMenuState(_viewModel);
+
+                // Assert
+                Assert.Equal(new[] { nameof(MainViewModel.IsEnglishSelected) }, afterEnglish.Where(item => item.Value).Select(item => item.Key));
+                Assert.Equal(new[] { nameof(MainViewModel.IsSystemLanguageSelected) }, afterSystem.Where(item => item.Value).Select(item => item.Key));
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
+        }
+
         private static Dictionary<string, bool> LanguageMenuState(MainViewModel viewModel)
         {
             return new Dictionary<string, bool>
