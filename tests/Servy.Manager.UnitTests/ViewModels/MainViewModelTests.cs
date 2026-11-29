@@ -1291,6 +1291,133 @@ namespace Servy.Manager.UnitTests.ViewModels
             }, createApp: true);
         }
 
+        /// <summary>
+        /// Maps a built-in account key to the localized label the Manager grid shows for it.
+        /// </summary>
+        /// <param name="key">One of <c>LocalSystem</c>, <c>LocalService</c> or <c>NetworkService</c>.</param>
+        /// <returns>The matching <see cref="Strings"/> resource value.</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="key"/> is not one of the three keys.</exception>
+        private static string GetBuiltInAccountLabel(string key)
+        {
+            switch (key)
+            {
+                case "LocalSystem":
+                    return Strings.Account_LocalSystem;
+                case "LocalService":
+                    return Strings.Account_LocalService;
+                case "NetworkService":
+                    return Strings.Account_NetworkService;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(key), key, "Unknown built-in account key.");
+            }
+        }
+
+        [Theory]
+        [InlineData(Core.Config.ServiceAccounts.LocalSystem, "LocalSystem")]
+        [InlineData(Core.Config.ServiceAccounts.LocalService, "LocalService")]
+        [InlineData(Core.Config.ServiceAccounts.NetworkService, "NetworkService")]
+        public async Task RefreshAllServicesAsync_ScmReportsABuiltInAccount_ShowsItsDisplayLabel(string scmAccount, string expectedLabelKey)
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange: the row shows a custom account; the SCM now reports a built-in one by its raw name (#8253)
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_processKillerMock.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var service = new Service
+                    {
+                        Name = "TestService",
+                        LogOnAs = "OldUser"
+                    };
+
+                    var collection = TestReflection.GetField<BulkObservableCollection<ServiceRowViewModel>>(vm, "_services");
+                    collection.Add(new ServiceRowViewModel(service, _serviceCommandsMock.Object, _cursorServiceMock.Object));
+
+                    _serviceManagerMock
+                        .Setup(m => m.GetAllServices(It.IsAny<CancellationToken>()))
+                        .Returns(new List<ServiceInfo>
+                        {
+                            new ServiceInfo
+                            {
+                                Name = "TestService",
+                                Status = ServiceStatus.Stopped,
+                                LogOnAs = scmAccount,
+                            }
+                        });
+
+                    _serviceRepositoryMock
+                        .Setup(r => r.GetAllAsync(It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                        .ReturnsAsync(new List<ServiceDto>
+                        {
+                            new ServiceDto { Name = "TestService" }
+                        });
+
+                    var expected = GetBuiltInAccountLabel(expectedLabelKey);
+
+                    // Act
+                    var task = TestReflection.InvokeNonPublic(vm, "RefreshAllServicesAsync", CancellationToken.None) as Task;
+                    Assert.NotNull(task);
+                    await task;
+
+                    // Assert: the localized label, not the raw SCM name
+                    Assert.NotEqual(scmAccount, expected);
+                    Assert.Equal(expected, service.LogOnAs);
+                }
+            }, createApp: true);
+        }
+
+        [Theory]
+        [InlineData(true, "SomeUser", "LocalSystem")]
+        [InlineData(null, "SomeUser", "LocalSystem")]
+        [InlineData(false, @"NT AUTHORITY\NetworkService", "NetworkService")]
+        public async Task RefreshAllServicesAsync_NotInstalledRowWithStoredBuiltInAccount_ShowsItsDisplayLabel(bool? runAsLocalSystem, string storedAccount, string expectedLabelKey)
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange: the row shows a custom account; the SCM does not know the service; the database holds a built-in one (#8253)
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_processKillerMock.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var service = new Service
+                    {
+                        Name = "TestService",
+                        LogOnAs = "OldUser"
+                    };
+
+                    var collection = TestReflection.GetField<BulkObservableCollection<ServiceRowViewModel>>(vm, "_services");
+                    collection.Add(new ServiceRowViewModel(service, _serviceCommandsMock.Object, _cursorServiceMock.Object));
+
+                    _serviceManagerMock
+                        .Setup(m => m.GetAllServices(It.IsAny<CancellationToken>()))
+                        .Returns(new List<ServiceInfo>());
+
+                    _serviceRepositoryMock
+                        .Setup(r => r.GetAllAsync(It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                        .ReturnsAsync(new List<ServiceDto>
+                        {
+                            new ServiceDto
+                            {
+                                Name = "TestService",
+                                RunAsLocalSystem = runAsLocalSystem,
+                                UserAccount = storedAccount,
+                            }
+                        });
+
+                    var expected = GetBuiltInAccountLabel(expectedLabelKey);
+
+                    // Act
+                    var task = TestReflection.InvokeNonPublic(vm, "RefreshAllServicesAsync", CancellationToken.None) as Task;
+                    Assert.NotNull(task);
+                    await task;
+
+                    // Assert: the localized label, not the stored account or the raw alias
+                    Assert.Equal(expected, service.LogOnAs);
+                }
+            }, createApp: true);
+        }
+
         [Fact]
         public async Task RefreshAllServicesAsync_ScmDetailsUnavailable_ShowsThePlaceholderAndStoresNothing()
         {
