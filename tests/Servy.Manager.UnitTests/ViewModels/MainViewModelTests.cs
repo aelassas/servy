@@ -1241,7 +1241,7 @@ namespace Servy.Manager.UnitTests.ViewModels
             // Arrange, Act & Assert
             await Helper.RunOnSTA(async () =>
             {
-                // Arrange: the row was loaded as LocalSystem; the database now holds a custom account; the SCM does not know the service (#8046)
+                // Arrange: the row was loaded with one custom account; the database now holds another; the SCM does not know the service (#8046)
                 using (new AmbientAppServicesScope(sc => sc.AddSingleton(_processKillerMock.Object)))
                 using (var vm = CreateViewModel())
                 {
