@@ -1590,7 +1590,8 @@ namespace Servy.Core.Config
         public const int LogTailerErrorLogThrottlingInterval = 60;
 
         /// <summary>
-        /// The frequency at which background monitoring tick errors are logged to the console to prevent log flooding.
+        /// Throttles repeated background monitoring tick errors in the Manager: the first consecutive error and then
+        /// every Nth one is written to the Manager's log file, to prevent log flooding.
         /// </summary>
         public const int MonitoringTickErrorLogThrottlingInterval = 10;
 
