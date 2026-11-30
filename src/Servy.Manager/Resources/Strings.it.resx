@@ -497,7 +497,7 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
     <value>Finestra di Servy Manager</value>
   </data>
   <data name="Automation_MainWindow_HelpText" xml:space="preserve">
-    <value>Configura i parametri dei servizi e monitorane l'esecuzione tramite l'interfaccia di Servy Manager.</value>
+    <value>Configura i parametri dei servizi e ne monitora l'esecuzione tramite l'interfaccia di Servy Manager.</value>
   </data>
 
   <data name="Automation_MainMenu_Name" xml:space="preserve">

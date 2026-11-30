@@ -923,7 +923,7 @@ Si el servicio está deshabilitado y marcado para eliminación, la instalación 
   </data>
 
   <data name="Automation_DependenciesShortcutInfo_Name" xml:space="preserve">
-    <value>Información de acceso directo</value>
+    <value>Información de métodos abreviados</value>
   </data>
   <data name="Automation_DependenciesShortcutInfo_HelpText" xml:space="preserve">
     <value>Presione F5 para actualizar el árbol de dependencias.</value>
@@ -1028,7 +1028,7 @@ Si el servicio está deshabilitado y marcado para eliminación, la instalación 
   </data>
 
   <data name="Automation_LogsShortcutInfo_Name" xml:space="preserve">
-    <value>Información de acceso directo</value>
+    <value>Información de métodos abreviados</value>
   </data>
   <data name="Automation_LogsShortcutInfo_HelpText" xml:space="preserve">
     <value>Presione F5 para actualizar los registros.</value>
