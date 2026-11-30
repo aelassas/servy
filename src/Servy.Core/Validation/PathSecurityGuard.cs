@@ -455,10 +455,11 @@ namespace Servy.Core.Validation
             => TryResolveWithinAppDirectory(targetPath, baseDirectory, out _);
 
         /// <summary>
-        /// Inspects the target file or directory ACL and logs a security notice when standard
-        /// non-admin users possess write or modify rights.
+        /// Inspects the ACL of the target directory (for a file path, the directory that contains it; the
+        /// file's own ACL is not read) and logs a security notice when standard non-admin users possess
+        /// write or modify rights.
         /// </summary>
-        /// <param name="path">The directory or file path to evaluate.</param>
+        /// <param name="path">The directory to evaluate, or the path of an existing file whose containing directory is evaluated.</param>
         /// <remarks>
         /// Diagnostic only: the check produces a log entry, not a verdict, so there is no value for a
         /// caller to act on and no case in which an ACL that could not be inspected is reported as hardened.
