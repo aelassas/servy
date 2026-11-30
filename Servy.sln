@@ -26,7 +26,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "_global", "_global", "{02EA
 		LICENSE.txt = LICENSE.txt
 		llms-full.txt = llms-full.txt
 		llms.txt = llms.txt
-		NOTES.md = NOTES.md
 		README.md = README.md
 		Update-FileHelpers.ps1 = Update-FileHelpers.ps1
 	EndProjectSection
