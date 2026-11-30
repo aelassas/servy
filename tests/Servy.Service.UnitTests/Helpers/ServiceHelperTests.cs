@@ -1314,6 +1314,25 @@ namespace Servy.Service.UnitTests.Helpers
             Assert.Equal(expected, result);
         }
 
+        [Theory]
+        // Branch B (space separator): quoted values and the flag-stop lookahead
+        [InlineData("myapp.exe --password \"my secret\" --verbose", "myapp.exe --password ******** --verbose")]
+        [InlineData("myapp.exe --password 'my secret' --verbose", "myapp.exe --password ******** --verbose")]
+        [InlineData("myapp.exe --password --verbose", "myapp.exe --password --verbose")]
+        [InlineData("myapp.exe --password /verbose", "myapp.exe --password /verbose")]
+        [InlineData("myapp.exe --password my secret /verbose", "myapp.exe --password ******** /verbose")]
+        // Branch A (explicit separator): a multi-word value stops at the next flag
+        [InlineData("PASSWORD=my secret --verbose", "PASSWORD=******** --verbose")]
+        [InlineData("PASSWORD=my secret /verbose", "PASSWORD=******** /verbose")]
+        public void MaskRawArguments_QuotedValuesAndFlagStops_MaskOnlyTheValue(string input, string expected)
+        {
+            // Act
+            var result = ServiceHelper.MaskRawArguments(input);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
         [Fact]
         public void MaskRawArguments_FalsePositiveBoundaryExemption_DoesNotMaskNonSensitiveExtensions()
         {
