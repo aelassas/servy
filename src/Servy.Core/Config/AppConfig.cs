@@ -1491,8 +1491,8 @@ namespace Servy.Core.Config
         public const int LogTailerEofPollIntervalMs = 150;
 
         /// <summary>
-        /// Grace period in milliseconds to wait for a process to fully terminate and release kernel handles
-        /// before the restarter attempts to launch the new instance.
+        /// Grace period in milliseconds the service wrapper gives a restarter it has just killed, after
+        /// <see cref="RestarterExeMaxWaitMs"/> ran out, to exit and release its kernel handles before the wrapper returns.
         /// </summary>
         public const int RestarterKillGracePeriodMs = 3_000;
 
