@@ -7,7 +7,7 @@ using System.Diagnostics;
 namespace Servy.Service.ProcessManagement
 {
     /// <summary>
-    /// Process helpers for the service host: a display formatter, and Toolhelp32-based enumeration of
+    /// Process helpers for the service wrapper (Servy.Service): a display formatter, and Toolhelp32-based enumeration of
     /// a process's children and descendants with PID-reuse validation.
     /// </summary>
     public static class ProcessExtensions
