@@ -660,7 +660,7 @@ namespace Servy.Service.ProcessManagement
         /// </remarks>
         private bool? SendCtrlC(Process process)
         {
-            // ConsoleStateLock serializes Ctrl+C delivery inside THIS service host (main child, hooks
+            // ConsoleStateLock serializes Ctrl+C delivery inside THIS service wrapper process (main child, hooks
             // and the descendant cascade). FreeConsole/AttachConsole/SetConsoleCtrlHandler are
             // process-wide state, so two signals in flight at once would corrupt each other. Other
             // Servy services run in their own Servy.Service.exe process and need no coordination.
