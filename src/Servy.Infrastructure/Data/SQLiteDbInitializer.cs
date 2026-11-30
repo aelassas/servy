@@ -79,6 +79,9 @@ namespace Servy.Infrastructure.Data
         /// <remarks>
         /// The version 12 migration encrypts every heartbeat URL stored in clear text (#7579). <paramref name="secureData"/>
         /// is used only when there is such a value, so a lazily created instance reads the keys only when needed.
+        /// Like <see cref="Initialize(DbConnection)"/>, the start that migrates the database to version 10 also imports the
+        /// restart attempts counter files of <see cref="AppConfig.RecoveryFolderPath"/> and deletes that folder once every
+        /// file in it was imported, so this call can change the file system as well as the database.
         /// </remarks>
         /// <param name="connection">An open database connection to execute commands on.</param>
         /// <param name="secureData">Encrypts the values a migration moves under encryption at rest.</param>
