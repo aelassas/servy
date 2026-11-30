@@ -2036,6 +2036,6 @@ $publicAliases = @(
 New-Alias -Name 'Show-ServyVersion' -Value 'Get-ServyVersion' -ErrorAction SilentlyContinue
 New-Alias -Name 'Show-ServyHelp'    -Value 'Get-ServyHelp'    -ErrorAction SilentlyContinue
 
-# 4. Export everything to the pipeline
+# 4. Export the public functions and aliases from the module
 Export-ModuleMember -Function $publicFunctions -Alias $publicAliases
 # --- End of Servy.psm1 ---
