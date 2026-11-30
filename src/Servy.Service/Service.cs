@@ -847,7 +847,7 @@ namespace Servy.Service
         }
 
         /// <summary>
-        /// Terminates the host process with the supplied exit code by calling <see cref="Environment.Exit(int)"/>.
+        /// Terminates the wrapper process (Servy.Service.exe) with the supplied exit code by calling <see cref="Environment.Exit(int)"/>.
         /// </summary>
         /// <param name="exitCode">The exit code to report to the operating system.</param>
         /// <remarks>
