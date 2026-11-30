@@ -81,6 +81,19 @@ $testCases = @(
 
     # --- Edge Boundaries & Non-Masking Invariant Safeguards ---
     @{ Name = "Flag Stop Lookahead Guard Invariant"; Input = "myapp.exe --password mysecret --verbose"; Expected = "myapp.exe --password ******** --verbose" },
+    # --- Branch B (space separator): quoted values and the flag-stop lookahead ---
+    # Arrange (the loop below is the Act and the Assert)
+    @{ Name = "Branch B: Double Quoted Value"; Input = 'myapp.exe --password "my secret" --verbose'; Expected = 'myapp.exe --password ******** --verbose' },
+    @{ Name = "Branch B: Single Quoted Value"; Input = "myapp.exe --password 'my secret' --verbose"; Expected = "myapp.exe --password ******** --verbose" },
+    @{ Name = "Branch B: Dash Flag Is Not A Value"; Input = "myapp.exe --password --verbose"; Expected = "myapp.exe --password --verbose" },
+    @{ Name = "Branch B: Slash Flag Is Not A Value"; Input = "myapp.exe --password /verbose"; Expected = "myapp.exe --password /verbose" },
+    @{ Name = "Branch B: Multi-Word Stops At Slash Flag"; Input = "myapp.exe --password my secret /verbose"; Expected = "myapp.exe --password ******** /verbose" },
+
+    # --- Branch A (explicit separator): a multi-word value stops at the next flag ---
+    # Arrange (the loop below is the Act and the Assert)
+    @{ Name = "Branch A: Multi-Word Stops At Dash Flag"; Input = "PASSWORD=my secret --verbose"; Expected = "PASSWORD=******** --verbose" },
+    @{ Name = "Branch A: Multi-Word Stops At Slash Flag"; Input = "PASSWORD=my secret /verbose"; Expected = "PASSWORD=******** /verbose" },
+
     @{ Name = "False Positive Boundary Exemption"; Input = "PASSWORDLESS login attempt"; Expected = "PASSWORDLESS login attempt" }
 )
 
