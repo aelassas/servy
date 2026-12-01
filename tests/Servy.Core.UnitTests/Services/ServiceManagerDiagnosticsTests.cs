@@ -222,6 +222,185 @@ namespace Servy.Core.UnitTests.Services
 
         #endregion
 
+        #region Uninstall stop command, GetServiceStatus and delayed auto-start probe logging
+
+        /// <summary>
+        /// Builds a manager for the uninstall tests whose stop wait resolves at once because the controller reports Stopped.
+        /// </summary>
+        /// <param name="api">The Windows service API mock the uninstall runs against.</param>
+        /// <param name="lastWin32Error">The code <c>GetLastWin32Error</c> returns.</param>
+        /// <returns>The manager under test.</returns>
+        private ServiceManager CreateUninstallManager(Mock<IWindowsServiceApi> api, int lastWin32Error)
+        {
+            var errors = new Mock<IWin32ErrorProvider>();
+            errors.Setup(x => x.GetLastWin32Error()).Returns(lastWin32Error);
+
+            // Already Stopped, so the stop wait resolves on its first status read
+            var controller = new Mock<IServiceControllerWrapper>();
+            controller.Setup(c => c.Status).Returns(ServiceControllerStatus.Stopped);
+
+            return new ServiceManager(
+                _ => controller.Object,
+                new Mock<IServiceControllerProvider>().Object,
+                api.Object,
+                errors.Object,
+                new Mock<IServiceRepository>().Object);
+        }
+
+        /// <summary>
+        /// Arranges the API calls an uninstall makes: open, stop command, start-type reset and delete.
+        /// </summary>
+        /// <param name="serviceName">The service name the uninstall opens.</param>
+        /// <param name="stopCommandSucceeds">Whether <c>ControlService(STOP)</c> returns true.</param>
+        /// <param name="startTypeResetSucceeds">Whether the pre-delete <c>ChangeServiceConfig</c> returns true.</param>
+        /// <returns>The configured API mock.</returns>
+        private Mock<IWindowsServiceApi> ArrangeUninstallApi(string serviceName, bool stopCommandSucceeds, bool startTypeResetSucceeds)
+        {
+            var scmHandle = _handles.Scm(123);
+            var serviceHandle = _handles.Service(456);
+
+            var api = new Mock<IWindowsServiceApi>();
+            api.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>())).Returns(scmHandle);
+            api.Setup(x => x.OpenService(scmHandle, serviceName, It.IsAny<uint>())).Returns(serviceHandle);
+            api.Setup(x => x.ControlService(serviceHandle, It.IsAny<uint>(), ref It.Ref<NativeMethods.SERVICE_STATUS>.IsAny))
+                .Returns(stopCommandSucceeds);
+            api.Setup(x => x.ChangeServiceConfig(
+                    serviceHandle, It.IsAny<uint>(), It.IsAny<uint>(), It.IsAny<uint>(),
+                    null, null, IntPtr.Zero, null, null, null, null))
+                .Returns(startTypeResetSucceeds);
+            api.Setup(x => x.DeleteService(serviceHandle)).Returns(true);
+            return api;
+        }
+
+        [Theory]
+        [InlineData(Errors.ERROR_SERVICE_NOT_ACTIVE, "[INFO] | Service 'ServiceName' is already stopped; skipping stop command.", "ControlService(STOP)")]
+        [InlineData(5, "[WARN] | ControlService(STOP) for 'ServiceName' returned false. Win32 error: 5. Proceeding to wait loop.", "is already stopped")]
+        public async Task UninstallService_ShouldLogTheFailedStopCommandByItsWin32Code(int controlError, string expectedLine, string otherArm)
+        {
+            // Arrange
+            const string serviceName = "ServiceName";
+            var api = ArrangeUninstallApi(serviceName, stopCommandSucceeds: false, startTypeResetSucceeds: true);
+            var manager = CreateUninstallManager(api, controlError);
+
+            // Act
+            var capture = await LogCapture.RunAsync(() => manager.UninstallServiceAsync(serviceName, CancellationToken.None), LogLevel.Debug);
+
+            // Assert
+            // Both arms go on to the stop wait and the delete, so the uninstall succeeds either way and
+            // the line is the only thing that tells "already stopped" from a stop command that failed.
+            Assert.True(capture.Result.IsSuccess);
+            Assert.Contains(expectedLine, capture.Log);
+            Assert.DoesNotContain(otherArm, capture.Log);
+        }
+
+        [Fact]
+        public async Task UninstallService_ShouldWarnAndStillDelete_WhenTheStartTypeResetFails()
+        {
+            // Arrange
+            const string serviceName = "ServiceName";
+            var api = ArrangeUninstallApi(serviceName, stopCommandSucceeds: true, startTypeResetSucceeds: false);
+            var manager = CreateUninstallManager(api, 5);
+
+            // Act
+            var capture = await LogCapture.RunAsync(() => manager.UninstallServiceAsync(serviceName, CancellationToken.None), LogLevel.Debug);
+
+            // Assert
+            Assert.True(capture.Result.IsSuccess);
+            api.Verify(x => x.DeleteService(It.IsAny<SafeServiceHandle>()), Times.Once);
+            Assert.Contains($"[WARN] | Failed to standardize start type before uninstall for '{serviceName}': Win32 Error 5", capture.Log);
+        }
+
+        [Fact]
+        public void GetServiceStatus_ShouldLogAtDebug_WhenTheServiceIsMissing()
+        {
+            // Arrange
+            const string serviceName = "Ghost";
+            var controller = new Mock<IServiceControllerWrapper>();
+            controller.Setup(c => c.Status).Throws(new InvalidOperationException("Service 'Ghost' was not found on computer '.'."));
+            var manager = CreateStatusManager(controller);
+
+            // Act
+            var capture = LogCapture.Run(() => manager.GetServiceStatus(serviceName, CancellationToken.None), LogLevel.Debug);
+
+            // Assert
+            // Both catch arms return null, so the level and the wording are the only observable difference.
+            Assert.Null(capture.Result);
+            Assert.Contains($"[DEBUG] | Service '{serviceName}' was not found or was removed during status retrieval: Service 'Ghost' was not found on computer '.'.", capture.Log);
+            Assert.DoesNotContain("Unexpected error retrieving status", capture.Log);
+        }
+
+        [Fact]
+        public void GetServiceStatus_ShouldLogAtError_WhenTheFailureIsUnexpected()
+        {
+            // Arrange
+            const string serviceName = "Ghost";
+            var controller = new Mock<IServiceControllerWrapper>();
+            controller.Setup(c => c.Status).Throws(new InvalidCastException("Boom!"));
+            var manager = CreateStatusManager(controller);
+
+            // Act
+            var capture = LogCapture.Run(() => manager.GetServiceStatus(serviceName, CancellationToken.None), LogLevel.Debug);
+
+            // Assert
+            Assert.Null(capture.Result);
+            Assert.Contains($"[ERROR] | Unexpected error retrieving status for service '{serviceName}'.", capture.Log);
+            Assert.DoesNotContain("was not found or was removed during status retrieval", capture.Log);
+        }
+
+        /// <summary>
+        /// Builds a manager whose service controller is the given mock, for the <c>GetServiceStatus</c> tests.
+        /// </summary>
+        /// <param name="controller">The controller wrapper mock the factory returns.</param>
+        /// <returns>The manager under test.</returns>
+        private static ServiceManager CreateStatusManager(Mock<IServiceControllerWrapper> controller)
+        {
+            return new ServiceManager(
+                _ => controller.Object,
+                new Mock<IServiceControllerProvider>().Object,
+                new Mock<IWindowsServiceApi>().Object,
+                new Mock<IWin32ErrorProvider>().Object,
+                new Mock<IServiceRepository>().Object);
+        }
+
+        [Theory]
+        [InlineData(false, "[DEBUG] | Could not open 'TestService' to check delayed auto-start (Win32 5); reporting Automatic.", "Delayed auto-start probe failed")]
+        [InlineData(true, "[DEBUG] | Delayed auto-start probe failed for 'TestService'; reporting Automatic.", "Could not open")]
+        public void GetServiceStartupType_ShouldLogWhichStepOfTheDelayedAutoStartProbeFailed(bool serviceOpens, string expectedLine, string otherArm)
+        {
+            // Arrange
+            const string serviceName = "TestService";
+            var controller = new Mock<IServiceControllerWrapper>();
+            controller.Setup(c => c.ServiceName).Returns(serviceName);
+            controller.Setup(c => c.StartType).Returns(ServiceStartMode.Automatic);
+
+            // The delayed auto-start query is left unconfigured, so it returns false whenever it is reached
+            var api = new Mock<IWindowsServiceApi>();
+            api.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>())).Returns(_handles.Scm(1));
+            api.Setup(x => x.OpenService(It.IsAny<SafeScmHandle>(), serviceName, NativeMethods.SERVICE_QUERY_CONFIG))
+                .Returns(_handles.Service(serviceOpens ? 2 : 0));
+
+            var errors = new Mock<IWin32ErrorProvider>();
+            errors.Setup(x => x.GetLastWin32Error()).Returns(5);
+
+            var manager = new ServiceManager(
+                _ => controller.Object,
+                new Mock<IServiceControllerProvider>().Object,
+                api.Object,
+                errors.Object,
+                new Mock<IServiceRepository>().Object);
+
+            // Act
+            var capture = LogCapture.Run(() => manager.GetServiceStartupType(serviceName, CancellationToken.None), LogLevel.Debug);
+
+            // Assert
+            // Both steps keep the Automatic that MapStartupType resolved, so the line is what names the step.
+            Assert.Equal(ServiceStartType.Automatic, capture.Result);
+            Assert.Contains(expectedLine, capture.Log);
+            Assert.DoesNotContain(otherArm, capture.Log);
+        }
+
+        #endregion
+
         #region Test Helpers
 
         /// <summary>
