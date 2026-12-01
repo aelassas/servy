@@ -13,7 +13,7 @@ namespace Servy.UI.Localization
         /// <param name="language">The selected language.</param>
         /// <param name="culture">The UI culture that was applied, or <see langword="null"/> when it was left as Windows set it.</param>
         /// <param name="rejectedArgument">The unsupported <c>--lang</c> value that was ignored, or <see langword="null"/>.</param>
-        /// <param name="syncError">Why the <c>--lang</c> value could not be written to the settings file, or <see langword="null"/>.</param>
+        /// <param name="syncError">Why the <c>--lang</c> value could not be written to every settings file that shares the language, or <see langword="null"/>.</param>
         public StartupCultureResult(AppLanguage language, CultureInfo culture, string rejectedArgument, string syncError)
         {
             Language = language;
@@ -31,7 +31,7 @@ namespace Servy.UI.Localization
         /// <summary>Gets the unsupported <c>--lang</c> value that was ignored, or <see langword="null"/>.</summary>
         public string RejectedArgument { get; }
 
-        /// <summary>Gets why the <c>--lang</c> value could not be written to the settings file, or <see langword="null"/>.</summary>
+        /// <summary>Gets why the <c>--lang</c> value could not be written to every settings file that shares the language, or <see langword="null"/>.</summary>
         public string SyncError { get; }
     }
 }
