@@ -2440,5 +2440,72 @@ namespace Servy.Core.UnitTests.IO
             Assert.Equal(1, logOverTwiceTheLimit.Split(new[] { warning }, StringSplitOptions.None).Length - 1);
             Assert.Empty(Directory.GetFiles(TempDirectory, "oversize.2*.log"));
         }
+
+        /// <summary>
+        /// A writer that times out at the rotation gate drops its line (#6873); the <c>Logger.Warn</c> is
+        /// the only trace of that. Without this case it can be deleted with every test green (#8268).
+        /// </summary>
+        [Fact]
+        public void WriteLine_RotationGateTimesOut_LogsThatTheWriteWasSkipped()
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "gate-timeout.log");
+            string log;
+
+            using (var writer = new RotatingStreamWriter(baseLog, true, 1024, false, DateRotationType.Daily, 0, false))
+            {
+                writer.RotationWaitTimeoutMs = 50;
+                writer.WriteLine("before the rotation");
+
+                // Nothing clears the flag or pulses the lock, so the wait runs to its timeout
+                TestReflection.SetField(writer, "_rotationInProgress", true);
+
+                // Act
+                log = LogCapture.Run(() =>
+                {
+                    writer.WriteLine("skipped line");
+                });
+
+                // Let Dispose pass the gate without a second timeout
+                TestReflection.SetField(writer, "_rotationInProgress", false);
+            }
+
+            // Assert
+            Assert.Contains("Log rotation lock timed out after 50ms for 'gate-timeout.log'", log, StringComparison.Ordinal);
+            Assert.Contains("skipping write on this thread", log, StringComparison.Ordinal);
+            Assert.DoesNotContain("skipped line", File.ReadAllText(baseLog), StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// The circuit breaker's <c>Logger.Error</c> is the only way anything outside the writer learns
+        /// that rotation stopped and for how long. Without this case it can be deleted, or its minutes
+        /// figure (#1556) changed, with every test green (#8268).
+        /// </summary>
+        [Fact]
+        public void PerformPhysicalRotation_PermanentFailure_LogsThatRotationIsDisabledAndForHowLong()
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "breaker-log.log");
+            string rotatedPath = Path.Combine(TempDirectory, "breaker-log.20260101_120000.log");
+            string log;
+
+            using (var writer = new RotatingStreamWriter(baseLog, true, 10, false, DateRotationType.Daily, 0, false))
+            {
+                writer.Write("init");
+
+                // Act: an empty source path makes File.Move throw ArgumentException, which trips the breaker
+                log = LogCapture.Run(() =>
+                {
+                    TestReflection.InvokeNonPublic(writer, "PerformPhysicalRotation", new object[] { string.Empty, rotatedPath });
+                });
+
+                // Assert
+                Assert.True(TestReflection.GetField<bool>(writer, "_rotationDisabled"));
+            }
+
+            int minutes = AppConfig.LogRotationCriticalFailureCooldownMs / AppConfig.MillisecondsPerMinute;
+            Assert.Contains("Log rotation critical failure", log, StringComparison.Ordinal);
+            Assert.Contains($"Rotation will be disabled for {minutes} minutes", log, StringComparison.Ordinal);
+        }
     }
 }
