@@ -21,7 +21,7 @@ try {
     $startTime = Get-Date
 
     # === CONFIGURATION ===
-    $version      = "11.1"
+    $version      = "11.2"
     $appName      = "servy"
     $buildConfig  = "Release"
     $platform     = "x64"
