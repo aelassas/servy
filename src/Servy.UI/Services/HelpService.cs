@@ -186,7 +186,7 @@ namespace Servy.UI.Services
         }
 
         /// <summary>
-        /// Opens a URL using the system's default browser or logs the action if running in headless mode.
+        /// Opens a URL using the system's default browser, or writes the URL to the console if running in headless mode.
         /// </summary>
         /// <param name="url">The external web address or file path to open.</param>
         /// <param name="headlessLabel">A descriptive label used for console output when <see cref="UiHeadless.IsEnabled"/> is true.</param>

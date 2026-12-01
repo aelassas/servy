@@ -131,7 +131,7 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
     <value>折叠依赖关系树中的所有节点</value>
   </data>
   <data name="Label_Dependencies_Gear_Info" xml:space="preserve">
-    <value>状态：运行中（绿色）、已停止（红色）、循环依赖（橙色）、不可用（橙色警告图标）</value>
+    <value>状态：正在运行（绿色）、已停止（红色）、循环依赖（橙色）、不可用（橙色警告图标）</value>
   </data>
   <data name="Label_F5_Shortcut_Dependencies" xml:space="preserve">
     <value>按 F5 刷新依赖关系树</value>
@@ -442,7 +442,7 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
 
   <!-- Console Tab -->
   <data name="Label_ConsoleFilter" xml:space="preserve">
-    <value>🔍 过滤：</value>
+    <value>🔍 筛选：</value>
   </data>
 
   <!-- Miscellaneous -->
@@ -854,7 +854,7 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
   </data>
 
   <data name="Automation_ConsoleFilterTextBox_Name" xml:space="preserve">
-    <value>日志过滤器</value>
+    <value>日志筛选器</value>
   </data>
   <data name="Automation_ConsoleFilterTextBox_HelpText" xml:space="preserve">
     <value>输入文本以筛选可见的日志行。</value>
@@ -919,7 +919,7 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
     <value>用法说明</value>
   </data>
   <data name="Automation_DependenciesUsageInfo_HelpText" xml:space="preserve">
-    <value>查看树节点的状态颜色指示：绿色表示运行中，红色表示已停止，橙色表示循环依赖，橙色警告图标表示依赖项不可用。</value>
+    <value>查看树节点的状态颜色指示：绿色表示正在运行，红色表示已停止，橙色表示循环依赖，橙色警告图标表示依赖项不可用。</value>
   </data>
 
   <data name="Automation_DependenciesShortcutInfo_Name" xml:space="preserve">
