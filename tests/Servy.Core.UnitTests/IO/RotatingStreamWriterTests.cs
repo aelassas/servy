@@ -83,7 +83,7 @@ namespace Servy.Core.UnitTests.IO
             Assert.Null(exception); // passes if no exception was thrown
         }
 
-        // --- NEW: Lazy Initialization Tests ---
+        // --- Lazy Initialization Tests ---
 
         [Fact]
         public void LazyInitialization_Write_DoesNotCreateFileUntilCalled()
@@ -326,7 +326,7 @@ namespace Servy.Core.UnitTests.IO
                     content = sr.ReadToEnd();
                 }
 
-                // Swap raw carriage literals with Environment execution settings
+                // The writer ends the line with Environment.NewLine, so the expected text does too
                 Assert.Equal("hello" + Environment.NewLine, content);
             }
         }
