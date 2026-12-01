@@ -1,5 +1,4 @@
 using Servy.Core.Enums;
-using Servy.Core.Logging;
 using Servy.Core.Services;
 using Servy.Manager.Config;
 using Servy.Manager.Models;
