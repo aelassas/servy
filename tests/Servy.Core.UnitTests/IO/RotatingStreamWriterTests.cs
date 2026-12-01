@@ -2400,5 +2400,45 @@ namespace Servy.Core.UnitTests.IO
             Assert.Contains("refused.log", log, StringComparison.Ordinal);
             Assert.Contains("Output capture to this file is disabled", log, StringComparison.Ordinal);
         }
+
+        /// <summary>
+        /// While the circuit breaker is tripped, an oversized log is reported once per cooldown, not on
+        /// every write (#1865). Without this case the throttle, the <c>Logger.Warn</c> or the
+        /// "twice the limit" threshold can be changed with every test green (#8267).
+        /// </summary>
+        [Fact]
+        public void CheckRotation_BreakerTrippedAndFileOverTwiceTheLimit_WarnsOnceUntilTheCooldownEnds()
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "oversize.log");
+            var now = new DateTime(2026, 6, 9, 9, 5, 0, DateTimeKind.Utc);
+            const string warning = "has exceeded twice its max size";
+            string logAtOneAndAHalfTimesTheLimit;
+            string logOverTwiceTheLimit;
+
+            using (var writer = new RotatingStreamWriter(baseLog, true, 10, false, DateRotationType.Daily, 0, false, () => now))
+            {
+                // A tripped breaker whose cooldown has not run out yet
+                TestReflection.SetField(writer, "_rotationDisabled", true);
+                TestReflection.SetField(writer, "_disabledCooldownUntil", now.AddMinutes(10));
+
+                // Act
+                logAtOneAndAHalfTimesTheLimit = LogCapture.Run(() =>
+                {
+                    writer.Write(new string('X', 15)); // 15 bytes: over the 10-byte limit, not over twice
+                });
+                logOverTwiceTheLimit = LogCapture.Run(() =>
+                {
+                    writer.Write(new string('X', 15)); // 30 bytes: over twice the limit
+                    writer.Write("more");
+                    writer.Write("and more");
+                });
+            }
+
+            // Assert
+            Assert.DoesNotContain(warning, logAtOneAndAHalfTimesTheLimit, StringComparison.Ordinal);
+            Assert.Equal(1, logOverTwiceTheLimit.Split(new[] { warning }, StringSplitOptions.None).Length - 1);
+            Assert.Empty(Directory.GetFiles(TempDirectory, "oversize.2*.log"));
+        }
     }
 }
