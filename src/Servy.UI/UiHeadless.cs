@@ -18,7 +18,7 @@ namespace Servy.UI
         /// <remarks>
         /// When <see langword="true"/>:
         /// <list type="bullet">
-        /// <item><description><see cref="Services.HelpService"/> logs the target URL instead of launching a browser.</description></item>
+        /// <item><description><see cref="Services.HelpService"/> writes the target URL to the console instead of launching a browser.</description></item>
         /// <item><description><see cref="Services.MessageBoxService"/> writes the message to the console; confirmations auto-answer <c>Yes</c>.</description></item>
         /// </list>
         /// </remarks>
