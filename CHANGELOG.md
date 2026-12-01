@@ -1,5 +1,70 @@
 # Changelog
 
+## [Servy 11.1](https://github.com/aelassas/servy/releases/tag/v11.1)
+
+**Date:** 2026-12-01 | **Tag:** [`v11.1`](https://github.com/aelassas/servy/tree/v11.1)
+
+Servy v11.1 introduces French, German, Spanish, Brazilian Portuguese, European Portuguese, Italian, Japanese (日本語) and Korean (한국어) display languages for the Servy Desktop App, Servy Manager, and the installer, hardens the key-vault lock against name squatting by local users, and fixes the Configurator and Manager menus on Scoop installs, alongside other bug fixes, code quality improvements, and documentation updates.
+
+### Full Changelog
+
+* feat(i18n): add French, German, Spanish and Japanese display languages for the Servy Desktop App, Servy Manager, and the installer, while the CLI, PowerShell module, logs, and Windows Event Log entries remain in English (#8224)
+* feat(i18n): add Brazilian Portuguese (`pt-BR`), European Portuguese (`pt-PT`) and Italian display languages for the Servy Desktop App, Servy Manager, and the installer; **Follow system language** resolves `it-*` to Italian, `pt-BR` and neutral `pt` to Brazilian Portuguese, and `pt-PT` and the other Portuguese regions to European Portuguese (#8227)
+* feat(i18n): add the Korean (`ko`) display language for the Servy Desktop App, Servy Manager, and the installer; **Follow system language** resolves `ko` and every `ko-*` region, such as `ko-KR`, to Korean (#8230)
+* fix(core): replace the `Global\` key-vault mutex of `ProtectedKeyProvider` with an exclusive lock file in the secured key directory, so a standard user can no longer pre-create the lock name and block or delay first key generation and the entropy migration (#8209)
+* fix(core): say in the purge-failure log message of `ServyExePermissionsHardener` that the purge is tried again on the next elevated start of the Desktop App, the Manager or the CLI (Release builds), and that a link (a reparse point, or a file with more than one hard link) is refused every time, so its entries and owner stay until they are changed by hand (#8242)
+* refactor(core): read the ACL once as `FileSystemSecurity` in `ServyExePermissionsHardener.RevokeEntries`, as `PurgeEntries` already does, instead of repeating the owner test, `PurgeAccessRules` and the owner hand-over in a folder arm and a file arm (#8243)
+* fix(core): log a vault purge in `ServyExePermissionsHardener.SecureVaultAsync` that throws once, with its exception, instead of adding a second Error line with an empty item list and the link remedy (#8245)
+* fix(core): check the hard link count in `ServyExePermissionsHardener.RevokeEntries` only when the account holds an entry on the file or owns it, as `PurgeEntries` already does, so a linked file with nothing to revoke is no longer reported as a hardening failure on every elevated start (#8246)
+* fix(service): remove unused `LoadCoreSettings` from `IServiceBootstrapEnvironment` and `ServiceBootstrapEnvironment` on `net48` to match `main` (#8200)
+* fix(service,restarter): use `AppConfig.ServyRestarterExe` instead of hardcoded `Servy.Restarter.exe` literals in `ServiceHelper.RestartService` and `Servy.Restarter.Program` log messages (#8212)
+* fix(ui): keep the language's own name first in the `English` and `简体中文` entries of the **Language** menu in the German, Spanish, French and Japanese UI (#8226)
+* fix(ui): write the language names in the parentheses of the Portuguese **Language** menu in lowercase (`English (inglês)`, `Français (francês)`, ...), as Portuguese does (#8229)
+* fix(desktop): wrap long localized labels, checkboxes, and radio buttons across the tabs of the Desktop App `MainWindow.xaml` so translated text is not clipped
+* fix(desktop): keep the ComboBoxes of the Desktop App `MainWindow.xaml` from stretching vertically in the wrapped label rows
+* fix(desktop): Strings.ko.resx - the Manager menu item is translated as "관리자", the word the same file uses for "administrator" (#8264)
+* fix(desktop): Strings.pt-PT.resx - three help texts shorten "health check" to "verificação de estado", which reads as "status check"; the rest of the file says "estado de funcionamento" (#8265)
+* fix(desktop,manager,ui): consolidate `Language_*` resource strings into `Servy.UI`, bind the Desktop App and Manager `Language` menus directly to `Servy.UI.Resources.Strings`, and remove duplicate entries from `Servy` and `Servy.Manager` (#8216)
+* fix(desktop,manager): allow companion app path validation in `PathSecurityGuard` to resolve through the application's own directory junction so **Configurator**, **Open Configuration**, and **Manager** menu actions work on Scoop installs (#8217)
+* feat(desktop,manager): order the **Language** menu of the Desktop App and Servy Manager, and the language list in `README.md`, as English, French, German, Spanish, Portuguese (Brazil), Portuguese (European), Italian, Chinese (Simplified), Japanese and Korean (#8236)
+* fix(manager): parse UTF-8 history slices with `LogLineSplitter` in `LogTailer.LoadHistory` so lone `\r` characters do not split lines prematurely and drop the newest console output (#8210)
+* fix(manager): replace redundant `System.Windows.Visibility.Visible` qualification with `Visibility.Visible` in `DataGridColumnWidths.Capture` (#8211)
+* fix(manager): use one noun-phrase style for the Korean status-bar footer templates of the **Services** and **Logs** tabs, and the Desktop App wording, including the Windows term `사용 안 함` for a disabled service, for three messages both apps share (#8232)
+* fix(manager): give the Korean **Resume** button, its tooltip and the scroll automation text of the **Console** tab their own wording (`계속`, `재개`) instead of `다시 시작`, the term used for **Restart**, and use the wording of `Msg_ServiceAlreadyExists` in the import confirmation and the Desktop App wording in the documentation help text (#8235)
+* refactor(manager): delete the unused `UiAppConfig.LocalSystem`, `LocalService` and `NetworkService` label constants, now that the **Log On As** labels come from the resource file, and pass the account name unchanged to `ServiceMapper.GetLogOnAsDisplayName` (#8239)
+* fix(manager): let the Search buttons of the **Services** and **Logs** tabs and of the Console, Performance and Dependencies service lists grow with their caption, keeping today's width as the minimum, so longer translations of `Searching...` (Italian, Japanese, ...) are not clipped (#8240)
+* fix(manager): bind the UI Automation name of the **Services** tab Search button to its caption, so a screen reader announces `Searching...` while a search runs, like the **Logs** and sidebar Search buttons (#8241)
+* fix(manager): name the F5 hint of the **Dependencies** and **Logs** tabs `Información de métodos abreviados` (keyboard shortcuts) instead of `Información de acceso directo` (a file shortcut) in the Spanish UI (#8260)
+* fix(manager): use the third person (`ne monitora`) in the Italian main window help text, like every other Italian help text, instead of the informal imperative `monitorane` (#8261)
+* fix(manager): use `正在运行` for the Running status in the dependency legend and `筛选` for the **Console** tab filter label and its automation name in the Simplified Chinese UI, like the Status column and the 12 other filter texts (#8263)
+* fix(cli): make `servy-cli export` fail, and leave an existing file at the target path untouched, when the service configuration cannot be serialized or the service is removed during the export, instead of writing an empty file and reporting success (#8252)
+* fix(scripts): add `.isl` to `$textExtensions` in `Format-SourceHygiene.ps1` so Inno Setup language files are checked (#8206)
+* ci(winget.yml): sync the winget-pkgs fork with upstream master before publishing, and say in the `skip_publish` input description that the fork sync still runs on a dry run (#8183)
+* docs(setup): document Servy host service and binary cleanup in the uninstall comments of `servy.iss` (#8207)
+* docs(wiki): FAQ.md - correct the additional-time answer: the 20 s threshold is a constant used only at startup, and a stop requests more time on every pulse (#8213)
+* docs(wiki): Export-Import-Services.md - list the conditions under which the PowerShell import throws instead of pointing to "the same conditions" (#8214)
+* docs(wiki): Advanced-Configuration.md - `ManagerAppPublishPath` and `DesktopAppPublishPath` accept a junctioned application directory such as Scoop's `current` (#8220)
+* docs(wiki): Security.md - align the Defense-in-Depth Pipeline list with the checks `PathSecurityGuard` actually makes (#8222)
+* docs(wiki): Home.md, Installation-Guide.md, Servy-Desktop-App.md, Servy-Manager.md and Advanced-Configuration.md - document the Italian and Portuguese UI languages and the `/LANG=italian|portuguese|brazilianportuguese` installer values (#8227)
+* docs(wiki): Home.md, Installation-Guide.md, Servy-Desktop-App.md, Servy-Manager.md and Advanced-Configuration.md - document the Korean UI language and the `/LANG=korean` installer value (#8230)
+* docs(wiki): Servy-Desktop-App.md and Servy-Manager.md - list the **Language** menu items in the order the reordered menu shows them (#8233)
+* docs(wiki): Home.md, Installation-Guide.md, Servy-Desktop-App.md, Servy-Manager.md and Advanced-Configuration.md - list the supported languages, the `--lang` values and the `/LANG` installer values in the canonical order (#8236)
+* chore(deps): update dependencies
+
+### Downloads
+* [servy-11.1-arm64-installer.exe](https://github.com/aelassas/servy/releases/download/v11.1/servy-11.1-arm64-installer.exe) - 117.57 MB
+* [servy-11.1-arm64-portable.7z](https://github.com/aelassas/servy/releases/download/v11.1/servy-11.1-arm64-portable.7z) - 118.79 MB
+* [servy-11.1-net48-sbom.xml](https://github.com/aelassas/servy/releases/download/v11.1/servy-11.1-net48-sbom.xml) - 0.03 MB
+* [servy-11.1-net48-x64-installer.exe](https://github.com/aelassas/servy/releases/download/v11.1/servy-11.1-net48-x64-installer.exe) - 4.44 MB
+* [servy-11.1-net48-x64-portable.7z](https://github.com/aelassas/servy/releases/download/v11.1/servy-11.1-net48-x64-portable.7z) - 2.16 MB
+* [servy-11.1-sbom.xml](https://github.com/aelassas/servy/releases/download/v11.1/servy-11.1-sbom.xml) - 0.04 MB
+* [servy-11.1-x64-installer.exe](https://github.com/aelassas/servy/releases/download/v11.1/servy-11.1-x64-installer.exe) - 124.28 MB
+* [servy-11.1-x64-portable.7z](https://github.com/aelassas/servy/releases/download/v11.1/servy-11.1-x64-portable.7z) - 122.23 MB
+* [Source code (zip)](https://github.com/aelassas/servy/archive/refs/tags/v11.1.zip)
+* [Source code (tar.gz)](https://github.com/aelassas/servy/archive/refs/tags/v11.1.tar.gz)
+
+Compare changes: https://github.com/aelassas/servy/compare/v11.0...v11.1
+
 ## [Servy 11.0](https://github.com/aelassas/servy/releases/tag/v11.0)
 
 **Date:** 2026-11-24 | **Tag:** [`v11.0`](https://github.com/aelassas/servy/tree/v11.0)
@@ -2849,139 +2914,6 @@ Servy 8.4 introduces enhanced recovery orchestration, improved security, signifi
 
 Compare changes: https://github.com/aelassas/servy/compare/v8.3...v8.4
 
-## [Servy 8.3](https://github.com/aelassas/servy/releases/tag/v8.3)
-
-**Date:** 2026-04-27 | **Tag:** [`v8.3`](https://github.com/aelassas/servy/tree/v8.3)
-
-Servy 8.3 improves the UI experience and includes many fixes. The full changelog is available below.
-
-### Full Changelog
-<details>
-  <summary>Click to expand release notes!</summary>
-
-* fix(service): Console.CursorVisible causes service crash when running console app as Windows service (#814)
-* fix(core): ImportServiceCommandTests - MockXmlValidator/MockJsonValidator ignore isValid parameter (#738)
-* fix(core): implement fine-grained per-PID locking and atomic cache pruning in ProcessHelper (#796)
-* fix(core): ServiceManager.UninstallServiceAsync - stop-wait loop ignores cancellation, blocks up to ServiceStopTimeoutSeconds (#798)
-* fix(core): HandleHelper.cs - regex timeout hardcoded to 1s, bypasses AppConfig.InputRegexTimeout convention (#801)
-* fix(core): ServiceValidationRules.cs - Service name not validated against SCM-forbidden characters (\, /) (#806)
-* fix(core): ServiceManager.cs - ServiceStopTimeoutSeconds hardcoded as a local const, should live in AppConfig (#809)
-* fix(core): ServiceDto.cs - ShouldSerializEnableSizeRotation typo (missing 'e') breaks conditional serialization of EnableSizeRotation (#810)
-* fix(core): ServiceManager.GetAllServices - Parallel.ForEach has no per-service timeout, single hung SCM RPC blocks a worker (#819)
-* fix(core): ProcessKiller.CriticalSystemProcesses - incomplete safelist; killing dwm/MsMpEng/audiodg/fontdrvhost can destabilize the host (#825)
-* fix(core): ProcessHelper.GetProcessTreeMetrics - caps summed CPU at 100%, hides multi-core saturation (#829)
-* fix(core): ProcessHelper.EscapeArgument - fails to double backslashes that precede an internal quote (Win32 CommandLineToArgvW corruption) (#827)
-* fix(core): Logger.cs - MaxBackupFiles is hardcoded to 0 (unlimited), no admin override path (#838)
-* fix(core): SecureData.Decrypt - on crypto failure of marked payload, returns the post-marker payload (not the documented 'original cipherText') (#848)
-* fix(core): ProtectedKeyProvider.GetOrGenerate - comment claims 'exponential backoff' but Thread.Sleep math is linear (#852)
-* fix(core): ProcessHelper.cs - EscapeProcessArgument is dead code; only the broken EscapeArgument is called (#857)
-* fix(core): ProtectedKeyProvider.SaveProtected - WindowsIdentity from GetCurrent() is never disposed (handle leak per save) (#861)
-* fix(core): SecurityHelper.CreateSecureDirectory - WindowsIdentity from GetCurrent() never disposed (handle leak per call) (#868)
-* fix(core): LogonAsServiceGrant.Ensure - InvalidOperationException loses the underlying SID-resolution failure cause (#874)
-* fix(core): ResourceHelper + ServiceExporter - non-atomic file writes can leave truncated/partial files on crash, mid-copy interruption, or disk full (#875)
-* fix(core): SecurityHelper.ApplySecurityRules - comparing the current user's SID to BuiltinAdministrators/LocalSystem GROUP SIDs is meaningless (#933)
-* fix(core): ProcessKiller.KillProcessTreeAndParents(string) - silent catch-all swallows ALL errors with no logging (#935)
-* fix(core): ProcessKiller.KillProcessTree - uses stale 'allProcesses' snapshot during recursion; processes spawned mid-walk survive (#936)
-* fix(core): ResourceHelper.TerminateBlockingProcesses - for .exe resources, kills ALL processes matching the filename, including unrelated instances belonging to other services (#938)
-* fix(core): Logger.Log - bare 'catch { /* Fail-silent */ }' on the write path swallows every I/O exception with no fallback channel (#940)
-* fix(core): ServiceManager.GetAllServices - orphaned PopulateNativeDetails task races with results consumer and uses scmHandle after dispose (#965)
-* fix(core): EventLogReader.ReadEvents - materializes the entire result set in memory before MaxResults limit can apply (#970)
-* fix(core): EventLogLogger.Info/Warn/Error - EventLog.WriteEntry calls have no try/catch and no length truncation (32766-char limit) (#971)
-* fix(core): ServiceControllerWrapper.BuildDependencyTree - bare catch swallows every error with no logging, leaving '(Unavailable)' nodes indistinguishable (#972)
-* fix(infra): ServiceRepository.cs - XmlSerializer instantiated per export, leaks dynamic assemblies (#816)
-* fix(infra): ServiceRepository.UpsertBatchAsync - IN clause uses default BINARY collation while upsert key is LOWER(Name); ID sync misses case-mismatched rows (#820)
-* fix(infra): ServiceRepository.SearchAsync - Name LIKE `@Pattern` is case-sensitive for non-ASCII characters; rest of the repo uses LOWER(...) = LOWER(...) (#881)
-* fix(service): ProcessWrapper.cs - CancelOutputRead/CancelErrorRead missing ThrowIfDisposed check (#800)
-* fix(service): ServiceHelper.cs - duplicate using Servy.Core.Config directive (#802)
-* fix(service): CheckHealth handler never -= from _healthCheckTimer before Dispose, delegate leak on each restart cycle (#803)
-* fix(service): fileSemaphore and _healthCheckSemaphore never disposed, kernel handle leak on teardown (#807)
-* fix(service): ProcessLauncher.ApplyLanguageFixes - substring match on 'python'/'java' in FileName produces false positives (#834)
-* fix(service): ProcessWrapper.WaitUntilRunningAsync - always waits the full timeout, never returns 'running' early (#858)
-* fix(service): ProcessLauncher.Start - TimeoutMs silently ignored when OnScmHeartbeat is null (#860)
-* fix(service): truncated XML doc tag '/// \<pa' on the unit-test constructor (#889)
-* fix(service): ServiceHelper - SensitiveKeyWords list and MaskingRegex pattern are out of sync (CREDENTIAL / CONNECTIONSTRING / CERTIFICATE missing from regex) (#896)
-* fix(service): ServiceHelper.MaskSensitiveValue - substring-based keyword match flags non-secret env-var names (e.g. MONKEY, APIPATH, PRIVATELY) (#929)
-* fix(service): ProcessLauncher.Start - synchronous launch with TimeoutMs == 0 falls into unbounded WaitForExit() and can hang the service (#952)
-* fix(service): ProcessExtensions.GetChildren / GetAllDescendants - bare catch swallows ALL errors with no logging (parallel to #935) (#975)
-* fix(service): ProcessLaunchOptions.TimeoutMs - XML doc says 0 = infinite wait but ProcessLauncher.Start throws ArgumentException when TimeoutMs \<= 0 (#976)
-* fix(desktop): add None date rotation type (#812)
-* fix(desktop,manager): all ViewModels coupled to Application.Current - cannot instantiate in tests (#429)
-* fix(desktop,manager): ViewModels directly use Mouse.OverrideCursor - fails without WPF context (#431)
-* fix(desktop,manager): FileSystemWatcher event handlers never unsubscribed before Dispose (#804)
-* fix(desktop,manager): AsyncCommand.Execute - async void with no try/catch propagates exceptions to the WPF dispatcher and can crash the UI (#866)
-* fix(desktop,manager): MainWindow.OnClosed (Servy + Manager) - Process.GetCurrentProcess() handle never disposed (#873)
-* fix(manager): ServiceCommands.cs - SearchServicesAsync does not filter nulls returned by ToModelAsync (#797)
-* fix(manager): ProcessHelper calls made without _metricsLock held, inconsistent with MainViewModel (#799)
-* fix(manager): ConsoleViewModel / PerformanceViewModel - StopMonitoring hides base virtual method instead of overriding it (#808)
-* fix(manager): MonitoringViewModelBase.OnTick - async void handler does not wrap OnTickAsync in try/catch; an unhandled exception will crash the WPF dispatcher (#982)
-* fix(cli): ExportServiceCommand.cs - new Uri(fullPath) throws UriFormatException on legitimate paths (#815)
-* fix(cli,psm1): DateRotationType.None missing from documented enum values (#812)
-* fix(cli): ExportServiceCommand - ReservedPortRegex misses COM0/LPT0 (and Unicode-superscript COM¹/LPT¹/etc.) per current Microsoft naming docs (#900)
-* fix(psm1): Servy.psd1 - AliasesToExport declared twice; line 85 empty array overwrites line 76 entries (#811)
-* fix(psm1): Assert-Administrator - WindowsIdentity from GetCurrent() never disposed (handle leak per call) (#864)
-* fix(psm1): Invoke-ServyCli - finally block calls process.WaitForExit() with no timeout; if Kill() failed, PowerShell hangs forever (#879)
-* fix(psm1): Install-ServyService - dead 'if ($paramName -eq "Password") { continue }' guard (no '--password' entry exists in $paramMapping) (#891)
-* test: ProcessHelper and ProcessKiller are static - cannot be mocked (#430)
-* test: multiple test files - Mock-only tests verify Moq dispatch, not production code (#552)
-* test: TestableService - 16 reflection hops into Service private members with silent null-forgiving (#742)
-* test: test fixtures - 13 occurrences of maintainer-specific Python path (C:\Users\aelassas\...) (#753)
-* fix(iss): NumericVersion drops patch component, mis-classifies upgrade vs reinstall (#817)
-* fix(publish): 8 publish-res scripts are structurally identical (~800 lines) (#406)
-* fix(publish): signpath.ps1 - API token stored in plaintext file with no ACL guidance (#583)
-* fix(notifications): Get-ServyLastErrors.ps1 - Get-WinEvent -FilterHashtable requires PS 3.0+, contradicts script's "PowerShell 2.0 or later" header (#805)
-* fix(notifications): ServyFailureEmail.ps1 - claims PowerShell 2.0 compatibility but dot-sources a script that #Requires -Version 3.0 (#836)
-* fix(notifications): ServyFailureEmail.ps1 / ServyFailureNotification.ps1 - masking regex lacks word boundaries, can mangle non-secret content (#837)
-* fix(notifications): ServyFailureEmail.ps1 / Get-ServyLastErrors.ps1 - DateTime.Parse on watermark/parameters is culture-sensitive while the file is written invariant ISO 8601 (#863)
-* fix(notifications): ServyFailureEmail.ps1 - SmtpClient is never disposed; comment about 'PS 2.0 / .NET 3.5' is incorrect (#884)
-* fix(notifications): Get-ServyLastErrors.ps1 - fallback log file is named 'ServyFailureEmail.log' (copy-paste from sibling script) (#926)
-* fix(notifications): ServyFailureEmail.ps1 and ServyFailureNotification.ps1 - concurrent watermark re-read uses bare [DateTime]::Parse instead of ParseExact, can silently misinterpret Kind under non-en-US culture (#945)
-* fix(bump-runtime): TFM regex 'net\d+\.\d+' lacks word boundary, can match inside larger tokens (#844)
-* ci(bump-version): ValidatePattern rejects 3-segment versions but help text claims they are supported (#843)
-* ci(bump-version): silently 'succeeds' when regex pattern fails to match (no replacements) (#885)
-* ci(scoop): gh CLI authenticates via GH_PAT but gh reads GH_TOKEN; merged-PR duplicate check is a silent no-op (#886)
-* ci(choco): retry loop around 'git push' never retries because PowerShell try/catch does not catch non-zero exit from native commands (#887)
-* chore(deps): updated dependencies
-
-</details>
-
-### Downloads
-* [servy-8.3-net48-sbom.xml](https://github.com/aelassas/servy/releases/download/v8.3/servy-8.3-net48-sbom.xml) - 0.02 MB
-* [servy-8.3-net48-x64-installer.exe](https://github.com/aelassas/servy/releases/download/v8.3/servy-8.3-net48-x64-installer.exe) - 4.07 MB
-* [servy-8.3-net48-x64-portable.7z](https://github.com/aelassas/servy/releases/download/v8.3/servy-8.3-net48-x64-portable.7z) - 1.82 MB
-* [servy-8.3-sbom.xml](https://github.com/aelassas/servy/releases/download/v8.3/servy-8.3-sbom.xml) - 0.04 MB
-* [servy-8.3-x64-installer.exe](https://github.com/aelassas/servy/releases/download/v8.3/servy-8.3-x64-installer.exe) - 81.14 MB
-* [servy-8.3-x64-portable.7z](https://github.com/aelassas/servy/releases/download/v8.3/servy-8.3-x64-portable.7z) - 79.01 MB
-* [Source code (zip)](https://github.com/aelassas/servy/archive/refs/tags/v8.3.zip)
-* [Source code (tar.gz)](https://github.com/aelassas/servy/archive/refs/tags/v8.3.tar.gz)
-
-Compare changes: https://github.com/aelassas/servy/compare/v8.2...v8.3
-
-## [Servy 8.2](https://github.com/aelassas/servy/releases/tag/v8.2)
-
-**Date:** 2026-04-24 | **Tag:** [`v8.2`](https://github.com/aelassas/servy/tree/v8.2)
-
-* fix(manager): CPU, RAM and PID resource monitoring shows "N/A" or frozen values for services (#796)
-* fix(manager): set PID to N/A when service is uninstalled
-* fix(core): ServiceValidationRules.cs - Missing Name/ExecutablePath reported as Warnings instead of Errors (#785)
-* fix(core): RotatingStreamWriter.cs - Constructor captures _useLocalTimeForRotation before it is assigned (#791)
-* fix(service): TimerAdapter.cs - Disposed-state check bypassed on event/property accessors (#786)
-* fix(restarter): AppDbContext created but never disposed (#792)
-* ci(setup-dotnet): dotnet-install.ps1 downloaded and executed without signature or hash verification (#787)
-* ci(global.json): rollForward: latestPatch weakens build reproducibility (#790)
-* ci(publish): CycloneDX CLI, Inno Setup, and 7-Zip installers downloaded and executed without integrity verification (#793)
-
-### Downloads
-* [servy-8.2-net48-sbom.xml](https://github.com/aelassas/servy/releases/download/v8.2/servy-8.2-net48-sbom.xml) - 0.02 MB
-* [servy-8.2-net48-x64-installer.exe](https://github.com/aelassas/servy/releases/download/v8.2/servy-8.2-net48-x64-installer.exe) - 4.02 MB
-* [servy-8.2-net48-x64-portable.7z](https://github.com/aelassas/servy/releases/download/v8.2/servy-8.2-net48-x64-portable.7z) - 1.76 MB
-* [servy-8.2-sbom.xml](https://github.com/aelassas/servy/releases/download/v8.2/servy-8.2-sbom.xml) - 0.03 MB
-* [servy-8.2-x64-installer.exe](https://github.com/aelassas/servy/releases/download/v8.2/servy-8.2-x64-installer.exe) - 81.04 MB
-* [servy-8.2-x64-portable.7z](https://github.com/aelassas/servy/releases/download/v8.2/servy-8.2-x64-portable.7z) - 78.91 MB
-* [Source code (zip)](https://github.com/aelassas/servy/archive/refs/tags/v8.2.zip)
-* [Source code (tar.gz)](https://github.com/aelassas/servy/archive/refs/tags/v8.2.tar.gz)
-
-Compare changes: https://github.com/aelassas/servy/compare/v8.1...v8.2
-
 ---
 
-Looking for older releases? See: [CHANGELOG-v1.0-v8.1.md](./CHANGELOG-v1.0-v8.1.md)
+Looking for older releases? See: [CHANGELOG-v1.0-v8.3.md](./CHANGELOG-v1.0-v8.3.md)
