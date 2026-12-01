@@ -696,13 +696,13 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
     <value>Selecione para ativar a monitorização do estado de funcionamento em segundo plano para este serviço.</value>
   </data>
   <data name="Automation_TextBoxHeartbeatInterval_HelpText" xml:space="preserve">
-    <value>Introduza o intervalo de pulsação da verificação de estado, em segundos.</value>
+    <value>Introduza o intervalo de pulsação da verificação de estado de funcionamento, em segundos.</value>
   </data>
   <data name="Automation_TextBoxMaxFailedChecks_HelpText" xml:space="preserve">
     <value>Introduza o número máximo de verificações falhadas antes de acionar a recuperação.</value>
   </data>
   <data name="Automation_ComboBoxRecoveryAction_HelpText" xml:space="preserve">
-    <value>Selecione a ação a executar quando o serviço falhar as verificações de estado.</value>
+    <value>Selecione a ação a executar quando o serviço falhar as verificações de estado de funcionamento.</value>
   </data>
   <data name="Automation_ButtonRecoveryActionHelp_HelpText" xml:space="preserve">
     <value>Mostrar informações de ajuda sobre as ações de recuperação.</value>
@@ -719,7 +719,7 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
   </data>
 
   <data name="Automation_TextBoxHeartbeatUrlTimeoutSeconds_HelpText" xml:space="preserve">
-    <value>Introduza o tempo limite do URL de pulsação da verificação de estado, em segundos.</value>
+    <value>Introduza o tempo limite do URL de pulsação da verificação de estado de funcionamento, em segundos.</value>
   </data>
   <data name="Automation_CheckBoxEnableHeartbeatUrlFlags_HelpText" xml:space="preserve">
     <value>Selecione para ativar os sinalizadores do URL de pulsação (/start, /fail).</value>
