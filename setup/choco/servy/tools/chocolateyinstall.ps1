@@ -8,11 +8,11 @@ $installerType = 'exe'
 $checksumType  = 'sha256'
 $silentArgs    = '/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /SP- /CLOSEAPPLICATIONS /NOCANCEL'
 
-$url64         = 'https://github.com/aelassas/servy/releases/download/v11.0/servy-11.0-x64-installer.exe'
-$checksum64    = '37A7D262CBAA2CEFDEB35346CBB9CAE9B2C74B008A4F321CA3C824BA821A5F03'
+$url64         = 'https://github.com/aelassas/servy/releases/download/v11.1/servy-11.1-x64-installer.exe'
+$checksum64    = '8381B4F9F3D502212A9F0BBC0B049562159ABE6A8E5336374282953E8FC71F9E'
 
-$urlArm64      = 'https://github.com/aelassas/servy/releases/download/v11.0/servy-11.0-arm64-installer.exe'
-$checksumArm64 = '36969A71362834B4D32105BF64DD9438260F669720B73C178182671E41854347'
+$urlArm64      = 'https://github.com/aelassas/servy/releases/download/v11.1/servy-11.1-arm64-installer.exe'
+$checksumArm64 = 'C4F976DB946CD57DD3285A4286B8CA17B3A8E70B4D092FE5214EBA9D680B519D'
 
 # Detect OS architecture dynamically
 $isArm64 = ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') -or ($env:PROCESSOR_ARCHITEW6432 -eq 'ARM64')
