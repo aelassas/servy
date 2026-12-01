@@ -10,7 +10,6 @@ using Servy.Core.Services;
 using Servy.Core.UnitTests.Logging;
 using Servy.Testing;
 using System.ServiceProcess;
-using static Servy.Core.Native.NativeMethods;
 
 namespace Servy.Core.UnitTests.Services
 {

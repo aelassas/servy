@@ -1,7 +1,5 @@
-using System.IO;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using Xunit;
 
 namespace Servy.UI.IntegrationTests.Localization
 {

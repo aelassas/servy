@@ -1,7 +1,6 @@
 using Servy.Manager.Resources;
 using Servy.Manager.Utils;
 using System.Globalization;
-using Xunit;
 
 namespace Servy.Manager.UnitTests.Utils
 {

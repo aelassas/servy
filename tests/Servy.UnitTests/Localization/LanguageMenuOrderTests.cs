@@ -1,10 +1,8 @@
 using Servy.Core.Config;
 using Servy.UI.Localization;
-using System;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Xunit;
 
 namespace Servy.UnitTests.Localization
 {

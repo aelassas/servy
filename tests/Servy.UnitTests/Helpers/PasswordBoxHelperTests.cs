@@ -2,7 +2,6 @@ using Servy.Helpers;
 using Servy.Testing;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
 using Helper = Servy.Testing.Helper;
 
 namespace Servy.UnitTests.Helpers

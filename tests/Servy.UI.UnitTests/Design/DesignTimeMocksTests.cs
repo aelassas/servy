@@ -3,7 +3,6 @@ using Servy.Core.Enums;
 using Servy.Core.Services;
 using Servy.Testing;
 using Servy.UI.Design;
-using System.ServiceProcess;
 using System.Windows.Input;
 using System.Windows.Threading;
 

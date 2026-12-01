@@ -1,6 +1,5 @@
 using Servy.Resources;
 using System.Globalization;
-using Xunit;
 
 namespace Servy.UnitTests.Localization
 {

@@ -10,7 +10,6 @@ using Servy.UI.Localization;
 using Servy.UI.Services;
 using Servy.ViewModels;
 using System.ComponentModel;
-using System.IO;
 using System.Windows.Input;
 using static Servy.Core.Config.AppConfig;
 

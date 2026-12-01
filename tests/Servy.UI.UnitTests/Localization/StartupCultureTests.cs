@@ -4,9 +4,7 @@ using Servy.Core.Logging;
 using Servy.Testing;
 using Servy.UI.Localization;
 using System.Globalization;
-using System.IO;
 using System.Text;
-using Xunit;
 
 namespace Servy.UI.UnitTests.Localization
 {

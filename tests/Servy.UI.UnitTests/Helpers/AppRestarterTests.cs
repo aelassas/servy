@@ -1,7 +1,6 @@
 using Servy.Testing;
 using Servy.UI.Helpers;
 using System.Diagnostics;
-using Xunit;
 
 namespace Servy.UI.UnitTests.Helpers
 {
