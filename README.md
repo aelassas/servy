@@ -24,7 +24,7 @@ The Servy Desktop App, Servy Manager, and the installer are available in English
 * [Getting Started](https://github.com/aelassas/servy/wiki/Overview)
 * [Full Documentation](https://github.com/aelassas/servy/wiki)
 
-## Support
+## Support the Project
 
 Servy is free and open source. If it helped you, saved you time, or powered your production workflows, consider supporting the project via [PayPal](https://www.paypal.me/aelassaspp), [GitHub Sponsors](https://github.com/sponsors/aelassas), [Liberapay](https://liberapay.com/aelassas/), or [Buy Me a Coffee](https://www.buymeacoffee.com/aelassas) to keep it active, independent, and free for everyone.
 
