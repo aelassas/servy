@@ -17,6 +17,7 @@ namespace Servy.Manager.Services
         /// <param name="calculatePerf">Whether to calculate CPU and RAM for the services.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>A collection of <see cref="Service"/> objects that match the search.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<List<Service>> SearchServicesAsync(string? searchText, bool calculatePerf, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -26,6 +27,7 @@ namespace Servy.Manager.Services
         /// <param name="showMessageBox">Whether to show a message box on success or failure.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>True if the service started successfully; otherwise, false.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<bool> StartServiceAsync(Service? service, bool showMessageBox = true, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -35,6 +37,7 @@ namespace Servy.Manager.Services
         /// <param name="showMessageBox">Whether to show a message box on success or failure.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>True if the service stopped successfully; otherwise, false.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<bool> StopServiceAsync(Service? service, bool showMessageBox = true, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -44,6 +47,7 @@ namespace Servy.Manager.Services
         /// <param name="showMessageBox">Whether to show a message box on success or failure.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>True if the service restarted successfully; otherwise, false.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<bool> RestartServiceAsync(Service? service, bool showMessageBox = true, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -52,6 +56,7 @@ namespace Servy.Manager.Services
         /// <param name="service">The service to configure.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task ConfigureServiceAsync(Service? service, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -60,6 +65,7 @@ namespace Servy.Manager.Services
         /// <param name="service">The service to install.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>True if the service was installed successfully; otherwise, false.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<bool> InstallServiceAsync(Service? service, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -68,6 +74,7 @@ namespace Servy.Manager.Services
         /// <param name="service">The service to uninstall.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>True if the service was uninstalled successfully; otherwise, false.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<bool> UninstallServiceAsync(Service? service, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -76,6 +83,7 @@ namespace Servy.Manager.Services
         /// <param name="service">The service to remove.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>True if the service was removed successfully; otherwise, false.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<bool> RemoveServiceAsync(Service? service, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -84,6 +92,7 @@ namespace Servy.Manager.Services
         /// <param name="service">The service to export.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task ExportServiceToXmlAsync(Service? service, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -92,6 +101,7 @@ namespace Servy.Manager.Services
         /// <param name="service">The service to export.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task ExportServiceToJsonAsync(Service? service, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -99,6 +109,7 @@ namespace Servy.Manager.Services
         /// </summary>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task ImportXmlConfigAsync(CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -106,6 +117,7 @@ namespace Servy.Manager.Services
         /// </summary>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task ImportJsonConfigAsync(CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -114,6 +126,7 @@ namespace Servy.Manager.Services
         /// <param name="service">The service whose PID should be copied to the clipboard.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task CopyPidAsync(Service? service, CancellationToken cancellationToken = default);
     }
 }
