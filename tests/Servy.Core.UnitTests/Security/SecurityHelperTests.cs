@@ -536,6 +536,67 @@ namespace Servy.Core.UnitTests.Security
             }
         }
 
+        [Theory]
+        [InlineData(false, true)]
+        [InlineData(true, false)]
+        public void CreateSecureDirectory_ExistingDirectoryAclCannotBeWritten_WarnsAndContinuesOnlyWhenNotElevated(bool elevated, bool expectFallback)
+        {
+            // The elevated row lets production code work on a real directory as an administrator, so it needs a really elevated process
+            if (elevated && !SecurityHelper.IsAdministrator())
+            {
+                return; // Not elevated: the elevated row needs an elevated process.
+            }
+
+            // Arrange: an existing directory whose DACL gives nobody, its owner included, the right to change permissions
+            var parent = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+            var target = Path.Combine(parent, "vault");
+            Directory.CreateDirectory(target);
+            var targetInfo = new DirectoryInfo(target);
+            var ownerRightsSid = new SecurityIdentifier("S-1-3-4");
+            var everyoneSid = new SecurityIdentifier(WellKnownSidType.WorldSid, null);
+            var noChangePermissions = FileSystemRights.FullControl & ~FileSystemRights.ChangePermissions;
+            var acl = targetInfo.GetAccessControl(AccessControlSections.Access);
+            acl.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+            acl.AddAccessRule(new FileSystemAccessRule(ownerRightsSid, noChangePermissions, AccessControlType.Allow));
+            acl.AddAccessRule(new FileSystemAccessRule(everyoneSid, noChangePermissions, AccessControlType.Allow));
+            targetInfo.SetAccessControl(acl);
+            var originalSeam = SecurityHelper.IsAdministratorCore;
+            SecurityHelper.IsAdministratorCore = () => elevated;
+
+            try
+            {
+                // Act
+                Exception exception = null;
+                var log = LogCapture.Run(() =>
+                {
+                    exception = Record.Exception(() => SecurityHelper.CreateSecureDirectory(target, breakInheritance: true));
+                });
+
+                // Assert: the refused write is swallowed with a warning without elevation, and propagates with it
+                if (expectFallback)
+                {
+                    Assert.Null(exception);
+                }
+                else
+                {
+                    Assert.IsType<UnauthorizedAccessException>(exception);
+                }
+
+                Assert.Equal(expectFallback, log.IndexOf("Could not write hardened ACL", StringComparison.Ordinal) >= 0);
+
+                // The directory keeps the entries it had: nothing was written
+                var rules = targetInfo.GetAccessControl(AccessControlSections.Access)
+                                      .GetAccessRules(true, false, typeof(SecurityIdentifier))
+                                      .Cast<FileSystemAccessRule>();
+                Assert.Contains(rules, r => r.IdentityReference.Equals(ownerRightsSid));
+            }
+            finally
+            {
+                SecurityHelper.IsAdministratorCore = originalSeam;
+                Directory.Delete(parent, recursive: true);
+            }
+        }
+
         [Fact]
         public void ApplySecurityRules_ExplicitRulesForOtherPrincipals_LeavesOnlyTheMandatoryAces()
         {
