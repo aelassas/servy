@@ -7,7 +7,6 @@ using Servy.Core.Logging;
 using Servy.Core.NamedPipes;
 using Servy.Service.Bootstrap;
 using Servy.Service.CommandLine;
-using Servy.Service.Helpers;
 using Servy.Service.Native;
 using Servy.Service.ProcessManagement;
 using Servy.Service.StreamWriters;
