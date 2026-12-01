@@ -53,7 +53,7 @@
   </data>
 
   <data name="Menu_Manager" xml:space="preserve">
-    <value>관리자</value>
+    <value>Manager</value>
   </data>
 
   <data name="Menu_Help" xml:space="preserve">
