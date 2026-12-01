@@ -1,7 +1,9 @@
 using Moq;
+using Servy.Core.Logging;
 using Servy.Core.Native;
 using Servy.Core.Resources;
 using Servy.Core.Services;
+using Servy.Core.UnitTests.Logging;
 using Servy.Testing;
 using System.ComponentModel;
 using System.ServiceProcess;
@@ -830,5 +832,50 @@ namespace Servy.Core.UnitTests.Services
         }
 
         #endregion
+    }
+
+    /// <summary>
+    /// Covers the diagnostic lines <see cref="ServiceControllerWrapper"/> writes when a dependency cannot be resolved.
+    /// Lives in <see cref="LoggerCollection"/> because <see cref="LogCapture"/> swaps process-wide logger state.
+    /// </summary>
+    [Collection(LoggerCollection.Name)]
+    public class ServiceControllerWrapperLoggingTests
+    {
+        [Fact]
+        public void GetDependencies_Win32Exception_LogsAWarningThatNamesTheServiceAndCarriesTheException()
+        {
+            // Arrange
+            using (var wrapper = new ServiceControllerWrapper("TargetService"))
+            {
+                Func<string, IServiceControllerWrapper> factory = name => throw new Win32Exception(Errors.ERROR_SERVICE_DOES_NOT_EXIST, "native failure text");
+
+                // Act
+                var (result, log) = LogCapture.Run(() => wrapper.GetDependenciesInternal(factory, TestContext.Current.CancellationToken));
+
+                // Assert: the node only says "unavailable", so this line is the only place the native error survives
+                Assert.True(result.IsUnavailable);
+                Assert.Contains("[WARN] | Win32 error resolving dependency 'TargetService'.", log);
+                Assert.Contains("Win32Exception: native failure text", log);
+            }
+        }
+
+        [Fact]
+        public void GetDependencies_InvalidOperationException_LogsTheReasonAtDebugOnly()
+        {
+            // Arrange
+            using (var wrapper = new ServiceControllerWrapper("TargetService"))
+            {
+                Func<string, IServiceControllerWrapper> factory = name =>
+                    throw new InvalidOperationException("Service TargetService was not found on computer '.'.");
+
+                // Act
+                var debugLog = LogCapture.Run(() => { wrapper.GetDependenciesInternal(factory, TestContext.Current.CancellationToken); }, LogLevel.Debug);
+                var infoLog = LogCapture.Run(() => { wrapper.GetDependenciesInternal(factory, TestContext.Current.CancellationToken); });
+
+                // Assert: a missing dependency is an expected state, so it is recorded at DEBUG and stays out of a default log
+                Assert.Contains("[DEBUG] | Dependency 'TargetService' unavailable: Service TargetService was not found on computer '.'.", debugLog);
+                Assert.DoesNotContain("Dependency 'TargetService' unavailable", infoLog);
+            }
+        }
     }
 }
