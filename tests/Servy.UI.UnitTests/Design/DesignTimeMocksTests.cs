@@ -4,7 +4,6 @@ using Servy.Core.Services;
 using Servy.Testing;
 using Servy.UI.Design;
 using System;
-using System.ServiceProcess;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;

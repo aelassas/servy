@@ -15,7 +15,6 @@ using System.ServiceProcess;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
-using static Servy.Core.Native.NativeMethods;
 
 namespace Servy.Core.UnitTests.Services
 {

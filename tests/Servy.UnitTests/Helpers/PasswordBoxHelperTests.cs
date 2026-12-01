@@ -2,7 +2,6 @@ using Servy.Helpers;
 using Servy.Testing;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
 using Xunit;
 using Helper = Servy.Testing.Helper;
 
