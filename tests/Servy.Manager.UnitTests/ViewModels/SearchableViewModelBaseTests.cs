@@ -10,7 +10,8 @@ namespace Servy.Manager.UnitTests.ViewModels
     /// that opens between the atomic search-token swap and the recheck a few statements later, and the
     /// wait-state restore <see cref="SearchableViewModelBase.ClearActiveSearchContext"/> performs when a
     /// search is disposed after that window has closed. It also pins that a pipeline which runs to completion
-    /// sets <see cref="SearchableViewModelBase.HasSearched"/>, even when the fetch matches nothing.
+    /// sets <see cref="SearchableViewModelBase.HasSearched"/>, even when the fetch matches nothing, and that a
+    /// search canceled before its fetch returns leaves that flag and the footer unset.
     /// </summary>
     public class SearchableViewModelBaseTests
     {
