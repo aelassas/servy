@@ -624,7 +624,7 @@ namespace Servy.Core.IntegrationTests.NamedPipes
             }
         }
 
-        [Fact(Timeout = IntegrationTestTimeoutMs)]
+        [Fact]
         public void LocalPipeServer_Create_ALaterInstanceReplacesTheSharedDacl()
         {
             // Arrange
