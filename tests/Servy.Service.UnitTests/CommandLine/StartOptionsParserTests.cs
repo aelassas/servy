@@ -120,7 +120,7 @@ namespace Servy.Service.UnitTests.CommandLine
         #region Happy Path & Fallback Ternary Mapping Tests
 
         [Fact]
-        public void Parse_ValidDatabaseRecordWithValues_PopulatesStartOptionsCorrectly()
+        public void Parse_HostDefinitionWithValues_PopulatesStartOptionsCorrectly()
         {
             // Arrange
             string serviceName = "ProductionWorker";
@@ -272,7 +272,7 @@ namespace Servy.Service.UnitTests.CommandLine
         }
 
         [Fact]
-        public void Parse_DatabaseRecordContainsNulls_AppliesAppConfigDefaults()
+        public void Parse_HostDefinitionWithNulls_AppliesAppConfigDefaults()
         {
             // Arrange
             string serviceName = "MinimalService";
