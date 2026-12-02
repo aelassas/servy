@@ -2,6 +2,8 @@ using Servy.Core.Config;
 using Servy.Manager.Models;
 using Servy.Manager.Utils;
 using Servy.Testing;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text;
 
 namespace Servy.Manager.UnitTests.Utils
@@ -738,11 +740,12 @@ namespace Servy.Manager.UnitTests.Utils
             // Arrange
             // Opening the file with FileShare.None makes LoadHistory's own FileStream open throw
             // IOException, so this test covers the IOException arm and nothing else. ACCEPTED: the
-            // FileNotFoundException, DirectoryNotFoundException and UnauthorizedAccessException arms
-            // of LoadHistory stay untested here. The first two are reachable only if the file
-            // disappears between the File.Exists guard and the open one statement later, and the
-            // third needs an ACL-denied file; arranging either from a test requires the file system
-            // access to be injectable, which this class has no seam for.
+            // FileNotFoundException and DirectoryNotFoundException arms of LoadHistory stay untested
+            // here. They are reachable only if the file disappears between the File.Exists guard and
+            // the open one statement later, and arranging that from a test requires the file system
+            // access to be injectable, which this class has no seam for. The
+            // UnauthorizedAccessException arm needs no seam and is covered by
+            // GetHistoryAsync_FileThatDeniesRead_ReturnsEmptyHistoryInsteadOfThrowing.
             using (var tailer = new LogTailer())
             {
                 string lockTestPath = NewTempFilePath("lock_race");
@@ -756,6 +759,47 @@ namespace Servy.Manager.UnitTests.Utils
                     // Assert
                     Assert.NotNull(result);
                     Assert.Empty(result.Lines);
+                }
+            }
+        }
+
+        [Fact]
+        public async Task GetHistoryAsync_FileThatDeniesRead_ReturnsEmptyHistoryInsteadOfThrowing()
+        {
+            // Arrange
+            // A log whose DACL denies the current user FILE_READ_DATA. File.Exists still answers
+            // true, so the early guard does not fire, and the open throws UnauthorizedAccessException
+            // rather than IOException.
+            string deniedPath = NewTempFilePath("history_denied");
+            File.WriteAllText(deniedPath, "Historical line\n");
+            var file = new FileInfo(deniedPath);
+
+            using (var identity = WindowsIdentity.GetCurrent())
+            using (var tailer = new LogTailer())
+            {
+                Assert.NotNull(identity.User);
+                var deny = new FileSystemAccessRule(identity.User, FileSystemRights.ReadData, AccessControlType.Deny);
+                var acl = file.GetAccessControl();
+                acl.AddAccessRule(deny);
+                file.SetAccessControl(acl);
+
+                try
+                {
+                    // The arrangement holds on this runner: a plain read is refused with the exception under test
+                    Assert.Throws<UnauthorizedAccessException>(() => File.ReadAllText(deniedPath));
+
+                    // Act
+                    var result = await tailer.GetHistoryAsync(deniedPath, LogType.StdOut, 10, cancellationToken: TestContext.Current.CancellationToken);
+
+                    // Assert
+                    Assert.Empty(result.Lines);
+                    Assert.Equal(0, result.Position);
+                }
+                finally
+                {
+                    // Give the read right back so Dispose can delete the file
+                    acl.RemoveAccessRule(deny);
+                    file.SetAccessControl(acl);
                 }
             }
         }
