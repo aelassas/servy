@@ -623,6 +623,34 @@ namespace Servy.Manager.UnitTests.ViewModels
         }
 
         [Fact]
+        public void CreateTimer_ConfiguredRefreshInterval_IsTheTimerIntervalInSeconds()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange - 7 is neither the suite default (5) nor AppConfig.DefaultRefreshIntervalInSeconds (4)
+                _appConfigMock.Setup(c => c.RefreshIntervalInSeconds).Returns(7);
+
+                // Act - the constructor creates and starts the refresh timer
+                var vm = CreateViewModel();
+
+                // Assert
+                var timer = TestReflection.GetField<DispatcherTimer>(vm, "_refreshTimer");
+                Assert.NotNull(timer);
+                Assert.Equal(TimeSpan.FromSeconds(7), timer.Interval);
+
+                // Act - a timer re-created after a stop reads the setting again
+                vm.StopRefreshTimer();
+                _appConfigMock.Setup(c => c.RefreshIntervalInSeconds).Returns(9);
+                vm.CreateAndStartTimer();
+
+                // Assert
+                var recreated = TestReflection.GetField<DispatcherTimer>(vm, "_refreshTimer");
+                Assert.NotNull(recreated);
+                Assert.Equal(TimeSpan.FromSeconds(9), recreated.Interval);
+            }, createApp: true);
+        }
+
+        [Fact]
         public async Task OnTick_OverlappingTicks_PreventedByInterlocked()
         {
             await Helper.RunOnSTA(async () =>
