@@ -337,6 +337,37 @@ namespace Servy.Service.UnitTests.Bootstrap
         }
 
         /// <summary>
+        /// A start-up step that fails still finds the service log file initialized, because the
+        /// initialization runs before the <c>try</c>: the catch-all's error line has somewhere to go.
+        /// </summary>
+        [Fact]
+        public void Constructor_FailingStep_TheServiceLogFileIsAlreadyInitialized()
+        {
+            // Arrange
+            var failure = new InvalidOperationException("event source registration failed");
+            var env = new FakeBootstrapEnvironment { EventSourceFailure = failure };
+            _ctx.Helper.Setup(h => h.GetArgs()).Returns(new[] { "Servy.Service.exe", "MyService" });
+            var originalExitCode = Environment.ExitCode;
+            Environment.ExitCode = 0;
+
+            try
+            {
+                // Act
+                Assert.Throws<ProcessTerminatedException>(() => Build(env));
+
+                // Assert
+                Assert.Equal(
+                    new[] { ("Servy.Service.log", Path.Combine(AppConfig.ServiceLogsFolderPath, "MyService")) },
+                    env.InitializedLoggers);
+                Assert.Contains(env.Errors, e => ReferenceEquals(e.Exception, failure));
+            }
+            finally
+            {
+                Environment.ExitCode = originalExitCode;
+            }
+        }
+
+        /// <summary>
         /// A failing start-up step preserves a non-zero exit code that was already set when the constructor's
         /// catch-all ran, the rule its comment states; 13 is an arbitrary preset value.
         /// </summary>
