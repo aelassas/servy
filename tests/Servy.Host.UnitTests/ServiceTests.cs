@@ -972,7 +972,7 @@ namespace Servy.Host.UnitTests
             // Arrange
             var running = new SecurityIdentifier(WellKnownSidType.NetworkServiceSid, null);
             _sut.ResolveProcessAccount = pid => pid == ServicePid ? running : null;
-            var services = new ServiceDto?[] { null, new ServiceDto { Name = null }, new ServiceDto { Name = ServiceName } };
+            var services = new ServiceDto?[] { null, new ServiceDto { Name = null! }, new ServiceDto { Name = ServiceName } };
 
             // Act
             var accounts = (List<SecurityIdentifier>)TestReflection.InvokeNonPublic(_sut, "GetRunningServiceAccounts", new object?[] { services })!;
@@ -1158,7 +1158,7 @@ namespace Servy.Host.UnitTests
 
                 // Act
                 _sut.StartListening();
-                var observed = logged.Wait(TimeSpan.FromSeconds(10));
+                var observed = logged.Wait(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
                 _sut.StopListening();
 
                 // Assert: a failed retry is logged rather than left unobserved in the background task
@@ -1253,7 +1253,7 @@ namespace Servy.Host.UnitTests
                 var a = Task.Run(() => _sut.RefreshPipeSecurityAsync(CancellationToken.None));
                 try
                 {
-                    Assert.True(resolving.Wait(TimeSpan.FromSeconds(10)), "Rebuild A never reached the account lookup.");
+                    Assert.True(resolving.Wait(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken), "Rebuild A never reached the account lookup.");
                     await _sut.RefreshPipeSecurityAsync(CancellationToken.None);
                     var publishedByB = Granted(accountY);
                     release.Set();
@@ -1421,7 +1421,7 @@ namespace Servy.Host.UnitTests
         }
 
         [Fact]
-        public void OnStop_LoggerDisposeHangs_ReturnsAfterTheFlushBudget()
+        public async Task OnStop_LoggerDisposeHangs_ReturnsAfterTheFlushBudget()
         {
             // Arrange
             using (var release = new ManualResetEventSlim(false))
@@ -1433,11 +1433,11 @@ namespace Servy.Host.UnitTests
                 try
                 {
                     // Act
-                    var stop = Task.Run(() => probe.RunOnStop());
-                    var returned = stop.Wait(TimeSpan.FromSeconds(10));
+                    var ct = TestContext.Current.CancellationToken;
+                    var stop = Task.Run(() => probe.RunOnStop(), ct);
+                    await stop.WaitAsync(TimeSpan.FromSeconds(10), ct);
 
                     // Assert: the flush gives up after AppConfig.LoggerFlushTimeoutMs instead of waiting for the hung Dispose
-                    Assert.True(returned);
                     logger.Verify(l => l.Dispose(), Times.Once);
                 }
                 finally
@@ -1535,7 +1535,7 @@ namespace Servy.Host.UnitTests
 
                 // Act
                 _sut.StartListening();
-                var allCreated = created.Wait(TimeSpan.FromSeconds(10));
+                var allCreated = created.Wait(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
                 _sut.StopListening();
 
                 // Assert: one instance per listener, and only the first carries FILE_FLAG_FIRST_PIPE_INSTANCE (#7537)
@@ -1561,7 +1561,7 @@ namespace Servy.Host.UnitTests
 
                 // Act
                 _sut.StartListening();
-                var allCreated = created.Wait(TimeSpan.FromSeconds(10));
+                var allCreated = created.Wait(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
                 _sut.StopListening();
 
                 // Assert: one refused attempt with the flag, then every listener's instance without it, and a warning
@@ -1599,7 +1599,7 @@ namespace Servy.Host.UnitTests
 
                 // Act
                 _sut.StartListening();
-                var observed = reported.Wait(TimeSpan.FromSeconds(10));
+                var observed = reported.Wait(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
                 _sut.StopListening();
 
                 // Assert: the failure reached the accept loop as it is, no instance was asked for without the flag,
@@ -1833,7 +1833,7 @@ namespace Servy.Host.UnitTests
         }
 
         [Fact]
-        public void HandleConnectionAsync_HostStopsWhileTheReadIsPending_EndsWithoutALogEntry()
+        public async Task HandleConnectionAsync_HostStopsWhileTheReadIsPending_EndsWithoutALogEntry()
         {
             // Arrange
             var logger = new Mock<IServyLogger>();
@@ -1853,10 +1853,9 @@ namespace Servy.Host.UnitTests
 
                     // Act
                     host.StopListening();
-                    var finished = Task.WaitAll(handlers, TimeSpan.FromSeconds(10));
+                    await Task.WhenAll(handlers).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
                     // Assert: a shutdown is not a timeout and not a failure, so nothing is logged
-                    Assert.True(finished);
                     logger.Verify(l => l.Warn(It.IsAny<string>(), It.IsAny<Exception>()), Times.Never);
                     logger.Verify(l => l.Error(It.IsAny<string>(), It.IsAny<Exception>()), Times.Never);
                 }
@@ -1864,7 +1863,7 @@ namespace Servy.Host.UnitTests
         }
 
         [Fact]
-        public void HandleConnectionAsync_PipeClosedByTheShutdown_EndsWithoutALogEntry()
+        public async Task HandleConnectionAsync_PipeClosedByTheShutdown_EndsWithoutALogEntry()
         {
             // Arrange: the read fails with an IOException, as a read on a pipe closed under it does
             var logger = new Mock<IServyLogger>();
@@ -1885,10 +1884,9 @@ namespace Servy.Host.UnitTests
 
                     // Act
                     host.StopListening();
-                    var finished = Task.WaitAll(handlers, TimeSpan.FromSeconds(10));
+                    await Task.WhenAll(handlers).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
                     // Assert: the failure was caused by the shutdown, so it is neither a timeout nor an error
-                    Assert.True(finished);
                     logger.Verify(l => l.Warn(It.IsAny<string>(), It.IsAny<Exception>()), Times.Never);
                     logger.Verify(l => l.Error(It.IsAny<string>(), It.IsAny<Exception>()), Times.Never);
                 }
