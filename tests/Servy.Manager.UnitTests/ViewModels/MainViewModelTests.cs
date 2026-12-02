@@ -1814,7 +1814,7 @@ namespace Servy.Manager.UnitTests.ViewModels
                 });
 
                 // Assert
-                _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(Strings.Msg_NoServicesSelected, It.IsAny<string>()), Times.Once);
+                _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(Strings.Msg_NoServicesSelected, UiAppConfig.Caption), Times.Once);
             }, createApp: true);
         }
 
@@ -1866,7 +1866,7 @@ namespace Servy.Manager.UnitTests.ViewModels
                 });
 
                 // Assert
-                _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(Strings.Msg_NoServicesSelected, It.IsAny<string>()), Times.Once);
+                _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(Strings.Msg_NoServicesSelected, UiAppConfig.Caption), Times.Once);
                 _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
                 _serviceCommandsMock.Verify(c => c.StopServiceAsync(It.IsAny<Service>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
             }, createApp: true);
@@ -1924,7 +1924,7 @@ namespace Servy.Manager.UnitTests.ViewModels
 
                 // Assert
                 Assert.Null(exception);
-                _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(Strings.Msg_OperationCompletedSuccessfully, It.IsAny<string>()), Times.Once);
+                _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(Strings.Msg_OperationCompletedSuccessfully, UiAppConfig.Caption), Times.Once);
 
                 // The Start command asks the Start question, not the Stop or Restart one
                 _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(Strings.Confirm_StartSelectedServices, UiAppConfig.Caption), Times.Once);
@@ -1989,10 +1989,36 @@ namespace Servy.Manager.UnitTests.ViewModels
 
                 // Assert
                 Assert.Null(exception);
-                _messageBoxServiceMock.Verify(m => m.ShowWarningAsync(It.Is<string>(msg => msg.Contains("S2")), It.IsAny<string>()), Times.Once);
+                _messageBoxServiceMock.Verify(m => m.ShowWarningAsync(It.Is<string>(msg => msg.Contains("S2")), UiAppConfig.Caption), Times.Once);
 
                 // The Stop command asks the Stop question, not the Start or Restart one
                 _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(Strings.Confirm_StopSelectedServices, UiAppConfig.Caption), Times.Once);
+            }, createApp: true);
+        }
+
+        [Fact]
+        public async Task BulkOperations_TwoOfThreeFail_WarningNamesOnlyTheFailedServicesUnderTheAppCaption()
+        {
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange
+                _messageBoxServiceMock.Setup(m => m.ShowWarningAsync(It.IsAny<string>(), It.IsAny<string>())).Returns(Task.CompletedTask);
+
+                // Act - the helper adds S1 and S2; S3 is added here. S1 succeeds, S2 and S3 fail
+                var exception = await SetupAndRunBulkOperation(vm =>
+                {
+                    var collection = TestReflection.GetField<BulkObservableCollection<ServiceRowViewModel>>(vm, "_services");
+                    collection.Add(new ServiceRowViewModel(new Service { Name = "S3", IsInstalled = true }, _serviceCommandsMock.Object, _cursorServiceMock.Object) { IsChecked = true });
+
+                    _messageBoxServiceMock.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(true);
+                    _serviceCommandsMock.Setup(c => c.StopServiceAsync(It.Is<Service>(s => s.Name == "S1"), false, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+                }, async vm => await vm.StopSelectedCommand.ExecuteAsync(null));
+
+                // Assert - the exact text: the details template, the failed names only, in row order, joined with ", "
+                Assert.Null(exception);
+                _messageBoxServiceMock.Verify(m => m.ShowWarningAsync(
+                    string.Format(Strings.Msg_OperationCompletedWithErrorsDetails, "S2, S3"), UiAppConfig.Caption), Times.Once);
+                _messageBoxServiceMock.Verify(m => m.ShowWarningAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
             }, createApp: true);
         }
 
@@ -2013,7 +2039,7 @@ namespace Servy.Manager.UnitTests.ViewModels
 
                 // Assert
                 Assert.Null(exception);
-                _messageBoxServiceMock.Verify(m => m.ShowWarningAsync(Strings.Msg_AllOperationsFailed, It.IsAny<string>()), Times.Once);
+                _messageBoxServiceMock.Verify(m => m.ShowWarningAsync(Strings.Msg_AllOperationsFailed, UiAppConfig.Caption), Times.Once);
 
                 // The Restart command asks the Restart question, not the Start or Stop one
                 _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(Strings.Confirm_RestartSelectedServices, UiAppConfig.Caption), Times.Once);
@@ -2037,7 +2063,7 @@ namespace Servy.Manager.UnitTests.ViewModels
 
                 // Assert - success is only reachable through RestartServiceAsync: Start and Stop are not set up and answer false
                 Assert.Null(exception);
-                _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(Strings.Msg_OperationCompletedSuccessfully, It.IsAny<string>()), Times.Once);
+                _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(Strings.Msg_OperationCompletedSuccessfully, UiAppConfig.Caption), Times.Once);
                 _serviceCommandsMock.Verify(c => c.RestartServiceAsync(It.IsAny<Service>(), false, It.IsAny<CancellationToken>()), Times.Exactly(2));
                 _serviceCommandsMock.Verify(c => c.StartServiceAsync(It.IsAny<Service>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
                 _serviceCommandsMock.Verify(c => c.StopServiceAsync(It.IsAny<Service>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
