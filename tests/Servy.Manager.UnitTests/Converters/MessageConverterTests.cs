@@ -36,7 +36,7 @@ namespace Servy.Manager.UnitTests.Converters
 
             // Assert
             Assert.Equal("System.InvalidOperationException: Boom", result);
-            Assert.DoesNotContain('\n', (string)result);
+            Assert.DoesNotContain('\n', Assert.IsType<string>(result));
         }
 
         [Fact]

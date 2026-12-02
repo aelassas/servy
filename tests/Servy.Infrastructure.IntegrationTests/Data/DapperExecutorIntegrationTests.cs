@@ -34,6 +34,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             public bool WasDisposed => DisposeCount > 0;
 
             /// <inheritdoc />
+            [System.Diagnostics.CodeAnalysis.AllowNull]
             public override string ConnectionString { get; set; } = "Data Source=:memory:;";
 
             /// <inheritdoc />

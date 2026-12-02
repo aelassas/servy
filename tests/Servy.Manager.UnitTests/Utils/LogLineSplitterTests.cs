@@ -205,9 +205,7 @@ namespace Servy.Manager.UnitTests.Utils
         public void Constructor_NullEncoding_ThrowsArgumentNullException()
         {
             // Arrange
-#pragma warning disable CS8625
-            Encoding encoding = null;
-#pragma warning restore CS8625
+            Encoding encoding = null!;
 
             // Act
             var ex = Assert.Throws<ArgumentNullException>(() => new LogLineSplitter(encoding));

@@ -625,7 +625,7 @@ namespace Servy.Service.IntegrationTests.ProcessManagement
         }
 
         [Fact]
-        public void StopTree_ProcessGracefulExit_LogsCanceledWithCodeInfo()
+        public async Task StopTree_ProcessGracefulExit_LogsCanceledWithCodeInfo()
         {
             // Skip execution on ARM64 environments (flaky)
             Assert.SkipWhen(RuntimeInformation.OSArchitecture == Architecture.Arm64, "Skipping StopTree graceful exit test on ARM64 (flaky).");
@@ -658,12 +658,12 @@ namespace Servy.Service.IntegrationTests.ProcessManagement
                         RedirectStandardError = true,
                     };
 
-                    using (var compileProc = Process.Start(compilePsi))
+                    using (var compileProc = Process.Start(compilePsi)!)
                     {
-                        var stdout = compileProc.StandardOutput.ReadToEndAsync();
-                        var stderr = compileProc.StandardError.ReadToEndAsync();
+                        var stdout = compileProc.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
+                        var stderr = compileProc.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
                         compileProc.WaitForExit();
-                        compileLog += $" [attempt {attempt}: exit code {compileProc.ExitCode}; stdout: {stdout.Result}; stderr: {stderr.Result}]";
+                        compileLog += $" [attempt {attempt}: exit code {compileProc.ExitCode}; stdout: {await stdout}; stderr: {await stderr}]";
                     }
 
                     if (!File.Exists(tempExe) && attempt < maxCompileAttempts)
