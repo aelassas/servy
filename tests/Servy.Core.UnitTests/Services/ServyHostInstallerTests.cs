@@ -810,6 +810,89 @@ namespace Servy.Core.UnitTests.Services
             Assert.Equal(new[] { "UiService" }, Create().GetRunningServyServices(_serviceHelper.Object));
         }
 
+        [Fact]
+        public async Task EnsureInstalledAndRunningAsync_RestartingTheStoppedServicesThrows_LogsTheFailureAtError()
+        {
+            // Arrange
+            RegisteredAs("\"C:\\ProgramData\\Servy\\Servy.Host.Net48.exe\"");
+            _serviceHelper.Setup(s => s.GetRunningServyServices()).Returns(new List<string> { "UiService" });
+            _controllers.Setup(c => c.GetServices()).Returns(Array.Empty<IServiceControllerWrapper>());
+            _serviceHelper.Setup(s => s.StartServicesAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new InvalidOperationException("restart refused"));
+            HostStatuses(ServiceControllerStatus.Stopped, ServiceControllerStatus.Stopped, ServiceControllerStatus.Running);
+
+            // Act
+            var (result, log) = await LogCapture.RunAsync(() => Create().EnsureInstalledAndRunningAsync(_hostExe, _serviceHelper.Object, CancellationToken.None));
+
+            // Assert: the result is a success, so this line is the only report that the services were left stopped
+            Assert.True(result.IsSuccess, result.ErrorMessage);
+            Assert.Contains("[ERROR] | Some services failed to restart after moving the 'Servy' service.", log);
+            Assert.Contains("restart refused", log);
+        }
+
+        [Fact]
+        public void GetRunningServyServices_ServicesCannotBeListed_LogsAWarningWithTheReason()
+        {
+            // Arrange
+            _serviceHelper.Setup(s => s.GetRunningServyServices()).Returns(new List<string> { "UiService" });
+            _controllers.Setup(c => c.GetServices()).Throws(new InvalidOperationException("SCM unavailable"));
+
+            // Act
+            var (names, log) = LogCapture.Run(() => Create().GetRunningServyServices(_serviceHelper.Object));
+
+            // Assert: the list is shorter than it should be, and only this line says so
+            Assert.Equal(new[] { "UiService" }, names);
+            Assert.Contains("[WARN] | Could not list the services that depend on the 'Servy' service: SCM unavailable", log);
+        }
+
+        [Fact]
+        public void ReadRegistration_ScmCannotBeOpened_LogsAWarningWithTheWin32Error()
+        {
+            // Arrange
+            _api.Setup(a => a.OpenSCManager(null, null, It.IsAny<uint>())).Returns(() => _handles.Scm(0));
+            _errors.Setup(e => e.GetLastWin32Error()).Returns(5);
+
+            // Act
+            var (registration, log) = LogCapture.Run(() => Create().ReadRegistration());
+
+            // Assert
+            Assert.Equal(ServyHostServiceState.Unknown, registration.State);
+            Assert.Contains("[WARN] | Could not open the Service Control Manager to read the 'Servy' service's executable. Win32 error: 5", log);
+        }
+
+        [Theory]
+        [InlineData(5, true)]
+        [InlineData(Errors.ERROR_SERVICE_DOES_NOT_EXIST, false)]
+        public void ReadRegistration_ServiceCannotBeOpened_WarnsUnlessTheServiceDoesNotExist(int win32Error, bool warns)
+        {
+            // Arrange
+            _api.Setup(a => a.OpenSCManager(null, null, It.IsAny<uint>())).Returns(() => _handles.Scm(1));
+            _api.Setup(a => a.OpenService(It.IsAny<SafeScmHandle>(), "Servy", It.IsAny<uint>())).Returns(() => _handles.Service(0));
+            _errors.Setup(e => e.GetLastWin32Error()).Returns(win32Error);
+
+            // Act
+            var (registration, log) = LogCapture.Run(() => Create().ReadRegistration());
+
+            // Assert: "not installed" is an expected state and stays out of the log
+            Assert.Equal(warns ? ServyHostServiceState.Unknown : ServyHostServiceState.NotInstalled, registration.State);
+            Assert.Equal(warns, log.Contains($"[WARN] | Could not open the 'Servy' service to read its executable. Win32 error: {win32Error}"));
+            Assert.Equal(warns, log.Contains("Could not open the 'Servy' service"));
+        }
+
+        [Fact]
+        public void ReadRegistration_ScmCallThrows_LogsAWarningWithTheExceptionMessage()
+        {
+            // Arrange
+            _api.Setup(a => a.OpenSCManager(null, null, It.IsAny<uint>())).Throws(new InvalidOperationException("SCM unavailable"));
+
+            // Act
+            var (registration, log) = LogCapture.Run(() => Create().ReadRegistration());
+
+            // Assert
+            Assert.Equal(ServyHostServiceState.Unknown, registration.State);
+            Assert.Contains("[WARN] | Could not read the 'Servy' service's executable: SCM unavailable", log);
+        }
+
         #endregion
 
         #region StopAsync / StartAsync
