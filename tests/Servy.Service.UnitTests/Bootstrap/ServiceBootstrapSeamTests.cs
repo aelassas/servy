@@ -482,9 +482,9 @@ namespace Servy.Service.UnitTests.Bootstrap
             }
 
             /// <summary>
-            /// Throws instead of terminating the host process.
+            /// Throws instead of terminating the wrapper process (Servy.Service.exe).
             /// </summary>
-            /// <param name="exitCode">The exit code the service asked the host process to terminate with.</param>
+            /// <param name="exitCode">The exit code the service asked the wrapper process to terminate with.</param>
             /// <exception cref="ProcessTerminatedException">Always.</exception>
             /// <remarks>
             /// The production seam forwards to <c>Environment.Exit</c>, which does not return. The
@@ -507,7 +507,7 @@ namespace Servy.Service.UnitTests.Bootstrap
             /// <summary>
             /// Initializes a new instance of the <see cref="ProcessTerminatedException"/> class.
             /// </summary>
-            /// <param name="exitCode">The exit code the service asked the host process to terminate with.</param>
+            /// <param name="exitCode">The exit code the service asked the wrapper process to terminate with.</param>
             public ProcessTerminatedException(int exitCode)
                 : base($"Service requested process termination with exit code {exitCode}.")
             {
@@ -515,7 +515,7 @@ namespace Servy.Service.UnitTests.Bootstrap
             }
 
             /// <summary>
-            /// Gets the exit code the service asked the host process to terminate with.
+            /// Gets the exit code the service asked the wrapper process to terminate with.
             /// </summary>
             public int ExitCode { get; }
         }
