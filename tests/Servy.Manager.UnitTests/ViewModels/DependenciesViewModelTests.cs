@@ -476,6 +476,41 @@ namespace Servy.Manager.UnitTests.ViewModels
         }
 
         [Fact]
+        public async Task LoadDependencyTreeAsync_ManagerReturnsNull_LeavesTheTreeEmptyAndShowsNoDialog()
+        {
+            await Helper.RunOnSTA(async () =>
+            {
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                {
+                    DependenciesViewModel viewModel = null;
+                    try
+                    {
+                        // Arrange - a listed service that is not installed: GetDependencies answers null
+                        _mockServiceManager.Setup(m => m.GetDependencies("NotInstalled", It.IsAny<CancellationToken>()))
+                                           .Returns((ServiceDependencyNode)null);
+
+                        viewModel = CreateViewModel();
+                        TestReflection.SetField(viewModel, "_selectedService", new DependencyService { Name = "NotInstalled" });
+                        viewModel.DependencyTree.Add(new ServiceDependencyNode("Stale", "Stale"));
+
+                        // Act
+                        await viewModel.LoadDependencyTreeAsync(null);
+
+                        // Assert - the walk ran, the stale tree is gone, and a null answer is not an error
+                        _mockServiceManager.Verify(m => m.GetDependencies("NotInstalled", It.IsAny<CancellationToken>()), Times.Once);
+                        Assert.Empty(viewModel.DependencyTree);
+                        Assert.Empty(_mockMessageBoxService.Invocations);
+                        Assert.False(viewModel.IsBusy);
+                    }
+                    finally
+                    {
+                        viewModel?.Dispose();
+                    }
+                }
+            }, createApp: true);
+        }
+
+        [Fact]
         public async Task LoadDependencyTreeAsync_Refresh_RestoresPreviouslyExpandedBranches()
         {
             await Helper.RunOnSTA(async () =>
