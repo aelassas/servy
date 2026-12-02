@@ -69,6 +69,29 @@ namespace Servy.Manager.UnitTests.ViewModels
                         RunOnSecondThread(Dispose);
                         return Task.CompletedTask;
                     });
+
+            /// <summary>
+            /// Runs the pipeline and cancels the active search from the pre-fetch yield hook, the way
+            /// <c>MainViewModel.RemoveService</c> does: no <c>Dispose</c> and no successor search. The fetch
+            /// then RETURNS a count instead of throwing, as the service-list delegates do after their own
+            /// token re-check.
+            /// </summary>
+            /// <returns>A task that completes when the pipeline has run to its end.</returns>
+            public Task RunSearchCanceledAtPreFetchAsync() =>
+                ExecuteSearchPipelineAsync(
+                    _ =>
+                    {
+                        Interlocked.Increment(ref _fetchCallCount);
+                        return Task.FromResult(3);
+                    },
+                    noneFormat: "none",
+                    oneFormat: "one",
+                    manyFormat: "many",
+                    onPreFetchYieldAsync: () =>
+                    {
+                        ClearActiveSearchContext();
+                        return Task.CompletedTask;
+                    });
         }
 
         private static void RunOnSecondThread(Action action)
@@ -157,6 +180,25 @@ namespace Servy.Manager.UnitTests.ViewModels
             Assert.Equal(Strings.Button_Search, viewModel.SearchButtonText);
             cursorService.Verify(c => c.SetWaitCursor(), Times.Once);
             cursorService.Verify(c => c.ResetCursor(), Times.Once);
+        }
+
+        [Fact]
+        public async Task ExecuteSearchPipelineAsync_CanceledBeforeTheFetchReturns_LeavesHasSearchedAndTheFooterUnset()
+        {
+            // Arrange
+            // The fetch returns a count after the search was canceled, so only the token re-check that
+            // follows it keeps an abandoned search from marking the view model as searched and writing
+            // a footer for a result that was never applied.
+            var cursorService = new Mock<ICursorService>();
+            var viewModel = new RacingSearchViewModel(cursorService.Object, _ => { });
+
+            // Act
+            await viewModel.RunSearchCanceledAtPreFetchAsync();
+
+            // Assert
+            Assert.Equal(1, viewModel.FetchCallCount);
+            Assert.False(viewModel.HasSearched);
+            Assert.Equal(string.Empty, viewModel.FooterText);
         }
     }
 }
