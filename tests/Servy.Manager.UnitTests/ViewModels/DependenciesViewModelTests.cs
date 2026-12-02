@@ -1114,7 +1114,7 @@ namespace Servy.Manager.UnitTests.ViewModels
                         // Arrange
                         viewModel = CreateViewModel();
 
-                        // Act - selecting a service starts the monitoring session, which creates the timer
+                        // Act - selecting a service starts the monitoring session on the timer the constructor's InitTimer() created
                         viewModel.SelectedService = new DependencyService { Name = "ActiveService", Pid = 999 };
 
                         // Assert - DependenciesRefreshIntervalMs (1000 in this suite), in milliseconds
