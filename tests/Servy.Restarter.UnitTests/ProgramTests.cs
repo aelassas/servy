@@ -22,6 +22,8 @@ namespace Servy.Restarter.UnitTests
 
         private readonly string _expectedLogFilePath;
         private readonly string _restartTimeoutSeconds;
+        private readonly string _enableEventLog;
+        private readonly string _logLevel;
 
         public ProgramTests()
         {
@@ -38,6 +40,12 @@ namespace Servy.Restarter.UnitTests
             // put it back, then run every test with a short one.
             _restartTimeoutSeconds = ConfigurationManager.AppSettings["RestartTimeoutSeconds"];
             ConfigurationManager.AppSettings["RestartTimeoutSeconds"] = "30";
+
+            // Program.Run applies EnableEventLog to the scoped logger; switch it off so the fake-backed tests stay off the
+            // machine's event log, as the fake's documentation promises.
+            _enableEventLog = ConfigurationManager.AppSettings["EnableEventLog"];
+            _logLevel = ConfigurationManager.AppSettings["LogLevel"];
+            ConfigurationManager.AppSettings["EnableEventLog"] = "false";
         }
 
         /// <summary>
@@ -295,6 +303,32 @@ namespace Servy.Restarter.UnitTests
             // Assert
             Assert.Equal(1, Environment.ExitCode);
             AssertLogContainsMessage($"Service '{serviceName}' is not managed by Servy.");
+        }
+
+        [Fact]
+        public void Run_SettingsFileConfiguresLogging_AppliesItToTheStaticAndTheScopedLogger()
+        {
+            // Arrange
+            string serviceName = "ManagedServiceForLoggerSettings";
+            var environment = ManagedService(serviceName);
+            ConfigurationManager.AppSettings["LogLevel"] = "Debug";
+            ConfigurationManager.AppSettings["EnableEventLog"] = "false";
+
+            var mockRestarter = new Mock<IServiceRestarter>();
+            mockRestarter
+                .Setup(r => r.RestartService(serviceName, It.IsAny<TimeSpan>()))
+                .Returns(RestartResult.Restarted);
+
+            // Act
+            Program.Run(new string[] { serviceName, TempDirectory }, mockRestarter.Object, environment);
+
+            // Assert
+            // The Debug report only reaches the file when the static logger was raised to Debug (call present), and it
+            // prints the event-log state only when the scoped logger was passed as instanceLogger.
+            Assert.Equal(0, Environment.ExitCode);
+            AssertLogContainsMessage("Servy Logger Configuration Loaded:");
+            AssertLogContainsMessage("LogLevel: Debug");
+            AssertLogContainsMessage("EnableEventLog: False");
         }
 
         [Fact]
@@ -641,6 +675,8 @@ namespace Servy.Restarter.UnitTests
             try
             {
                 ConfigurationManager.AppSettings["RestartTimeoutSeconds"] = _restartTimeoutSeconds;
+                ConfigurationManager.AppSettings["EnableEventLog"] = _enableEventLog;
+                ConfigurationManager.AppSettings["LogLevel"] = _logLevel;
             }
             catch
             {
