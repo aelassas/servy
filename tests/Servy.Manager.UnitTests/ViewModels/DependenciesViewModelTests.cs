@@ -1108,6 +1108,36 @@ namespace Servy.Manager.UnitTests.ViewModels
         }
 
         [Fact]
+        public void SelectedService_Set_CreatesTheTimerWithTheConfiguredDependenciesInterval()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                {
+                    DependenciesViewModel viewModel = null;
+                    try
+                    {
+                        // Arrange
+                        viewModel = CreateViewModel();
+
+                        // Act - selecting a service starts the monitoring session, which creates the timer
+                        viewModel.SelectedService = new DependencyService { Name = "ActiveService", Pid = 999 };
+
+                        // Assert - DependenciesRefreshIntervalMs (1000 in this suite), in milliseconds
+                        var timer = TestReflection.GetField<DispatcherTimer>(viewModel, "_timer");
+                        Assert.NotNull(timer);
+                        timer.Stop();
+                        Assert.Equal(TimeSpan.FromMilliseconds(1000), timer.Interval);
+                    }
+                    finally
+                    {
+                        viewModel?.Dispose();
+                    }
+                }
+            }, createApp: true);
+        }
+
+        [Fact]
         public void BaseMonitoring_OnTickAsync_SelectionChangesDuringPidLookup_DropsTheTick()
         {
             Helper.RunOnSTA(() =>

@@ -195,6 +195,7 @@ namespace Servy.Manager.UnitTests.ViewModels
 
                     Assert.Equal(1, isMonitoringFlag); // 1 flags that base class monitoring loop is active
                     Assert.NotNull(timer);
+                    Assert.Equal(TimeSpan.FromMilliseconds(100), timer.Interval); // ConsoleRefreshIntervalMs, not another setting
                     Assert.True(timer.IsEnabled); // Background polling loop timer is actively running
                     Assert.NotNull(cancellationTokenSource);
                     Assert.False(cancellationTokenSource.IsCancellationRequested); // A fresh, un-cancelled token context is active
