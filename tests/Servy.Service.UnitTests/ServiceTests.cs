@@ -2742,7 +2742,7 @@ namespace Servy.Service.UnitTests
                     scopedLogger.Verify(l => l.Error(It.Is<string>(s => s.Contains("Service handle is null")), It.IsAny<Exception>()), Times.Once);
                     Assert.Empty(service.StatusStates);
 
-                    // 2. The teardown ran synchronously before the host process was terminated
+                    // 2. The teardown ran synchronously before the wrapper process was terminated
                     _mockProcess.Verify(p => p.Stop(It.IsAny<int>()), Times.Once);
 
                     // 3. The ambient exit code is preserved when non-zero, and replaced by 1 otherwise
@@ -3254,7 +3254,7 @@ namespace Servy.Service.UnitTests
             /// <summary>
             /// Initializes a new instance of the <see cref="ProcessTerminatedException"/> class.
             /// </summary>
-            /// <param name="exitCode">The exit code the service asked the host process to terminate with.</param>
+            /// <param name="exitCode">The exit code the service asked the wrapper process to terminate with.</param>
             public ProcessTerminatedException(int exitCode)
                 : base($"Service requested process termination with exit code {exitCode}.")
             {
