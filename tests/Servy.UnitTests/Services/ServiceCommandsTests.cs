@@ -209,6 +209,8 @@ namespace Servy.UnitTests.Services
                 // Assert
                 Assert.False(result);
                 _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(Strings.Msg_InvalidWrapperExePath, UiAppConfig.Caption), Times.Once);
+                // The missing-wrapper arm is terminal: the validator never runs.
+                _serviceConfigurationValidatorMock.Verify(v => v.ValidateAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
             }
             finally
             {
@@ -711,6 +713,9 @@ namespace Servy.UnitTests.Services
 
             // Assert
             _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(Resources.Strings.Msg_ManagerAppNotFound, UiAppConfig.Caption), Times.Once);
+            // The not-found arm is terminal: one dialog, and no process is started.
+            _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+            _processHelperMock.Verify(h => h.Start(It.IsAny<ProcessStartInfo>()), Times.Never);
         }
 
         [Fact]
@@ -1191,6 +1196,9 @@ namespace Servy.UnitTests.Services
             // Assert
             Assert.False(result);
             _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(expected, UiAppConfig.Caption), Times.Once);
+            // The name guard is terminal: one dialog, and the SCM is never asked about an invalid name.
+            _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+            _serviceManagerMock.Verify(m => m.IsServiceInstalled(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         #endregion
