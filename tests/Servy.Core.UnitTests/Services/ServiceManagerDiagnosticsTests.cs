@@ -20,7 +20,9 @@ namespace Servy.Core.UnitTests.Services
     /// <summary>
     /// Covers the <see cref="ServiceManager"/> arms that a log entry distinguishes: the install
     /// rollback's two failure paths, the startup-type mapper's filtered catch and its catch-all,
-    /// and the outer catch-all of <see cref="ServiceManager.GetServiceStartupType"/>. Each returns
+    /// the outer catch-all of <see cref="ServiceManager.GetServiceStartupType"/> and both steps of its
+    /// delayed auto-start probe, the uninstall's failed stop command and failed start-type reset, and
+    /// the two catches of <see cref="ServiceManager.GetServiceStatus"/>. Each returns
     /// the same value as a path beside it, so the log line is what tells them apart and these tests
     /// drive the static <see cref="Logger"/> - hence the sequential logger collection.
     /// </summary>
