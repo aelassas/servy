@@ -406,15 +406,17 @@ namespace Servy.Core.UnitTests.Services
     }
 
     /// <summary>
-    /// Covers the two <see cref="XmlServiceSerializer.Deserialize"/> failure cases that are only observable
-    /// through the static <c>Logger</c>: the <see cref="XmlException"/> path, which appends coordinates, and the
-    /// <see cref="FormatException"/> path, which cannot and must still carry the same greppable phrase.
+    /// Covers the <see cref="XmlServiceSerializer"/> failure cases that are only observable through the static
+    /// <c>Logger</c>: the two <see cref="XmlServiceSerializer.Deserialize"/> failures (the <see cref="XmlException"/>
+    /// path, which appends coordinates, and the <see cref="FormatException"/> path, which cannot and must still carry
+    /// the same greppable phrase) and the <see cref="XmlServiceSerializer.Serialize"/> failure, whose entry names the
+    /// format and the service.
     /// </summary>
     /// <remarks>
     /// Asserting on that writer requires <see cref="LoggerCollection"/>, because <see cref="LogCapture"/> shuts
     /// the static <c>Logger</c> down and re-initialises it against a directory of its own - process-wide state
     /// that two classes capturing in parallel swap under each other, leaving the loser reading an empty file.
-    /// These two cases therefore live in a class of their own rather than taking the whole of
+    /// These cases therefore live in a class of their own rather than taking the whole of
     /// <see cref="XmlServiceSerializerTests"/>, which has no other log assertion, out of parallel execution.
     /// </remarks>
     [Collection(LoggerCollection.Name)] // the failure entries are asserted through the static Logger
