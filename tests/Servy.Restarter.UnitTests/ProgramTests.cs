@@ -59,7 +59,8 @@ namespace Servy.Restarter.UnitTests
 
         private static string BuildConfigJson(string restartTimeoutSeconds) =>
             "{\r\n" +
-            "  \"RestartTimeoutSeconds\": \"" + restartTimeoutSeconds + "\"\r\n" +
+            "  \"RestartTimeoutSeconds\": \"" + restartTimeoutSeconds + "\",\r\n" +
+            "  \"EnableEventLog\": \"false\"\r\n" +
             "}";
 
         #region Guard Conditions Branch Coverage
@@ -371,6 +372,36 @@ namespace Servy.Restarter.UnitTests
             AssertLogContainsMessage($"Attempting to restart service '{serviceName}' using Servy.Restarter.exe.");
             AssertLogContainsMessage($"Successfully restarted service '{serviceName}'.");
             mockRestarter.Verify(r => r.RestartService(serviceName, It.IsAny<TimeSpan>()), Times.Once);
+        }
+
+        [Fact]
+        public void Run_SettingsFileConfiguresLogging_AppliesItToTheStaticAndTheScopedLogger()
+        {
+            // Arrange
+            string serviceName = "ManagedServiceForLoggerSettings";
+            var environment = ManagedService(serviceName);
+            File.WriteAllText(_tempConfigPath,
+                "{\r\n" +
+                "  \"RestartTimeoutSeconds\": \"30\",\r\n" +
+                "  \"LogLevel\": \"Debug\",\r\n" +
+                "  \"EnableEventLog\": \"false\"\r\n" +
+                "}");
+
+            var mockRestarter = new Mock<IServiceRestarter>();
+            mockRestarter
+                .Setup(r => r.RestartService(serviceName, It.IsAny<TimeSpan>()))
+                .Returns(RestartResult.Restarted);
+
+            // Act
+            Program.Run(new string[] { serviceName, TempDirectory }, mockRestarter.Object, environment);
+
+            // Assert
+            // The Debug report only reaches the file when the static logger was raised to Debug (call present), and it
+            // prints the event-log state only when the scoped logger was passed as instanceLogger.
+            Assert.Equal(0, Environment.ExitCode);
+            AssertLogContainsMessage("Servy Logger Configuration Loaded:");
+            AssertLogContainsMessage("LogLevel: Debug");
+            AssertLogContainsMessage("EnableEventLog: False");
         }
 
         [Fact]
