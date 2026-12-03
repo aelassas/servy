@@ -250,6 +250,24 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Failed to extract embedded resource &apos;{0}&apos;. The application cannot start safely - see file log for details..
+        /// </summary>
+        public static string Msg_EmbeddedResourceExtractionFailed {
+            get {
+                return ResourceManager.GetString("Msg_EmbeddedResourceExtractionFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to extract embedded resources. The application cannot start safely - see file log for details..
+        /// </summary>
+        public static string Msg_EmbeddedResourcesExtractionFailed {
+            get {
+                return ResourceManager.GetString("Msg_EmbeddedResourcesExtractionFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to CPU affinity mask &apos;{0}&apos; selects no processors..
         /// </summary>
         public static string Msg_EmptyAffinityMask {
@@ -426,6 +444,15 @@ namespace Servy.Core.Resources {
         public static string Msg_ImportStructureError {
             get {
                 return ResourceManager.GetString("Msg_ImportStructureError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error installing service &apos;{0}&apos;: {1}.
+        /// </summary>
+        public static string Msg_InstallServiceFailed {
+            get {
+                return ResourceManager.GetString("Msg_InstallServiceFailed", resourceCulture);
             }
         }
         
@@ -763,6 +790,24 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Failed to restart service &apos;{0}&apos;: {1}.
+        /// </summary>
+        public static string Msg_RestartServiceFailed {
+            get {
+                return ResourceManager.GetString("Msg_RestartServiceFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to open Service Control Manager..
+        /// </summary>
+        public static string Msg_ScmOpenFailed {
+            get {
+                return ResourceManager.GetString("Msg_ScmOpenFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Security Alert: Exporting configurations to directory junctions or symlinks is prohibited to prevent path redirection attacks..
         /// </summary>
         public static string Msg_SecurityDirReparsePointExportProhibited {
@@ -1015,6 +1060,15 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Service &apos;{0}&apos; was not found in the repository..
+        /// </summary>
+        public static string Msg_ServiceNotInRepository {
+            get {
+                return ResourceManager.GetString("Msg_ServiceNotInRepository", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Service &apos;{0}&apos; was restarted successfully..
         /// </summary>
         public static string Msg_ServiceRestarted {
@@ -1042,11 +1096,38 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Failed to install or start the &apos;{0}&apos; service: {1}.
+        /// </summary>
+        public static string Msg_ServyHostInstallFailed {
+            get {
+                return ResourceManager.GetString("Msg_ServyHostInstallFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to start service &apos;{0}&apos;. Reason: {1}.
+        /// </summary>
+        public static string Msg_StartServiceFailed {
+            get {
+                return ResourceManager.GetString("Msg_StartServiceFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Startup error: {0}.
         /// </summary>
         public static string Msg_StartupError_Format {
             get {
                 return ResourceManager.GetString("Msg_StartupError_Format", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to stop service &apos;{0}&apos;. Reason: {1}.
+        /// </summary>
+        public static string Msg_StopServiceFailed {
+            get {
+                return ResourceManager.GetString("Msg_StopServiceFailed", resourceCulture);
             }
         }
         
@@ -1074,6 +1155,24 @@ namespace Servy.Core.Resources {
         public static string Msg_UnexpectedError_Title {
             get {
                 return ResourceManager.GetString("Msg_UnexpectedError_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to open service &apos;{0}&apos; for uninstallation. Win32 Error: {1}..
+        /// </summary>
+        public static string Msg_UninstallOpenServiceFailed {
+            get {
+                return ResourceManager.GetString("Msg_UninstallOpenServiceFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error uninstalling service &apos;{0}&apos;: {1}.
+        /// </summary>
+        public static string Msg_UninstallServiceFailed {
+            get {
+                return ResourceManager.GetString("Msg_UninstallServiceFailed", resourceCulture);
             }
         }
         

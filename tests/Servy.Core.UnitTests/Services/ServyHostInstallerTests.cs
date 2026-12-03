@@ -2,6 +2,7 @@ using Moq;
 using Servy.Core.Config;
 using Servy.Core.Helpers;
 using Servy.Core.Native;
+using Servy.Core.Resources;
 using Servy.Core.Services;
 using Servy.Testing;
 using System;
@@ -492,6 +493,25 @@ namespace Servy.Core.UnitTests.Services
             Assert.False(result.IsSuccess);
             Assert.Contains("Failed to open Service Control Manager", result.ErrorMessage);
             AssertNothingTouched();
+        }
+
+        [Fact]
+        public async Task EnsureInstalledAndRunningAsync_ScmCannotBeOpenedForTheReconfiguration_ReturnsTheInstallFailedResourceMessage()
+        {
+            // Arrange: ReadRegistration opens the SCM once and finds the host registered; the second open fails
+            RegisteredAs($"\"{_hostExe}\"");
+            _api.SetupSequence(a => a.OpenSCManager(null, null, It.IsAny<uint>()))
+                .Returns(_handles.Scm(1))
+                .Returns(_handles.Scm(0));
+            _errors.Setup(e => e.GetLastWin32Error()).Returns(5);
+            var prefix = string.Format(Strings.Msg_ServyHostInstallFailed, AppConfig.ServyHostServiceName, string.Empty);
+
+            // Act
+            var result = await Create().EnsureInstalledAndRunningAsync(_hostExe, _serviceHelper.Object, CancellationToken.None);
+
+            // Assert: the message shown in the desktop app comes from the localized resources
+            Assert.False(result.IsSuccess);
+            Assert.StartsWith(prefix, result.ErrorMessage);
         }
 
         [Fact]

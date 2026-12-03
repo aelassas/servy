@@ -392,4 +392,37 @@
   <data name="Msg_ExportLegacyEncryptionBlocked" xml:space="preserve">
     <value>服务 '{0}' 未导出：至少有一个敏感字段使用旧版 Servy 的 v2 之前加密，本版本拒绝解密它。这与加密密钥（aes_key.dat）无关。要升级该服务，请用兼容 v1 的 Servy 版本导出其配置，在此处删除该服务，然后导入导出的文件。</value>
   </data>
+  <data name="Msg_InstallServiceFailed" xml:space="preserve">
+    <value>安装服务 '{0}' 时出错：{1}</value>
+  </data>
+  <data name="Msg_ScmOpenFailed" xml:space="preserve">
+    <value>无法打开服务控制管理器。</value>
+  </data>
+  <data name="Msg_UninstallOpenServiceFailed" xml:space="preserve">
+    <value>无法打开服务 '{0}' 以进行卸载。Win32 错误：{1}。</value>
+  </data>
+  <data name="Msg_UninstallServiceFailed" xml:space="preserve">
+    <value>卸载服务 '{0}' 时出错：{1}</value>
+  </data>
+  <data name="Msg_ServiceNotInRepository" xml:space="preserve">
+    <value>在数据库中找不到服务 '{0}'。</value>
+  </data>
+  <data name="Msg_StartServiceFailed" xml:space="preserve">
+    <value>无法启动服务 '{0}'。原因：{1}</value>
+  </data>
+  <data name="Msg_StopServiceFailed" xml:space="preserve">
+    <value>无法停止服务 '{0}'。原因：{1}</value>
+  </data>
+  <data name="Msg_RestartServiceFailed" xml:space="preserve">
+    <value>无法重启服务 '{0}'：{1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourceExtractionFailed" xml:space="preserve">
+    <value>无法提取嵌入的资源 '{0}'。应用程序无法安全启动，请查看日志文件了解详细信息。</value>
+  </data>
+  <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
+    <value>无法安装或启动服务 '{0}'：{1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourcesExtractionFailed" xml:space="preserve">
+    <value>无法提取嵌入的资源。应用程序无法安全启动，请查看日志文件了解详细信息。</value>
+  </data>
 </root>

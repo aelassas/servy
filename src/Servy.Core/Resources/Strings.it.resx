@@ -392,4 +392,37 @@
   <data name="Msg_ExportLegacyEncryptionBlocked" xml:space="preserve">
     <value>Il servizio '{0}' non è stato esportato: almeno un campo sensibile usa la crittografia pre-v2 di una versione precedente di Servy, che questa versione si rifiuta di decrittografare. La chiave di crittografia (aes_key.dat) non è coinvolta. Per aggiornare il servizio, esportarne la configurazione con una versione di Servy compatibile con v1, rimuovere qui il servizio, quindi importare il file esportato.</value>
   </data>
+  <data name="Msg_InstallServiceFailed" xml:space="preserve">
+    <value>Errore durante l'installazione del servizio '{0}': {1}</value>
+  </data>
+  <data name="Msg_ScmOpenFailed" xml:space="preserve">
+    <value>Impossibile aprire Gestione controllo servizi.</value>
+  </data>
+  <data name="Msg_UninstallOpenServiceFailed" xml:space="preserve">
+    <value>Impossibile aprire il servizio '{0}' per la disinstallazione. Errore Win32: {1}.</value>
+  </data>
+  <data name="Msg_UninstallServiceFailed" xml:space="preserve">
+    <value>Errore durante la disinstallazione del servizio '{0}': {1}</value>
+  </data>
+  <data name="Msg_ServiceNotInRepository" xml:space="preserve">
+    <value>Il servizio '{0}' non è stato trovato nel database.</value>
+  </data>
+  <data name="Msg_StartServiceFailed" xml:space="preserve">
+    <value>Impossibile avviare il servizio '{0}'. Motivo: {1}</value>
+  </data>
+  <data name="Msg_StopServiceFailed" xml:space="preserve">
+    <value>Impossibile arrestare il servizio '{0}'. Motivo: {1}</value>
+  </data>
+  <data name="Msg_RestartServiceFailed" xml:space="preserve">
+    <value>Impossibile riavviare il servizio '{0}': {1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourceExtractionFailed" xml:space="preserve">
+    <value>Impossibile estrarre la risorsa incorporata '{0}'. L'applicazione non può essere avviata in modo sicuro. Per i dettagli, vedere il file di log.</value>
+  </data>
+  <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
+    <value>Impossibile installare o avviare il servizio '{0}': {1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourcesExtractionFailed" xml:space="preserve">
+    <value>Impossibile estrarre le risorse incorporate. L'applicazione non può essere avviata in modo sicuro. Per i dettagli, vedere il file di log.</value>
+  </data>
 </root>

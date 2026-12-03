@@ -478,14 +478,13 @@ namespace Servy.UI.Bootstrapping
 
                         if (!await resourceHelper.CopyResources(asm, _options.ResourcesNamespace, resourceItems, stopServices: false, cancellationToken: ct))
                         {
-                            throw new InvalidOperationException($"Failed to extract embedded resources. The application cannot start safely - see file log for details.");
+                            throw new InvalidOperationException(Strings.Msg_EmbeddedResourcesExtractionFailed);
                         }
 
                         // The Servy host service serves every Servy service its configuration
                         if (!await resourceHelper.CopyEmbeddedResourceAsync(asm, _options.ResourcesNamespace, AppConfig.ServyHostFileName, "exe", cancellationToken: ct))
                         {
-                            throw new InvalidOperationException($"Failed to extract embedded resource '{AppConfig.ServyHostExe}'. " +
-                                "The application cannot start safely - see file log for details.");
+                            throw new InvalidOperationException(string.Format(Strings.Msg_EmbeddedResourceExtractionFailed, AppConfig.ServyHostExe));
                         }
 
                         // File locks are found through the Restart Manager now: remove the Sysinternals Handle executables

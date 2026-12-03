@@ -392,4 +392,37 @@
   <data name="Msg_ExportLegacyEncryptionBlocked" xml:space="preserve">
     <value>Service '{0}' was not exported: at least one sensitive field uses the pre-v2 encryption of an older Servy version, which this version refuses to decrypt. The encryption key (aes_key.dat) is not involved. To upgrade the service, export its configuration with a v1-compatible version of Servy, remove the service here, then import the exported file.</value>
   </data>
+  <data name="Msg_InstallServiceFailed" xml:space="preserve">
+    <value>Error installing service '{0}': {1}</value>
+  </data>
+  <data name="Msg_ScmOpenFailed" xml:space="preserve">
+    <value>Failed to open Service Control Manager.</value>
+  </data>
+  <data name="Msg_UninstallOpenServiceFailed" xml:space="preserve">
+    <value>Failed to open service '{0}' for uninstallation. Win32 Error: {1}.</value>
+  </data>
+  <data name="Msg_UninstallServiceFailed" xml:space="preserve">
+    <value>Error uninstalling service '{0}': {1}</value>
+  </data>
+  <data name="Msg_ServiceNotInRepository" xml:space="preserve">
+    <value>Service '{0}' was not found in the repository.</value>
+  </data>
+  <data name="Msg_StartServiceFailed" xml:space="preserve">
+    <value>Failed to start service '{0}'. Reason: {1}</value>
+  </data>
+  <data name="Msg_StopServiceFailed" xml:space="preserve">
+    <value>Failed to stop service '{0}'. Reason: {1}</value>
+  </data>
+  <data name="Msg_RestartServiceFailed" xml:space="preserve">
+    <value>Failed to restart service '{0}': {1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourceExtractionFailed" xml:space="preserve">
+    <value>Failed to extract embedded resource '{0}'. The application cannot start safely - see file log for details.</value>
+  </data>
+  <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
+    <value>Failed to install or start the '{0}' service: {1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourcesExtractionFailed" xml:space="preserve">
+    <value>Failed to extract embedded resources. The application cannot start safely - see file log for details.</value>
+  </data>
 </root>

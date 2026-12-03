@@ -392,4 +392,37 @@
   <data name="Msg_ExportLegacyEncryptionBlocked" xml:space="preserve">
     <value>Le service « {0} » n'a pas été exporté : au moins un champ sensible utilise le chiffrement antérieur à la v2 d'une ancienne version de Servy, que cette version refuse de déchiffrer. La clé de chiffrement (aes_key.dat) n'est pas en cause. Pour mettre à niveau le service, exportez sa configuration avec une version de Servy compatible v1, supprimez le service ici, puis importez le fichier exporté.</value>
   </data>
+  <data name="Msg_InstallServiceFailed" xml:space="preserve">
+    <value>Erreur lors de l'installation du service « {0} » : {1}</value>
+  </data>
+  <data name="Msg_ScmOpenFailed" xml:space="preserve">
+    <value>Impossible d'ouvrir le Gestionnaire de contrôle des services.</value>
+  </data>
+  <data name="Msg_UninstallOpenServiceFailed" xml:space="preserve">
+    <value>Impossible d'ouvrir le service « {0} » pour le désinstaller. Erreur Win32 : {1}.</value>
+  </data>
+  <data name="Msg_UninstallServiceFailed" xml:space="preserve">
+    <value>Erreur lors de la désinstallation du service « {0} » : {1}</value>
+  </data>
+  <data name="Msg_ServiceNotInRepository" xml:space="preserve">
+    <value>Le service « {0} » est introuvable dans la base de données.</value>
+  </data>
+  <data name="Msg_StartServiceFailed" xml:space="preserve">
+    <value>Impossible de démarrer le service « {0} ». Raison : {1}</value>
+  </data>
+  <data name="Msg_StopServiceFailed" xml:space="preserve">
+    <value>Impossible d'arrêter le service « {0} ». Raison : {1}</value>
+  </data>
+  <data name="Msg_RestartServiceFailed" xml:space="preserve">
+    <value>Impossible de redémarrer le service « {0} » : {1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourceExtractionFailed" xml:space="preserve">
+    <value>Impossible d'extraire la ressource incorporée « {0} ». L'application ne peut pas démarrer en toute sécurité. Consultez le fichier journal pour plus de détails.</value>
+  </data>
+  <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
+    <value>Impossible d'installer ou de démarrer le service « {0} » : {1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourcesExtractionFailed" xml:space="preserve">
+    <value>Impossible d'extraire les ressources incorporées. L'application ne peut pas démarrer en toute sécurité. Consultez le fichier journal pour plus de détails.</value>
+  </data>
 </root>

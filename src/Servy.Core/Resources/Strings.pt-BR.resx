@@ -392,4 +392,37 @@
   <data name="Msg_ExportLegacyEncryptionBlocked" xml:space="preserve">
     <value>O serviço '{0}' não foi exportado: pelo menos um campo confidencial usa a criptografia anterior à v2 de uma versão mais antiga do Servy, que esta versão se recusa a descriptografar. A chave de criptografia (aes_key.dat) não está envolvida. Para atualizar o serviço, exporte sua configuração com uma versão do Servy compatível com a v1, remova o serviço aqui e importe o arquivo exportado.</value>
   </data>
+  <data name="Msg_InstallServiceFailed" xml:space="preserve">
+    <value>Erro ao instalar o serviço '{0}': {1}</value>
+  </data>
+  <data name="Msg_ScmOpenFailed" xml:space="preserve">
+    <value>Falha ao abrir o Gerenciador de Controle de Serviços.</value>
+  </data>
+  <data name="Msg_UninstallOpenServiceFailed" xml:space="preserve">
+    <value>Falha ao abrir o serviço '{0}' para desinstalação. Erro do Win32: {1}.</value>
+  </data>
+  <data name="Msg_UninstallServiceFailed" xml:space="preserve">
+    <value>Erro ao desinstalar o serviço '{0}': {1}</value>
+  </data>
+  <data name="Msg_ServiceNotInRepository" xml:space="preserve">
+    <value>O serviço '{0}' não foi encontrado no banco de dados.</value>
+  </data>
+  <data name="Msg_StartServiceFailed" xml:space="preserve">
+    <value>Falha ao iniciar o serviço '{0}'. Motivo: {1}</value>
+  </data>
+  <data name="Msg_StopServiceFailed" xml:space="preserve">
+    <value>Falha ao parar o serviço '{0}'. Motivo: {1}</value>
+  </data>
+  <data name="Msg_RestartServiceFailed" xml:space="preserve">
+    <value>Falha ao reiniciar o serviço '{0}': {1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourceExtractionFailed" xml:space="preserve">
+    <value>Falha ao extrair o recurso incorporado '{0}'. O aplicativo não pode ser iniciado com segurança; consulte o arquivo de log para obter detalhes.</value>
+  </data>
+  <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
+    <value>Falha ao instalar ou iniciar o serviço '{0}': {1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourcesExtractionFailed" xml:space="preserve">
+    <value>Falha ao extrair os recursos incorporados. O aplicativo não pode ser iniciado com segurança; consulte o arquivo de log para obter detalhes.</value>
+  </data>
 </root>

@@ -392,4 +392,37 @@
   <data name="Msg_ExportLegacyEncryptionBlocked" xml:space="preserve">
     <value>Der Dienst "{0}" wurde nicht exportiert: Mindestens ein vertrauliches Feld verwendet die Verschlüsselung vor v2 einer älteren Servy-Version, deren Entschlüsselung diese Version ablehnt. Der Verschlüsselungsschlüssel (aes_key.dat) ist davon nicht betroffen. Um den Dienst zu aktualisieren, exportieren Sie seine Konfiguration mit einer v1-kompatiblen Servy-Version, entfernen Sie den Dienst hier und importieren Sie dann die exportierte Datei.</value>
   </data>
+  <data name="Msg_InstallServiceFailed" xml:space="preserve">
+    <value>Fehler beim Installieren des Dienstes "{0}": {1}</value>
+  </data>
+  <data name="Msg_ScmOpenFailed" xml:space="preserve">
+    <value>Der Dienststeuerungs-Manager konnte nicht geöffnet werden.</value>
+  </data>
+  <data name="Msg_UninstallOpenServiceFailed" xml:space="preserve">
+    <value>Der Dienst "{0}" konnte für die Deinstallation nicht geöffnet werden. Win32-Fehler: {1}.</value>
+  </data>
+  <data name="Msg_UninstallServiceFailed" xml:space="preserve">
+    <value>Fehler beim Deinstallieren des Dienstes "{0}": {1}</value>
+  </data>
+  <data name="Msg_ServiceNotInRepository" xml:space="preserve">
+    <value>Der Dienst "{0}" wurde in der Datenbank nicht gefunden.</value>
+  </data>
+  <data name="Msg_StartServiceFailed" xml:space="preserve">
+    <value>Der Dienst "{0}" konnte nicht gestartet werden. Ursache: {1}</value>
+  </data>
+  <data name="Msg_StopServiceFailed" xml:space="preserve">
+    <value>Der Dienst "{0}" konnte nicht beendet werden. Ursache: {1}</value>
+  </data>
+  <data name="Msg_RestartServiceFailed" xml:space="preserve">
+    <value>Der Dienst "{0}" konnte nicht neu gestartet werden: {1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourceExtractionFailed" xml:space="preserve">
+    <value>Die eingebettete Ressource "{0}" konnte nicht extrahiert werden. Die Anwendung kann nicht sicher gestartet werden - Details finden Sie in der Protokolldatei.</value>
+  </data>
+  <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
+    <value>Der Dienst "{0}" konnte nicht installiert oder gestartet werden: {1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourcesExtractionFailed" xml:space="preserve">
+    <value>Die eingebetteten Ressourcen konnten nicht extrahiert werden. Die Anwendung kann nicht sicher gestartet werden - Details finden Sie in der Protokolldatei.</value>
+  </data>
 </root>

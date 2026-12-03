@@ -766,7 +766,7 @@ namespace Servy.Core.Services
             {
                 Logger.Error($"Error installing service '{options.ServiceName}'.", ex);
                 await ExecuteDatabaseRecoveryAsync(legacyDroppedFromDb, legacyBackupDto);
-                return OperationResult.Failure($"Error installing service '{options.ServiceName}': {ex.Message}");
+                return OperationResult.Failure(string.Format(Strings.Msg_InstallServiceFailed, options.ServiceName, ex.Message));
             }
             finally
             {
@@ -1042,7 +1042,7 @@ namespace Servy.Core.Services
                 scmHandle = _windowsServiceApi.OpenSCManager(null, null, SC_MANAGER_CONNECT);
                 if (scmHandle == null || scmHandle.IsInvalid)
                 {
-                    return OperationResult.Failure("Failed to open Service Control Manager.");
+                    return OperationResult.Failure(Strings.Msg_ScmOpenFailed);
                 }
 
                 // SERVICE_CHANGE_CONFIG to permit the start-type modification.
@@ -1069,7 +1069,7 @@ namespace Servy.Core.Services
                             return OperationResult.Failure(string.Format(Strings.Msg_ServiceNotFoundDetailed, serviceName));
                         }
 
-                        return OperationResult.Failure($"Failed to open service '{serviceName}' for uninstallation. Win32 Error: {openErr}.");
+                        return OperationResult.Failure(string.Format(Strings.Msg_UninstallOpenServiceFailed, serviceName, openErr));
                     }
 
                     // Trigger the stop command
@@ -1154,7 +1154,7 @@ namespace Servy.Core.Services
             catch (Exception ex)
             {
                 Logger.Error($"Error uninstalling service '{serviceName}'.", ex);
-                return OperationResult.Failure($"Error uninstalling service '{serviceName}': {ex.Message}");
+                return OperationResult.Failure(string.Format(Strings.Msg_UninstallServiceFailed, serviceName, ex.Message));
             }
             finally
             {
@@ -1173,7 +1173,7 @@ namespace Servy.Core.Services
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var service = await _serviceRepository.GetByNameAsync(serviceName, decrypt: false, cancellationToken);
-                if (service == null) return OperationResult.Failure($"Service '{serviceName}' was not found in the repository.");
+                if (service == null) return OperationResult.Failure(string.Format(Strings.Msg_ServiceNotInRepository, serviceName));
 
                 using (var sc = _controllerFactory(serviceName))
                 {
@@ -1211,7 +1211,7 @@ namespace Servy.Core.Services
             catch (Exception ex)
             {
                 Logger.Error($"Failed to start service '{serviceName}'.", ex);
-                return OperationResult.Failure($"Failed to start service '{serviceName}'. Reason: {ex.Message}");
+                return OperationResult.Failure(string.Format(Strings.Msg_StartServiceFailed, serviceName, ex.Message));
             }
         }
 
@@ -1227,7 +1227,7 @@ namespace Servy.Core.Services
                 cancellationToken.ThrowIfCancellationRequested();
                 var service = await _serviceRepository.GetByNameAsync(serviceName, decrypt: false, cancellationToken);
 
-                if (service == null) return OperationResult.Failure($"Service '{serviceName}' was not found in the repository.");
+                if (service == null) return OperationResult.Failure(string.Format(Strings.Msg_ServiceNotInRepository, serviceName));
 
                 using (var sc = _controllerFactory(serviceName))
                 {
@@ -1265,7 +1265,7 @@ namespace Servy.Core.Services
             catch (Exception ex)
             {
                 Logger.Error($"Failed to stop service '{serviceName}'.", ex);
-                return OperationResult.Failure($"Failed to stop service '{serviceName}'. Reason: {ex.Message}");
+                return OperationResult.Failure(string.Format(Strings.Msg_StopServiceFailed, serviceName, ex.Message));
             }
         }
 
@@ -1275,7 +1275,7 @@ namespace Servy.Core.Services
             var stopResult = await StopServiceAsync(serviceName, logSuccessfulStop: logSuccessfulRestart, cancellationToken);
             if (!stopResult.IsSuccess)
             {
-                return OperationResult.Failure($"Failed to restart service '{serviceName}': {stopResult.ErrorMessage}");
+                return OperationResult.Failure(string.Format(Strings.Msg_RestartServiceFailed, serviceName, stopResult.ErrorMessage));
             }
 
             var startResult = await StartServiceAsync(serviceName, logSuccessfulStart: logSuccessfulRestart, cancellationToken);
@@ -1288,7 +1288,7 @@ namespace Servy.Core.Services
             else
             {
                 Logger.Error($"Failed to restart service '{serviceName}': {startResult.ErrorMessage}");
-                return OperationResult.Failure($"Failed to restart service '{serviceName}': {startResult.ErrorMessage}");
+                return OperationResult.Failure(string.Format(Strings.Msg_RestartServiceFailed, serviceName, startResult.ErrorMessage));
             }
 
             return startResult;

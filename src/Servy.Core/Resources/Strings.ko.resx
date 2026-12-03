@@ -392,4 +392,37 @@
   <data name="Msg_ExportLegacyEncryptionBlocked" xml:space="preserve">
     <value>서비스 '{0}'을(를) 내보내지 않았습니다: 하나 이상의 중요한 필드가 이전 Servy 버전의 v2 이전 암호화를 사용하며, 이 버전에서는 해당 암호화의 해독을 거부합니다. 암호화 키(aes_key.dat)와는 관계가 없습니다. 서비스를 업그레이드하려면 v1 호환 버전의 Servy로 구성을 내보내고, 여기에서 서비스를 제거한 다음 내보낸 파일을 가져오십시오.</value>
   </data>
+  <data name="Msg_InstallServiceFailed" xml:space="preserve">
+    <value>서비스 '{0}'을(를) 설치하는 중 오류가 발생했습니다: {1}</value>
+  </data>
+  <data name="Msg_ScmOpenFailed" xml:space="preserve">
+    <value>서비스 제어 관리자를 열 수 없습니다.</value>
+  </data>
+  <data name="Msg_UninstallOpenServiceFailed" xml:space="preserve">
+    <value>제거하기 위해 서비스 '{0}'을(를) 열 수 없습니다. Win32 오류: {1}.</value>
+  </data>
+  <data name="Msg_UninstallServiceFailed" xml:space="preserve">
+    <value>서비스 '{0}'을(를) 제거하는 중 오류가 발생했습니다: {1}</value>
+  </data>
+  <data name="Msg_ServiceNotInRepository" xml:space="preserve">
+    <value>데이터베이스에서 서비스 '{0}'을(를) 찾을 수 없습니다.</value>
+  </data>
+  <data name="Msg_StartServiceFailed" xml:space="preserve">
+    <value>서비스 '{0}'을(를) 시작할 수 없습니다. 이유: {1}</value>
+  </data>
+  <data name="Msg_StopServiceFailed" xml:space="preserve">
+    <value>서비스 '{0}'을(를) 중지할 수 없습니다. 이유: {1}</value>
+  </data>
+  <data name="Msg_RestartServiceFailed" xml:space="preserve">
+    <value>서비스 '{0}'을(를) 다시 시작할 수 없습니다: {1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourceExtractionFailed" xml:space="preserve">
+    <value>포함된 리소스 '{0}'을(를) 추출할 수 없습니다. 애플리케이션을 안전하게 시작할 수 없습니다. 자세한 내용은 로그 파일을 참조하십시오.</value>
+  </data>
+  <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
+    <value>서비스 '{0}'을(를) 설치하거나 시작할 수 없습니다: {1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourcesExtractionFailed" xml:space="preserve">
+    <value>포함된 리소스를 추출할 수 없습니다. 애플리케이션을 안전하게 시작할 수 없습니다. 자세한 내용은 로그 파일을 참조하십시오.</value>
+  </data>
 </root>
