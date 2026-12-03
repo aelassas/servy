@@ -97,7 +97,7 @@ namespace Servy.CLI.Commands
                 // Extract the fully resolved, safe path token
                 string fullPath = securityResult.ValidPath.ResolvedPath;
 
-                // Process file based on its type using the validated fullPath
+                // Process the content ImportGuard already read and size-checked, based on its type (fullPath is used only in the log lines below)
                 CommandResult result;
 
                 switch (configFileType)
