@@ -1267,7 +1267,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to uninstall service &apos;{0}&apos;. Win32 Error {1}.
+        ///   Looks up a localized string similar to Failed to uninstall service &apos;{0}&apos;. Win32 Error: {1}..
         /// </summary>
         public static string Msg_UninstallDeleteServiceFailed {
             get {
