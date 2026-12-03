@@ -1261,7 +1261,7 @@ namespace Servy.UnitTests.Services
             var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.xml");
             _dialogServiceMock.Setup(d => d.SaveXml(It.IsAny<string>())).Returns(path);
 
-            // Emulating an internal static/serializer fault path execution
+            // The model-to-DTO mapper throws, so the general catch is reached before any serializer runs
             _modelToServiceDtoMock.Setup(m => m()).Throws(new IOException("Disk Full / Access Denied"));
 
             // Act
