@@ -21,6 +21,7 @@ namespace Servy.Core.Data
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>The ID of the upserted service.</returns>
         /// <exception cref="Servy.Core.Security.ServiceDecryptionFailedException">Thrown when the stored row has a sensitive field that no longer decrypts with the current key or that still uses the disabled pre-v2 encryption, or <paramref name="service"/> was read from such a row; nothing is written.</exception>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<int> UpsertAsync(ServiceDto service, bool preserveExistingRuntimeState, bool preserveExistingCredentials, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -29,6 +30,7 @@ namespace Servy.Core.Data
         /// <param name="name">The name of the service to delete.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>The number of affected records.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<int> DeleteAsync(string name, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -38,6 +40,7 @@ namespace Servy.Core.Data
         /// <param name="decrypt">Optional flag to decrypt sensitive data.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>The matching <see cref="ServiceDto"/> or <c>null</c> if not found.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<ServiceDto> GetByNameAsync(string name, bool decrypt = true, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -47,6 +50,7 @@ namespace Servy.Core.Data
         /// <param name="name">The unique name of the service to query.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>The PID of the running service, or <c>null</c> if not found or not running.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<int?> GetServicePidAsync(string name, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -63,6 +67,7 @@ namespace Servy.Core.Data
         /// It fetches only the columns necessary to determine if a service has restarted
         /// or changed its active log targets, minimizing database I/O and memory allocations.
         /// </remarks>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<ServiceConsoleStateDto> GetServiceConsoleStateAsync(string name, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -75,6 +80,7 @@ namespace Servy.Core.Data
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>The number of rows updated; 0 when the service has no row.</returns>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="state"/> is <see langword="null"/>.</exception>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<int> UpdateRuntimeStateAsync(string name, ServiceRuntimeStateDto state, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -87,6 +93,7 @@ namespace Servy.Core.Data
         /// <param name="startupType">The startup type to store, or <see langword="null"/> to leave the stored value as it is.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>The number of rows updated; 0 when the service has no row.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<int> UpdateDescriptionAndStartupTypeAsync(string name, string description, int? startupType, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -95,6 +102,7 @@ namespace Servy.Core.Data
         /// <param name="name">The unique name of the service.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>The counter (0 when never written) and the UTC time it was last written; <see langword="null"/> when the service has no row.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<RestartAttemptsDto> GetRestartAttemptsAsync(string name, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -106,6 +114,7 @@ namespace Servy.Core.Data
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>The number of rows updated; 0 when the service has no row.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="attempts"/> is negative.</exception>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<int> UpdateRestartAttemptsAsync(string name, int attempts, DateTime updatedAtUtc, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -114,6 +123,7 @@ namespace Servy.Core.Data
         /// <param name="decrypt">Optional flag to decrypt sensitive data.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>A collection of all service DTOs.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<IEnumerable<ServiceDto>> GetAllAsync(bool decrypt = true, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -124,6 +134,7 @@ namespace Servy.Core.Data
         /// <param name="decrypt">Optional flag to decrypt sensitive data.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>A collection of matching <see cref="ServiceDto"/> records.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<IEnumerable<ServiceDto>> SearchAsync(string keyword, bool decrypt = true, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -135,6 +146,7 @@ namespace Servy.Core.Data
         /// <paramref name="name"/> is null/whitespace or no matching service exists.</returns>
         /// <exception cref="Servy.Core.Security.ServiceDecryptionFailedException">Thrown when the stored row has a sensitive field that no longer decrypts with the current key, in which case the export would otherwise be written without its parameters and environment variables, or that still uses the disabled pre-v2 encryption, in which case <see cref="Servy.Core.Security.ServiceDecryptionFailedException.IsLegacyEncryption"/> is <see langword="true"/>.</exception>
         /// <exception cref="InvalidOperationException">Thrown when the service exists but its configuration could not be serialized to XML, so that a failed serialization is never returned as an empty export.</exception>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<string> ExportXmlAsync(string name, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -146,6 +158,7 @@ namespace Servy.Core.Data
         /// <paramref name="name"/> is null/whitespace or no matching service exists.</returns>
         /// <exception cref="Servy.Core.Security.ServiceDecryptionFailedException">Thrown when the stored row has a sensitive field that no longer decrypts with the current key, in which case the export would otherwise be written without its parameters and environment variables, or that still uses the disabled pre-v2 encryption, in which case <see cref="Servy.Core.Security.ServiceDecryptionFailedException.IsLegacyEncryption"/> is <see langword="true"/>.</exception>
         /// <exception cref="InvalidOperationException">Thrown when the service exists but its configuration could not be serialized to JSON, so that a failed serialization is never returned as an empty export.</exception>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<string> ExportJsonAsync(string name, CancellationToken cancellationToken = default);
 
     }
