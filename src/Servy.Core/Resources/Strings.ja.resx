@@ -438,7 +438,7 @@
     <value>サービス '{0}' は {1} 秒のタイムアウト内に '停止' 状態になりませんでした。SCM で '削除の対象としてマーク' された状態になるのを避けるため、アンインストールを中止します。</value>
   </data>
   <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
-    <value>サービス '{0}' をアンインストールできませんでした。Win32 エラー: {1}</value>
+    <value>サービス '{0}' をアンインストールできませんでした。Win32 エラー: {1}。</value>
   </data>
   <data name="Msg_StartServiceTimeout" xml:space="preserve">
     <value>サービス '{0}' は {1} 秒のタイムアウト内に '実行中' 状態になりませんでした。まだ初期化中の可能性があります。</value>

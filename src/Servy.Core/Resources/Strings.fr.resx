@@ -438,7 +438,7 @@
     <value>Le service « {0} » n'a pas atteint l'état « Arrêté » dans le délai de {1} s. Désinstallation annulée pour éviter l'état « marqué pour suppression » dans le SCM.</value>
   </data>
   <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
-    <value>Impossible de désinstaller le service « {0} ». Erreur Win32 : {1}</value>
+    <value>Impossible de désinstaller le service « {0} ». Erreur Win32 : {1}.</value>
   </data>
   <data name="Msg_StartServiceTimeout" xml:space="preserve">
     <value>Le service « {0} » n'a pas atteint l'état « En cours d'exécution » dans le délai de {1} s. Il est peut-être encore en cours d'initialisation.</value>
