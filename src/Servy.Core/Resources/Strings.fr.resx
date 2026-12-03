@@ -455,4 +455,16 @@
   <data name="Msg_ServyHostExeUnreadable" xml:space="preserve">
     <value>Le service « {0} » existe, mais son exécutable n'a pas pu être lu : Servy ne peut donc pas confirmer qu'il s'agit de l'hôte Servy et n'y touche pas.</value>
   </data>
+  <data name="Msg_ServiceDecryptionFailed" xml:space="preserve">
+    <value>La configuration du service « {0} » n'a pas été enregistrée : {1} ne peut pas être déchiffré avec la clé de chiffrement actuelle (aes_key.dat). La ligne de la base de données n'a pas été modifiée. Si le fichier de clé est endommagé ou a été remplacé, recopiez Servy.db sur l'ordinateur qui possède le fichier aes_key.dat d'origine et exportez la configuration depuis celui-ci.</value>
+  </data>
+  <data name="Msg_ServiceDecryptionLegacyBlocked" xml:space="preserve">
+    <value>La configuration du service « {0} » n'a pas été enregistrée : {1} utilise le chiffrement antérieur à la v2 d'une ancienne version de Servy, que cette version refuse de déchiffrer. La clé de chiffrement (aes_key.dat) n'est pas en cause, et la ligne de la base de données n'a pas été modifiée. Pour mettre à niveau le service, exportez sa configuration avec une version de Servy compatible v1, supprimez le service ici, puis importez le fichier exporté.</value>
+  </data>
+  <data name="Msg_ServiceDecryptionAnyField" xml:space="preserve">
+    <value>au moins un champ sensible</value>
+  </data>
+  <data name="Msg_ServiceDecryptionNamedField" xml:space="preserve">
+    <value>le champ sensible « {0} »</value>
+  </data>
 </root>

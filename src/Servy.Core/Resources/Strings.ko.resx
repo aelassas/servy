@@ -455,4 +455,16 @@
   <data name="Msg_ServyHostExeUnreadable" xml:space="preserve">
     <value>'{0}' 서비스가 있지만 실행 파일을 읽을 수 없어 Servy 호스트인지 확인할 수 없으므로 Servy는 이 서비스를 변경하지 않습니다.</value>
   </data>
+  <data name="Msg_ServiceDecryptionFailed" xml:space="preserve">
+    <value>서비스 '{0}'의 구성을 저장하지 않았습니다: {1}를 현재 암호화 키(aes_key.dat)로 해독할 수 없습니다. 데이터베이스 행은 변경되지 않았습니다. 키 파일이 손상되었거나 교체된 경우 Servy.db를 원래 aes_key.dat가 있는 컴퓨터로 다시 복사한 후 그곳에서 구성을 내보내십시오.</value>
+  </data>
+  <data name="Msg_ServiceDecryptionLegacyBlocked" xml:space="preserve">
+    <value>서비스 '{0}'의 구성을 저장하지 않았습니다: {1}가 이전 Servy 버전의 v2 이전 암호화를 사용하며, 이 버전에서는 해당 암호화의 해독을 거부합니다. 암호화 키(aes_key.dat)와는 관계가 없으며, 데이터베이스 행은 변경되지 않았습니다. 서비스를 업그레이드하려면 v1 호환 버전의 Servy로 구성을 내보내고, 여기에서 서비스를 제거한 다음 내보낸 파일을 가져오십시오.</value>
+  </data>
+  <data name="Msg_ServiceDecryptionAnyField" xml:space="preserve">
+    <value>하나 이상의 중요한 필드</value>
+  </data>
+  <data name="Msg_ServiceDecryptionNamedField" xml:space="preserve">
+    <value>중요한 필드('{0}')</value>
+  </data>
 </root>

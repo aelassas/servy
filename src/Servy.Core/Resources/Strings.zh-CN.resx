@@ -455,4 +455,16 @@
   <data name="Msg_ServyHostExeUnreadable" xml:space="preserve">
     <value>'{0}' 服务存在，但无法读取其可执行文件，因此 Servy 无法确认它是 Servy 主机，不会更改它。</value>
   </data>
+  <data name="Msg_ServiceDecryptionFailed" xml:space="preserve">
+    <value>服务 '{0}' 的配置未保存：{1}无法用当前加密密钥（aes_key.dat）解密。数据库行保持不变。如果密钥文件已损坏或被替换，请将 Servy.db 复制回拥有原始 aes_key.dat 的计算机，并在那里导出配置。</value>
+  </data>
+  <data name="Msg_ServiceDecryptionLegacyBlocked" xml:space="preserve">
+    <value>服务 '{0}' 的配置未保存：{1}使用旧版 Servy 的 v2 之前加密，本版本拒绝解密它。这与加密密钥（aes_key.dat）无关，数据库行保持不变。要升级该服务，请用兼容 v1 的 Servy 版本导出其配置，在此处删除该服务，然后导入导出的文件。</value>
+  </data>
+  <data name="Msg_ServiceDecryptionAnyField" xml:space="preserve">
+    <value>至少有一个敏感字段</value>
+  </data>
+  <data name="Msg_ServiceDecryptionNamedField" xml:space="preserve">
+    <value>敏感字段 '{0}' </value>
+  </data>
 </root>

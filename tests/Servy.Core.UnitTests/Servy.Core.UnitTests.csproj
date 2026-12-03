@@ -164,6 +164,7 @@
     <Compile Include="Native\NativeMethodsHelpersTests.cs" />
     <Compile Include="Security\SecureDataStressTests.cs" />
     <Compile Include="Security\SecurityHelperTests.cs" />
+    <Compile Include="Security\ServiceDecryptionFailedExceptionTests.cs" />
     <Compile Include="Security\ServyExePermissionsHardenerTests.cs" />
     <Compile Include="Security\ServyHostPipeSecurityTests.cs" />
     <Compile Include="Services\EventLogServiceTests.cs" />

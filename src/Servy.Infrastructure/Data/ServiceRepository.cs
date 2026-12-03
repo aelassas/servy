@@ -555,7 +555,7 @@ namespace Servy.Infrastructure.Data
                 var refused = incoming.LegacyEncryptionBlocked
                     ? ServiceDecryptionFailedException.ForLegacyEncryption(incoming.Name, null, null)
                     : new ServiceDecryptionFailedException(incoming.Name, null);
-                Logger.Error(refused.Message);
+                Logger.Error(refused.LogMessage);
                 throw refused;
             }
 
@@ -571,13 +571,13 @@ namespace Servy.Infrastructure.Data
                 {
                     // Policy refusal of pre-v2 ciphertext: the key is not involved, so say so and name the route that works.
                     var refused = ServiceDecryptionFailedException.ForLegacyEncryption(stored.Name ?? incoming.Name, name, ex);
-                    Logger.Error(refused.Message, ex);
+                    Logger.Error(refused.LogMessage, ex);
                     throw refused;
                 }
                 catch (Exception ex)
                 {
                     var refused = new ServiceDecryptionFailedException(stored.Name ?? incoming.Name, name, ex);
-                    Logger.Error(refused.Message, ex);
+                    Logger.Error(refused.LogMessage, ex);
                     throw refused;
                 }
             }

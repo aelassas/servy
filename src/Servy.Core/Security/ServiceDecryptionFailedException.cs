@@ -1,4 +1,5 @@
 using System;
+using Servy.Core.Resources;
 
 namespace Servy.Core.Security
 {
@@ -23,10 +24,11 @@ namespace Servy.Core.Security
         /// <param name="fieldName">The first sensitive field that failed to decrypt, or <see langword="null"/> when unknown.</param>
         /// <param name="innerException">The decryption failure, or <see langword="null"/>.</param>
         public ServiceDecryptionFailedException(string serviceName, string fieldName, Exception innerException = null)
-            : base(BuildMessage(serviceName, fieldName), innerException)
+            : base(BuildLocalizedMessage(serviceName, fieldName), innerException)
         {
             ServiceName = serviceName;
             FieldName = fieldName;
+            LogMessage = BuildMessage(serviceName, fieldName);
         }
 
         /// <summary>
@@ -35,13 +37,15 @@ namespace Servy.Core.Security
         /// <param name="serviceName">The service whose row cannot be decrypted.</param>
         /// <param name="fieldName">The first sensitive field that failed to decrypt, or <see langword="null"/> when unknown.</param>
         /// <param name="message">The message shown to the user.</param>
+        /// <param name="logMessage">The same message in English, written to the log.</param>
         /// <param name="innerException">The decryption failure, or <see langword="null"/>.</param>
         /// <param name="isLegacyEncryption">Whether the refusal is the policy refusal of the pre-v2 encryption.</param>
-        private ServiceDecryptionFailedException(string serviceName, string fieldName, string message, Exception innerException, bool isLegacyEncryption)
+        private ServiceDecryptionFailedException(string serviceName, string fieldName, string message, string logMessage, Exception innerException, bool isLegacyEncryption)
             : base(message, innerException)
         {
             ServiceName = serviceName;
             FieldName = fieldName;
+            LogMessage = logMessage;
             IsLegacyEncryption = isLegacyEncryption;
         }
 
@@ -65,7 +69,8 @@ namespace Servy.Core.Security
         /// deletes it, and importing the exported file then writes the configuration with the current encryption.
         /// </remarks>
         public static ServiceDecryptionFailedException ForLegacyEncryption(string serviceName, string fieldName, SecureDataLegacyBlockedException innerException)
-            => new ServiceDecryptionFailedException(serviceName, fieldName, BuildLegacyMessage(serviceName, fieldName), innerException, isLegacyEncryption: true);
+            => new ServiceDecryptionFailedException(serviceName, fieldName, BuildLocalizedLegacyMessage(serviceName, fieldName),
+                BuildLegacyMessage(serviceName, fieldName), innerException, isLegacyEncryption: true);
 
         /// <summary>
         /// Gets the service whose row cannot be decrypted.
@@ -78,6 +83,16 @@ namespace Servy.Core.Security
         public string FieldName { get; }
 
         /// <summary>
+        /// Gets the message in English, for the log.
+        /// </summary>
+        /// <remarks>
+        /// <see cref="Exception.Message"/> is shown to the user and comes from the localized resources, in the UI language of
+        /// the desktop app or the Manager. The log stays in English whatever that language is, so a caller that logs the
+        /// refusal writes this text instead.
+        /// </remarks>
+        public string LogMessage { get; }
+
+        /// <summary>
         /// Gets whether the refusal is the policy refusal of the pre-v2 encryption of an older Servy version, built by
         /// <see cref="ForLegacyEncryption"/>, rather than a field that does not decrypt with the current key.
         /// </summary>
@@ -88,7 +103,36 @@ namespace Servy.Core.Security
         public bool IsLegacyEncryption { get; }
 
         /// <summary>
-        /// Builds the message shown to the user.
+        /// Builds the message shown to the user, from the localized resources.
+        /// </summary>
+        /// <param name="serviceName">The service name.</param>
+        /// <param name="fieldName">The field name, or <see langword="null"/>.</param>
+        /// <returns>The message.</returns>
+        private static string BuildLocalizedMessage(string serviceName, string fieldName)
+            => string.Format(Strings.Msg_ServiceDecryptionFailed, serviceName, BuildLocalizedField(fieldName));
+
+        /// <summary>
+        /// Builds the message shown to the user when a sensitive field uses the disabled pre-v2 encryption, from the localized
+        /// resources.
+        /// </summary>
+        /// <param name="serviceName">The service name.</param>
+        /// <param name="fieldName">The field name, or <see langword="null"/>.</param>
+        /// <returns>The message.</returns>
+        private static string BuildLocalizedLegacyMessage(string serviceName, string fieldName)
+            => string.Format(Strings.Msg_ServiceDecryptionLegacyBlocked, serviceName, BuildLocalizedField(fieldName));
+
+        /// <summary>
+        /// Builds the localized phrase that names the refused field in the messages shown to the user.
+        /// </summary>
+        /// <param name="fieldName">The field name, or <see langword="null"/>.</param>
+        /// <returns>The phrase for the named field, or the phrase for an unknown field.</returns>
+        private static string BuildLocalizedField(string fieldName)
+            => string.IsNullOrWhiteSpace(fieldName)
+                ? Strings.Msg_ServiceDecryptionAnyField
+                : string.Format(Strings.Msg_ServiceDecryptionNamedField, fieldName);
+
+        /// <summary>
+        /// Builds the English message written to the log.
         /// </summary>
         /// <param name="serviceName">The service name.</param>
         /// <param name="fieldName">The field name, or <see langword="null"/>.</param>
@@ -102,7 +146,7 @@ namespace Servy.Core.Security
         }
 
         /// <summary>
-        /// Builds the message shown to the user when a sensitive field uses the disabled pre-v2 encryption.
+        /// Builds the English message written to the log when a sensitive field uses the disabled pre-v2 encryption.
         /// </summary>
         /// <param name="serviceName">The service name.</param>
         /// <param name="fieldName">The field name, or <see langword="null"/>.</param>

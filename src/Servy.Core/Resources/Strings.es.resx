@@ -455,4 +455,16 @@
   <data name="Msg_ServyHostExeUnreadable" xml:space="preserve">
     <value>El servicio '{0}' existe, pero no se pudo leer su ejecutable, por lo que Servy no puede confirmar que sea el host de Servy y no lo modifica.</value>
   </data>
+  <data name="Msg_ServiceDecryptionFailed" xml:space="preserve">
+    <value>No se guardó la configuración del servicio '{0}': {1} no se puede descifrar con la clave de cifrado actual (aes_key.dat). La fila de la base de datos no se modificó. Si el archivo de clave está dañado o se reemplazó, copie Servy.db de vuelta al equipo que tiene el aes_key.dat original y exporte la configuración desde allí.</value>
+  </data>
+  <data name="Msg_ServiceDecryptionLegacyBlocked" xml:space="preserve">
+    <value>No se guardó la configuración del servicio '{0}': {1} usa el cifrado anterior a v2 de una versión antigua de Servy, que esta versión se niega a descifrar. La clave de cifrado (aes_key.dat) no interviene y la fila de la base de datos no se modificó. Para actualizar el servicio, exporte su configuración con una versión de Servy compatible con v1, quite el servicio aquí y, a continuación, importe el archivo exportado.</value>
+  </data>
+  <data name="Msg_ServiceDecryptionAnyField" xml:space="preserve">
+    <value>al menos un campo confidencial</value>
+  </data>
+  <data name="Msg_ServiceDecryptionNamedField" xml:space="preserve">
+    <value>el campo confidencial '{0}'</value>
+  </data>
 </root>
