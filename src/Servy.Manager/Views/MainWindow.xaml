@@ -575,7 +575,7 @@
 
               <DataGridTemplateColumn x:Name="ColLogOnAs"
                                       Header="{x:Static resx:Strings.Column_LogOnAs}"
-                                      Width="100"
+                                      Width="SizeToHeader"
                                       MinWidth="80"
                                       CanUserReorder="False"
                                       SortMemberPath="LogOnAs">
