@@ -392,4 +392,34 @@
   <data name="Msg_ExportLegacyEncryptionBlocked" xml:space="preserve">
     <value>サービス '{0}' はエクスポートされませんでした: 少なくとも 1 つの機密フィールドが古いバージョンの Servy の v2 以前の暗号化を使用しており、このバージョンではその復号を拒否します。暗号化キー (aes_key.dat) は関係ありません。サービスをアップグレードするには、v1 互換バージョンの Servy でその構成をエクスポートし、ここでサービスを削除してから、エクスポートしたファイルをインポートしてください。</value>
   </data>
+  <data name="Msg_InstallServiceFailed" xml:space="preserve">
+    <value>サービス '{0}' のインストール中にエラーが発生しました: {1}</value>
+  </data>
+  <data name="Msg_ScmOpenFailed" xml:space="preserve">
+    <value>サービス コントロール マネージャーを開けませんでした。</value>
+  </data>
+  <data name="Msg_UninstallOpenServiceFailed" xml:space="preserve">
+    <value>アンインストールのためにサービス '{0}' を開けませんでした。Win32 エラー: {1}。</value>
+  </data>
+  <data name="Msg_UninstallServiceFailed" xml:space="preserve">
+    <value>サービス '{0}' のアンインストール中にエラーが発生しました: {1}</value>
+  </data>
+  <data name="Msg_ServiceNotInRepository" xml:space="preserve">
+    <value>サービス '{0}' がデータベースに見つかりませんでした。</value>
+  </data>
+  <data name="Msg_StartServiceFailed" xml:space="preserve">
+    <value>サービス '{0}' を開始できませんでした。理由: {1}</value>
+  </data>
+  <data name="Msg_StopServiceFailed" xml:space="preserve">
+    <value>サービス '{0}' を停止できませんでした。理由: {1}</value>
+  </data>
+  <data name="Msg_RestartServiceFailed" xml:space="preserve">
+    <value>サービス '{0}' を再起動できませんでした: {1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourceExtractionFailed" xml:space="preserve">
+    <value>埋め込みリソース '{0}' を抽出できませんでした。アプリケーションを安全に起動できません。詳細はログ ファイルを参照してください。</value>
+  </data>
+  <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
+    <value>サービス '{0}' をインストールまたは開始できませんでした: {1}</value>
+  </data>
 </root>

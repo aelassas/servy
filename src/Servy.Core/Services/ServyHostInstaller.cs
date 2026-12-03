@@ -3,6 +3,7 @@ using Servy.Core.Config;
 using Servy.Core.Helpers;
 using Servy.Core.Logging;
 using Servy.Core.Native;
+using Servy.Core.Resources;
 using Servy.Core.ServiceDependencies;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
@@ -162,7 +163,7 @@ namespace Servy.Core.Services
             catch (Exception ex)
             {
                 Logger.Error($"Failed to install or start the '{AppConfig.ServyHostServiceName}' service.", ex);
-                return OperationResult.Failure($"Failed to install or start the '{AppConfig.ServyHostServiceName}' service: {ex.Message}");
+                return OperationResult.Failure(string.Format(Strings.Msg_ServyHostInstallFailed, AppConfig.ServyHostServiceName, ex.Message));
             }
             finally
             {

@@ -425,23 +425,20 @@ namespace Servy.UI.Bootstrapping
                         if (!await resourceHelper.CopyEmbeddedResourceAsync(asm, _options.ResourcesNamespace!, AppConfig.ServyServiceUIFileName, "exe", cancellationToken: ct))
                         {
                             string resourceName = $"{AppConfig.ServyServiceUIFileName}.exe";
-                            throw new InvalidOperationException($"Failed to extract embedded resource '{resourceName}'. " +
-                                "The application cannot start safely - see file log for details.");
+                            throw new InvalidOperationException(string.Format(Strings.Msg_EmbeddedResourceExtractionFailed, resourceName));
                         }
 
                         // The service wrapper launches the restarter from its own folder, so it is extracted next to it.
                         // No running service holds it open, so there is nothing to stop before overwriting it.
                         if (!await resourceHelper.CopyEmbeddedResourceAsync(asm, _options.ResourcesNamespace!, AppConfig.ServyRestarterFileName, "exe", cancellationToken: ct))
                         {
-                            throw new InvalidOperationException($"Failed to extract embedded resource '{AppConfig.ServyRestarterExe}'. " +
-                                "The application cannot start safely - see file log for details.");
+                            throw new InvalidOperationException(string.Format(Strings.Msg_EmbeddedResourceExtractionFailed, AppConfig.ServyRestarterExe));
                         }
 
                         // The Servy host service serves every Servy service its configuration
                         if (!await resourceHelper.CopyEmbeddedResourceAsync(asm, _options.ResourcesNamespace!, AppConfig.ServyHostFileName, "exe", cancellationToken: ct))
                         {
-                            throw new InvalidOperationException($"Failed to extract embedded resource '{AppConfig.ServyHostExe}'. " +
-                                "The application cannot start safely - see file log for details.");
+                            throw new InvalidOperationException(string.Format(Strings.Msg_EmbeddedResourceExtractionFailed, AppConfig.ServyHostExe));
                         }
 
                         // File locks are found through the Restart Manager now: remove the Sysinternals Handle executables

@@ -392,4 +392,34 @@
   <data name="Msg_ExportLegacyEncryptionBlocked" xml:space="preserve">
     <value>No se exportó el servicio '{0}': al menos un campo confidencial usa el cifrado anterior a v2 de una versión antigua de Servy, que esta versión se niega a descifrar. La clave de cifrado (aes_key.dat) no interviene. Para actualizar el servicio, exporte su configuración con una versión de Servy compatible con v1, quite el servicio aquí y, a continuación, importe el archivo exportado.</value>
   </data>
+  <data name="Msg_InstallServiceFailed" xml:space="preserve">
+    <value>Error al instalar el servicio '{0}': {1}</value>
+  </data>
+  <data name="Msg_ScmOpenFailed" xml:space="preserve">
+    <value>No se pudo abrir el Administrador de control de servicios.</value>
+  </data>
+  <data name="Msg_UninstallOpenServiceFailed" xml:space="preserve">
+    <value>No se pudo abrir el servicio '{0}' para desinstalarlo. Error de Win32: {1}.</value>
+  </data>
+  <data name="Msg_UninstallServiceFailed" xml:space="preserve">
+    <value>Error al desinstalar el servicio '{0}': {1}</value>
+  </data>
+  <data name="Msg_ServiceNotInRepository" xml:space="preserve">
+    <value>No se encontró el servicio '{0}' en la base de datos.</value>
+  </data>
+  <data name="Msg_StartServiceFailed" xml:space="preserve">
+    <value>No se pudo iniciar el servicio '{0}'. Motivo: {1}</value>
+  </data>
+  <data name="Msg_StopServiceFailed" xml:space="preserve">
+    <value>No se pudo detener el servicio '{0}'. Motivo: {1}</value>
+  </data>
+  <data name="Msg_RestartServiceFailed" xml:space="preserve">
+    <value>No se pudo reiniciar el servicio '{0}': {1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourceExtractionFailed" xml:space="preserve">
+    <value>No se pudo extraer el recurso incrustado '{0}'. La aplicación no puede iniciarse de forma segura; consulte el archivo de registro para obtener más detalles.</value>
+  </data>
+  <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
+    <value>No se pudo instalar o iniciar el servicio '{0}': {1}</value>
+  </data>
 </root>

@@ -3271,6 +3271,54 @@ namespace Servy.Core.UnitTests.Services
             Assert.False(result.IsSuccess);
         }
 
+        [Fact]
+        public async Task StartService_ServiceNotInDB_ReturnsTheNotInRepositoryResourceMessage()
+        {
+            // Arrange
+            _mockServiceRepository.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(null as ServiceDto);
+
+            // Act
+            var result = await _serviceManager.StartServiceAsync("TestService", cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert: the message shown in the desktop app comes from the localized resources
+            Assert.False(result.IsSuccess);
+            Assert.Equal(string.Format(Strings.Msg_ServiceNotInRepository, "TestService"), result.ErrorMessage);
+        }
+
+        [Fact]
+        public async Task StartService_ControllerThrows_ReturnsTheStartFailedResourceMessage()
+        {
+            // Arrange
+            _mockController.Setup(c => c.Status).Throws(new InvalidOperationException("Boom!"));
+            _mockServiceRepository.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = "TestService", StartTimeout = 10 });
+
+            // Act
+            var result = await _serviceManager.StartServiceAsync("TestService", cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert: the message shown in the desktop app comes from the localized resources
+            Assert.False(result.IsSuccess);
+            Assert.Equal(string.Format(Strings.Msg_StartServiceFailed, "TestService", "Boom!"), result.ErrorMessage);
+        }
+
+        [Fact]
+        public async Task RestartService_StopFails_ReturnsTheRestartFailedResourceMessageWrappingTheStopMessage()
+        {
+            // Arrange: the stop half fails because the service is not in the repository
+            _mockServiceRepository.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(null as ServiceDto);
+            var stopMessage = string.Format(Strings.Msg_ServiceNotInRepository, "TestService");
+
+            // Act
+            var result = await _serviceManager.RestartServiceAsync("TestService", cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert: the message shown in the desktop app comes from the localized resources
+            Assert.False(result.IsSuccess);
+            Assert.Equal(string.Format(Strings.Msg_RestartServiceFailed, "TestService", stopMessage), result.ErrorMessage);
+            _mockController.Verify(c => c.Start(), Times.Never);
+        }
+
         [Theory]
         [InlineData(null)]
         [InlineData("")]
