@@ -3,6 +3,7 @@ using Servy.Core.Config;
 using Servy.Core.DTOs;
 using Servy.Core.Enums;
 using Servy.Core.Logging;
+using Servy.Core.Resources;
 using Servy.Core.Services;
 using Servy.Testing;
 using System.Diagnostics.Eventing.Reader;   // EventLogException
@@ -303,7 +304,7 @@ namespace Servy.Core.UnitTests.Services
             var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
                 service.SearchAsync(null, null, null, null!, TestContext.Current.CancellationToken));
 
-            Assert.Contains("Cannot access Windows Event Log", ex.Message);
+            Assert.Equal(Strings.Msg_EventLogUnavailable, ex.Message);
             Assert.IsType<EventLogException>(ex.InnerException);
         }
 
@@ -321,7 +322,7 @@ namespace Servy.Core.UnitTests.Services
             var ex = await Assert.ThrowsAsync<SecurityException>(() =>
                 service.SearchAsync(null, null, null, null!, TestContext.Current.CancellationToken));
 
-            Assert.Contains("Access denied to Windows Event Log", ex.Message);
+            Assert.Equal(Strings.Msg_EventLogAccessDenied, ex.Message);
             Assert.IsType<UnauthorizedAccessException>(ex.InnerException);
         }
 

@@ -298,8 +298,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("Error installing service", result.ErrorMessage);
-            Assert.Contains("Boom!", result.ErrorMessage);
+            Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, serviceName, "Boom!"), result.ErrorMessage);
         }
 
         [Fact]
@@ -2052,7 +2051,6 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("Unexpected error occurred while trying to drop stale casing-variant row", result.ErrorMessage);
             Assert.Contains("Database is locked.", result.ErrorMessage);
             // The message shown in the desktop app and Manager error dialogs comes from the localized resources
             Assert.Equal(string.Format(Strings.Msg_StaleCasingVariantRowDropFailed, "serviceä", "Database is locked."), result.ErrorMessage);
@@ -2199,7 +2197,6 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("Failed to unregister legacy casing variant", result.ErrorMessage);
             // The message shown in the desktop app and Manager error dialogs comes from the localized resources
             var deleteFailure = string.Format(Strings.Msg_UninstallDeleteServiceFailed, "serviceä", 1072);
             Assert.Equal(string.Format(Strings.Msg_LegacyCasingVariantUnregisterFailed, "serviceä", deleteFailure), result.ErrorMessage);
@@ -2239,8 +2236,9 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("Failed to unregister legacy casing variant", result.ErrorMessage);
-            Assert.Contains("Fatal SCM Memory Corruption.", result.ErrorMessage);
+            // The unregister failure wraps the uninstall failure; both come from the localized resources
+            var uninstallFailure = string.Format(Strings.Msg_UninstallServiceFailed, "serviceä", "Fatal SCM Memory Corruption.");
+            Assert.Equal(string.Format(Strings.Msg_LegacyCasingVariantUnregisterFailed, "serviceä", uninstallFailure), result.ErrorMessage);
         }
 
         [Fact]
@@ -2396,8 +2394,7 @@ namespace Servy.Core.UnitTests.Services
             // 2. Verify that the result object is populated and contains the wrapped operational failure information
             Assert.NotNull(result);
             Assert.False(result.IsSuccess);
-            Assert.Contains("Error installing service", result.ErrorMessage);
-            Assert.Contains("SCM structural allocation failure.", result.ErrorMessage);
+            Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, options.ServiceName, "SCM structural allocation failure."), result.ErrorMessage);
 
             // 3. Verify that the database recovery pipeline made exactly one isolated recovery push attempt
             _mockServiceRepository.Verify(x => x.UpsertAsync(
@@ -2709,7 +2706,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("Win32 Error: 5", result.ErrorMessage);
+            Assert.Equal(string.Format(Strings.Msg_UninstallOpenServiceFailed, "ServiceName", 5), result.ErrorMessage);
             _mockServiceRepository.Verify(r => r.DeleteAsync("ServiceName", It.IsAny<CancellationToken>()), Times.Never);
         }
 
@@ -3096,7 +3093,6 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("did not reach 'Stopped'", result.ErrorMessage);
             // The message shown in the desktop app and Manager error dialogs comes from the localized resources
             var expectedTimeout = ServiceHelper.CalculateStopTimeout(null, null, ServiceHelper.ResolvePreStopTimeout(null));
             Assert.Equal(string.Format(Strings.Msg_UninstallStopTimeout, serviceName, expectedTimeout), result.ErrorMessage);
@@ -3362,7 +3358,6 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains($"did not reach 'Running' status within the {expectedTimeout}s timeout", result.ErrorMessage);
             // The message shown in the desktop app and Manager error dialogs comes from the localized resources
             Assert.Equal(string.Format(Strings.Msg_StartServiceTimeout, serviceName, expectedTimeout), result.ErrorMessage);
 
@@ -3545,7 +3540,6 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains($"did not stop within {expectedTimeout} seconds", result.ErrorMessage);
             // The message shown in the desktop app and Manager error dialogs comes from the localized resources
             Assert.Equal(string.Format(Strings.Msg_StopServiceTimeout, serviceName, expectedTimeout), result.ErrorMessage);
 

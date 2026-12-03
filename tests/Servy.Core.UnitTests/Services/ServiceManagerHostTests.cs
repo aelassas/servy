@@ -5,6 +5,7 @@ using Servy.Core.DTOs;
 using Servy.Core.Enums;
 using Servy.Core.NamedPipes;
 using Servy.Core.Native;
+using Servy.Core.Resources;
 using Servy.Core.Security;
 using Servy.Core.Services;
 using Servy.Core.UnitTests.Logging;
@@ -213,9 +214,10 @@ namespace Servy.Core.UnitTests.Services
             var (result, log) = await LogCapture.RunAsync(() => CreateManager(_pipes.Object).InstallServiceAsync(CreateOptions(null, serviceName: name), TestContext.Current.CancellationToken));
 
             // Assert
+            var reserved = string.Format(Strings.Msg_ServiceNameReservedForServyHost, name);
             Assert.False(result.IsSuccess);
-            Assert.Contains("is reserved for the Servy host service", result.ErrorMessage);
-            Assert.Contains("is reserved for the Servy host service", log);
+            Assert.Equal(reserved, result.ErrorMessage);
+            Assert.Contains(reserved, log);
             _windowsServiceApi.Verify(x => x.OpenSCManager(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<uint>()), Times.Never);
             _serviceRepository.Verify(x => x.UpsertAsync(It.IsAny<ServiceDto>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
         }
