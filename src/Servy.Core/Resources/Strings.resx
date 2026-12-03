@@ -435,7 +435,7 @@
     <value>Service '{0}' did not reach 'Stopped' within the {1}s timeout. Aborting uninstall to avoid SCM 'marked for delete' state.</value>
   </data>
   <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
-    <value>Failed to uninstall service '{0}'. Win32 Error {1}</value>
+    <value>Failed to uninstall service '{0}'. Win32 Error: {1}.</value>
   </data>
   <data name="Msg_StartServiceTimeout" xml:space="preserve">
     <value>Service '{0}' did not reach 'Running' status within the {1}s timeout. It may still be initializing.</value>
