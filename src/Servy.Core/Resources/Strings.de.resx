@@ -387,7 +387,7 @@
     <value>Parameter des Fehlerprogramms</value>
   </data>
   <data name="Msg_ExportDecryptionFailed" xml:space="preserve">
-    <value>Der Dienst "{0}" wurde nicht exportiert: Mindestens ein vertrauliches Feld kann mit dem aktuellen Verschlüsselungsschlüssel (aes_key.dat) nicht entschlüsselt werden, sodass die Datei ohne ihre Parameter und Umgebungsvariablen geschrieben würde. Wenn die Schlüsseldatei beschädigt ist oder ersetzt wurde, stellen Sie die ursprüngliche aes_key.dat wieder her oder kopieren Sie Servy.db zurück auf den Computer, auf dem sie sich befindet, und exportieren Sie die Konfiguration dort.</value>
+    <value>Der Dienst "{0}" wurde nicht exportiert: Mindestens ein vertrauliches Feld kann mit dem aktuellen Verschlüsselungsschlüssel (aes_key.dat) nicht entschlüsselt werden, sodass die Datei ohne ihre Parameter und Umgebungsvariablen geschrieben würde. Wenn die Schlüsseldatei beschädigt ist oder ersetzt wurde, stellen Sie die ursprüngliche aes_key.dat wieder her oder kopieren Sie Servy.db zurück auf den Computer, auf dem sich die ursprüngliche aes_key.dat befindet, und exportieren Sie die Konfiguration dort.</value>
   </data>
   <data name="Msg_ExportLegacyEncryptionBlocked" xml:space="preserve">
     <value>Der Dienst "{0}" wurde nicht exportiert: Mindestens ein vertrauliches Feld verwendet die Verschlüsselung vor v2 einer älteren Servy-Version, deren Entschlüsselung diese Version ablehnt. Der Verschlüsselungsschlüssel (aes_key.dat) ist davon nicht betroffen. Um den Dienst zu aktualisieren, exportieren Sie seine Konfiguration mit einer v1-kompatiblen Servy-Version, entfernen Sie den Dienst hier und importieren Sie dann die exportierte Datei.</value>

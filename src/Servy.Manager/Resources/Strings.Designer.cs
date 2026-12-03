@@ -394,7 +394,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to View the service dependencies tree and status hierarchy..
+        ///   Looks up a localized string similar to View the service dependency tree and status hierarchy..
         /// </summary>
         public static string Automation_DependenciesTab_HelpText {
             get {
@@ -2437,7 +2437,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A service &apos;{0}&apos; with this name already exists. Would you like to replace it?
+        ///   Looks up a localized string similar to A service named &apos;{0}&apos; already exists. Would you like to replace it?
         ///
         ///You need to click Install after importing and restart the service for changes to take effect.
         ///If the service is disabled and marked for deletion, the installation will fail until you restart the computer..
@@ -2532,7 +2532,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A service &apos;{0}&apos; with this name already exists. Would you like to replace it?
+        ///   Looks up a localized string similar to A service named &apos;{0}&apos; already exists. Would you like to replace it?
         ///
         ///If the service is disabled and marked for deletion, the installation will fail until you restart the computer..
         /// </summary>

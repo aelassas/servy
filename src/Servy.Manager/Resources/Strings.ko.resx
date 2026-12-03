@@ -97,7 +97,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Console_Info" xml:space="preserve">
-    <value>콘솔 출력을 실시간으로 모니터링하려면 서비스의 stdout/stderr 리디렉션을 사용하도록 설정하세요.</value>
+    <value>콘솔 출력을 실시간으로 모니터링하려면 서비스의 stdout/stderr 리디렉션을 사용하도록 설정하십시오.</value>
   </data>
   <data name="Label_Copy" xml:space="preserve">
     <value>복사</value>
@@ -154,7 +154,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>검색하는 중...</value>
   </data>
   <data name="Label_F5_Shortcut" xml:space="preserve">
-    <value>서비스 상태는 자동으로 새로 고쳐집니다 - 전체 목록을 새로 고치려면 F5 키를 누르세요.</value>
+    <value>서비스 상태는 자동으로 새로 고쳐집니다 - 전체 목록을 새로 고치려면 F5 키를 누르십시오.</value>
   </data>
   <data name="Label_F5_Shortcut_Logs" xml:space="preserve">
     <value>F5 키를 눌러 로그를 새로 고칩니다.</value>
@@ -385,7 +385,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Msg_MainTabControl_SelectionChangedError" xml:space="preserve">
-    <value>탭을 전환하는 동안 오류가 발생했습니다. 다시 시도하세요.</value>
+    <value>탭을 전환하는 동안 오류가 발생했습니다. 다시 시도하십시오.</value>
   </data>
 
   <data name="Msg_ServiceAlreadyExists" xml:space="preserve">
@@ -864,7 +864,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>로그 터미널</value>
   </data>
   <data name="Automation_ConsoleLogList_HelpText" xml:space="preserve">
-    <value>스크롤되는 로그 출력을 표시합니다. 선택한 줄을 복사하려면 상황에 맞는 메뉴를 사용하세요.</value>
+    <value>스크롤되는 로그 출력을 표시합니다. 선택한 줄을 복사하려면 상황에 맞는 메뉴를 사용하십시오.</value>
   </data>
 
   <data name="Automation_CopyLogMenuItem_Name" xml:space="preserve">
@@ -1047,7 +1047,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>검색 상자에 입력한 텍스트로 검색을 실행합니다.</value>
   </data>
   <data name="Automation_SidebarServicesDataGrid_HelpText" xml:space="preserve">
-    <value>현재 검색과 일치하는 서비스 목록입니다. 모니터링할 서비스를 선택하세요.</value>
+    <value>현재 검색과 일치하는 서비스 목록입니다. 모니터링할 서비스를 선택하십시오.</value>
   </data>
   <data name="Automation_ServiceNameHeader_Name" xml:space="preserve">
     <value>서비스 이름 머리글</value>
