@@ -397,7 +397,6 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("already exists and runs", result.ErrorMessage);
             Assert.Contains(commandLine, result.ErrorMessage);
             // The message shown in the desktop app and Manager error dialogs comes from the localized resources
             Assert.Equal(string.Format(Strings.Msg_ServyHostNameTaken, AppConfig.ServyHostServiceName, commandLine, AppConfig.ServyHostExe), result.ErrorMessage);
@@ -418,7 +417,6 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("could not be read", result.ErrorMessage);
             // The message shown in the desktop app and Manager error dialogs comes from the localized resources
             Assert.Equal(string.Format(Strings.Msg_ServyHostExeUnreadable, AppConfig.ServyHostServiceName), result.ErrorMessage);
             AssertNothingTouched();
@@ -444,7 +442,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("could not be read", result.ErrorMessage);
+            Assert.Equal(string.Format(Strings.Msg_ServyHostExeUnreadable, AppConfig.ServyHostServiceName), result.ErrorMessage);
             Assert.Contains("Could not read the 'Servy' service's configuration. Win32 error: 122", log);
             AssertNothingTouched();
         }
@@ -633,7 +631,6 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("does not exist", result.ErrorMessage);
             // The message shown in the desktop app and Manager error dialogs comes from the localized resources
             Assert.Equal(string.Format(Strings.Msg_ServyHostExeMissing, absentExe, AppConfig.ServyHostServiceName), result.ErrorMessage);
             _api.Verify(a => a.OpenSCManager(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<uint>()), Times.Never);
