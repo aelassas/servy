@@ -377,7 +377,7 @@ namespace Servy.Core.Services
                         {
                             string uninstError = $"Failed to unregister legacy casing variant '{legacyBackupDto.Name}' from SCM: {uninstallRes.ErrorMessage}";
                             Logger.Error(uninstError);
-                            return OperationResult.Failure(uninstError);
+                            return OperationResult.Failure(string.Format(Strings.Msg_LegacyCasingVariantUnregisterFailed, legacyBackupDto.Name, uninstallRes.ErrorMessage));
                         }
 
                         // UninstallServiceAsync succeeded, meaning the DB record for legacyBackupDto.Name is now deleted!
@@ -395,7 +395,7 @@ namespace Servy.Core.Services
                         // It guards against a future change to that exception contract.
                         string criticalError = $"Unexpected error occurred while trying to drop legacy service casing layout '{existingDbService.Name}'.";
                         Logger.Error(criticalError, ex);
-                        return OperationResult.Failure($"{criticalError} Details: {ex.Message}");
+                        return OperationResult.Failure(string.Format(Strings.Msg_LegacyCasingLayoutDropFailed, existingDbService.Name, ex.Message));
                     }
                 }
                 else
@@ -417,7 +417,7 @@ namespace Servy.Core.Services
                     {
                         string criticalError = $"Unexpected error occurred while trying to drop stale casing-variant row '{existingDbService.Name}'.";
                         Logger.Error(criticalError, ex);
-                        return OperationResult.Failure($"{criticalError} Details: {ex.Message}");
+                        return OperationResult.Failure(string.Format(Strings.Msg_StaleCasingVariantRowDropFailed, existingDbService.Name, ex.Message));
                     }
                 }
             }
@@ -1097,7 +1097,7 @@ namespace Servy.Core.Services
                         {
                             var msg = $"Service '{serviceName}' did not reach 'Stopped' within the {waitTimeout}s timeout. Aborting uninstall to avoid SCM 'marked for delete' state.";
                             Logger.Warn(msg);
-                            return OperationResult.Failure(msg);
+                            return OperationResult.Failure(string.Format(Strings.Msg_UninstallStopTimeout, serviceName, waitTimeout));
                         }
                     }
 
@@ -1140,9 +1140,9 @@ namespace Servy.Core.Services
                     }
                     else
                     {
-                        string errorMsg = $"Failed to uninstall service '{serviceName}'. Win32 Error {_win32ErrorProvider.GetLastWin32Error()}";
-                        Logger.Error(errorMsg);
-                        return OperationResult.Failure(errorMsg);
+                        int deleteError = _win32ErrorProvider.GetLastWin32Error();
+                        Logger.Error($"Failed to uninstall service '{serviceName}'. Win32 Error {deleteError}");
+                        return OperationResult.Failure(string.Format(Strings.Msg_UninstallDeleteServiceFailed, serviceName, deleteError));
                     }
                 }
             }
@@ -1192,7 +1192,7 @@ namespace Servy.Core.Services
                     {
                         string msg = $"Service '{serviceName}' did not reach 'Running' status within the {timeout}s timeout. It may still be initializing.";
                         Logger.Warn(msg);
-                        return OperationResult.Failure(msg);
+                        return OperationResult.Failure(string.Format(Strings.Msg_StartServiceTimeout, serviceName, timeout));
                     }
 
                     if (logSuccessfulStart)
@@ -1246,7 +1246,7 @@ namespace Servy.Core.Services
                     {
                         string msg = $"Service '{serviceName}' did not stop within {timeout} seconds. A forceful termination may be required.";
                         Logger.Warn(msg);
-                        return OperationResult.Failure(msg);
+                        return OperationResult.Failure(string.Format(Strings.Msg_StopServiceTimeout, serviceName, timeout));
                     }
 
                     if (logSuccessfulStop)

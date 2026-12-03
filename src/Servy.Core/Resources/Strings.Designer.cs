@@ -781,6 +781,24 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unexpected error occurred while trying to drop legacy service casing layout &apos;{0}&apos;. Details: {1}.
+        /// </summary>
+        public static string Msg_LegacyCasingLayoutDropFailed {
+            get {
+                return ResourceManager.GetString("Msg_LegacyCasingLayoutDropFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to unregister legacy casing variant &apos;{0}&apos; from SCM: {1}.
+        /// </summary>
+        public static string Msg_LegacyCasingVariantUnregisterFailed {
+            get {
+                return ResourceManager.GetString("Msg_LegacyCasingVariantUnregisterFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Passwords do not match..
         /// </summary>
         public static string Msg_PasswordsDontMatch {
@@ -1096,6 +1114,24 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to &apos;{0}&apos; does not exist, so the &apos;{1}&apos; service cannot be installed..
+        /// </summary>
+        public static string Msg_ServyHostExeMissing {
+            get {
+                return ResourceManager.GetString("Msg_ServyHostExeMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The &apos;{0}&apos; service exists, but its executable could not be read, so Servy cannot confirm it is the Servy host and leaves it untouched..
+        /// </summary>
+        public static string Msg_ServyHostExeUnreadable {
+            get {
+                return ResourceManager.GetString("Msg_ServyHostExeUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Failed to install or start the &apos;{0}&apos; service: {1}.
         /// </summary>
         public static string Msg_ServyHostInstallFailed {
@@ -1105,11 +1141,38 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to A service named &apos;{0}&apos; already exists and runs &apos;{1}&apos;, not the Servy host ({2}). Servy leaves it untouched. Rename or uninstall it: Servy needs this name for its host service. If an earlier version of Servy installed it, export it, uninstall it, and import it under another name..
+        /// </summary>
+        public static string Msg_ServyHostNameTaken {
+            get {
+                return ResourceManager.GetString("Msg_ServyHostNameTaken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unexpected error occurred while trying to drop stale casing-variant row &apos;{0}&apos;. Details: {1}.
+        /// </summary>
+        public static string Msg_StaleCasingVariantRowDropFailed {
+            get {
+                return ResourceManager.GetString("Msg_StaleCasingVariantRowDropFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Failed to start service &apos;{0}&apos;. Reason: {1}.
         /// </summary>
         public static string Msg_StartServiceFailed {
             get {
                 return ResourceManager.GetString("Msg_StartServiceFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service &apos;{0}&apos; did not reach &apos;Running&apos; status within the {1}s timeout. It may still be initializing..
+        /// </summary>
+        public static string Msg_StartServiceTimeout {
+            get {
+                return ResourceManager.GetString("Msg_StartServiceTimeout", resourceCulture);
             }
         }
         
@@ -1128,6 +1191,15 @@ namespace Servy.Core.Resources {
         public static string Msg_StopServiceFailed {
             get {
                 return ResourceManager.GetString("Msg_StopServiceFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service &apos;{0}&apos; did not stop within {1} seconds. A forceful termination may be required..
+        /// </summary>
+        public static string Msg_StopServiceTimeout {
+            get {
+                return ResourceManager.GetString("Msg_StopServiceTimeout", resourceCulture);
             }
         }
         
@@ -1159,6 +1231,15 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Failed to uninstall service &apos;{0}&apos;. Win32 Error {1}.
+        /// </summary>
+        public static string Msg_UninstallDeleteServiceFailed {
+            get {
+                return ResourceManager.GetString("Msg_UninstallDeleteServiceFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Failed to open service &apos;{0}&apos; for uninstallation. Win32 Error: {1}..
         /// </summary>
         public static string Msg_UninstallOpenServiceFailed {
@@ -1173,6 +1254,15 @@ namespace Servy.Core.Resources {
         public static string Msg_UninstallServiceFailed {
             get {
                 return ResourceManager.GetString("Msg_UninstallServiceFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service &apos;{0}&apos; did not reach &apos;Stopped&apos; within the {1}s timeout. Aborting uninstall to avoid SCM &apos;marked for delete&apos; state..
+        /// </summary>
+        public static string Msg_UninstallStopTimeout {
+            get {
+                return ResourceManager.GetString("Msg_UninstallStopTimeout", resourceCulture);
             }
         }
         
