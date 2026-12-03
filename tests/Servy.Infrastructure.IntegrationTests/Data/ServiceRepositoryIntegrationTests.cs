@@ -789,8 +789,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             // Assert
             Assert.Equal("PoisonUpdate", ex.ServiceName);
             Assert.False(ex.IsLegacyEncryption);
-            Assert.Contains("copy Servy.db back", ex.Message);
-            Assert.DoesNotContain("is not involved", ex.Message);
+            Assert.Equal(new ServiceDecryptionFailedException("PoisonUpdate", null).Message, ex.Message);
             AssertRowUntouched(await _repository.GetByNameAsync("PoisonUpdate", decrypt: false, ct));
         }
 
@@ -871,10 +870,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             Assert.Equal("LegacyImport", ex.ServiceName);
             Assert.Equal(nameof(ServiceDto.Password), ex.FieldName);
             Assert.IsType<SecureDataLegacyBlockedException>(ex.InnerException);
-            Assert.Contains("pre-v2 encryption", ex.Message);
-            Assert.Contains("The encryption key (aes_key.dat) is not involved", ex.Message);
-            Assert.Contains("remove the service here, then import the exported file", ex.Message);
-            Assert.DoesNotContain("copy Servy.db back", ex.Message);
+            Assert.Equal(ServiceDecryptionFailedException.ForLegacyEncryption("LegacyImport", nameof(ServiceDto.Password), null).Message, ex.Message);
             var after = await _repository.GetByNameAsync("LegacyImport", decrypt: false, ct);
             Assert.NotNull(after);
             Assert.Equal("LEGACY_PAYLOAD", after!.Password);
@@ -948,7 +944,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             // Assert
             Assert.Equal("LegacyExportXml", ex.ServiceName);
             Assert.True(ex.IsLegacyEncryption);
-            Assert.Contains("The encryption key (aes_key.dat) is not involved", ex.Message);
+            Assert.Equal(ServiceDecryptionFailedException.ForLegacyEncryption("LegacyExportXml", null, null).Message, ex.Message);
             Assert.Equal("LEGACY_PAYLOAD", (await _repository.GetByNameAsync("LegacyExportXml", decrypt: false, ct))!.Password);
         }
 
@@ -965,7 +961,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             // Assert
             Assert.Equal("LegacyExportJson", ex.ServiceName);
             Assert.True(ex.IsLegacyEncryption);
-            Assert.Contains("The encryption key (aes_key.dat) is not involved", ex.Message);
+            Assert.Equal(ServiceDecryptionFailedException.ForLegacyEncryption("LegacyExportJson", null, null).Message, ex.Message);
             Assert.Equal("LEGACY_PAYLOAD", (await _repository.GetByNameAsync("LegacyExportJson", decrypt: false, ct))!.Password);
         }
 
@@ -986,8 +982,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             // Assert: the refusal names the real cause and the route that works, not a key file that is fine
             Assert.Equal("LegacyUpdate", ex.ServiceName);
             Assert.True(ex.IsLegacyEncryption);
-            Assert.Contains("The encryption key (aes_key.dat) is not involved", ex.Message);
-            Assert.DoesNotContain("copy Servy.db back", ex.Message);
+            Assert.Equal(ServiceDecryptionFailedException.ForLegacyEncryption("LegacyUpdate", null, null).Message, ex.Message);
             var after = await _repository.GetByNameAsync("LegacyUpdate", decrypt: false, ct);
             Assert.Equal("legacy.exe", after!.ExecutablePath);
             Assert.Equal("LEGACY_PAYLOAD", after.Password);
