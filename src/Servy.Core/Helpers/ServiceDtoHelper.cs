@@ -38,7 +38,7 @@ namespace Servy.Core.Helpers
         /// <remarks>
         /// ServiceDtoMapper.ToDomain dereferences each property set here with '!.Value'.
         /// Removing a line from this method, or adding a nullable ServiceDto property without one,
-        /// turns that read into a NullReferenceException on the database load path.
+        /// makes that read throw InvalidOperationException (what .Value throws on a null Nullable) on the database load path.
         /// </remarks>
         public static void HydrateDefaults(ServiceDto? dto)
         {
