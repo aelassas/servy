@@ -227,7 +227,7 @@
 
         <DataGridTemplateColumn x:Name="ColLogEventId"
                                 Header="{x:Static resx:Strings.Column_EventId}"
-                                Width="90"
+                                Width="SizeToHeader"
                                 MinWidth="70"
                                 CanUserReorder="False"
                                 CanUserResize="True"
