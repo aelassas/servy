@@ -320,7 +320,7 @@ Copyright © {2} Akram El Assas. Tutti i diritti riservati.</value>
     <value>Configura uno script o un eseguibile facoltativo da eseguire quando il processo non riesce. Se il monitoraggio dell'integrità è disabilitato, il programma viene eseguito quando il processo termina con un codice diverso da zero. Se il monitoraggio dell'integrità è abilitato, il programma viene eseguito solo dopo che tutti i tentativi configurati dell'azione di ripristino sono falliti. Non viene eseguito se il processo non riesce ad avviarsi.</value>
   </data>
   <data name="Info_HookStartupDirectory" xml:space="preserve">
-    <value>Facoltativo. Se non impostata, viene usata la directory di lavoro del servizio.</value>
+    <value>Facoltativa. Se non impostata, viene usata la directory di lavoro del servizio.</value>
   </data>
 
   <!-- Environment Variables -->

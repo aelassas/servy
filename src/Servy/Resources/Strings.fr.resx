@@ -475,14 +475,14 @@ Si le service est désactivé et marqué pour suppression, l'installation échou
 
   <!-- Start/Stop timeouts -->
   <data name="Label_StartTimeout" xml:space="preserve">
-    <value>Délai de démarrage</value>
+    <value>Délai d'expiration du démarrage</value>
   </data>
   <data name="Info_StartTimeout" xml:space="preserve">
     <value>Délai d'expiration, en secondes, d'attente du démarrage du processus avant que le démarrage soit considéré comme ayant échoué.</value>
   </data>
 
   <data name="Label_StopTimeout" xml:space="preserve">
-    <value>Délai d'arrêt</value>
+    <value>Délai d'expiration de l'arrêt</value>
   </data>
   <data name="Info_StopTimeout" xml:space="preserve">
     <value>Délai d'expiration, en secondes, d'attente de la fin du processus.</value>

@@ -264,7 +264,7 @@ Copyright © {2} Akram El Assas. Alle Rechte vorbehalten.</value>
     <value>Der Vorgang wurde erfolgreich abgeschlossen.</value>
   </data>
   <data name="Msg_OperationCompletedWithErrorsDetails" xml:space="preserve">
-    <value>Beim Ausführen des Vorgangs ist ein Fehler aufgetreten für: {0}</value>
+    <value>Beim Ausführen des Vorgangs ist für folgende Dienste ein Fehler aufgetreten: {0}</value>
   </data>
   <data name="Msg_AllOperationsFailed" xml:space="preserve">
     <value>Alle Vorgänge sind fehlgeschlagen.</value>

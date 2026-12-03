@@ -362,7 +362,7 @@
   </data>
 
   <data name="Msg_EventLogUnavailable" xml:space="preserve">
-    <value>无法访问 Windows 事件日志。请确保“Windows 事件日志”服务正在运行，并且查询有效。</value>
+    <value>无法访问 Windows 事件日志。请确保“Windows Event Log”服务正在运行，并且查询有效。</value>
   </data>
   <data name="Msg_EventLogAccessDenied" xml:space="preserve">
     <value>访问 Windows 事件日志被拒绝。请确保应用程序以足够的权限（管理员）运行。</value>

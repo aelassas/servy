@@ -177,7 +177,7 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
     <value>启动类型</value>
   </data>
   <data name="Column_LogOnAs" xml:space="preserve">
-    <value>登录身份</value>
+    <value>登录为</value>
   </data>
 
   <!-- Built-in service accounts (Log On As column values) -->
@@ -452,13 +452,13 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
 
   <!-- Service Footer Templates -->
   <data name="Footer_Service_None" xml:space="preserve">
-    <value>在 {1} 中未加载任何服务</value>
+    <value>在 {1} 内未加载任何服务</value>
   </data>
   <data name="Footer_Service_One" xml:space="preserve">
-    <value>在 {1} 中已加载 1 个服务</value>
+    <value>在 {1} 内已加载 1 个服务</value>
   </data>
   <data name="Footer_Service_Many" xml:space="preserve">
-    <value>在 {1} 中已加载 {0} 个服务</value>
+    <value>在 {1} 内已加载 {0} 个服务</value>
   </data>
 
   <!-- Logs Tab -->
@@ -475,13 +475,13 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
     <value>警告</value>
   </data>
   <data name="Footer_Log_None" xml:space="preserve">
-    <value>在 {1} 中未找到日志</value>
+    <value>在 {1} 内未找到日志</value>
   </data>
   <data name="Footer_Log_One" xml:space="preserve">
-    <value>在 {1} 中找到 1 条日志</value>
+    <value>在 {1} 内找到 1 条日志</value>
   </data>
   <data name="Footer_Log_Many" xml:space="preserve">
-    <value>在 {1} 中找到 {0} 条日志</value>
+    <value>在 {1} 内找到 {0} 条日志</value>
   </data>
 
   <data name="Msg_FailedToLoadDependencyTree" xml:space="preserve">
@@ -626,7 +626,7 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
   </data>
 
   <data name="Automation_LogOnAsColumnHeader_Name" xml:space="preserve">
-    <value>登录身份列</value>
+    <value>登录为列</value>
   </data>
   <data name="Automation_LogOnAsColumnCell_HelpText" xml:space="preserve">
     <value>查看服务运行所使用的用户账户。</value>

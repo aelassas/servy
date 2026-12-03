@@ -160,7 +160,7 @@ Copyright © {2} Akram El Assas. Todos os direitos reservados.</value>
     <value>Automático (padrão)</value>
   </data>
   <data name="StartupType_AutomaticDelayedStart" xml:space="preserve">
-    <value>Automático (Início Atrasado)</value>
+    <value>Automático (Atraso na Inicialização)</value>
   </data>
   <data name="StartupType_Manual" xml:space="preserve">
     <value>Manual</value>
@@ -174,7 +174,7 @@ Copyright © {2} Akram El Assas. Todos os direitos reservados.</value>
     <value>Prioridade do Processo</value>
   </data>
   <data name="ProcessPriority_Idle" xml:space="preserve">
-    <value>Ociosa</value>
+    <value>Baixa</value>
   </data>
   <data name="ProcessPriority_BelowNormal" xml:space="preserve">
     <value>Abaixo do Normal</value>

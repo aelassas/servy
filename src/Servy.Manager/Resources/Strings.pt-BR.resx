@@ -295,7 +295,7 @@ Copyright © {2} Akram El Assas. Todos os direitos reservados.</value>
     <comment>Compact label intended for narrow grid columns in Servy.Manager UI</comment>
   </data>
   <data name="StartupType_AutomaticDelayedStart" xml:space="preserve">
-    <value>Automático (Início Atrasado)</value>
+    <value>Automático (Atraso na Inicialização)</value>
     <comment>Compact label intended for narrow grid columns in Servy.Manager UI</comment>
   </data>
   <data name="StartupType_Manual" xml:space="preserve">

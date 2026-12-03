@@ -269,7 +269,7 @@ namespace Servy.UI.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to check updates: {0}.
+        ///   Looks up a localized string similar to Failed to check for updates: {0}.
         /// </summary>
         public static string Msg_UpdateCheckFailed {
             get {

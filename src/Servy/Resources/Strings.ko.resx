@@ -177,13 +177,13 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>낮음</value>
   </data>
   <data name="ProcessPriority_BelowNormal" xml:space="preserve">
-    <value>보통 이하</value>
+    <value>보통 미만</value>
   </data>
   <data name="ProcessPriority_Normal" xml:space="preserve">
     <value>보통(기본값)</value>
   </data>
   <data name="ProcessPriority_AboveNormal" xml:space="preserve">
-    <value>보통 이상</value>
+    <value>보통 초과</value>
   </data>
   <data name="ProcessPriority_High" xml:space="preserve">
     <value>높음</value>
