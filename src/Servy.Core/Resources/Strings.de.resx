@@ -435,7 +435,7 @@
     <value>Der Dienst "{0}" hat den Status "Beendet" nicht innerhalb des Zeitlimits von {1} s erreicht. Die Deinstallation wird abgebrochen, damit der Dienst im Dienststeuerungs-Manager nicht im Zustand "Zum Löschen markiert" verbleibt.</value>
   </data>
   <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
-    <value>Der Dienst "{0}" konnte nicht deinstalliert werden. Win32-Fehler: {1}</value>
+    <value>Der Dienst "{0}" konnte nicht deinstalliert werden. Win32-Fehler: {1}.</value>
   </data>
   <data name="Msg_StartServiceTimeout" xml:space="preserve">
     <value>Der Dienst "{0}" hat den Status "Wird ausgeführt" nicht innerhalb des Zeitlimits von {1} s erreicht. Möglicherweise wird er noch initialisiert.</value>

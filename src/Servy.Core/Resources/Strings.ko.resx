@@ -435,7 +435,7 @@
     <value>서비스 '{0}'이(가) {1}초 제한 시간 내에 '중지됨' 상태가 되지 않았습니다. SCM에서 '삭제 표시됨' 상태가 되지 않도록 제거를 중단합니다.</value>
   </data>
   <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
-    <value>서비스 '{0}'을(를) 제거할 수 없습니다. Win32 오류: {1}</value>
+    <value>서비스 '{0}'을(를) 제거할 수 없습니다. Win32 오류: {1}.</value>
   </data>
   <data name="Msg_StartServiceTimeout" xml:space="preserve">
     <value>서비스 '{0}'이(가) {1}초 제한 시간 내에 '실행 중' 상태가 되지 않았습니다. 아직 초기화 중일 수 있습니다.</value>

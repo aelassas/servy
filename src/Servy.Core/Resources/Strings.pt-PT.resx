@@ -435,7 +435,7 @@
     <value>O serviço '{0}' não atingiu o estado 'Parado' dentro do tempo limite de {1} s. A desinstalação foi cancelada para evitar o estado 'marcado para eliminação' no SCM.</value>
   </data>
   <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
-    <value>Falha ao desinstalar o serviço '{0}'. Erro do Win32: {1}</value>
+    <value>Falha ao desinstalar o serviço '{0}'. Erro do Win32: {1}.</value>
   </data>
   <data name="Msg_StartServiceTimeout" xml:space="preserve">
     <value>O serviço '{0}' não atingiu o estado 'Em execução' dentro do tempo limite de {1} s. Pode ainda estar a ser inicializado.</value>

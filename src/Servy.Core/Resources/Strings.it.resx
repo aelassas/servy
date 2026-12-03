@@ -435,7 +435,7 @@
     <value>Il servizio '{0}' non ha raggiunto lo stato 'Arrestato' entro il timeout di {1} s. Disinstallazione annullata per evitare lo stato 'contrassegnato per l'eliminazione' nel SCM.</value>
   </data>
   <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
-    <value>Impossibile disinstallare il servizio '{0}'. Errore Win32: {1}</value>
+    <value>Impossibile disinstallare il servizio '{0}'. Errore Win32: {1}.</value>
   </data>
   <data name="Msg_StartServiceTimeout" xml:space="preserve">
     <value>Il servizio '{0}' non ha raggiunto lo stato 'In esecuzione' entro il timeout di {1} s. Potrebbe essere ancora in fase di inizializzazione.</value>

@@ -435,7 +435,7 @@
     <value>服务 '{0}' 未在 {1} 秒超时内达到 '已停止' 状态。为避免服务在 SCM 中处于 '已标记为删除' 状态，已中止卸载。</value>
   </data>
   <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
-    <value>无法卸载服务 '{0}'。Win32 错误：{1}</value>
+    <value>无法卸载服务 '{0}'。Win32 错误：{1}。</value>
   </data>
   <data name="Msg_StartServiceTimeout" xml:space="preserve">
     <value>服务 '{0}' 未在 {1} 秒超时内达到 '正在运行' 状态。它可能仍在初始化。</value>

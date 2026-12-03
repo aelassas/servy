@@ -435,7 +435,7 @@
     <value>El servicio '{0}' no alcanzó el estado 'Detenido' en el tiempo de espera de {1} s. Se cancela la desinstalación para evitar que el SCM deje el servicio en estado 'marcado para eliminación'.</value>
   </data>
   <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
-    <value>No se pudo desinstalar el servicio '{0}'. Error de Win32: {1}</value>
+    <value>No se pudo desinstalar el servicio '{0}'. Error de Win32: {1}.</value>
   </data>
   <data name="Msg_StartServiceTimeout" xml:space="preserve">
     <value>El servicio '{0}' no alcanzó el estado 'En ejecución' en el tiempo de espera de {1} s. Es posible que aún se esté inicializando.</value>
