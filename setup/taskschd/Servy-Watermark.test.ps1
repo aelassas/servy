@@ -320,6 +320,46 @@ try {
     Write-Host "  [OK] Get-ServyLastErrors queries only the Application log's Level 2 'Servy' events, bounded on a first run." -ForegroundColor Gray
 
     # ----------------------------------------------------
+    # Test 7d: Get-ServyLastErrors treats "no matching events" as empty and rethrows any other query failure
+    # ----------------------------------------------------
+    # Arrange: a Get-WinEvent stub that fails the way the cmdlet does, and a Write-EventLog stub that records
+    # the fallback warning instead of writing to the real Application log
+    $global:WatermarkTestWinEventErrorId = 'NoMatchingEventsFound'
+    function Get-WinEvent {
+        [CmdletBinding()]
+        param([hashtable]$FilterHashtable, [int]$MaxEvents)
+        Write-Error -Message "No events were found that match the specified selection criteria." -ErrorId $global:WatermarkTestWinEventErrorId
+    }
+    $global:WatermarkTestEventLogWrites = New-Object System.Collections.ArrayList
+    function Write-EventLog {
+        param($LogName, $Source, $EventId, $EntryType, $Message)
+        [void]$global:WatermarkTestEventLogWrites.Add([PSCustomObject]@{ EventId = $EventId; EntryType = $EntryType })
+    }
+
+    # Act: an empty result, then a genuine query failure
+    $emptyResult = @(Get-ServyLastErrors -LastProcessed $base.AddMinutes(-10))
+    $global:WatermarkTestWinEventErrorId = 'AccessDenied'
+    $queryError = $null
+    try { $null = Get-ServyLastErrors -LastProcessed $base.AddMinutes(-10) } catch { $queryError = $_ }
+
+    # Assert: "no matching events" is an empty result with no warning; any other failure is logged at
+    # Warning with the 3103 event ID and rethrown to the caller
+    if ($emptyResult.Count -ne 0) {
+        Write-Host "FAIL: Get-ServyLastErrors returned $($emptyResult.Count) events when Get-WinEvent reported NoMatchingEventsFound; expected none." -ForegroundColor Red
+        exit 1
+    }
+    if ($null -eq $queryError -or "$queryError" -notmatch 'Failed to query Windows event log') {
+        Write-Host "FAIL: Get-ServyLastErrors did not rethrow a non-empty-result query failure (got '$queryError')." -ForegroundColor Red
+        exit 1
+    }
+    if ($global:WatermarkTestEventLogWrites.Count -ne 1 -or $global:WatermarkTestEventLogWrites[0].EntryType -ne 'Warning' -or $global:WatermarkTestEventLogWrites[0].EventId -ne 3103) {
+        Write-Host "FAIL: expected exactly one Warning-level event 3103 for the query failure and none for the empty result; got $($global:WatermarkTestEventLogWrites.Count)." -ForegroundColor Red
+        exit 1
+    }
+    Remove-Item -Path Function:\Write-EventLog
+    Write-Host "  [OK] Get-ServyLastErrors returns no events on NoMatchingEventsFound and rethrows other query failures." -ForegroundColor Gray
+
+    # ----------------------------------------------------
     # Test 8: Get-EventsToProcess per-run cap (#7539)
     # ----------------------------------------------------
     # Arrange: thirteen genuine events, three over the default cap of 10, served newest first by the
@@ -384,6 +424,8 @@ finally {
     Remove-Variable -Name WatermarkTestEvents -Scope Global -ErrorAction SilentlyContinue
     Remove-Variable -Name WatermarkTestWinEvents -Scope Global -ErrorAction SilentlyContinue
     Remove-Variable -Name WatermarkTestQueries -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable -Name WatermarkTestWinEventErrorId -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable -Name WatermarkTestEventLogWrites -Scope Global -ErrorAction SilentlyContinue
     if (Test-Path $tempDir) {
         Remove-Item $tempDir -Recurse -Force -ErrorAction SilentlyContinue
     }
