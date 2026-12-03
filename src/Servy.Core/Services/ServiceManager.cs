@@ -344,7 +344,7 @@ namespace Servy.Core.Services
                 var refused = existingDbService!.LegacyEncryptionBlocked
                     ? ServiceDecryptionFailedException.ForLegacyEncryption(existingDbService.Name, null, null)
                     : new ServiceDecryptionFailedException(existingDbService.Name, null);
-                Logger.Error(refused.Message);
+                Logger.Error(refused.LogMessage);
                 return OperationResult.Failure(refused.Message);
             }
 

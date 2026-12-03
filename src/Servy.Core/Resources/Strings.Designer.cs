@@ -970,6 +970,42 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to at least one sensitive field.
+        /// </summary>
+        public static string Msg_ServiceDecryptionAnyField {
+            get {
+                return ResourceManager.GetString("Msg_ServiceDecryptionAnyField", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The configuration of service &apos;{0}&apos; was not saved: {1} cannot be decrypted with the current encryption key (aes_key.dat). The database row was left unchanged. If the key file is corrupt or was replaced, copy Servy.db back to the machine that has the original aes_key.dat and export the configuration from there..
+        /// </summary>
+        public static string Msg_ServiceDecryptionFailed {
+            get {
+                return ResourceManager.GetString("Msg_ServiceDecryptionFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The configuration of service &apos;{0}&apos; was not saved: {1} uses the pre-v2 encryption of an older Servy version, which this version refuses to decrypt. The encryption key (aes_key.dat) is not involved, and the database row was left unchanged. To upgrade the service, export its configuration with a v1-compatible version of Servy, remove the service here, then import the exported file..
+        /// </summary>
+        public static string Msg_ServiceDecryptionLegacyBlocked {
+            get {
+                return ResourceManager.GetString("Msg_ServiceDecryptionLegacyBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the sensitive field &apos;{0}&apos;.
+        /// </summary>
+        public static string Msg_ServiceDecryptionNamedField {
+            get {
+                return ResourceManager.GetString("Msg_ServiceDecryptionNamedField", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Service dependency &apos;{0}&apos; exceeds the maximum length of {1} characters..
         /// </summary>
         public static string Msg_ServiceDependencyNameLengthReachedForName {

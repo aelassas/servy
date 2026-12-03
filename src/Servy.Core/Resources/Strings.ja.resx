@@ -452,4 +452,16 @@
   <data name="Msg_ServyHostExeUnreadable" xml:space="preserve">
     <value>サービス '{0}' は存在しますが、実行可能ファイルを読み取れなかったため、Servy ホストであることを確認できません。Servy はこのサービスを変更しません。</value>
   </data>
+  <data name="Msg_ServiceDecryptionFailed" xml:space="preserve">
+    <value>サービス '{0}' の構成は保存されませんでした: {1}を現在の暗号化キー (aes_key.dat) で復号できません。データベースの行は変更されていません。キー ファイルが破損しているか置き換えられた場合は、Servy.db を元の aes_key.dat があるコンピューターにコピーし直して、そこから構成をエクスポートしてください。</value>
+  </data>
+  <data name="Msg_ServiceDecryptionLegacyBlocked" xml:space="preserve">
+    <value>サービス '{0}' の構成は保存されませんでした: {1}が古いバージョンの Servy の v2 以前の暗号化を使用しており、このバージョンではその復号を拒否します。暗号化キー (aes_key.dat) は関係なく、データベースの行は変更されていません。サービスをアップグレードするには、v1 互換バージョンの Servy でその構成をエクスポートし、ここでサービスを削除してから、エクスポートしたファイルをインポートしてください。</value>
+  </data>
+  <data name="Msg_ServiceDecryptionAnyField" xml:space="preserve">
+    <value>少なくとも 1 つの機密フィールド</value>
+  </data>
+  <data name="Msg_ServiceDecryptionNamedField" xml:space="preserve">
+    <value>機密フィールド '{0}' </value>
+  </data>
 </root>
