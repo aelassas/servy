@@ -74,6 +74,7 @@ namespace Servy.Core.Data
         /// <param name="transaction">Optional transaction context.</param>
         /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
         /// <returns>A task representing the asynchronous operation, with the scalar result of type <typeparamref name="T"/>.</returns>
+        /// <exception cref="System.OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<T> ExecuteScalarAsync<T>(string sql, object param = null, IDbTransaction transaction = null, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -84,6 +85,7 @@ namespace Servy.Core.Data
         /// <param name="transaction">Optional transaction context.</param>
         /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
         /// <returns>A task representing the asynchronous operation, with the number of affected rows.</returns>
+        /// <exception cref="System.OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<int> ExecuteAsync(string sql, object param = null, IDbTransaction transaction = null, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -92,6 +94,7 @@ namespace Servy.Core.Data
         /// <typeparam name="T">The type of entity returned by the query.</typeparam>
         /// <param name="command">The SQL command definition.</param>
         /// <returns>A task representing the asynchronous operation, with the resulting collection of <typeparamref name="T"/>.</returns>
+        /// <exception cref="System.OperationCanceledException">Thrown when the <see cref="CommandDefinition.CancellationToken"/> of <paramref name="command"/> is cancelled.</exception>
         Task<IEnumerable<T>> QueryAsync<T>(CommandDefinition command);
 
         /// <summary>
@@ -103,6 +106,7 @@ namespace Servy.Core.Data
         /// <param name="transaction">Optional transaction context.</param>
         /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
         /// <returns>A task representing the asynchronous operation, with the resulting collection of <typeparamref name="T"/>.</returns>
+        /// <exception cref="System.OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<IEnumerable<T>> QueryAsync<T>(string sql, object param = null, IDbTransaction transaction = null, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -114,6 +118,7 @@ namespace Servy.Core.Data
         /// <param name="transaction">Optional transaction context.</param>
         /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
         /// <returns>A task representing the asynchronous operation, with the mapped entity of type <typeparamref name="T"/>, or <c>null</c> if not found.</returns>
+        /// <exception cref="System.OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<T> QuerySingleOrDefaultAsync<T>(string sql, object param = null, IDbTransaction transaction = null, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -122,6 +127,7 @@ namespace Servy.Core.Data
         /// <typeparam name="T">The type of entity returned by the query.</typeparam>
         /// <param name="command">The SQL command definition.</param>
         /// <returns>A task representing the asynchronous operation, with the resulting <typeparamref name="T"/> entity, or <c>null</c> if not found.</returns>
+        /// <exception cref="System.OperationCanceledException">Thrown when the <see cref="CommandDefinition.CancellationToken"/> of <paramref name="command"/> is cancelled.</exception>
         Task<T> QuerySingleOrDefaultAsync<T>(CommandDefinition command);
 
         /// <summary>
@@ -136,6 +142,7 @@ namespace Servy.Core.Data
         /// <param name="transaction">Optional transaction context.</param>
         /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
         /// <returns>A task representing the asynchronous operation, with the first mapped entity of type <typeparamref name="T"/>, or <c>null</c>.</returns>
+        /// <exception cref="System.OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task<T> QueryFirstOrDefaultAsync<T>(string sql, object param = null, IDbTransaction transaction = null, CancellationToken cancellationToken = default);
     }
 }
