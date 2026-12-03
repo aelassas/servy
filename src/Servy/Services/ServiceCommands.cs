@@ -512,7 +512,7 @@ namespace Servy.Services
         }
 
         /// <summary>
-        /// Validates the service name and displays a warning dialog if it is invalid.
+        /// Validates the service name and displays an error dialog if it is invalid.
         /// </summary>
         /// <param name="serviceName">Service name.</param>
         /// <returns>Returns true if valid; otherwise, false.</returns>
