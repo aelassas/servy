@@ -1184,7 +1184,7 @@ namespace Servy.UnitTests.Services
         [InlineData("", nameof(Strings.Msg_ValidationError))]
         [InlineData("    ", nameof(Strings.Msg_ValidationError))]
         [InlineData("Invalid/Name\\WithSpecialChars", nameof(Strings.Msg_InvalidServiceName))]
-        public async Task IsServiceNameValid_InvalidScenarios_ReturnsFalseAndDisplaysWarning(string serviceName, string expectedResourceKey)
+        public async Task IsServiceNameValid_InvalidScenarios_ReturnsFalseAndDisplaysError(string serviceName, string expectedResourceKey)
         {
             // Arrange
             var sut = CreateSut();
