@@ -422,4 +422,34 @@
   <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
     <value>无法安装或启动服务 '{0}'：{1}</value>
   </data>
+  <data name="Msg_LegacyCasingVariantUnregisterFailed" xml:space="preserve">
+    <value>无法从 SCM 中注销大小写不同的旧变体 '{0}'：{1}</value>
+  </data>
+  <data name="Msg_LegacyCasingLayoutDropFailed" xml:space="preserve">
+    <value>尝试删除大小写不同的旧服务 '{0}' 时发生意外错误。详细信息：{1}</value>
+  </data>
+  <data name="Msg_StaleCasingVariantRowDropFailed" xml:space="preserve">
+    <value>尝试删除大小写不同的过时记录 '{0}' 时发生意外错误。详细信息：{1}</value>
+  </data>
+  <data name="Msg_UninstallStopTimeout" xml:space="preserve">
+    <value>服务 '{0}' 未在 {1} 秒超时内达到 '已停止' 状态。为避免服务在 SCM 中处于 '已标记为删除' 状态，已中止卸载。</value>
+  </data>
+  <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
+    <value>无法卸载服务 '{0}'。Win32 错误：{1}</value>
+  </data>
+  <data name="Msg_StartServiceTimeout" xml:space="preserve">
+    <value>服务 '{0}' 未在 {1} 秒超时内达到 '正在运行' 状态。它可能仍在初始化。</value>
+  </data>
+  <data name="Msg_StopServiceTimeout" xml:space="preserve">
+    <value>服务 '{0}' 未在 {1} 秒内停止。可能需要强制终止。</value>
+  </data>
+  <data name="Msg_ServyHostExeMissing" xml:space="preserve">
+    <value>'{0}' 不存在，因此无法安装 '{1}' 服务。</value>
+  </data>
+  <data name="Msg_ServyHostNameTaken" xml:space="preserve">
+    <value>名为 '{0}' 的服务已存在，它运行的是 '{1}'，而不是 Servy 主机（{2}）。Servy 不会更改它。请重命名或卸载它：Servy 需要将此名称用于其主机服务。如果它是由早期版本的 Servy 安装的，请导出它、卸载它，然后以其他名称导入。</value>
+  </data>
+  <data name="Msg_ServyHostExeUnreadable" xml:space="preserve">
+    <value>'{0}' 服务存在，但无法读取其可执行文件，因此 Servy 无法确认它是 Servy 主机，不会更改它。</value>
+  </data>
 </root>

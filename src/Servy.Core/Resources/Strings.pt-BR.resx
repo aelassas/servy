@@ -422,4 +422,34 @@
   <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
     <value>Falha ao instalar ou iniciar o serviço '{0}': {1}</value>
   </data>
+  <data name="Msg_LegacyCasingVariantUnregisterFailed" xml:space="preserve">
+    <value>Falha ao cancelar o registro no SCM da variante legada '{0}' com maiúsculas e minúsculas diferentes: {1}</value>
+  </data>
+  <data name="Msg_LegacyCasingLayoutDropFailed" xml:space="preserve">
+    <value>Erro inesperado ao tentar remover a variante legada do serviço '{0}' com maiúsculas e minúsculas diferentes. Detalhes: {1}</value>
+  </data>
+  <data name="Msg_StaleCasingVariantRowDropFailed" xml:space="preserve">
+    <value>Erro inesperado ao tentar remover o registro obsoleto '{0}' com maiúsculas e minúsculas diferentes. Detalhes: {1}</value>
+  </data>
+  <data name="Msg_UninstallStopTimeout" xml:space="preserve">
+    <value>O serviço '{0}' não atingiu o estado 'Parado' dentro do tempo limite de {1} s. A desinstalação foi cancelada para evitar o estado 'marcado para exclusão' no SCM.</value>
+  </data>
+  <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
+    <value>Falha ao desinstalar o serviço '{0}'. Erro do Win32: {1}</value>
+  </data>
+  <data name="Msg_StartServiceTimeout" xml:space="preserve">
+    <value>O serviço '{0}' não atingiu o estado 'Em execução' dentro do tempo limite de {1} s. Ele ainda pode estar sendo inicializado.</value>
+  </data>
+  <data name="Msg_StopServiceTimeout" xml:space="preserve">
+    <value>O serviço '{0}' não parou dentro de {1} segundos. Pode ser necessário forçar o encerramento.</value>
+  </data>
+  <data name="Msg_ServyHostExeMissing" xml:space="preserve">
+    <value>'{0}' não existe, portanto o serviço '{1}' não pode ser instalado.</value>
+  </data>
+  <data name="Msg_ServyHostNameTaken" xml:space="preserve">
+    <value>Já existe um serviço chamado '{0}' que executa '{1}', e não o host do Servy ({2}). O Servy não o altera. Renomeie-o ou desinstale-o: o Servy precisa deste nome para o seu serviço host. Se uma versão anterior do Servy o instalou, exporte-o, desinstale-o e importe-o com outro nome.</value>
+  </data>
+  <data name="Msg_ServyHostExeUnreadable" xml:space="preserve">
+    <value>O serviço '{0}' existe, mas não foi possível ler o executável, portanto o Servy não pode confirmar que é o host do Servy e não o altera.</value>
+  </data>
 </root>

@@ -392,6 +392,8 @@ namespace Servy.Core.UnitTests.Services
             Assert.False(result.IsSuccess);
             Assert.Contains("already exists and runs", result.ErrorMessage);
             Assert.Contains(commandLine, result.ErrorMessage);
+            // The message shown in the desktop app and Manager error dialogs comes from the localized resources
+            Assert.Equal(string.Format(Strings.Msg_ServyHostNameTaken, AppConfig.ServyHostServiceName, commandLine, AppConfig.ServyHostExe), result.ErrorMessage);
             AssertNothingTouched();
             _serviceHelper.Verify(s => s.GetRunningServyServices(), Times.Never);
         }
@@ -410,6 +412,8 @@ namespace Servy.Core.UnitTests.Services
             // Assert
             Assert.False(result.IsSuccess);
             Assert.Contains("could not be read", result.ErrorMessage);
+            // The message shown in the desktop app and Manager error dialogs comes from the localized resources
+            Assert.Equal(string.Format(Strings.Msg_ServyHostExeUnreadable, AppConfig.ServyHostServiceName), result.ErrorMessage);
             AssertNothingTouched();
         }
 
@@ -614,12 +618,17 @@ namespace Servy.Core.UnitTests.Services
         [Fact]
         public async Task EnsureInstalledAndRunningAsync_ExecutableMissing_FailsWithoutTouchingTheScm()
         {
+            // Arrange
+            var absentExe = Path.Combine(TempDirectory, "absent.exe");
+
             // Act
-            var result = await Create().EnsureInstalledAndRunningAsync(Path.Combine(TempDirectory, "absent.exe"), _serviceHelper.Object, TestContext.Current.CancellationToken);
+            var result = await Create().EnsureInstalledAndRunningAsync(absentExe, _serviceHelper.Object, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.False(result.IsSuccess);
             Assert.Contains("does not exist", result.ErrorMessage);
+            // The message shown in the desktop app and Manager error dialogs comes from the localized resources
+            Assert.Equal(string.Format(Strings.Msg_ServyHostExeMissing, absentExe, AppConfig.ServyHostServiceName), result.ErrorMessage);
             _api.Verify(a => a.OpenSCManager(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<uint>()), Times.Never);
         }
 

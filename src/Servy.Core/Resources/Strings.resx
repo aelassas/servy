@@ -422,4 +422,34 @@
   <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
     <value>Failed to install or start the '{0}' service: {1}</value>
   </data>
+  <data name="Msg_LegacyCasingVariantUnregisterFailed" xml:space="preserve">
+    <value>Failed to unregister legacy casing variant '{0}' from SCM: {1}</value>
+  </data>
+  <data name="Msg_LegacyCasingLayoutDropFailed" xml:space="preserve">
+    <value>Unexpected error occurred while trying to drop legacy service casing layout '{0}'. Details: {1}</value>
+  </data>
+  <data name="Msg_StaleCasingVariantRowDropFailed" xml:space="preserve">
+    <value>Unexpected error occurred while trying to drop stale casing-variant row '{0}'. Details: {1}</value>
+  </data>
+  <data name="Msg_UninstallStopTimeout" xml:space="preserve">
+    <value>Service '{0}' did not reach 'Stopped' within the {1}s timeout. Aborting uninstall to avoid SCM 'marked for delete' state.</value>
+  </data>
+  <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
+    <value>Failed to uninstall service '{0}'. Win32 Error {1}</value>
+  </data>
+  <data name="Msg_StartServiceTimeout" xml:space="preserve">
+    <value>Service '{0}' did not reach 'Running' status within the {1}s timeout. It may still be initializing.</value>
+  </data>
+  <data name="Msg_StopServiceTimeout" xml:space="preserve">
+    <value>Service '{0}' did not stop within {1} seconds. A forceful termination may be required.</value>
+  </data>
+  <data name="Msg_ServyHostExeMissing" xml:space="preserve">
+    <value>'{0}' does not exist, so the '{1}' service cannot be installed.</value>
+  </data>
+  <data name="Msg_ServyHostNameTaken" xml:space="preserve">
+    <value>A service named '{0}' already exists and runs '{1}', not the Servy host ({2}). Servy leaves it untouched. Rename or uninstall it: Servy needs this name for its host service. If an earlier version of Servy installed it, export it, uninstall it, and import it under another name.</value>
+  </data>
+  <data name="Msg_ServyHostExeUnreadable" xml:space="preserve">
+    <value>The '{0}' service exists, but its executable could not be read, so Servy cannot confirm it is the Servy host and leaves it untouched.</value>
+  </data>
 </root>

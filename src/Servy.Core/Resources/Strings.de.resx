@@ -422,4 +422,34 @@
   <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
     <value>Der Dienst "{0}" konnte nicht installiert oder gestartet werden: {1}</value>
   </data>
+  <data name="Msg_LegacyCasingVariantUnregisterFailed" xml:space="preserve">
+    <value>Die alte Variante "{0}" mit abweichender Groß-/Kleinschreibung konnte nicht beim Dienststeuerungs-Manager abgemeldet werden: {1}</value>
+  </data>
+  <data name="Msg_LegacyCasingLayoutDropFailed" xml:space="preserve">
+    <value>Unerwarteter Fehler beim Entfernen der alten Dienstvariante "{0}" mit abweichender Groß-/Kleinschreibung. Details: {1}</value>
+  </data>
+  <data name="Msg_StaleCasingVariantRowDropFailed" xml:space="preserve">
+    <value>Unerwarteter Fehler beim Entfernen des veralteten Datenbankeintrags "{0}" mit abweichender Groß-/Kleinschreibung. Details: {1}</value>
+  </data>
+  <data name="Msg_UninstallStopTimeout" xml:space="preserve">
+    <value>Der Dienst "{0}" hat den Status "Beendet" nicht innerhalb des Zeitlimits von {1} s erreicht. Die Deinstallation wird abgebrochen, damit der Dienst im Dienststeuerungs-Manager nicht im Zustand "Zum Löschen markiert" verbleibt.</value>
+  </data>
+  <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
+    <value>Der Dienst "{0}" konnte nicht deinstalliert werden. Win32-Fehler: {1}</value>
+  </data>
+  <data name="Msg_StartServiceTimeout" xml:space="preserve">
+    <value>Der Dienst "{0}" hat den Status "Wird ausgeführt" nicht innerhalb des Zeitlimits von {1} s erreicht. Möglicherweise wird er noch initialisiert.</value>
+  </data>
+  <data name="Msg_StopServiceTimeout" xml:space="preserve">
+    <value>Der Dienst "{0}" wurde nicht innerhalb von {1} Sekunden beendet. Möglicherweise muss er zwangsweise beendet werden.</value>
+  </data>
+  <data name="Msg_ServyHostExeMissing" xml:space="preserve">
+    <value>"{0}" ist nicht vorhanden, daher kann der Dienst "{1}" nicht installiert werden.</value>
+  </data>
+  <data name="Msg_ServyHostNameTaken" xml:space="preserve">
+    <value>Ein Dienst namens "{0}" ist bereits vorhanden und führt "{1}" aus, nicht den Servy-Host ({2}). Servy lässt ihn unverändert. Benennen Sie ihn um oder deinstallieren Sie ihn: Servy benötigt diesen Namen für seinen Hostdienst. Wenn eine frühere Version von Servy ihn installiert hat, exportieren Sie ihn, deinstallieren Sie ihn und importieren Sie ihn unter einem anderen Namen.</value>
+  </data>
+  <data name="Msg_ServyHostExeUnreadable" xml:space="preserve">
+    <value>Der Dienst "{0}" ist vorhanden, aber seine ausführbare Datei konnte nicht gelesen werden. Servy kann daher nicht bestätigen, dass es sich um den Servy-Host handelt, und lässt ihn unverändert.</value>
+  </data>
 </root>

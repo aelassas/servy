@@ -422,4 +422,34 @@
   <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
     <value>サービス '{0}' をインストールまたは開始できませんでした: {1}</value>
   </data>
+  <data name="Msg_LegacyCasingVariantUnregisterFailed" xml:space="preserve">
+    <value>大文字と小文字の表記が異なる旧バリアント '{0}' を SCM から登録解除できませんでした: {1}</value>
+  </data>
+  <data name="Msg_LegacyCasingLayoutDropFailed" xml:space="preserve">
+    <value>大文字と小文字の表記が異なる旧サービス '{0}' を削除しようとしたときに予期しないエラーが発生しました。詳細: {1}</value>
+  </data>
+  <data name="Msg_StaleCasingVariantRowDropFailed" xml:space="preserve">
+    <value>大文字と小文字の表記が異なる古いレコード '{0}' を削除しようとしたときに予期しないエラーが発生しました。詳細: {1}</value>
+  </data>
+  <data name="Msg_UninstallStopTimeout" xml:space="preserve">
+    <value>サービス '{0}' は {1} 秒のタイムアウト内に '停止' 状態になりませんでした。SCM で '削除の対象としてマーク' された状態になるのを避けるため、アンインストールを中止します。</value>
+  </data>
+  <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
+    <value>サービス '{0}' をアンインストールできませんでした。Win32 エラー: {1}</value>
+  </data>
+  <data name="Msg_StartServiceTimeout" xml:space="preserve">
+    <value>サービス '{0}' は {1} 秒のタイムアウト内に '実行中' 状態になりませんでした。まだ初期化中の可能性があります。</value>
+  </data>
+  <data name="Msg_StopServiceTimeout" xml:space="preserve">
+    <value>サービス '{0}' は {1} 秒以内に停止しませんでした。強制終了が必要な場合があります。</value>
+  </data>
+  <data name="Msg_ServyHostExeMissing" xml:space="preserve">
+    <value>'{0}' が存在しないため、サービス '{1}' をインストールできません。</value>
+  </data>
+  <data name="Msg_ServyHostNameTaken" xml:space="preserve">
+    <value>'{0}' という名前のサービスが既に存在し、Servy ホスト ({2}) ではなく '{1}' を実行しています。Servy はこのサービスを変更しません。名前を変更するかアンインストールしてください。Servy はこの名前をホスト サービスに使用します。以前のバージョンの Servy でインストールした場合は、エクスポートしてアンインストールし、別の名前でインポートしてください。</value>
+  </data>
+  <data name="Msg_ServyHostExeUnreadable" xml:space="preserve">
+    <value>サービス '{0}' は存在しますが、実行可能ファイルを読み取れなかったため、Servy ホストであることを確認できません。Servy はこのサービスを変更しません。</value>
+  </data>
 </root>

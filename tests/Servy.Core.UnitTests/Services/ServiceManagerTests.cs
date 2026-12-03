@@ -2054,6 +2054,8 @@ namespace Servy.Core.UnitTests.Services
             Assert.False(result.IsSuccess);
             Assert.Contains("Unexpected error occurred while trying to drop stale casing-variant row", result.ErrorMessage);
             Assert.Contains("Database is locked.", result.ErrorMessage);
+            // The message shown in the desktop app and Manager error dialogs comes from the localized resources
+            Assert.Equal(string.Format(Strings.Msg_StaleCasingVariantRowDropFailed, "serviceä", "Database is locked."), result.ErrorMessage);
 
             // The install must not have proceeded past the failed cleanup.
             _mockWindowsServiceApi.Verify(x => x.CreateService(
@@ -2198,6 +2200,9 @@ namespace Servy.Core.UnitTests.Services
             // Assert
             Assert.False(result.IsSuccess);
             Assert.Contains("Failed to unregister legacy casing variant", result.ErrorMessage);
+            // The message shown in the desktop app and Manager error dialogs comes from the localized resources
+            var deleteFailure = string.Format(Strings.Msg_UninstallDeleteServiceFailed, "serviceä", 1072);
+            Assert.Equal(string.Format(Strings.Msg_LegacyCasingVariantUnregisterFailed, "serviceä", deleteFailure), result.ErrorMessage);
 
             // Verify execution short-circuited and never reached target creation phase
             _mockWindowsServiceApi.Verify(x => x.CreateService(It.IsAny<SafeScmHandle>(), "serviceÄ", It.IsAny<string>(), It.IsAny<uint>(), It.IsAny<uint>(), It.IsAny<uint>(), It.IsAny<uint>(), It.IsAny<string>(), null, IntPtr.Zero, It.IsAny<string>(), It.IsAny<string>(), null), Times.Never);
@@ -3092,6 +3097,9 @@ namespace Servy.Core.UnitTests.Services
             // Assert
             Assert.False(result.IsSuccess);
             Assert.Contains("did not reach 'Stopped'", result.ErrorMessage);
+            // The message shown in the desktop app and Manager error dialogs comes from the localized resources
+            var expectedTimeout = ServiceHelper.CalculateStopTimeout(null, null, ServiceHelper.ResolvePreStopTimeout(null));
+            Assert.Equal(string.Format(Strings.Msg_UninstallStopTimeout, serviceName, expectedTimeout), result.ErrorMessage);
 
             // The abort-before-delete guarantee this branch exists for: the SCM start type must
             // stay untouched and the service must not be deleted while it is still stopping.
@@ -3355,6 +3363,8 @@ namespace Servy.Core.UnitTests.Services
             // Assert
             Assert.False(result.IsSuccess);
             Assert.Contains($"did not reach 'Running' status within the {expectedTimeout}s timeout", result.ErrorMessage);
+            // The message shown in the desktop app and Manager error dialogs comes from the localized resources
+            Assert.Equal(string.Format(Strings.Msg_StartServiceTimeout, serviceName, expectedTimeout), result.ErrorMessage);
 
             // The command was issued: the failure is the deadline expiring, not a skipped Start
             _mockController.Verify(c => c.Start(), Times.Once);
@@ -3536,6 +3546,8 @@ namespace Servy.Core.UnitTests.Services
             // Assert
             Assert.False(result.IsSuccess);
             Assert.Contains($"did not stop within {expectedTimeout} seconds", result.ErrorMessage);
+            // The message shown in the desktop app and Manager error dialogs comes from the localized resources
+            Assert.Equal(string.Format(Strings.Msg_StopServiceTimeout, serviceName, expectedTimeout), result.ErrorMessage);
 
             // The command was issued: the failure is the deadline expiring, not a skipped Stop
             _mockController.Verify(c => c.Stop(), Times.Once);

@@ -117,7 +117,8 @@ namespace Servy.Core.Services
             try
             {
                 if (!File.Exists(hostExePath))
-                    return Fail($"'{hostExePath}' does not exist, so the '{AppConfig.ServyHostServiceName}' service cannot be installed.");
+                    return Fail($"'{hostExePath}' does not exist, so the '{AppConfig.ServyHostServiceName}' service cannot be installed.",
+                        string.Format(Strings.Msg_ServyHostExeMissing, hostExePath, AppConfig.ServyHostServiceName));
 
                 var (state, registeredPath) = ReadRegistration();
 
@@ -127,13 +128,15 @@ namespace Servy.Core.Services
                 {
                     return Fail($"A service named '{AppConfig.ServyHostServiceName}' already exists and runs '{registeredPath}', not the Servy host " +
                         $"({AppConfig.ServyHostExe}). Servy leaves it untouched. Rename or uninstall it: Servy needs this name for its host service. " +
-                        "If an earlier version of Servy installed it, export it, uninstall it, and import it under another name.");
+                        "If an earlier version of Servy installed it, export it, uninstall it, and import it under another name.",
+                        string.Format(Strings.Msg_ServyHostNameTaken, AppConfig.ServyHostServiceName, registeredPath, AppConfig.ServyHostExe));
                 }
 
                 if (state == ServyHostServiceState.Unknown)
                 {
                     return Fail($"The '{AppConfig.ServyHostServiceName}' service exists, but its executable could not be read, so Servy cannot " +
-                        "confirm it is the Servy host and leaves it untouched.");
+                        "confirm it is the Servy host and leaves it untouched.",
+                        string.Format(Strings.Msg_ServyHostExeUnreadable, AppConfig.ServyHostServiceName));
                 }
 
                 // Installed with another executable (a switch between the net10 and the net48 build, or between Debug and
@@ -601,11 +604,12 @@ namespace Servy.Core.Services
         /// <summary>
         /// Logs and builds a failed result.
         /// </summary>
-        /// <param name="message">The error message.</param>
+        /// <param name="logMessage">The error message written to the log, in English.</param>
+        /// <param name="message">The localized error message returned to the caller.</param>
         /// <returns>The failed result.</returns>
-        private static OperationResult Fail(string message)
+        private static OperationResult Fail(string logMessage, string message)
         {
-            Logger.Error(message);
+            Logger.Error(logMessage);
             return OperationResult.Failure(message);
         }
     }

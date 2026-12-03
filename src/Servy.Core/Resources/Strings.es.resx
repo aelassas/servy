@@ -422,4 +422,34 @@
   <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
     <value>No se pudo instalar o iniciar el servicio '{0}': {1}</value>
   </data>
+  <data name="Msg_LegacyCasingVariantUnregisterFailed" xml:space="preserve">
+    <value>No se pudo anular el registro en el SCM de la variante heredada '{0}' con distinto uso de mayúsculas y minúsculas: {1}</value>
+  </data>
+  <data name="Msg_LegacyCasingLayoutDropFailed" xml:space="preserve">
+    <value>Se produjo un error inesperado al intentar eliminar la variante heredada del servicio '{0}' con distinto uso de mayúsculas y minúsculas. Detalles: {1}</value>
+  </data>
+  <data name="Msg_StaleCasingVariantRowDropFailed" xml:space="preserve">
+    <value>Se produjo un error inesperado al intentar eliminar el registro obsoleto '{0}' con distinto uso de mayúsculas y minúsculas. Detalles: {1}</value>
+  </data>
+  <data name="Msg_UninstallStopTimeout" xml:space="preserve">
+    <value>El servicio '{0}' no alcanzó el estado 'Detenido' en el tiempo de espera de {1} s. Se cancela la desinstalación para evitar que el SCM deje el servicio en estado 'marcado para eliminación'.</value>
+  </data>
+  <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
+    <value>No se pudo desinstalar el servicio '{0}'. Error de Win32: {1}</value>
+  </data>
+  <data name="Msg_StartServiceTimeout" xml:space="preserve">
+    <value>El servicio '{0}' no alcanzó el estado 'En ejecución' en el tiempo de espera de {1} s. Es posible que aún se esté inicializando.</value>
+  </data>
+  <data name="Msg_StopServiceTimeout" xml:space="preserve">
+    <value>El servicio '{0}' no se detuvo en {1} segundos. Puede que sea necesario forzar su finalización.</value>
+  </data>
+  <data name="Msg_ServyHostExeMissing" xml:space="preserve">
+    <value>'{0}' no existe, por lo que no se puede instalar el servicio '{1}'.</value>
+  </data>
+  <data name="Msg_ServyHostNameTaken" xml:space="preserve">
+    <value>Ya existe un servicio llamado '{0}' que ejecuta '{1}', no el host de Servy ({2}). Servy no lo modifica. Cámbiele el nombre o desinstálelo: Servy necesita este nombre para su servicio host. Si lo instaló una versión anterior de Servy, expórtelo, desinstálelo e impórtelo con otro nombre.</value>
+  </data>
+  <data name="Msg_ServyHostExeUnreadable" xml:space="preserve">
+    <value>El servicio '{0}' existe, pero no se pudo leer su ejecutable, por lo que Servy no puede confirmar que sea el host de Servy y no lo modifica.</value>
+  </data>
 </root>
