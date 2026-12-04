@@ -567,7 +567,7 @@ namespace Servy.Manager
             {
                 foreach (var setting in settings)
                 {
-                    Logger.Warn($"Failed to save {setting.Key} setting to {AppSettingsFileName}: {ex.Message}");
+                    Logger.Warn($"Failed to save {setting.Key} setting to {AppSettingsFileName}", ex);
                 }
             }
         }

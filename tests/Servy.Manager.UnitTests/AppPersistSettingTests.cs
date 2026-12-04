@@ -1,5 +1,6 @@
 using Newtonsoft.Json.Linq;
 using Servy.Testing;
+using System.Globalization;
 using System.Text;
 
 namespace Servy.Manager.UnitTests
@@ -154,6 +155,47 @@ namespace Servy.Manager.UnitTests
             Assert.Contains("Failed to save LogsColumnWidths setting", log);
             Assert.Equal(torn, File.ReadAllText(configPath));
             Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
+        }
+
+        [Fact]
+        public void PersistSettings_FileCannotBeWrittenInAnotherLanguage_LogsTheEnglishReasonPerKey()
+        {
+            // Arrange: a settings path whose staging file would exceed MAX_PATH, so the atomic write refuses it with a
+            // message in the display language and its English text attached for the log
+            var prefix = Path.Combine(_directory, "t");
+            var configPath = prefix + new string('a', Servy.Core.Config.AppConfig.WriteFileAtomicMaxPathLength - prefix.Length);
+            var french = new CultureInfo("fr-FR");
+            var resource = nameof(Servy.Core.Resources.Strings.Msg_AtomicStagingPathTooLong);
+            var englishText = Servy.Core.Resources.Strings.ResourceManager.GetString(resource, CultureInfo.InvariantCulture)!;
+            var frenchText = Servy.Core.Resources.Strings.ResourceManager.GetString(resource, french)!;
+            var englishReason = englishText.Substring(0, englishText.IndexOf("{0}", StringComparison.Ordinal));
+            var frenchReason = frenchText.Substring(0, frenchText.IndexOf("{0}", StringComparison.Ordinal));
+            var settings = new[]
+            {
+                new KeyValuePair<string, string>("MainWindowPlacement", "10,20,1200,700,Normal"),
+                new KeyValuePair<string, string>("LogsColumnWidths", "Time=200"),
+            };
+            var previousCulture = CultureInfo.CurrentUICulture;
+            string log;
+
+            try
+            {
+                CultureInfo.CurrentUICulture = french;
+
+                // Act
+                log = LogCapture.Run(() => App.PersistSettings(configPath, settings));
+            }
+            finally
+            {
+                CultureInfo.CurrentUICulture = previousCulture;
+            }
+
+            // Assert
+            Assert.NotEqual(englishReason, frenchReason);
+            Assert.Contains("Failed to save MainWindowPlacement setting to appsettings.manager.json | Exception: PathTooLongException: " + englishReason, log);
+            Assert.Contains("Failed to save LogsColumnWidths setting to appsettings.manager.json | Exception: PathTooLongException: " + englishReason, log);
+            Assert.DoesNotContain(frenchReason, log);
+            Assert.False(File.Exists(configPath));
         }
 
         [Fact]
