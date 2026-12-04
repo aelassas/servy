@@ -4,6 +4,7 @@ using Servy.Testing;
 using Servy.UI.Localization;
 using Servy.UI.Resources;
 using Servy.UI.Services;
+using System.Globalization;
 using Xunit;
 
 namespace Servy.UI.UnitTests.Localization
@@ -202,6 +203,50 @@ namespace Servy.UI.UnitTests.Localization
             // Assert
             Assert.Contains("Failed to save the Language setting to appsettings.manager.json: ", log);
             Assert.Equal(1, _restarts);
+        }
+
+        [Fact]
+        public async Task ChangeAsync_SettingsFileCannotBeWrittenInAnotherLanguage_LogsTheEnglishReasonAndShowsTheTranslatedOne()
+        {
+            // Arrange: a settings path whose staging file would exceed MAX_PATH, so the atomic write refuses it with a
+            // message in the display language and its English text attached for the log
+            var prefix = Path.Combine(_directory, "t");
+            var configPath = prefix + new string('a', Servy.Core.Config.AppConfig.WriteFileAtomicMaxPathLength - prefix.Length);
+            var french = new CultureInfo("fr-FR");
+            var resource = nameof(Servy.Core.Resources.Strings.Msg_AtomicStagingPathTooLong);
+            var englishText = Servy.Core.Resources.Strings.ResourceManager.GetString(resource, CultureInfo.InvariantCulture)!;
+            var frenchText = Servy.Core.Resources.Strings.ResourceManager.GetString(resource, french)!;
+            var englishReason = englishText.Substring(0, englishText.IndexOf("{0}", StringComparison.Ordinal));
+            var frenchReason = frenchText.Substring(0, frenchText.IndexOf("{0}", StringComparison.Ordinal));
+            string? shown = null;
+            _messageBox.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), Caption)).ReturnsAsync(true);
+            _messageBox.Setup(m => m.ShowErrorAsync(It.IsAny<string>(), Caption))
+                .Callback<string, string>((message, _) => shown = message)
+                .Returns(Task.CompletedTask);
+            var previousCulture = CultureInfo.CurrentUICulture;
+            (AppLanguage Result, string Log) outcome;
+
+            try
+            {
+                CultureInfo.CurrentUICulture = french;
+
+                // Act
+                outcome = await LogCapture.RunAsync(() =>
+                    LanguageSwitcher.ChangeAsync(configPath, AppLanguage.System, AppLanguage.English, _messageBox.Object, Caption, Restart));
+            }
+            finally
+            {
+                CultureInfo.CurrentUICulture = previousCulture;
+            }
+
+            // Assert
+            Assert.NotEqual(englishReason, frenchReason);
+            Assert.Contains("Failed to save the Language setting | Exception: PathTooLongException: " + englishReason, outcome.Log);
+            Assert.DoesNotContain(frenchReason, outcome.Log);
+            Assert.NotNull(shown);
+            Assert.Contains(frenchReason, shown);
+            Assert.Equal(AppLanguage.System, outcome.Result);
+            Assert.Equal(0, _restarts);
         }
 
         [Fact]
