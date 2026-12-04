@@ -470,4 +470,34 @@
   <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
     <value>対象のファイルのハード リンクは 1 つだけである必要があります</value>
   </data>
+  <data name="Msg_CredentialUsernameEmpty" xml:space="preserve">
+    <value>ユーザー名を空または空白のみにすることはできません。</value>
+  </data>
+  <data name="Msg_CredentialGroupIdentity" xml:space="preserve">
+    <value>ID '{0}' はグループまたはログオン コンテキストであり、サービスを実行できるアカウントではありません。特定のサービス アカウント (例: NetworkService) または標準ユーザーを使用してください。</value>
+  </data>
+  <data name="Msg_CredentialPasswordForBuiltInAccount" xml:space="preserve">
+    <value>パスワードのない組み込み ID '{0}' にはパスワードを指定できません。</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameFormat" xml:space="preserve">
+    <value>ユーザー名の形式が無効です。.\ユーザー名、ドメイン\ユーザー名、または NT AUTHORITY\サービス アカウントの形式で指定してください。</value>
+  </data>
+  <data name="Msg_CredentialAccountNotResolved" xml:space="preserve">
+    <value>アカウント '{0}' を解決できませんでした。ユーザー名を確認してください。</value>
+  </data>
+  <data name="Msg_CredentialAccountResolveError" xml:space="preserve">
+    <value>アカウント '{0}' の解決中にエラーが発生しました: {1}</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameOrPassword" xml:space="preserve">
+    <value>ユーザー名またはパスワードが無効です。</value>
+  </data>
+  <data name="Msg_CredentialAccountRestriction" xml:space="preserve">
+    <value>アカウントの制限によりログオンできません (例: 空のパスワードの使用が制限されています)。</value>
+  </data>
+  <data name="Msg_CredentialServiceLogonFailed" xml:space="preserve">
+    <value>サービスのログオンに失敗しました。アカウントに 'サービスとしてログオン' の権利があり (Servy によって自動的に付与されます)、サービスとしてのログオンが拒否されていないことを確認してください。</value>
+  </data>
+  <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
+    <value>ログオンに失敗しました。エラー コード: {0}</value>
+  </data>
 </root>

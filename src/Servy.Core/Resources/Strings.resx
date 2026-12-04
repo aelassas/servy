@@ -470,4 +470,34 @@
   <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
     <value>the target file must have exactly one hard link</value>
   </data>
+  <data name="Msg_CredentialUsernameEmpty" xml:space="preserve">
+    <value>username cannot be empty or whitespace.</value>
+  </data>
+  <data name="Msg_CredentialGroupIdentity" xml:space="preserve">
+    <value>The identity '{0}' is a group or logon context, not a runnable service account. Please use a specific service account (e.g., NetworkService) or a standard user.</value>
+  </data>
+  <data name="Msg_CredentialPasswordForBuiltInAccount" xml:space="preserve">
+    <value>A password cannot be provided for the built-in passwordless identity '{0}'.</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameFormat" xml:space="preserve">
+    <value>Username format is invalid. Expected .\Username, DOMAIN\Username, or NT AUTHORITY\ServiceAccount.</value>
+  </data>
+  <data name="Msg_CredentialAccountNotResolved" xml:space="preserve">
+    <value>The account '{0}' could not be resolved. Please verify the username.</value>
+  </data>
+  <data name="Msg_CredentialAccountResolveError" xml:space="preserve">
+    <value>An error occurred while resolving the account '{0}': {1}</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameOrPassword" xml:space="preserve">
+    <value>Invalid username or password.</value>
+  </data>
+  <data name="Msg_CredentialAccountRestriction" xml:space="preserve">
+    <value>Account restrictions prevent logon (e.g., blank password use is restricted).</value>
+  </data>
+  <data name="Msg_CredentialServiceLogonFailed" xml:space="preserve">
+    <value>Service logon failed. Ensure the account has 'Log on as a service' (granted automatically by Servy) and is not denied service logon.</value>
+  </data>
+  <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
+    <value>Logon failed with error code {0}.</value>
+  </data>
 </root>

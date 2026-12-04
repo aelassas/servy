@@ -1,7 +1,9 @@
 using Servy.Core.Config;
 using Servy.Core.Native;
+using Servy.Core.Resources;
 using System;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Security;
 using System.Security.Principal;
@@ -36,17 +38,34 @@ namespace Servy.Core.UnitTests.Native
 
         #region ValidateCredentials Tests
 
+        /// <summary>
+        /// Formats the English (neutral) text of a Servy.Core resource, which is what ValidateCredentials
+        /// stores under <see cref="NativeMethodsHelpers.LogMessageDataKey"/> for the log.
+        /// </summary>
+        /// <param name="resourceName">The name of the resource.</param>
+        /// <param name="args">The values formatted into the resource, if any.</param>
+        /// <returns>The English text.</returns>
+        private static string English(string resourceName, params object[] args)
+        {
+            return string.Format(CultureInfo.InvariantCulture, Strings.ResourceManager.GetString(resourceName, CultureInfo.InvariantCulture), args);
+        }
+
         [Theory]
         [InlineData(null)]
         [InlineData("")]
         [InlineData("    ")]
         public void ValidateCredentials_EmptyUsername_ThrowsArgumentException(string invalidUsername)
         {
-            // Arrange, Act & Assert
+            // Arrange
+            var expected = new ArgumentException(Strings.Msg_CredentialUsernameEmpty, "username").Message;
+
+            // Act
             var ex = Assert.Throws<ArgumentException>("username",
                 () => NativeMethodsHelpers.ValidateCredentials(invalidUsername, null));
 
-            Assert.Contains("cannot be empty or whitespace", ex.Message);
+            // Assert
+            Assert.Equal(expected, ex.Message);
+            Assert.Equal(English(nameof(Strings.Msg_CredentialUsernameEmpty)), ex.Data[NativeMethodsHelpers.LogMessageDataKey]);
         }
 
         [Theory]
@@ -65,9 +84,15 @@ namespace Servy.Core.UnitTests.Native
         [InlineData("BUILTIN\\Backup Operators")]
         public void ValidateCredentials_ForbiddenGroup_ThrowsArgumentException(string forbiddenGroup)
         {
-            // Arrange, Act & Assert
+            // Arrange
+            var identity = forbiddenGroup.Trim();
+
+            // Act
             var ex = Assert.Throws<ArgumentException>(() => NativeMethodsHelpers.ValidateCredentials(forbiddenGroup, null));
-            Assert.Contains("group or logon context", ex.Message);
+
+            // Assert
+            Assert.Equal(string.Format(Strings.Msg_CredentialGroupIdentity, identity), ex.Message);
+            Assert.Equal(English(nameof(Strings.Msg_CredentialGroupIdentity), identity), ex.Data[NativeMethodsHelpers.LogMessageDataKey]);
         }
 
         [Theory]
@@ -78,9 +103,12 @@ namespace Servy.Core.UnitTests.Native
         [InlineData("IIS APPPOOL\\DefaultAppPool")]
         public void ValidateCredentials_BuiltInAccount_WithPassword_ThrowsArgumentException(string builtInAccount)
         {
-            // Arrange, Act & Assert
+            // Arrange, Act
             var ex = Assert.Throws<ArgumentException>(() => NativeMethodsHelpers.ValidateCredentials(builtInAccount, "SomePassword"));
-            Assert.Contains("password cannot be provided", ex.Message);
+
+            // Assert
+            Assert.Equal(string.Format(Strings.Msg_CredentialPasswordForBuiltInAccount, builtInAccount), ex.Message);
+            Assert.Equal(English(nameof(Strings.Msg_CredentialPasswordForBuiltInAccount), builtInAccount), ex.Data[NativeMethodsHelpers.LogMessageDataKey]);
         }
 
         [Theory]
@@ -106,9 +134,12 @@ namespace Servy.Core.UnitTests.Native
         [InlineData(".\\   $")]
         public void ValidateCredentials_InvalidFormat_ThrowsArgumentException(string badFormat)
         {
-            // Arrange, Act & Assert
+            // Arrange, Act
             var ex = Assert.Throws<ArgumentException>(() => NativeMethodsHelpers.ValidateCredentials(badFormat, null));
-            Assert.Contains("Username format is invalid", ex.Message);
+
+            // Assert
+            Assert.Equal(Strings.Msg_CredentialInvalidUsernameFormat, ex.Message);
+            Assert.Equal(English(nameof(Strings.Msg_CredentialInvalidUsernameFormat)), ex.Data[NativeMethodsHelpers.LogMessageDataKey]);
         }
 
         [Fact]
@@ -117,9 +148,12 @@ namespace Servy.Core.UnitTests.Native
             // Arrange
             string fakeUser = $".\\FakeUser_{Guid.NewGuid():N}";
 
-            // Act & Assert
+            // Act
             var ex = Assert.Throws<SecurityException>(() => NativeMethodsHelpers.ValidateCredentials(fakeUser, null));
-            Assert.Contains("could not be resolved", ex.Message);
+
+            // Assert
+            Assert.Equal(string.Format(Strings.Msg_CredentialAccountNotResolved, fakeUser), ex.Message);
+            Assert.Equal(English(nameof(Strings.Msg_CredentialAccountNotResolved), fakeUser), ex.Data[NativeMethodsHelpers.LogMessageDataKey]);
         }
 
         [Fact]

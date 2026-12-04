@@ -470,4 +470,34 @@
   <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
     <value>目标文件必须恰好只有一个硬链接</value>
   </data>
+  <data name="Msg_CredentialUsernameEmpty" xml:space="preserve">
+    <value>用户名不能为空或仅包含空格。</value>
+  </data>
+  <data name="Msg_CredentialGroupIdentity" xml:space="preserve">
+    <value>标识 '{0}' 是组或登录上下文，不是可运行服务的账户。请使用特定的服务账户（例如 NetworkService）或标准用户。</value>
+  </data>
+  <data name="Msg_CredentialPasswordForBuiltInAccount" xml:space="preserve">
+    <value>无法为无密码的内置标识 '{0}' 提供密码。</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameFormat" xml:space="preserve">
+    <value>用户名格式无效。应为 .\用户名、域\用户名 或 NT AUTHORITY\服务账户。</value>
+  </data>
+  <data name="Msg_CredentialAccountNotResolved" xml:space="preserve">
+    <value>无法解析账户 '{0}'。请检查用户名。</value>
+  </data>
+  <data name="Msg_CredentialAccountResolveError" xml:space="preserve">
+    <value>解析账户 '{0}' 时出错：{1}</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameOrPassword" xml:space="preserve">
+    <value>用户名或密码无效。</value>
+  </data>
+  <data name="Msg_CredentialAccountRestriction" xml:space="preserve">
+    <value>账户限制阻止了登录（例如，限制使用空密码）。</value>
+  </data>
+  <data name="Msg_CredentialServiceLogonFailed" xml:space="preserve">
+    <value>服务登录失败。请确保该账户拥有“作为服务登录”权限（由 Servy 自动授予），并且未被拒绝作为服务登录。</value>
+  </data>
+  <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
+    <value>登录失败，错误代码为 {0}。</value>
+  </data>
 </root>

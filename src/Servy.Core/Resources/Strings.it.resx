@@ -470,4 +470,34 @@
   <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
     <value>il file di destinazione deve avere esattamente un collegamento reale</value>
   </data>
+  <data name="Msg_CredentialUsernameEmpty" xml:space="preserve">
+    <value>Il nome utente non può essere vuoto o contenere solo spazi.</value>
+  </data>
+  <data name="Msg_CredentialGroupIdentity" xml:space="preserve">
+    <value>L'identità '{0}' è un gruppo o un contesto di accesso, non un account di servizio eseguibile. Usare un account di servizio specifico (ad esempio NetworkService) o un utente standard.</value>
+  </data>
+  <data name="Msg_CredentialPasswordForBuiltInAccount" xml:space="preserve">
+    <value>Non è possibile specificare una password per l'identità predefinita senza password '{0}'.</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameFormat" xml:space="preserve">
+    <value>Il formato del nome utente non è valido. Formato previsto: .\NomeUtente, DOMINIO\NomeUtente o NT AUTHORITY\AccountServizio.</value>
+  </data>
+  <data name="Msg_CredentialAccountNotResolved" xml:space="preserve">
+    <value>Impossibile risolvere l'account '{0}'. Verificare il nome utente.</value>
+  </data>
+  <data name="Msg_CredentialAccountResolveError" xml:space="preserve">
+    <value>Si è verificato un errore durante la risoluzione dell'account '{0}': {1}</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameOrPassword" xml:space="preserve">
+    <value>Nome utente o password non validi.</value>
+  </data>
+  <data name="Msg_CredentialAccountRestriction" xml:space="preserve">
+    <value>Le restrizioni dell'account impediscono l'accesso (ad esempio, l'uso di password vuote è limitato).</value>
+  </data>
+  <data name="Msg_CredentialServiceLogonFailed" xml:space="preserve">
+    <value>Accesso del servizio non riuscito. Verificare che l'account disponga del diritto 'Accesso come servizio' (concesso automaticamente da Servy) e che l'accesso come servizio non gli sia negato.</value>
+  </data>
+  <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
+    <value>Accesso non riuscito con codice di errore {0}.</value>
+  </data>
 </root>

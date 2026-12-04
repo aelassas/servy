@@ -256,7 +256,7 @@ namespace Servy.Core.Config
             {
                 // A failed blank-password logon is the normal answer for an account that has a password,
                 // not an error: the account is simply not passwordless, and the import resets it.
-                Logger.Debug($"Account '{account.Trim()}' cannot log on with a blank password: {ex.Message}");
+                Logger.Debug($"Account '{account.Trim()}' cannot log on with a blank password: {ex.Data[NativeMethodsHelpers.LogMessageDataKey] as string ?? ex.Message}");
                 return false;
             }
         }

@@ -187,6 +187,96 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The account '{0}' could not be resolved. Please verify the username..
+        /// </summary>
+        public static string Msg_CredentialAccountNotResolved {
+            get {
+                return ResourceManager.GetString("Msg_CredentialAccountNotResolved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An error occurred while resolving the account '{0}': {1}.
+        /// </summary>
+        public static string Msg_CredentialAccountResolveError {
+            get {
+                return ResourceManager.GetString("Msg_CredentialAccountResolveError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Account restrictions prevent logon (e.g., blank password use is restricted)..
+        /// </summary>
+        public static string Msg_CredentialAccountRestriction {
+            get {
+                return ResourceManager.GetString("Msg_CredentialAccountRestriction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The identity '{0}' is a group or logon context, not a runnable service account. Please use a specific service account (e.g., NetworkService) or a standard user..
+        /// </summary>
+        public static string Msg_CredentialGroupIdentity {
+            get {
+                return ResourceManager.GetString("Msg_CredentialGroupIdentity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Username format is invalid. Expected .\Username, DOMAIN\Username, or NT AUTHORITY\ServiceAccount..
+        /// </summary>
+        public static string Msg_CredentialInvalidUsernameFormat {
+            get {
+                return ResourceManager.GetString("Msg_CredentialInvalidUsernameFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid username or password..
+        /// </summary>
+        public static string Msg_CredentialInvalidUsernameOrPassword {
+            get {
+                return ResourceManager.GetString("Msg_CredentialInvalidUsernameOrPassword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Logon failed with error code {0}..
+        /// </summary>
+        public static string Msg_CredentialLogonFailedErrorCode {
+            get {
+                return ResourceManager.GetString("Msg_CredentialLogonFailedErrorCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A password cannot be provided for the built-in passwordless identity '{0}'..
+        /// </summary>
+        public static string Msg_CredentialPasswordForBuiltInAccount {
+            get {
+                return ResourceManager.GetString("Msg_CredentialPasswordForBuiltInAccount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service logon failed. Ensure the account has 'Log on as a service' (granted automatically by Servy) and is not denied service logon..
+        /// </summary>
+        public static string Msg_CredentialServiceLogonFailed {
+            get {
+                return ResourceManager.GetString("Msg_CredentialServiceLogonFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to username cannot be empty or whitespace..
+        /// </summary>
+        public static string Msg_CredentialUsernameEmpty {
+            get {
+                return ResourceManager.GetString("Msg_CredentialUsernameEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Dependency &apos;{0}&apos; is not accessible (Access Denied)..
         /// </summary>
         public static string Msg_DependencyAccessDenied {
