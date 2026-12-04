@@ -9,9 +9,12 @@ using Servy.Core.Native;
 using Servy.Core.Resources;
 using Servy.Core.ServiceDependencies;
 using Servy.Core.Services;
+using Servy.Core.UnitTests.Logging;
+using Servy.Testing;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.ServiceProcess;
@@ -22,6 +25,7 @@ using static Servy.Core.Native.NativeMethods;
 
 namespace Servy.Core.UnitTests.Services
 {
+    [Collection(LoggerCollection.Name)] // the install failures are asserted through the static Logger
     public class ServiceManagerTests : IDisposable
     {
         /// <summary>
@@ -37,6 +41,24 @@ namespace Servy.Core.UnitTests.Services
         private readonly Mock<IServiceRepository> _mockServiceRepository;
         private readonly FakeServiceHandles _handles = new FakeServiceHandles();
         private ServiceManager _serviceManager;
+
+        /// <summary>
+        /// Switches the UI culture for the lifetime of the scope, so a test can read the display text in another language.
+        /// </summary>
+        private sealed class UiCultureScope : IDisposable
+        {
+            private readonly CultureInfo _previous = CultureInfo.CurrentUICulture;
+
+            public UiCultureScope(string culture)
+            {
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            }
+
+            public void Dispose()
+            {
+                CultureInfo.CurrentUICulture = _previous;
+            }
+        }
 
         public ServiceManagerTests()
         {
@@ -327,12 +349,17 @@ namespace Servy.Core.UnitTests.Services
             _mockWin32ErrorProvider.Setup(x => x.GetLastWin32Error())
                 .Returns(5); // ERROR_ACCESS_DENIED
 
-            // Act
-            var result = await _serviceManager.InstallServiceAsync(options, cancellationToken: CancellationToken.None);
+            // The dialog text is French, the log text must stay English
+            using (new UiCultureScope("fr"))
+            {
+                // Act
+                var (result, log) = await LogCapture.RunAsync(() => _serviceManager.InstallServiceAsync(options, cancellationToken: CancellationToken.None));
 
-            // Assert
-            Assert.False(result.IsSuccess);
-            Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, serviceName, Strings.Msg_ScmOpenFailed), result.ErrorMessage);
+                // Assert
+                Assert.False(result.IsSuccess);
+                Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, serviceName, Strings.Msg_ScmOpenFailed), result.ErrorMessage);
+                Assert.Contains($"Win32Exception: Failed to open Service Control Manager.", log);
+            }
         }
 
         [Fact]
@@ -373,12 +400,17 @@ namespace Servy.Core.UnitTests.Services
             _mockWin32ErrorProvider.Setup(x => x.GetLastWin32Error())
                 .Returns(5); // ERROR_ACCESS_DENIED
 
-            // Act
-            var result = await _serviceManager.InstallServiceAsync(options, cancellationToken: CancellationToken.None);
+            // The dialog text is French, the log text must stay English
+            using (new UiCultureScope("fr"))
+            {
+                // Act
+                var (result, log) = await LogCapture.RunAsync(() => _serviceManager.InstallServiceAsync(options, cancellationToken: CancellationToken.None));
 
-            // Assert
-            Assert.False(result.IsSuccess);
-            Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, serviceName, string.Format(Strings.Msg_InstallCreateServiceFailed, serviceName, 5)), result.ErrorMessage);
+                // Assert
+                Assert.False(result.IsSuccess);
+                Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, serviceName, string.Format(Strings.Msg_InstallCreateServiceFailed, serviceName, 5)), result.ErrorMessage);
+                Assert.Contains($"Win32Exception: Failed to create service '{serviceName}'. Win32 error: 5", log);
+            }
         }
 
         private static InstallServiceOptions CreateDefaultInstallOptions(string serviceName)
@@ -1105,16 +1137,21 @@ namespace Servy.Core.UnitTests.Services
                 ProcessPriority = ProcessPriority.Normal,
             };
 
-            // Act
-            var result = await _serviceManager.InstallServiceAsync(options, cancellationToken: CancellationToken.None);
+            // The dialog text is French, the log text must stay English
+            using (new UiCultureScope("fr"))
+            {
+                // Act
+                var (result, log) = await LogCapture.RunAsync(() => _serviceManager.InstallServiceAsync(options, cancellationToken: CancellationToken.None));
 
-            // Assert
-            // The reopen failure surfaces as a failed OperationResult and never reaches the
-            // delayed-auto-start update that follows it.
-            Assert.False(result.IsSuccess);
-            Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, serviceName, string.Format(Strings.Msg_InstallOpenServiceForUpdateFailed, serviceName, 5)), result.ErrorMessage);
-            _mockWindowsServiceApi.Verify(x => x.OpenService(scmHandle, serviceName, expectedAccess), Times.Once);
-            _mockWindowsServiceApi.Verify(x => x.ChangeServiceConfig2(It.IsAny<SafeServiceHandle>(), It.IsAny<uint>(), ref It.Ref<SERVICE_DELAYED_AUTO_START_INFO>.IsAny), Times.Never);
+                // Assert
+                // The reopen failure surfaces as a failed OperationResult and never reaches the
+                // delayed-auto-start update that follows it.
+                Assert.False(result.IsSuccess);
+                Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, serviceName, string.Format(Strings.Msg_InstallOpenServiceForUpdateFailed, serviceName, 5)), result.ErrorMessage);
+                Assert.Contains($"Win32Exception: Failed to open service '{serviceName}' for configuration update. Error code: 5", log);
+                _mockWindowsServiceApi.Verify(x => x.OpenService(scmHandle, serviceName, expectedAccess), Times.Once);
+                _mockWindowsServiceApi.Verify(x => x.ChangeServiceConfig2(It.IsAny<SafeServiceHandle>(), It.IsAny<uint>(), ref It.Ref<SERVICE_DELAYED_AUTO_START_INFO>.IsAny), Times.Never);
+            }
         }
 
         [Fact]
@@ -1193,16 +1230,21 @@ namespace Servy.Core.UnitTests.Services
                 ProcessPriority = ProcessPriority.Normal,
             };
 
-            // Act
-            var result = await _serviceManager.InstallServiceAsync(options, cancellationToken: CancellationToken.None);
+            // The dialog text is French, the log text must stay English
+            using (new UiCultureScope("fr"))
+            {
+                // Act
+                var (result, log) = await LogCapture.RunAsync(() => _serviceManager.InstallServiceAsync(options, cancellationToken: CancellationToken.None));
 
-            // Assert
-            // UpdateServiceConfig has already committed to the SCM, so the failure must be reported
-            // rather than swallowed, and the delayed-auto-start update must not run.
-            Assert.False(result.IsSuccess);
-            Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, serviceName, string.Format(Strings.Msg_InstallPreShutdownStateDrift, serviceName)), result.ErrorMessage);
-            _mockWindowsServiceApi.Verify(x => x.ChangeServiceConfig2(reopenHandle, It.IsAny<uint>(), It.IsAny<IntPtr>()), Times.Once);
-            _mockWindowsServiceApi.Verify(x => x.ChangeServiceConfig2(It.IsAny<SafeServiceHandle>(), It.IsAny<uint>(), ref It.Ref<SERVICE_DELAYED_AUTO_START_INFO>.IsAny), Times.Never);
+                // Assert
+                // UpdateServiceConfig has already committed to the SCM, so the failure must be reported
+                // rather than swallowed, and the delayed-auto-start update must not run.
+                Assert.False(result.IsSuccess);
+                Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, serviceName, string.Format(Strings.Msg_InstallPreShutdownStateDrift, serviceName)), result.ErrorMessage);
+                Assert.Contains($"InvalidOperationException: CRITICAL STATE DRIFT: Failed to update pre-shutdown timeout for existing service '{serviceName}'. Core properties were modified but advanced configurations failed. The Servy database remains un-updated. Run re-installation immediately to prevent shutdown data corruption.", log);
+                _mockWindowsServiceApi.Verify(x => x.ChangeServiceConfig2(reopenHandle, It.IsAny<uint>(), It.IsAny<IntPtr>()), Times.Once);
+                _mockWindowsServiceApi.Verify(x => x.ChangeServiceConfig2(It.IsAny<SafeServiceHandle>(), It.IsAny<uint>(), ref It.Ref<SERVICE_DELAYED_AUTO_START_INFO>.IsAny), Times.Never);
+            }
         }
 
         [Fact]
@@ -1285,15 +1327,20 @@ namespace Servy.Core.UnitTests.Services
                 ProcessPriority = ProcessPriority.Normal,
             };
 
-            // Act
-            var result = await _serviceManager.InstallServiceAsync(options, cancellationToken: CancellationToken.None);
+            // The dialog text is French, the log text must stay English
+            using (new UiCultureScope("fr"))
+            {
+                // Act
+                var (result, log) = await LogCapture.RunAsync(() => _serviceManager.InstallServiceAsync(options, cancellationToken: CancellationToken.None));
 
-            // Assert
-            // UpdateServiceConfig and the pre-shutdown update have already committed to the SCM, so the
-            // failure is reported with the state-drift message from the resources.
-            Assert.False(result.IsSuccess);
-            Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, serviceName, string.Format(Strings.Msg_InstallDelayedAutoStartStateDrift, serviceName)), result.ErrorMessage);
-            _mockWindowsServiceApi.Verify(x => x.ChangeServiceConfig2(reopenHandle, It.IsAny<uint>(), ref It.Ref<SERVICE_DELAYED_AUTO_START_INFO>.IsAny), Times.Once);
+                // Assert
+                // UpdateServiceConfig and the pre-shutdown update have already committed to the SCM, so the
+                // failure is reported with the state-drift message from the resources.
+                Assert.False(result.IsSuccess);
+                Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, serviceName, string.Format(Strings.Msg_InstallDelayedAutoStartStateDrift, serviceName)), result.ErrorMessage);
+                Assert.Contains($"InvalidOperationException: CRITICAL STATE DRIFT: Failed to set delayed auto-start for existing service '{serviceName}'. SCM configuration is now in an inconsistent state and database synchronization was aborted. Please re-run the full installer context to repair.", log);
+                _mockWindowsServiceApi.Verify(x => x.ChangeServiceConfig2(reopenHandle, It.IsAny<uint>(), ref It.Ref<SERVICE_DELAYED_AUTO_START_INFO>.IsAny), Times.Once);
+            }
         }
 
         [Fact]
@@ -1732,18 +1779,23 @@ namespace Servy.Core.UnitTests.Services
                 PreLaunchIgnoreFailure = true
             };
 
-            // Act
-            var result = await _serviceManager.InstallServiceAsync(options, cancellationToken: CancellationToken.None);
+            // The dialog text is French, the log text must stay English
+            using (new UiCultureScope("fr"))
+            {
+                // Act
+                var (result, log) = await LogCapture.RunAsync(() => _serviceManager.InstallServiceAsync(options, cancellationToken: CancellationToken.None));
 
-            // Assert
-            Assert.False(result.IsSuccess);
-            Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, serviceName, string.Format(Strings.Msg_InstallPreShutdownRollback, serviceName)), result.ErrorMessage);
+                // Assert
+                Assert.False(result.IsSuccess);
+                Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, serviceName, string.Format(Strings.Msg_InstallPreShutdownRollback, serviceName)), result.ErrorMessage);
+                Assert.Contains($"InvalidOperationException: Failed to enable pre-shutdown for service '{serviceName}' during installation. Rolling back creation.", log);
 
-            _mockWindowsServiceApi.Verify(x => x.CreateService(scmHandle, serviceName, serviceName, It.IsAny<uint>(), It.IsAny<uint>(), It.IsAny<uint>(), It.IsAny<uint>(), It.IsAny<string>(), null, IntPtr.Zero, HostOnlyDependencies, ServiceAccounts.LocalSystem, null), Times.Once);
-            _mockWindowsServiceApi.Verify(x => x.ChangeServiceConfig2(It.IsAny<SafeServiceHandle>(), It.IsAny<uint>(), It.IsAny<IntPtr>()), Times.Once);
+                _mockWindowsServiceApi.Verify(x => x.CreateService(scmHandle, serviceName, serviceName, It.IsAny<uint>(), It.IsAny<uint>(), It.IsAny<uint>(), It.IsAny<uint>(), It.IsAny<string>(), null, IntPtr.Zero, HostOnlyDependencies, ServiceAccounts.LocalSystem, null), Times.Once);
+                _mockWindowsServiceApi.Verify(x => x.ChangeServiceConfig2(It.IsAny<SafeServiceHandle>(), It.IsAny<uint>(), It.IsAny<IntPtr>()), Times.Once);
 
-            // The created service must not be left behind as an SCM orphan
-            _mockWindowsServiceApi.Verify(x => x.DeleteService(serviceHandle), Times.Once);
+                // The created service must not be left behind as an SCM orphan
+                _mockWindowsServiceApi.Verify(x => x.DeleteService(serviceHandle), Times.Once);
+            }
         }
 
         [Fact]
@@ -1893,35 +1945,40 @@ namespace Servy.Core.UnitTests.Services
                 PreLaunchIgnoreFailure = true
             };
 
-            // Act
-            var result = await _serviceManager.InstallServiceAsync(options, cancellationToken: CancellationToken.None);
+            // The dialog text is French, the log text must stay English
+            using (new UiCultureScope("fr"))
+            {
+                // Act
+                var (result, log) = await LogCapture.RunAsync(() => _serviceManager.InstallServiceAsync(options, cancellationToken: CancellationToken.None));
 
-            // Assert
-            Assert.False(result.IsSuccess);
-            Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, serviceName, string.Format(Strings.Msg_InstallDelayedAutoStartRollback, serviceName)), result.ErrorMessage);
+                // Assert
+                Assert.False(result.IsSuccess);
+                Assert.Equal(string.Format(Strings.Msg_InstallServiceFailed, serviceName, string.Format(Strings.Msg_InstallDelayedAutoStartRollback, serviceName)), result.ErrorMessage);
+                Assert.Contains($"InvalidOperationException: Failed to set delayed auto-start for service '{serviceName}' during installation. Rolling back creation.", log);
 
-            _mockWindowsServiceApi.Verify(x => x.CreateService(
-                scmHandle,
-                serviceName,
-                serviceName,
-                It.IsAny<uint>(),
-                It.IsAny<uint>(),
-                It.IsAny<uint>(),
-                It.IsAny<uint>(),
-                It.IsAny<string>(),
-                null,
-                IntPtr.Zero,
-                HostOnlyDependencies,
-                ServiceAccounts.LocalSystem,
-                null), Times.Once);
+                _mockWindowsServiceApi.Verify(x => x.CreateService(
+                    scmHandle,
+                    serviceName,
+                    serviceName,
+                    It.IsAny<uint>(),
+                    It.IsAny<uint>(),
+                    It.IsAny<uint>(),
+                    It.IsAny<uint>(),
+                    It.IsAny<string>(),
+                    null,
+                    IntPtr.Zero,
+                    HostOnlyDependencies,
+                    ServiceAccounts.LocalSystem,
+                    null), Times.Once);
 
-            _mockWindowsServiceApi.Verify(x => x.ChangeServiceConfig2(
-                It.IsAny<SafeServiceHandle>(),
-                It.IsAny<uint>(),
-                ref It.Ref<SERVICE_DELAYED_AUTO_START_INFO>.IsAny), Times.Once);
+                _mockWindowsServiceApi.Verify(x => x.ChangeServiceConfig2(
+                    It.IsAny<SafeServiceHandle>(),
+                    It.IsAny<uint>(),
+                    ref It.Ref<SERVICE_DELAYED_AUTO_START_INFO>.IsAny), Times.Once);
 
-            // The created service must not be left behind as an SCM orphan
-            _mockWindowsServiceApi.Verify(x => x.DeleteService(serviceHandle), Times.Once);
+                // The created service must not be left behind as an SCM orphan
+                _mockWindowsServiceApi.Verify(x => x.DeleteService(serviceHandle), Times.Once);
+            }
         }
 
         #region InstallService Async Unicode Case-Variance and Recovery Tests
@@ -2653,6 +2710,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.Equal(Strings.Msg_InstallOpenExistingServiceFailed, exception.Message);
+            Assert.Equal("Failed to open existing service.", exception.Data[NativeMethodsHelpers.LogMessageDataKey]);
         }
 
         [Fact]
@@ -2756,6 +2814,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.Equal(Strings.Msg_InstallSetDescriptionFailed, exception.Message);
+            Assert.Equal("Failed to set service description.", exception.Data[NativeMethodsHelpers.LogMessageDataKey]);
         }
 
         [Fact]
