@@ -242,6 +242,10 @@ namespace Servy.Core.Logging
         {
             if (string.IsNullOrEmpty(title) && string.IsNullOrEmpty(body)) return;
 
+            // LogLevel.None is a threshold sentinel, not a report severity; Logger.Report drops it (and
+            // out-of-range casts) too, so the Event Log sink must not write what the file sink discards.
+            if (targetLevel < LogLevel.Debug || targetLevel >= LogLevel.None) return;
+
             if (currentLevel <= targetLevel)
             {
                 // Debug stays file-only, to avoid Event Log clutter - the same rule DebugCore states.

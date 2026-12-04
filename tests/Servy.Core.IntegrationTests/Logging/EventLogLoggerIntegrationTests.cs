@@ -476,6 +476,31 @@ namespace Servy.Core.IntegrationTests.Logging
             }
         }
 
+        [Theory]
+        [InlineData(LogLevel.Debug, LogLevel.None)]
+        [InlineData(LogLevel.None, LogLevel.None)]
+        [InlineData(LogLevel.Debug, (LogLevel)7)]
+        public void Report_LevelNoneOrOutOfRange_FormatsNothing(LogLevel currentLevel, LogLevel targetLevel)
+        {
+            Assert.SkipUnless(_isElevated, InsufficientPrivilegesSkipReason);
+
+            // Arrange
+            string source = GenerateSourceName();
+            using (var logger = new RecordingEventLogLogger(source, currentLevel, true))
+            {
+                // The sink must really be on, or the Event Log half of the guard is not exercised.
+                Assert.True(logger.IsEventLogEnabled);
+
+                // Act
+                logger.Report(targetLevel, "[Title]", "body");
+
+                // Assert
+                // Format runs only for an entry that passed the filter (once for the Event Log block,
+                // once for the file-sink title), so an empty list proves neither sink was written.
+                Assert.Empty(logger.Formatted);
+            }
+        }
+
         [Fact]
         public void Report_WithTitleOnly_FormatsWithoutNewline()
         {
