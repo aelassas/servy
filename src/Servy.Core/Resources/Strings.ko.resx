@@ -14,10 +14,10 @@
   </resheader>
 
   <data name="Msg_DetailsUnavailableAccessDenied" xml:space="preserve">
-    <value>(세부 정보를 사용할 수 없음: 액세스가 거부되었습니다.)</value>
+    <value>(세부 정보를 사용할 수 없음: 액세스가 거부됨)</value>
   </data>
   <data name="Msg_DetailsUnavailableTimedOut" xml:space="preserve">
-    <value>(세부 정보를 사용할 수 없음: 네이티브 쿼리 시간이 초과되었습니다.)</value>
+    <value>(세부 정보를 사용할 수 없음: 네이티브 쿼리 시간 초과)</value>
   </data>
   <data name="Msg_DetailsUnavailableFaulted" xml:space="preserve">
     <value>(세부 정보를 사용할 수 없음: {0})</value>
