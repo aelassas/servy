@@ -1505,11 +1505,20 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The &apos;{0}&apos; service did not reach the {1} state within {2:0} seconds..
+        ///   Looks up a localized string similar to The &apos;{0}&apos; service did not reach the &apos;Running&apos; state within {1:0} seconds..
         /// </summary>
-        public static string Msg_ServyHostStateTimeout {
+        public static string Msg_ServyHostStartTimeout {
             get {
-                return ResourceManager.GetString("Msg_ServyHostStateTimeout", resourceCulture);
+                return ResourceManager.GetString("Msg_ServyHostStartTimeout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The &apos;{0}&apos; service did not reach the &apos;Stopped&apos; state within {1:0} seconds..
+        /// </summary>
+        public static string Msg_ServyHostStopTimeout {
+            get {
+                return ResourceManager.GetString("Msg_ServyHostStopTimeout", resourceCulture);
             }
         }
         

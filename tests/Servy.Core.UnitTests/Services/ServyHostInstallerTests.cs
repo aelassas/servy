@@ -386,7 +386,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert: the failure is reported, and the services are not left stopped
             Assert.False(result.IsSuccess);
-            Assert.Equal(InstallFailed(string.Format(Strings.Msg_ServyHostStateTimeout, AppConfig.ServyHostServiceName, ServiceControllerStatus.Running, 2.0)), result.ErrorMessage);
+            Assert.Equal(InstallFailed(string.Format(Strings.Msg_ServyHostStartTimeout, AppConfig.ServyHostServiceName, 2.0)), result.ErrorMessage);
             _serviceHelper.Verify(s => s.StopServicesAsync(It.Is<IEnumerable<string>>(n => n.Single() == "UiService"), It.IsAny<CancellationToken>()), Times.Once);
             _serviceHelper.Verify(s => s.StartServicesAsync(It.Is<IEnumerable<string>>(n => n.Single() == "UiService"), CancellationToken.None), Times.Once);
         }
@@ -626,7 +626,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Equal(InstallFailed(string.Format(Strings.Msg_ServyHostStateTimeout, AppConfig.ServyHostServiceName, ServiceControllerStatus.Running, 2.0)), result.ErrorMessage);
+            Assert.Equal(InstallFailed(string.Format(Strings.Msg_ServyHostStartTimeout, AppConfig.ServyHostServiceName, 2.0)), result.ErrorMessage);
         }
 
         [Fact]
@@ -990,8 +990,11 @@ namespace Servy.Core.UnitTests.Services
             // Arrange
             HostStatuses(ServiceControllerStatus.Running);
 
-            // Act & Assert
-            await Assert.ThrowsAsync<InvalidOperationException>(() => Create().StopAsync(CancellationToken.None));
+            // Act
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => Create().StopAsync(CancellationToken.None));
+
+            // Assert: the message names the state it waited for, in the display language
+            Assert.Equal(string.Format(Strings.Msg_ServyHostStopTimeout, AppConfig.ServyHostServiceName, 2.0), ex.Message);
         }
 
         [Fact]

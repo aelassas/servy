@@ -582,7 +582,11 @@ namespace Servy.Core.Services
             while (sc.Status != status)
             {
                 if (DateTime.UtcNow >= deadline)
-                    throw NativeMethodsHelpers.WithEnglishLogMessage(new InvalidOperationException(string.Format(Strings.Msg_ServyHostStateTimeout, AppConfig.ServyHostServiceName, status, _timeout.TotalSeconds)), nameof(Strings.Msg_ServyHostStateTimeout), AppConfig.ServyHostServiceName, status, _timeout.TotalSeconds);
+                {
+                    // The state name is part of each message, so every language spells it in its own words
+                    var stopping = status == ServiceControllerStatus.Stopped;
+                    throw NativeMethodsHelpers.WithEnglishLogMessage(new InvalidOperationException(string.Format(stopping ? Strings.Msg_ServyHostStopTimeout : Strings.Msg_ServyHostStartTimeout, AppConfig.ServyHostServiceName, _timeout.TotalSeconds)), stopping ? nameof(Strings.Msg_ServyHostStopTimeout) : nameof(Strings.Msg_ServyHostStartTimeout), AppConfig.ServyHostServiceName, _timeout.TotalSeconds);
+                }
 
                 await Task.Delay(AppConfig.ScmPollIntervalMs, cancellationToken);
                 sc.Refresh();

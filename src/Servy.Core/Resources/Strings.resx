@@ -536,8 +536,11 @@
   <data name="Msg_ServyHostCreateFailed" xml:space="preserve">
     <value>Failed to create the '{0}' service.</value>
   </data>
-  <data name="Msg_ServyHostStateTimeout" xml:space="preserve">
-    <value>The '{0}' service did not reach the {1} state within {2:0} seconds.</value>
+  <data name="Msg_ServyHostStartTimeout" xml:space="preserve">
+    <value>The '{0}' service did not reach the 'Running' state within {1:0} seconds.</value>
+  </data>
+  <data name="Msg_ServyHostStopTimeout" xml:space="preserve">
+    <value>The '{0}' service did not reach the 'Stopped' state within {1:0} seconds.</value>
   </data>
   <data name="Msg_ServicesStopFailed" xml:space="preserve">
     <value>One or more services failed to stop.</value>
