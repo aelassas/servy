@@ -178,7 +178,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The calculated atomic staging path length ({0}) exceeds the Windows MAX_PATH limit for target destination '{1}'. Ensure the installation path or service name fits within bounds..
+        ///   Looks up a localized string similar to The calculated atomic staging path length ({0}) exceeds the Windows MAX_PATH limit for target destination &apos;{1}&apos;. Ensure the installation path or service name fits within bounds..
         /// </summary>
         public static string Msg_AtomicStagingPathTooLong {
             get {
@@ -214,7 +214,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The account '{0}' could not be resolved. Please verify the username..
+        ///   Looks up a localized string similar to The account &apos;{0}&apos; could not be resolved. Please verify the username..
         /// </summary>
         public static string Msg_CredentialAccountNotResolved {
             get {
@@ -223,7 +223,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to An error occurred while resolving the account '{0}': {1}.
+        ///   Looks up a localized string similar to An error occurred while resolving the account &apos;{0}&apos;: {1}.
         /// </summary>
         public static string Msg_CredentialAccountResolveError {
             get {
@@ -241,7 +241,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The identity '{0}' is a group or logon context, not a runnable service account. Please use a specific service account (e.g., NetworkService) or a standard user..
+        ///   Looks up a localized string similar to The identity &apos;{0}&apos; is a group or logon context, not a runnable service account. Please use a specific service account (e.g., NetworkService) or a standard user..
         /// </summary>
         public static string Msg_CredentialGroupIdentity {
             get {
@@ -277,7 +277,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A password cannot be provided for the built-in passwordless identity '{0}'..
+        ///   Looks up a localized string similar to A password cannot be provided for the built-in passwordless identity &apos;{0}&apos;..
         /// </summary>
         public static string Msg_CredentialPasswordForBuiltInAccount {
             get {
@@ -286,7 +286,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Service logon failed. Ensure the account has 'Log on as a service' (granted automatically by Servy) and is not denied service logon..
+        ///   Looks up a localized string similar to Service logon failed. Ensure the account has &apos;Log on as a service&apos; (granted automatically by Servy) and is not denied service logon..
         /// </summary>
         public static string Msg_CredentialServiceLogonFailed {
             get {
@@ -448,7 +448,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to ensure Event Log source '{0}' on log '{1}'..
+        ///   Looks up a localized string similar to Failed to ensure Event Log source &apos;{0}&apos; on log &apos;{1}&apos;..
         /// </summary>
         public static string Msg_EventSourceEnsureFailed {
             get {
@@ -565,7 +565,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to create service '{0}'. Win32 error: {1}.
+        ///   Looks up a localized string similar to Failed to create service &apos;{0}&apos;. Win32 error: {1}.
         /// </summary>
         public static string Msg_InstallCreateServiceFailed {
             get {
@@ -574,7 +574,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to set delayed auto-start for service '{0}' during installation. Rolling back creation..
+        ///   Looks up a localized string similar to Failed to set delayed auto-start for service &apos;{0}&apos; during installation. Rolling back creation..
         /// </summary>
         public static string Msg_InstallDelayedAutoStartRollback {
             get {
@@ -583,7 +583,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to CRITICAL STATE DRIFT: Failed to set delayed auto-start for existing service '{0}'. SCM configuration is now in an inconsistent state and database synchronization was aborted. Please re-run the full installer context to repair..
+        ///   Looks up a localized string similar to CRITICAL STATE DRIFT: Failed to set delayed auto-start for existing service &apos;{0}&apos;. SCM configuration is now in an inconsistent state and database synchronization was aborted. Please re-run the full installer context to repair..
         /// </summary>
         public static string Msg_InstallDelayedAutoStartStateDrift {
             get {
@@ -601,7 +601,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to open service '{0}' for configuration update. Error code: {1}.
+        ///   Looks up a localized string similar to Failed to open service &apos;{0}&apos; for configuration update. Error code: {1}.
         /// </summary>
         public static string Msg_InstallOpenServiceForUpdateFailed {
             get {
@@ -610,7 +610,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to enable pre-shutdown for service '{0}' during installation. Rolling back creation..
+        ///   Looks up a localized string similar to Failed to enable pre-shutdown for service &apos;{0}&apos; during installation. Rolling back creation..
         /// </summary>
         public static string Msg_InstallPreShutdownRollback {
             get {
@@ -619,7 +619,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to CRITICAL STATE DRIFT: Failed to update pre-shutdown timeout for existing service '{0}'. Core properties were modified but advanced configurations failed. The Servy database remains un-updated. Run re-installation immediately to prevent shutdown data corruption..
+        ///   Looks up a localized string similar to CRITICAL STATE DRIFT: Failed to update pre-shutdown timeout for existing service &apos;{0}&apos;. Core properties were modified but advanced configurations failed. The Servy database remains un-updated. Run re-installation immediately to prevent shutdown data corruption..
         /// </summary>
         public static string Msg_InstallPreShutdownStateDrift {
             get {
@@ -979,7 +979,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Could not acquire the cross-process lock needed to create the {0} at '{1}'. Another Servy process may be holding it, or the lock file could not be opened..
+        ///   Looks up a localized string similar to Could not acquire the cross-process lock needed to create the {0} at &apos;{1}&apos;. Another Servy process may be holding it, or the lock file could not be opened..
         /// </summary>
         public static string Msg_KeyLockAcquireFailed {
             get {
@@ -988,7 +988,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to CRITICAL: Failed to unprotect {0} at '{1}'. The file is corrupt, or was moved from another machine or restored from an image. It was NOT replaced, and no service configuration was changed: Servy refuses to save any service while its secrets cannot be decrypted..
+        ///   Looks up a localized string similar to CRITICAL: Failed to unprotect {0} at &apos;{1}&apos;. The file is corrupt, or was moved from another machine or restored from an image. It was NOT replaced, and no service configuration was changed: Servy refuses to save any service while its secrets cannot be decrypted..
         /// </summary>
         public static string Msg_KeyUnprotectFailed {
             get {
@@ -1037,7 +1037,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to replace hardened file '{0}'. Direct move failed ({1}) and fallback move failed ({2})..
+        ///   Looks up a localized string similar to Failed to replace hardened file &apos;{0}&apos;. Direct move failed ({1}) and fallback move failed ({2})..
         /// </summary>
         public static string Msg_ReplaceHardenedFileFailed {
             get {
