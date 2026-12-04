@@ -551,4 +551,32 @@
   <data name="Msg_ServicesQueryFailed" xml:space="preserve">
     <value>No se pudieron consultar los servicios de [{0}] mediante las API nativas del Administrador de control de servicios.</value>
   </data>
+  <data name="Label_EncryptionKey" xml:space="preserve">
+    <value>clave de cifrado</value>
+  </data>
+  <data name="Label_EncryptionIv" xml:space="preserve">
+    <value>vector de inicialización (IV)</value>
+  </data>
+  <data name="Msg_KeyUnprotectFailed" xml:space="preserve">
+    <value>CRÍTICO: no se pudo desproteger el archivo de {0} '{1}'. El archivo está dañado, o se movió desde otro equipo o se restauró desde una imagen. NO se reemplazó y no se cambió ninguna configuración de servicio: Servy se niega a guardar cualquier servicio mientras sus secretos no se puedan descifrar.</value>
+  </data>
+  <data name="Msg_KeyUnprotectWhatToDo" xml:space="preserve">
+    <value>Qué hacer:
+1. NO elimine ni reemplace aes_key.dat ni aes_iv.dat: una clave nueva nunca podrá descifrar la base de datos existente.
+2. Restaure %ProgramData%\Servy\security\aes_key.dat y aes_iv.dat desde una copia de seguridad de ESTE equipo y, a continuación, reinicie Servy.
+3. De lo contrario, copie %ProgramData%\Servy\db\Servy.db de vuelta al equipo original (aquel cuyo aes_key.dat la cifró) y exporte allí las configuraciones de servicio a XML o JSON.
+4. Solo entonces, en este equipo, haga una copia de seguridad de %ProgramData%\Servy\security y %ProgramData%\Servy\db, elimínelas e importe las configuraciones exportadas mediante la CLI, PowerShell o Manager. Los nombres de usuario y las contraseñas de los servicios que se ejecutan con cuentas específicas no se exportan y deben volver a escribirse.</value>
+  </data>
+  <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
+    <value>No se pudo adquirir el bloqueo entre procesos necesario para crear el archivo de {0} '{1}'. Es posible que otro proceso de Servy lo tenga, o no se pudo abrir el archivo de bloqueo.</value>
+  </data>
+  <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
+    <value>No se pudo asegurar el origen del Registro de eventos '{0}' en el registro '{1}'.</value>
+  </data>
+  <data name="Msg_AtomicStagingPathTooLong" xml:space="preserve">
+    <value>La longitud calculada de la ruta provisional de la escritura atómica ({0}) supera el límite MAX_PATH de Windows para el destino '{1}'. Asegúrese de que la ruta de instalación o el nombre del servicio no superen ese límite.</value>
+  </data>
+  <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
+    <value>No se pudo reemplazar el archivo protegido '{0}'. Falló el movimiento directo ({1}) y falló el movimiento alternativo ({2}).</value>
+  </data>
 </root>

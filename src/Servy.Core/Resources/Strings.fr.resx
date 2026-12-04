@@ -551,4 +551,32 @@
   <data name="Msg_ServicesQueryFailed" xml:space="preserve">
     <value>Impossible d'interroger les services pour [{0}] via les API natives du Gestionnaire de contrôle des services.</value>
   </data>
+  <data name="Label_EncryptionKey" xml:space="preserve">
+    <value>clé de chiffrement</value>
+  </data>
+  <data name="Label_EncryptionIv" xml:space="preserve">
+    <value>vecteur d'initialisation (IV)</value>
+  </data>
+  <data name="Msg_KeyUnprotectFailed" xml:space="preserve">
+    <value>CRITIQUE : impossible de déprotéger le fichier de {0} '{1}'. Le fichier est endommagé, ou il a été déplacé depuis un autre ordinateur ou restauré à partir d'une image. Il n'a PAS été remplacé et aucune configuration de service n'a été modifiée : Servy refuse d'enregistrer un service tant que ses secrets ne peuvent pas être déchiffrés.</value>
+  </data>
+  <data name="Msg_KeyUnprotectWhatToDo" xml:space="preserve">
+    <value>Que faire :
+1. Ne supprimez PAS et ne remplacez PAS aes_key.dat ni aes_iv.dat : une nouvelle clé ne pourra jamais déchiffrer la base de données existante.
+2. Restaurez %ProgramData%\Servy\security\aes_key.dat et aes_iv.dat à partir d'une sauvegarde de CET ordinateur, puis redémarrez Servy.
+3. Sinon, recopiez %ProgramData%\Servy\db\Servy.db sur l'ordinateur d'origine (celui dont le fichier aes_key.dat l'a chiffré) et exportez-y les configurations de service au format XML ou JSON.
+4. Ensuite seulement, sur cet ordinateur, sauvegardez puis supprimez %ProgramData%\Servy\security et %ProgramData%\Servy\db, et importez les configurations exportées via la CLI, PowerShell ou Manager. Les noms d'utilisateur et mots de passe des services qui s'exécutent sous des comptes spécifiques ne sont pas exportés et doivent être saisis à nouveau.</value>
+  </data>
+  <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
+    <value>Impossible d'acquérir le verrou inter-processus nécessaire pour créer le fichier de {0} '{1}'. Un autre processus Servy le détient peut-être, ou le fichier de verrou n'a pas pu être ouvert.</value>
+  </data>
+  <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
+    <value>Impossible de garantir l'existence de la source du journal des événements '{0}' dans le journal '{1}'.</value>
+  </data>
+  <data name="Msg_AtomicStagingPathTooLong" xml:space="preserve">
+    <value>La longueur calculée du chemin intermédiaire de l'écriture atomique ({0}) dépasse la limite MAX_PATH de Windows pour la destination '{1}'. Vérifiez que le chemin d'installation ou le nom du service respecte cette limite.</value>
+  </data>
+  <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
+    <value>Impossible de remplacer le fichier protégé '{0}'. Le déplacement direct a échoué ({1}) et le déplacement de secours a échoué ({2}).</value>
+  </data>
 </root>

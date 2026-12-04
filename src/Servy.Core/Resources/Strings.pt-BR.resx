@@ -551,4 +551,32 @@
   <data name="Msg_ServicesQueryFailed" xml:space="preserve">
     <value>Falha ao consultar os serviços de [{0}] por meio das APIs nativas do Gerenciador de Controle de Serviços.</value>
   </data>
+  <data name="Label_EncryptionKey" xml:space="preserve">
+    <value>chave de criptografia</value>
+  </data>
+  <data name="Label_EncryptionIv" xml:space="preserve">
+    <value>vetor de inicialização (IV)</value>
+  </data>
+  <data name="Msg_KeyUnprotectFailed" xml:space="preserve">
+    <value>CRÍTICO: falha ao desproteger o arquivo de {0} '{1}'. O arquivo está corrompido, ou foi movido de outro computador ou restaurado de uma imagem. Ele NÃO foi substituído e nenhuma configuração de serviço foi alterada: o Servy se recusa a salvar qualquer serviço enquanto seus segredos não puderem ser descriptografados.</value>
+  </data>
+  <data name="Msg_KeyUnprotectWhatToDo" xml:space="preserve">
+    <value>O que fazer:
+1. NÃO exclua nem substitua aes_key.dat ou aes_iv.dat: uma nova chave nunca poderá descriptografar o banco de dados existente.
+2. Restaure %ProgramData%\Servy\security\aes_key.dat e aes_iv.dat de um backup DESTE computador e reinicie o Servy.
+3. Caso contrário, copie %ProgramData%\Servy\db\Servy.db de volta para o computador original (aquele cujo aes_key.dat o criptografou) e exporte lá as configurações de serviço para XML ou JSON.
+4. Só então, neste computador, faça backup e exclua %ProgramData%\Servy\security e %ProgramData%\Servy\db, e importe as configurações exportadas pela CLI, pelo PowerShell ou pelo Manager. Nomes de usuário e senhas de serviços executados em contas específicas não são exportados e precisam ser inseridos novamente.</value>
+  </data>
+  <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
+    <value>Não foi possível adquirir o bloqueio entre processos necessário para criar o arquivo de {0} '{1}'. Outro processo do Servy pode estar mantendo o bloqueio, ou o arquivo de bloqueio não pôde ser aberto.</value>
+  </data>
+  <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
+    <value>Falha ao garantir a origem do Log de Eventos '{0}' no log '{1}'.</value>
+  </data>
+  <data name="Msg_AtomicStagingPathTooLong" xml:space="preserve">
+    <value>O comprimento calculado do caminho temporário da gravação atômica ({0}) excede o limite MAX_PATH do Windows para o destino '{1}'. Verifique se o caminho de instalação ou o nome do serviço está dentro desse limite.</value>
+  </data>
+  <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
+    <value>Falha ao substituir o arquivo protegido '{0}'. A movimentação direta falhou ({1}) e a movimentação alternativa falhou ({2}).</value>
+  </data>
 </root>

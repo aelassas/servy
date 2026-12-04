@@ -351,8 +351,9 @@ namespace Servy.Core.Helpers
             catch (Exception ex)
             {
                 Logger.Error($"Error ensuring Event Log source '{sourceName}' exists.", ex);
-                throw new InvalidOperationException(
-                    $"Failed to ensure Event Log source '{sourceName}' on log '{logName}'.", ex);
+                throw NativeMethodsHelpers.WithEnglishLogMessage(
+                    new InvalidOperationException(string.Format(Strings.Msg_EventSourceEnsureFailed, sourceName, logName), ex),
+                    nameof(Strings.Msg_EventSourceEnsureFailed), sourceName, logName);
             }
         }
 
@@ -393,7 +394,9 @@ namespace Servy.Core.Helpers
             // This prevents unexpected unhandled failures on legacy systems where long path support is disabled.
             if (tmp.Length > AppConfig.WriteFileAtomicMaxPathLength)
             {
-                throw new PathTooLongException($"The calculated atomic staging path length ({tmp.Length}) exceeds the Windows MAX_PATH limit for target destination '{path}'. Ensure the installation path or service name fits within bounds.");
+                throw NativeMethodsHelpers.WithEnglishLogMessage(
+                    new PathTooLongException(string.Format(Strings.Msg_AtomicStagingPathTooLong, tmp.Length, path)),
+                    nameof(Strings.Msg_AtomicStagingPathTooLong), tmp.Length, path);
             }
 
             bool clearedReadOnly = false;
@@ -457,7 +460,9 @@ namespace Servy.Core.Helpers
 
                             if (retries <= 0)
                             {
-                                throw new AggregateException($"Failed to replace hardened file '{path}'. Direct move failed ({ex.Message}) and fallback move failed ({moveEx.Message}).", ex, moveEx);
+                                throw NativeMethodsHelpers.WithEnglishLogMessage(
+                                    new AggregateException(string.Format(Strings.Msg_ReplaceHardenedFileFailed, path, ex.Message, moveEx.Message), ex, moveEx),
+                                    nameof(Strings.Msg_ReplaceHardenedFileFailed), path, ex.Message, moveEx.Message);
                             }
 
                             retries--;
@@ -515,7 +520,9 @@ namespace Servy.Core.Helpers
             // This prevents unexpected unhandled failures on legacy systems where long path support is disabled.
             if (tmp.Length > AppConfig.WriteFileAtomicMaxPathLength)
             {
-                throw new PathTooLongException($"The calculated atomic staging path length ({tmp.Length}) exceeds the Windows MAX_PATH limit for target destination '{path}'. Ensure the installation path or service name fits within bounds.");
+                throw NativeMethodsHelpers.WithEnglishLogMessage(
+                    new PathTooLongException(string.Format(Strings.Msg_AtomicStagingPathTooLong, tmp.Length, path)),
+                    nameof(Strings.Msg_AtomicStagingPathTooLong), tmp.Length, path);
             }
 
             bool clearedReadOnly = false;
@@ -577,7 +584,9 @@ namespace Servy.Core.Helpers
 
                             if (retries <= 0)
                             {
-                                throw new AggregateException($"Failed to replace hardened file '{path}'. Direct move failed ({uex.Message}) and fallback move failed ({moveEx.Message}).", uex, moveEx);
+                                throw NativeMethodsHelpers.WithEnglishLogMessage(
+                                    new AggregateException(string.Format(Strings.Msg_ReplaceHardenedFileFailed, path, uex.Message, moveEx.Message), uex, moveEx),
+                                    nameof(Strings.Msg_ReplaceHardenedFileFailed), path, uex.Message, moveEx.Message);
                             }
 
                             retries--;

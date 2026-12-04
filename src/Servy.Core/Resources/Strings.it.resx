@@ -551,4 +551,32 @@
   <data name="Msg_ServicesQueryFailed" xml:space="preserve">
     <value>Impossibile interrogare i servizi per [{0}] tramite le API native di Gestione controllo servizi.</value>
   </data>
+  <data name="Label_EncryptionKey" xml:space="preserve">
+    <value>chiave di crittografia</value>
+  </data>
+  <data name="Label_EncryptionIv" xml:space="preserve">
+    <value>vettore di inizializzazione (IV)</value>
+  </data>
+  <data name="Msg_KeyUnprotectFailed" xml:space="preserve">
+    <value>CRITICO: impossibile rimuovere la protezione dal file di {0} '{1}'. Il file è danneggiato, oppure è stato spostato da un altro computer o ripristinato da un'immagine. NON è stato sostituito e nessuna configurazione di servizio è stata modificata: Servy non salva alcun servizio finché i relativi segreti non possono essere decrittografati.</value>
+  </data>
+  <data name="Msg_KeyUnprotectWhatToDo" xml:space="preserve">
+    <value>Cosa fare:
+1. NON eliminare né sostituire aes_key.dat o aes_iv.dat: una nuova chiave non potrà mai decrittografare il database esistente.
+2. Ripristinare %ProgramData%\Servy\security\aes_key.dat e aes_iv.dat da un backup di QUESTO computer, quindi riavviare Servy.
+3. In alternativa, copiare %ProgramData%\Servy\db\Servy.db nel computer originale (quello il cui aes_key.dat lo ha crittografato) ed esportare lì le configurazioni dei servizi in XML o JSON.
+4. Solo allora, su questo computer, eseguire il backup ed eliminare %ProgramData%\Servy\security e %ProgramData%\Servy\db, quindi importare le configurazioni esportate tramite la CLI, PowerShell o Manager. I nomi utente e le password dei servizi eseguiti con account specifici non vengono esportati e devono essere immessi di nuovo.</value>
+  </data>
+  <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
+    <value>Impossibile acquisire il blocco tra processi necessario per creare il file di {0} '{1}'. Un altro processo di Servy potrebbe mantenerlo, oppure non è stato possibile aprire il file di blocco.</value>
+  </data>
+  <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
+    <value>Impossibile garantire l'origine del Registro eventi '{0}' nel registro '{1}'.</value>
+  </data>
+  <data name="Msg_AtomicStagingPathTooLong" xml:space="preserve">
+    <value>La lunghezza calcolata del percorso temporaneo della scrittura atomica ({0}) supera il limite MAX_PATH di Windows per la destinazione '{1}'. Assicurarsi che il percorso di installazione o il nome del servizio rientri nel limite.</value>
+  </data>
+  <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
+    <value>Impossibile sostituire il file protetto '{0}'. Lo spostamento diretto non è riuscito ({1}) e lo spostamento alternativo non è riuscito ({2}).</value>
+  </data>
 </root>

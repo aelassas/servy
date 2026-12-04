@@ -551,4 +551,32 @@
   <data name="Msg_ServicesQueryFailed" xml:space="preserve">
     <value>Falha ao consultar os serviços de [{0}] através das APIs nativas do Gestor de Controlo de Serviços.</value>
   </data>
+  <data name="Label_EncryptionKey" xml:space="preserve">
+    <value>chave de encriptação</value>
+  </data>
+  <data name="Label_EncryptionIv" xml:space="preserve">
+    <value>vetor de inicialização (IV)</value>
+  </data>
+  <data name="Msg_KeyUnprotectFailed" xml:space="preserve">
+    <value>CRÍTICO: falha ao desproteger o ficheiro de {0} '{1}'. O ficheiro está danificado, ou foi movido de outro computador ou restaurado a partir de uma imagem. NÃO foi substituído e nenhuma configuração de serviço foi alterada: o Servy recusa-se a guardar qualquer serviço enquanto os respetivos segredos não puderem ser desencriptados.</value>
+  </data>
+  <data name="Msg_KeyUnprotectWhatToDo" xml:space="preserve">
+    <value>O que fazer:
+1. NÃO elimine nem substitua aes_key.dat ou aes_iv.dat: uma nova chave nunca conseguirá desencriptar a base de dados existente.
+2. Restaure %ProgramData%\Servy\security\aes_key.dat e aes_iv.dat a partir de uma cópia de segurança DESTE computador e, em seguida, reinicie o Servy.
+3. Caso contrário, copie %ProgramData%\Servy\db\Servy.db de volta para o computador original (aquele cujo aes_key.dat a encriptou) e exporte aí as configurações de serviço para XML ou JSON.
+4. Só depois, neste computador, faça uma cópia de segurança de %ProgramData%\Servy\security e %ProgramData%\Servy\db, elimine-as e importe as configurações exportadas através da CLI, do PowerShell ou do Manager. Os nomes de utilizador e as palavras-passe dos serviços executados em contas específicas não são exportados e têm de ser introduzidos novamente.</value>
+  </data>
+  <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
+    <value>Não foi possível obter o bloqueio entre processos necessário para criar o ficheiro de {0} '{1}'. Outro processo do Servy pode estar a mantê-lo, ou não foi possível abrir o ficheiro de bloqueio.</value>
+  </data>
+  <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
+    <value>Falha ao garantir a origem do Registo de Eventos '{0}' no registo '{1}'.</value>
+  </data>
+  <data name="Msg_AtomicStagingPathTooLong" xml:space="preserve">
+    <value>O comprimento calculado do caminho temporário da escrita atómica ({0}) excede o limite MAX_PATH do Windows para o destino '{1}'. Certifique-se de que o caminho de instalação ou o nome do serviço respeita esse limite.</value>
+  </data>
+  <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
+    <value>Falha ao substituir o ficheiro protegido '{0}'. A movimentação direta falhou ({1}) e a movimentação alternativa falhou ({2}).</value>
+  </data>
 </root>

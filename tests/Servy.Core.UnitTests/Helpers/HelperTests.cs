@@ -914,7 +914,7 @@ namespace Servy.Core.UnitTests.Helpers
             // Assert: the target path was legal and the guard is what threw, not a long-path
             // failure raised by the filesystem itself.
             Assert.Equal(AppConfig.WriteFileAtomicMaxPathLength, targetPath.Length);
-            Assert.Contains("exceeds the Windows MAX_PATH limit", ex.Message);
+            Assert.Equal(string.Format(Strings.Msg_AtomicStagingPathTooLong, targetPath.Length + 21, targetPath), ex.Message);
         }
 
         [Fact]
@@ -1201,7 +1201,7 @@ namespace Servy.Core.UnitTests.Helpers
             // Assert: the target path was legal and the guard is what threw, not a long-path
             // failure raised by the filesystem itself.
             Assert.Equal(AppConfig.WriteFileAtomicMaxPathLength, targetPath.Length);
-            Assert.Contains("exceeds the Windows MAX_PATH limit", ex.Message);
+            Assert.Equal(string.Format(Strings.Msg_AtomicStagingPathTooLong, targetPath.Length + 21, targetPath), ex.Message);
         }
 
         [Fact]

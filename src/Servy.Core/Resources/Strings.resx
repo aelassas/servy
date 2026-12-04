@@ -551,4 +551,32 @@
   <data name="Msg_ServicesQueryFailed" xml:space="preserve">
     <value>Failed to query services for [{0}] via SCM Native APIs.</value>
   </data>
+  <data name="Label_EncryptionKey" xml:space="preserve">
+    <value>encryption key</value>
+  </data>
+  <data name="Label_EncryptionIv" xml:space="preserve">
+    <value>encryption IV</value>
+  </data>
+  <data name="Msg_KeyUnprotectFailed" xml:space="preserve">
+    <value>CRITICAL: Failed to unprotect {0} at '{1}'. The file is corrupt, or was moved from another machine or restored from an image. It was NOT replaced, and no service configuration was changed: Servy refuses to save any service while its secrets cannot be decrypted.</value>
+  </data>
+  <data name="Msg_KeyUnprotectWhatToDo" xml:space="preserve">
+    <value>What to do:
+1. Do NOT delete or replace aes_key.dat or aes_iv.dat: a new key can never decrypt the existing database.
+2. Restore %ProgramData%\Servy\security\aes_key.dat and aes_iv.dat from a backup of THIS machine, then restart Servy.
+3. Otherwise, copy %ProgramData%\Servy\db\Servy.db back to the original machine (the one whose aes_key.dat encrypted it) and export the service configurations to XML or JSON there.
+4. Only then, on this machine, back up and delete %ProgramData%\Servy\security and %ProgramData%\Servy\db, and import the exported configurations via the CLI, PowerShell, or Manager. Usernames and passwords of services that run under specific accounts are not exported and must be re-entered.</value>
+  </data>
+  <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
+    <value>Could not acquire the cross-process lock needed to create the {0} at '{1}'. Another Servy process may be holding it, or the lock file could not be opened.</value>
+  </data>
+  <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
+    <value>Failed to ensure Event Log source '{0}' on log '{1}'.</value>
+  </data>
+  <data name="Msg_AtomicStagingPathTooLong" xml:space="preserve">
+    <value>The calculated atomic staging path length ({0}) exceeds the Windows MAX_PATH limit for target destination '{1}'. Ensure the installation path or service name fits within bounds.</value>
+  </data>
+  <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
+    <value>Failed to replace hardened file '{0}'. Direct move failed ({1}) and fallback move failed ({2}).</value>
+  </data>
 </root>

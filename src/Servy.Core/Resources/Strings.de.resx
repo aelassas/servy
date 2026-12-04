@@ -551,4 +551,32 @@
   <data name="Msg_ServicesQueryFailed" xml:space="preserve">
     <value>Die Dienste für [{0}] konnten nicht über die nativen APIs des Dienststeuerungs-Managers abgefragt werden.</value>
   </data>
+  <data name="Label_EncryptionKey" xml:space="preserve">
+    <value>Verschlüsselungsschlüssel</value>
+  </data>
+  <data name="Label_EncryptionIv" xml:space="preserve">
+    <value>Initialisierungsvektor (IV)</value>
+  </data>
+  <data name="Msg_KeyUnprotectFailed" xml:space="preserve">
+    <value>KRITISCH: Die Datei mit dem {0} ("{1}") konnte nicht entschlüsselt werden. Die Datei ist beschädigt, wurde von einem anderen Computer verschoben oder aus einem Image wiederhergestellt. Sie wurde NICHT ersetzt, und keine Dienstkonfiguration wurde geändert: Servy speichert keinen Dienst, solange dessen geheime Daten nicht entschlüsselt werden können.</value>
+  </data>
+  <data name="Msg_KeyUnprotectWhatToDo" xml:space="preserve">
+    <value>Vorgehensweise:
+1. Löschen oder ersetzen Sie aes_key.dat und aes_iv.dat NICHT: Ein neuer Schlüssel kann die vorhandene Datenbank niemals entschlüsseln.
+2. Stellen Sie %ProgramData%\Servy\security\aes_key.dat und aes_iv.dat aus einer Sicherung DIESES Computers wieder her, und starten Sie Servy anschließend neu.
+3. Kopieren Sie andernfalls %ProgramData%\Servy\db\Servy.db zurück auf den ursprünglichen Computer (dessen aes_key.dat die Datenbank verschlüsselt hat), und exportieren Sie dort die Dienstkonfigurationen als XML oder JSON.
+4. Sichern und löschen Sie erst danach auf diesem Computer %ProgramData%\Servy\security und %ProgramData%\Servy\db, und importieren Sie die exportierten Konfigurationen über die CLI, PowerShell oder den Manager. Benutzernamen und Kennwörter von Diensten, die unter bestimmten Konten ausgeführt werden, werden nicht exportiert und müssen erneut eingegeben werden.</value>
+  </data>
+  <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
+    <value>Die prozessübergreifende Sperre, die zum Erstellen der Datei mit dem {0} ("{1}") erforderlich ist, konnte nicht abgerufen werden. Möglicherweise hält ein anderer Servy-Prozess die Sperre, oder die Sperrdatei konnte nicht geöffnet werden.</value>
+  </data>
+  <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
+    <value>Die Ereignisprotokollquelle "{0}" im Protokoll "{1}" konnte nicht sichergestellt werden.</value>
+  </data>
+  <data name="Msg_AtomicStagingPathTooLong" xml:space="preserve">
+    <value>Die berechnete Länge des Zwischenpfads für den atomaren Schreibvorgang ({0}) überschreitet das Windows-Limit MAX_PATH für das Ziel "{1}". Stellen Sie sicher, dass der Installationspfad oder der Dienstname innerhalb dieser Grenze bleibt.</value>
+  </data>
+  <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
+    <value>Die geschützte Datei "{0}" konnte nicht ersetzt werden. Das direkte Verschieben ist fehlgeschlagen ({1}), und das Ausweichverschieben ist fehlgeschlagen ({2}).</value>
+  </data>
 </root>

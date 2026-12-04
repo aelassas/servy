@@ -551,4 +551,32 @@
   <data name="Msg_ServicesQueryFailed" xml:space="preserve">
     <value>サービス コントロール マネージャーのネイティブ API を使用して [{0}] のサービスを照会できませんでした。</value>
   </data>
+  <data name="Label_EncryptionKey" xml:space="preserve">
+    <value>暗号化キー</value>
+  </data>
+  <data name="Label_EncryptionIv" xml:space="preserve">
+    <value>暗号化 IV</value>
+  </data>
+  <data name="Msg_KeyUnprotectFailed" xml:space="preserve">
+    <value>重大: '{1}' にある{0}の保護を解除できませんでした。ファイルが破損しているか、別のコンピューターから移動されたか、イメージから復元されました。ファイルは置き換えられておらず、サービス構成も変更されていません。シークレットを復号できない間、Servy はサービスを保存しません。</value>
+  </data>
+  <data name="Msg_KeyUnprotectWhatToDo" xml:space="preserve">
+    <value>対処方法:
+1. aes_key.dat や aes_iv.dat を削除したり置き換えたりしないでください。新しいキーで既存のデータベースを復号することはできません。
+2. このコンピューターのバックアップから %ProgramData%\Servy\security\aes_key.dat と aes_iv.dat を復元し、Servy を再起動してください。
+3. それができない場合は、%ProgramData%\Servy\db\Servy.db を元のコンピューター (その aes_key.dat でデータベースを暗号化したコンピューター) にコピーし、そこでサービス構成を XML または JSON にエクスポートしてください。
+4. その後で、このコンピューターで %ProgramData%\Servy\security と %ProgramData%\Servy\db をバックアップしてから削除し、エクスポートした構成を CLI、PowerShell、または Manager でインポートしてください。特定のアカウントで実行されるサービスのユーザー名とパスワードはエクスポートされないため、再入力する必要があります。</value>
+  </data>
+  <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
+    <value>'{1}' にある{0}の作成に必要なプロセス間ロックを取得できませんでした。別の Servy プロセスがロックを保持しているか、ロック ファイルを開けませんでした。</value>
+  </data>
+  <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
+    <value>ログ '{1}' のイベント ログ ソース '{0}' を確保できませんでした。</value>
+  </data>
+  <data name="Msg_AtomicStagingPathTooLong" xml:space="preserve">
+    <value>計算されたアトミック書き込みの一時パスの長さ ({0}) が、書き込み先 '{1}' の Windows MAX_PATH 制限を超えています。インストール パスまたはサービス名が制限内に収まるようにしてください。</value>
+  </data>
+  <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
+    <value>保護されたファイル '{0}' を置き換えられませんでした。直接の移動に失敗し ({1})、代替の移動にも失敗しました ({2})。</value>
+  </data>
 </root>

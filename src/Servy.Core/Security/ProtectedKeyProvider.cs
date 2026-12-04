@@ -2,10 +2,12 @@ using Microsoft.Win32;
 using Servy.Core.Config;
 using Servy.Core.Logging;
 using Servy.Core.Native;
+using Servy.Core.Resources;
 using System;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Security.AccessControl;
 using System.Security.Cryptography;
@@ -52,6 +54,16 @@ namespace Servy.Core.Security
         /// while it generates or migrates that file.
         /// </summary>
         private const string LockFileSuffix = ".lock";
+
+        /// <summary>
+        /// The English label of the encryption key, used in log and Event Log entries.
+        /// </summary>
+        private const string EncryptionKeyName = "encryption key";
+
+        /// <summary>
+        /// The English label of the encryption IV, used in log and Event Log entries.
+        /// </summary>
+        private const string EncryptionIvName = "encryption IV";
 
         /// <summary>
         /// The pause, in milliseconds, between two attempts to open a lock file that another process or thread holds.
@@ -102,14 +114,14 @@ namespace Servy.Core.Security
         public byte[] GetKey()
         {
             ThrowIfDisposed();
-            return GetCachedOrGenerate(ref _cachedKey, _keyFilePath, AppConfig.AesKeySizeBytes, "encryption key");
+            return GetCachedOrGenerate(ref _cachedKey, _keyFilePath, AppConfig.AesKeySizeBytes, EncryptionKeyName);
         }
 
         /// <inheritdoc />
         public byte[] GetIV()
         {
             ThrowIfDisposed();
-            return GetCachedOrGenerate(ref _cachedIv, _ivFilePath, AppConfig.AesIvSizeBytes, "encryption IV");
+            return GetCachedOrGenerate(ref _cachedIv, _ivFilePath, AppConfig.AesIvSizeBytes, EncryptionIvName);
         }
 
         #endregion
@@ -464,18 +476,10 @@ namespace Servy.Core.Security
                 // DPAPI is machine-specific; moving the file to another server will trigger this exception. So does a
                 // corrupt or truncated file. Either way the file is left exactly as it is: Servy never replaces an existing
                 // key file, because a new key cannot decrypt anything the database already holds.
-                string errorMsg = $"CRITICAL: Failed to unprotect {materialName} at '{path}'. The file is corrupt, or was moved " +
-                                  "from another machine or restored from an image. It was NOT replaced, and no service configuration " +
-                                  "was changed: Servy refuses to save any service while its secrets cannot be decrypted.";
-
-                string workaround = "What to do:\n" +
-                                    "1. Do NOT delete or replace aes_key.dat or aes_iv.dat: a new key can never decrypt the existing database.\n" +
-                                    "2. Restore %ProgramData%\\Servy\\security\\aes_key.dat and aes_iv.dat from a backup of THIS machine, then restart Servy.\n" +
-                                    "3. Otherwise, copy %ProgramData%\\Servy\\db\\Servy.db back to the original machine (the one whose aes_key.dat " +
-                                    "encrypted it) and export the service configurations to XML or JSON there.\n" +
-                                    "4. Only then, on this machine, back up and delete %ProgramData%\\Servy\\security and %ProgramData%\\Servy\\db, " +
-                                    "and import the exported configurations via the CLI, PowerShell, or Manager. Usernames and passwords of services that " +
-                                    "run under specific accounts are not exported and must be re-entered.";
+                // The log file and the Event Log entry stay in English; only the thrown message, which the desktop apps
+                // show in their startup error dialog, follows the display language.
+                string errorMsg = string.Format(CultureInfo.InvariantCulture, English(nameof(Strings.Msg_KeyUnprotectFailed)), materialName, path);
+                string workaround = English(nameof(Strings.Msg_KeyUnprotectWhatToDo));
 
                 // Direct Event Log Surface
                 TryWriteServyEventLog($"{errorMsg}\n\n{workaround}\n\nError: {ex.Message}", EventLogEntryType.Error, EventIds.KeyUnprotectFailed);
@@ -484,14 +488,18 @@ namespace Servy.Core.Security
 
                 Logger.Error(msg, ex);
 
-                throw new InvalidOperationException(msg, ex);
+                var failure = new InvalidOperationException(
+                    $"{string.Format(Strings.Msg_KeyUnprotectFailed, DisplayMaterialName(materialName), path)}\n{Strings.Msg_KeyUnprotectWhatToDo}", ex);
+                failure.Data[NativeMethodsHelpers.LogMessageDataKey] = msg;
+                throw failure;
             }
             catch (Exception ex) when (ex is TimeoutException || ex is System.Security.SecurityException)
             {
-                var msg = $"Could not acquire the cross-process lock needed to create the {materialName} at '{path}'. " +
-                          "Another Servy process may be holding it, or the lock file could not be opened.";
-                Logger.Error(msg, ex);
-                throw new InvalidOperationException(msg, ex);
+                var failure = NativeMethodsHelpers.WithEnglishLogMessage(
+                    new InvalidOperationException(string.Format(Strings.Msg_KeyLockAcquireFailed, DisplayMaterialName(materialName), path), ex),
+                    nameof(Strings.Msg_KeyLockAcquireFailed), materialName, path);
+                Logger.Error(failure.Data[NativeMethodsHelpers.LogMessageDataKey] as string, ex);
+                throw failure;
             }
             finally
             {
@@ -673,6 +681,28 @@ namespace Servy.Core.Security
             var actual = material?.Length ?? 0;
             if (material != null) Array.Clear(material, 0, material.Length);
             throw new CryptographicException($"The {materialName} at '{path}' holds {actual} bytes instead of {length}.");
+        }
+
+        /// <summary>
+        /// Returns the neutral (English) text of a Servy.Core resource, whatever the display language is.
+        /// </summary>
+        /// <param name="resourceName">The name of the resource.</param>
+        /// <returns>The English text, used in log and Event Log entries.</returns>
+        private static string English(string resourceName)
+        {
+            return Strings.ResourceManager.GetString(resourceName, CultureInfo.InvariantCulture) ?? resourceName;
+        }
+
+        /// <summary>
+        /// Returns the label of the material in the display language, for a message shown to the user.
+        /// </summary>
+        /// <param name="materialName">The English label of the material.</param>
+        /// <returns>The translated label of the encryption key or IV; <paramref name="materialName"/> for any other label.</returns>
+        private static string DisplayMaterialName(string materialName)
+        {
+            if (materialName == EncryptionKeyName) return Strings.Label_EncryptionKey;
+            if (materialName == EncryptionIvName) return Strings.Label_EncryptionIv;
+            return materialName;
         }
 
         /// <summary>
