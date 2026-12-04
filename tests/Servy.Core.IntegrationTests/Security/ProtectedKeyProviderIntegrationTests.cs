@@ -1,4 +1,5 @@
 using Servy.Core.Config;
+using Servy.Core.Resources;
 using Servy.Core.Security;
 using Servy.Testing;
 using System.Security.AccessControl;
@@ -298,14 +299,15 @@ namespace Servy.Core.IntegrationTests.Security
         }
 
         [Theory]
-        [InlineData("key", "Failed to unprotect encryption key")]
-        [InlineData("iv", "Failed to unprotect encryption IV")]
-        public void GetMaterial_CorruptedFile_ThrowsInvalidOperationException(string targetType, string expectedMessageToken)
+        [InlineData("key")]
+        [InlineData("iv")]
+        public void GetMaterial_CorruptedFile_ThrowsInvalidOperationException(string targetType)
         {
             // Arrange
             var keyPath = Path.Combine(TempDirectory, "corrupt.key");
             var ivPath = Path.Combine(TempDirectory, "corrupt.iv");
             var targetPath = targetType == "key" ? keyPath : ivPath;
+            var materialName = targetType == "key" ? Strings.Label_EncryptionKey : Strings.Label_EncryptionIv;
 
             // Write garbage bytes that DPAPI cannot unprotect
             File.WriteAllBytes(targetPath, new byte[] { 0x01, 0x02, 0x03, 0x04, 0x05 });
@@ -316,7 +318,10 @@ namespace Servy.Core.IntegrationTests.Security
                 var ex = Assert.Throws<InvalidOperationException>(() =>
                     targetType == "key" ? provider.GetKey() : provider.GetIV());
 
-                Assert.Contains(expectedMessageToken, ex.Message);
+                // The message shown in the startup error dialog comes from the resources, with what to do
+                Assert.Equal(
+                    string.Format(Strings.Msg_KeyUnprotectFailed, materialName, targetPath) + "\n" + Strings.Msg_KeyUnprotectWhatToDo,
+                    ex.Message);
             }
         }
 
@@ -502,9 +507,10 @@ namespace Servy.Core.IntegrationTests.Security
                 // Act
                 var captured = LogCapture.Run(() => Record.Exception(() => provider.GetKey()));
 
-                // Assert
+                // Assert: the message comes from the resources, while the log line stays in English
                 var wrapped = Assert.IsType<InvalidOperationException>(captured.Result);
-                Assert.Contains("Could not acquire the cross-process lock", wrapped.Message);
+                Assert.Equal(string.Format(Strings.Msg_KeyLockAcquireFailed, Strings.Label_EncryptionKey, keyPath), wrapped.Message);
+                Assert.Contains($"Could not acquire the cross-process lock needed to create the encryption key at '{keyPath}'.", captured.Log);
 
                 var lockFailure = Assert.IsType<System.Security.SecurityException>(wrapped.InnerException);
                 Assert.IsType<UnauthorizedAccessException>(lockFailure.InnerException);
@@ -583,7 +589,7 @@ namespace Servy.Core.IntegrationTests.Security
 
                 // Assert
                 var wrapped = Assert.IsType<InvalidOperationException>(exception);
-                Assert.Contains("Could not acquire the cross-process lock", wrapped.Message);
+                Assert.Equal(string.Format(Strings.Msg_KeyLockAcquireFailed, Strings.Label_EncryptionKey, keyPath), wrapped.Message);
                 Assert.IsType<TimeoutException>(wrapped.InnerException);
 
                 // The provider waited out the whole timeout before giving up, and wrote nothing outside the lock

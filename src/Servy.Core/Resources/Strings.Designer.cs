@@ -97,6 +97,24 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to encryption IV.
+        /// </summary>
+        public static string Label_EncryptionIv {
+            get {
+                return ResourceManager.GetString("Label_EncryptionIv", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to encryption key.
+        /// </summary>
+        public static string Label_EncryptionKey {
+            get {
+                return ResourceManager.GetString("Label_EncryptionKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Failure Program Parameters.
         /// </summary>
         public static string Label_FailureProgramParameters {
@@ -156,6 +174,15 @@ namespace Servy.Core.Resources {
         public static string Msg_ArgumentsLengthReachedForField {
             get {
                 return ResourceManager.GetString("Msg_ArgumentsLengthReachedForField", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The calculated atomic staging path length ({0}) exceeds the Windows MAX_PATH limit for target destination '{1}'. Ensure the installation path or service name fits within bounds..
+        /// </summary>
+        public static string Msg_AtomicStagingPathTooLong {
+            get {
+                return ResourceManager.GetString("Msg_AtomicStagingPathTooLong", resourceCulture);
             }
         }
         
@@ -417,6 +444,15 @@ namespace Servy.Core.Resources {
         public static string Msg_EventLogUnavailable {
             get {
                 return ResourceManager.GetString("Msg_EventLogUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to ensure Event Log source '{0}' on log '{1}'..
+        /// </summary>
+        public static string Msg_EventSourceEnsureFailed {
+            get {
+                return ResourceManager.GetString("Msg_EventSourceEnsureFailed", resourceCulture);
             }
         }
         
@@ -943,6 +979,37 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Could not acquire the cross-process lock needed to create the {0} at '{1}'. Another Servy process may be holding it, or the lock file could not be opened..
+        /// </summary>
+        public static string Msg_KeyLockAcquireFailed {
+            get {
+                return ResourceManager.GetString("Msg_KeyLockAcquireFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CRITICAL: Failed to unprotect {0} at '{1}'. The file is corrupt, or was moved from another machine or restored from an image. It was NOT replaced, and no service configuration was changed: Servy refuses to save any service while its secrets cannot be decrypted..
+        /// </summary>
+        public static string Msg_KeyUnprotectFailed {
+            get {
+                return ResourceManager.GetString("Msg_KeyUnprotectFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What to do:
+        ///1. Do NOT delete or replace aes_key.dat or aes_iv.dat: a new key can never decrypt the existing database.
+        ///2. Restore %ProgramData%\Servy\security\aes_key.dat and aes_iv.dat from a backup of THIS machine, then restart Servy.
+        ///3. Otherwise, copy %ProgramData%\Servy\db\Servy.db back to the original machine (the one whose aes_key.dat encrypted it) and export the service configurations to XML or JSON there.
+        ///4. Only then, on this machine, back up and delete %ProgramData%\Servy\security and %ProgramData%\Servy\db, and import the exported configurations via the CLI, PowerShell, or Manager. Usernames and passwords of services that run under specific accounts are not exported and must be re-entered..
+        /// </summary>
+        public static string Msg_KeyUnprotectWhatToDo {
+            get {
+                return ResourceManager.GetString("Msg_KeyUnprotectWhatToDo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unexpected error occurred while trying to drop legacy service casing layout &apos;{0}&apos;. Details: {1}.
         /// </summary>
         public static string Msg_LegacyCasingLayoutDropFailed {
@@ -966,6 +1033,15 @@ namespace Servy.Core.Resources {
         public static string Msg_PasswordsDontMatch {
             get {
                 return ResourceManager.GetString("Msg_PasswordsDontMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to replace hardened file '{0}'. Direct move failed ({1}) and fallback move failed ({2})..
+        /// </summary>
+        public static string Msg_ReplaceHardenedFileFailed {
+            get {
+                return ResourceManager.GetString("Msg_ReplaceHardenedFileFailed", resourceCulture);
             }
         }
         

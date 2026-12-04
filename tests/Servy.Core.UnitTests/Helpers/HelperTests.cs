@@ -1097,7 +1097,7 @@ namespace Servy.Core.UnitTests.Helpers
             // Assert: the target path was legal and the guard is what threw, not a long-path
             // failure raised by the filesystem itself.
             Assert.Equal(AppConfig.WriteFileAtomicMaxPathLength, targetPath.Length);
-            Assert.Contains("exceeds the Windows MAX_PATH limit", ex.Message);
+            Assert.Equal(string.Format(Strings.Msg_AtomicStagingPathTooLong, targetPath.Length + 21, targetPath), ex.Message);
         }
 
         [Fact]
@@ -1251,7 +1251,7 @@ namespace Servy.Core.UnitTests.Helpers
             try
             {
                 // Act
-                Assert.Throws<AggregateException>(() =>
+                var ex = Assert.Throws<AggregateException>(() =>
                     Helper.WriteFileAtomic(targetPath, (Stream stream) =>
                     {
                         using (StreamWriter writer = new StreamWriter(stream, Encoding.UTF8, 1024, true))
@@ -1263,6 +1263,9 @@ namespace Servy.Core.UnitTests.Helpers
                 // Assert
                 // Every pass took the fallback, and the last one threw instead of retrying again.
                 Assert.Equal(AppConfig.WriteFileAtomicMaxRetries + 1, moveAttempts);
+                Assert.StartsWith(
+                    string.Format(Strings.Msg_ReplaceHardenedFileFailed, targetPath, ex.InnerExceptions[0].Message, ex.InnerExceptions[1].Message),
+                    ex.Message);
             }
             finally
             {
@@ -1648,7 +1651,7 @@ namespace Servy.Core.UnitTests.Helpers
             // Assert: the target path was legal and the guard is what threw, not a long-path
             // failure raised by the filesystem itself.
             Assert.Equal(AppConfig.WriteFileAtomicMaxPathLength, targetPath.Length);
-            Assert.Contains("exceeds the Windows MAX_PATH limit", ex.Message);
+            Assert.Equal(string.Format(Strings.Msg_AtomicStagingPathTooLong, targetPath.Length + 21, targetPath), ex.Message);
         }
 
         [Fact]
@@ -1785,7 +1788,7 @@ namespace Servy.Core.UnitTests.Helpers
             try
             {
                 // Act
-                await Assert.ThrowsAsync<AggregateException>(async () =>
+                var ex = await Assert.ThrowsAsync<AggregateException>(async () =>
                     await Helper.WriteFileAtomicCore(targetPath, async (Stream stream, CancellationToken cancellationToken) =>
                     {
                         byte[] payload = Encoding.UTF8.GetBytes("new-content");
@@ -1794,6 +1797,9 @@ namespace Servy.Core.UnitTests.Helpers
 
                 // Assert
                 Assert.Equal(AppConfig.WriteFileAtomicMaxRetries + 1, moveAttempts);
+                Assert.StartsWith(
+                    string.Format(Strings.Msg_ReplaceHardenedFileFailed, targetPath, ex.InnerExceptions[0].Message, ex.InnerExceptions[1].Message),
+                    ex.Message);
             }
             finally
             {

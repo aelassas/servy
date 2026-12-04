@@ -548,4 +548,32 @@
   <data name="Msg_ServicesQueryFailed" xml:space="preserve">
     <value>无法通过服务控制管理器本机 API 查询 [{0}] 的服务。</value>
   </data>
+  <data name="Label_EncryptionKey" xml:space="preserve">
+    <value>加密密钥</value>
+  </data>
+  <data name="Label_EncryptionIv" xml:space="preserve">
+    <value>加密 IV</value>
+  </data>
+  <data name="Msg_KeyUnprotectFailed" xml:space="preserve">
+    <value>严重：无法解除位于 '{1}' 的{0}的保护。该文件已损坏，或者是从另一台计算机移动过来或从映像还原的。该文件未被替换，也未更改任何服务配置：在机密无法解密时，Servy 拒绝保存任何服务。</value>
+  </data>
+  <data name="Msg_KeyUnprotectWhatToDo" xml:space="preserve">
+    <value>处理方法：
+1. 请勿删除或替换 aes_key.dat 或 aes_iv.dat：新密钥永远无法解密现有数据库。
+2. 从此计算机的备份中还原 %ProgramData%\Servy\security\aes_key.dat 和 aes_iv.dat，然后重新启动 Servy。
+3. 否则，请将 %ProgramData%\Servy\db\Servy.db 复制回原始计算机（即其 aes_key.dat 加密了该数据库的计算机），并在该计算机上将服务配置导出为 XML 或 JSON。
+4. 完成后，再在此计算机上备份并删除 %ProgramData%\Servy\security 和 %ProgramData%\Servy\db，然后通过 CLI、PowerShell 或 Manager 导入导出的配置。以特定帐户运行的服务的用户名和密码不会被导出，必须重新输入。</value>
+  </data>
+  <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
+    <value>无法获取创建位于 '{1}' 的{0}所需的跨进程锁。可能有另一个 Servy 进程正持有该锁，或者无法打开锁文件。</value>
+  </data>
+  <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
+    <value>无法确保日志 '{1}' 中的事件日志源 '{0}' 存在。</value>
+  </data>
+  <data name="Msg_AtomicStagingPathTooLong" xml:space="preserve">
+    <value>计算出的原子写入临时路径长度（{0}）超出了目标 '{1}' 的 Windows MAX_PATH 限制。请确保安装路径或服务名称在限制范围内。</value>
+  </data>
+  <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
+    <value>无法替换受保护的文件 '{0}'。直接移动失败（{1}），回退移动也失败（{2}）。</value>
+  </data>
 </root>
