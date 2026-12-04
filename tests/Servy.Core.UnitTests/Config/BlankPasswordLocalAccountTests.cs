@@ -3,7 +3,10 @@ using Newtonsoft.Json;
 using Servy.Core.Config;
 using Servy.Core.DTOs;
 using Servy.Core.Helpers;
+using Servy.Core.Logging;
+using Servy.Core.Native;
 using Servy.Core.Services;
+using Servy.Core.UnitTests.Logging;
 using Servy.Core.Validation;
 using Servy.Testing;
 using System;
@@ -16,6 +19,7 @@ namespace Servy.Core.UnitTests.Config
     /// and a blank-password logon for it succeeds. Every test that replaces the probe lives in this one class,
     /// so the process-wide seam is never swapped by two tests at once (see <see cref="BlankPasswordProbe"/>).
     /// </summary>
+    [Collection(LoggerCollection.Name)]
     public class BlankPasswordLocalAccountTests
     {
         private const string BlankAccount = @".\servy_blank_svc";
@@ -98,6 +102,33 @@ namespace Servy.Core.UnitTests.Config
                 // Assert
                 Assert.False(result);
                 Assert.True(probe.WasValidated(BlankAccount));
+            }
+        }
+
+        [Fact]
+        public void IsBlankPasswordLocalAccount_BlankLogonFails_LogsTheEnglishMessageStoredOnTheException()
+        {
+            // Arrange: the policy allows blank passwords, and the validator throws the way ValidateCredentials does:
+            // a display-language Message plus the English text under LogMessageDataKey
+            using (new BlankPasswordProbe(0))
+            {
+                const string english = "Invalid username or password.";
+                const string localized = "Nome utente o password non validi.";
+                Action<string, string> validator = (account, password) =>
+                {
+                    var ex = new UnauthorizedAccessException(localized);
+                    ex.Data[NativeMethodsHelpers.LogMessageDataKey] = english;
+                    throw ex;
+                };
+                TestReflection.SetFieldStatic(typeof(ServiceAccounts), "BlankPasswordValidator", validator);
+
+                // Act
+                var (result, log) = LogCapture.Run(() => ServiceAccounts.IsBlankPasswordLocalAccount(BlankAccount), LogLevel.Debug);
+
+                // Assert
+                Assert.False(result);
+                Assert.Contains($"cannot log on with a blank password: {english}", log);
+                Assert.DoesNotContain(localized, log);
             }
         }
 
