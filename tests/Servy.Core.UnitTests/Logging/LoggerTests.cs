@@ -2,6 +2,7 @@ using Servy.Core.Config;
 using Servy.Core.Enums;
 using Servy.Core.IO;
 using Servy.Core.Logging;
+using Servy.Core.Native;
 using Servy.Testing;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -534,6 +535,26 @@ namespace Servy.Core.UnitTests.Logging
             // 3. Confirm that the isolated exception text contains zero raw line breaks
             Assert.DoesNotContain("\r", exceptionSegment);
             Assert.DoesNotContain("\n", exceptionSegment);
+        }
+
+        [Fact]
+        public void FormatException_WritesTheEnglishLogMessage_InsteadOfTheDisplayLanguageMessage()
+        {
+            // Arrange
+            // A Servy.Core message shown in the display language carries its English text in Exception.Data
+            var ex = new InvalidOperationException("Message in the display language");
+            ex.Data[NativeMethodsHelpers.LogMessageDataKey] = "English message for the log";
+
+            Logger.Initialize(_testFileName);
+
+            // Act
+            Logger.Error("Localized exception test", ex);
+            Logger.Shutdown();
+
+            // Assert
+            string content = File.ReadAllText(_fullLogPath);
+            Assert.Contains("Localized exception test | Exception: InvalidOperationException: English message for the log", content);
+            Assert.DoesNotContain("Message in the display language", content);
         }
 
         [Theory]

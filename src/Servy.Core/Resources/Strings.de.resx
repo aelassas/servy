@@ -497,4 +497,31 @@
   <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
     <value>Die Anmeldung ist mit dem Fehlercode {0} fehlgeschlagen.</value>
   </data>
+  <data name="Msg_InstallOpenExistingServiceFailed" xml:space="preserve">
+    <value>Der vorhandene Dienst konnte nicht geöffnet werden.</value>
+  </data>
+  <data name="Msg_InstallUpdateServiceConfigFailed" xml:space="preserve">
+    <value>Die Dienstkonfiguration konnte nicht aktualisiert werden.</value>
+  </data>
+  <data name="Msg_InstallSetDescriptionFailed" xml:space="preserve">
+    <value>Die Dienstbeschreibung konnte nicht festgelegt werden.</value>
+  </data>
+  <data name="Msg_InstallPreShutdownRollback" xml:space="preserve">
+    <value>Pre-Shutdown konnte für den Dienst "{0}" während der Installation nicht aktiviert werden. Die Erstellung wird rückgängig gemacht.</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartRollback" xml:space="preserve">
+    <value>Der verzögerte automatische Start konnte für den Dienst "{0}" während der Installation nicht festgelegt werden. Die Erstellung wird rückgängig gemacht.</value>
+  </data>
+  <data name="Msg_InstallOpenServiceForUpdateFailed" xml:space="preserve">
+    <value>Der Dienst "{0}" konnte zum Aktualisieren der Konfiguration nicht geöffnet werden. Fehlercode: {1}</value>
+  </data>
+  <data name="Msg_InstallPreShutdownStateDrift" xml:space="preserve">
+    <value>KRITISCHE ZUSTANDSABWEICHUNG: Das Pre-Shutdown-Zeitlimit des vorhandenen Dienstes "{0}" konnte nicht aktualisiert werden. Die Haupteigenschaften wurden geändert, aber die erweiterte Konfiguration ist fehlgeschlagen. Die Servy-Datenbank wurde nicht aktualisiert. Installieren Sie den Dienst sofort erneut, um Datenbeschädigungen beim Herunterfahren zu verhindern.</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartStateDrift" xml:space="preserve">
+    <value>KRITISCHE ZUSTANDSABWEICHUNG: Der verzögerte automatische Start des vorhandenen Dienstes "{0}" konnte nicht festgelegt werden. Die Konfiguration im Dienststeuerungs-Manager ist jetzt inkonsistent, und die Datenbanksynchronisierung wurde abgebrochen. Führen Sie die vollständige Installation erneut aus, um dies zu beheben.</value>
+  </data>
+  <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
+    <value>Der Dienst "{0}" konnte nicht erstellt werden. Win32-Fehler: {1}</value>
+  </data>
 </root>

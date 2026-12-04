@@ -161,7 +161,7 @@ namespace Servy.Core.Services
                 // Note: Check serviceHandle for null to accommodate mock objects in unit tests.
                 if (serviceHandle == null || serviceHandle.IsInvalid)
                 {
-                    throw new Win32Exception(_win32ErrorProvider.GetLastWin32Error(), "Failed to open existing service.");
+                    throw NativeMethodsHelpers.WithEnglishLogMessage(new Win32Exception(_win32ErrorProvider.GetLastWin32Error(), Strings.Msg_InstallOpenExistingServiceFailed), nameof(Strings.Msg_InstallOpenExistingServiceFailed));
                 }
 
                 if (string.IsNullOrWhiteSpace(displayName))
@@ -185,7 +185,7 @@ namespace Servy.Core.Services
 
                 if (!result)
                 {
-                    throw new Win32Exception(_win32ErrorProvider.GetLastWin32Error(), "Failed to update service config.");
+                    throw NativeMethodsHelpers.WithEnglishLogMessage(new Win32Exception(_win32ErrorProvider.GetLastWin32Error(), Strings.Msg_InstallUpdateServiceConfigFailed), nameof(Strings.Msg_InstallUpdateServiceConfigFailed));
                 }
 
                 SetServiceDescription(serviceHandle, description);
@@ -218,7 +218,7 @@ namespace Servy.Core.Services
                 if (!_windowsServiceApi.ChangeServiceConfig2(serviceHandle, SERVICE_CONFIG_DESCRIPTION, ref desc))
                 {
                     int err = _win32ErrorProvider.GetLastWin32Error();
-                    throw new Win32Exception(err, "Failed to set service description.");
+                    throw NativeMethodsHelpers.WithEnglishLogMessage(new Win32Exception(err, Strings.Msg_InstallSetDescriptionFailed), nameof(Strings.Msg_InstallSetDescriptionFailed));
                 }
             }
             finally
@@ -428,7 +428,7 @@ namespace Servy.Core.Services
                 scmHandle = _windowsServiceApi.OpenSCManager(null, null, SC_MANAGER_CONNECT | SC_MANAGER_CREATE_SERVICE);
                 if (scmHandle == null || scmHandle.IsInvalid)
                 {
-                    throw new Win32Exception(_win32ErrorProvider.GetLastWin32Error(), "Failed to open Service Control Manager.");
+                    throw NativeMethodsHelpers.WithEnglishLogMessage(new Win32Exception(_win32ErrorProvider.GetLastWin32Error(), Strings.Msg_ScmOpenFailed), nameof(Strings.Msg_ScmOpenFailed));
                 }
 
                 string displayName = string.IsNullOrWhiteSpace(options.DisplayName) ? options.ServiceName : options.DisplayName;
@@ -583,10 +583,9 @@ namespace Servy.Core.Services
                             }
                             else
                             {
-                                string errorMsg = $"Failed to enable pre-shutdown for service '{options.ServiceName}' during installation. Rolling back creation.";
-                                Logger.Error(errorMsg);
+                                Logger.Error($"Failed to enable pre-shutdown for service '{options.ServiceName}' during installation. Rolling back creation.");
                                 needsRollback = true;
-                                throw new InvalidOperationException(errorMsg);
+                                throw NativeMethodsHelpers.WithEnglishLogMessage(new InvalidOperationException(string.Format(Strings.Msg_InstallPreShutdownRollback, options.ServiceName)), nameof(Strings.Msg_InstallPreShutdownRollback), options.ServiceName);
                             }
 
                             if (options.StartType == ServiceStartType.AutomaticDelayedStart)
@@ -595,10 +594,9 @@ namespace Servy.Core.Services
 
                                 if (!delayedAutoStartConfigSuccess)
                                 {
-                                    string errorMsg = $"Failed to set delayed auto-start for service '{options.ServiceName}' during installation. Rolling back creation.";
-                                    Logger.Error(errorMsg);
+                                    Logger.Error($"Failed to set delayed auto-start for service '{options.ServiceName}' during installation. Rolling back creation.");
                                     needsRollback = true;
-                                    throw new InvalidOperationException(errorMsg);
+                                    throw NativeMethodsHelpers.WithEnglishLogMessage(new InvalidOperationException(string.Format(Strings.Msg_InstallDelayedAutoStartRollback, options.ServiceName)), nameof(Strings.Msg_InstallDelayedAutoStartRollback), options.ServiceName);
                                 }
                                 else
                                 {
@@ -645,7 +643,7 @@ namespace Servy.Core.Services
                                     {
                                         var err = _win32ErrorProvider.GetLastWin32Error();
                                         Logger.Error($"Failed to open service '{options.ServiceName}' for config update. Win32 error: {err}");
-                                        throw new Win32Exception(err, $"Failed to open service '{options.ServiceName}' for configuration update. Error code: {err}");
+                                        throw NativeMethodsHelpers.WithEnglishLogMessage(new Win32Exception(err, string.Format(Strings.Msg_InstallOpenServiceForUpdateFailed, options.ServiceName, err)), nameof(Strings.Msg_InstallOpenServiceForUpdateFailed), options.ServiceName, err);
                                     }
 
                                     // Take back the previous account's control rights before granting the new one's,
@@ -666,9 +664,8 @@ namespace Servy.Core.Services
                                     {
                                         // UpdateServiceConfig and ChangeServiceConfig2 have already mutated OS state.
                                         // We explicitly reject the state run and notify that manual structural reconciliation is required.
-                                        string errorMsg = $"CRITICAL STATE DRIFT: Failed to update pre-shutdown timeout for existing service '{options.ServiceName}'. Core properties were modified but advanced configurations failed. The Servy database remains un-updated. Run re-installation immediately to prevent shutdown data corruption.";
-                                        Logger.Error(errorMsg);
-                                        throw new InvalidOperationException(errorMsg);
+                                        Logger.Error($"CRITICAL STATE DRIFT: Failed to update pre-shutdown timeout for existing service '{options.ServiceName}'. Core properties were modified but advanced configurations failed. The Servy database remains un-updated. Run re-installation immediately to prevent shutdown data corruption.");
+                                        throw NativeMethodsHelpers.WithEnglishLogMessage(new InvalidOperationException(string.Format(Strings.Msg_InstallPreShutdownStateDrift, options.ServiceName)), nameof(Strings.Msg_InstallPreShutdownStateDrift), options.ServiceName);
                                     }
 
                                     // 2. Update Delayed Auto-start
@@ -683,9 +680,8 @@ namespace Servy.Core.Services
                                     {
                                         // UpdateServiceConfig has already committed baseline mutations to the SCM.
                                         // We escalate the diagnostic error to alert operators that the system is now out of sync.
-                                        string errorMsg = $"CRITICAL STATE DRIFT: Failed to set delayed auto-start for existing service '{options.ServiceName}'. SCM configuration is now in an inconsistent state and database synchronization was aborted. Please re-run the full installer context to repair.";
-                                        Logger.Error(errorMsg);
-                                        throw new InvalidOperationException(errorMsg);
+                                        Logger.Error($"CRITICAL STATE DRIFT: Failed to set delayed auto-start for existing service '{options.ServiceName}'. SCM configuration is now in an inconsistent state and database synchronization was aborted. Please re-run the full installer context to repair.");
+                                        throw NativeMethodsHelpers.WithEnglishLogMessage(new InvalidOperationException(string.Format(Strings.Msg_InstallDelayedAutoStartStateDrift, options.ServiceName)), nameof(Strings.Msg_InstallDelayedAutoStartStateDrift), options.ServiceName);
                                     }
                                 }
 
@@ -702,9 +698,8 @@ namespace Servy.Core.Services
                                 return OperationResult.Success();
                             }
 
-                            string creationErrorMsg = $"Failed to create service '{options.ServiceName}'. Win32 error: {createServiceError}";
-                            Logger.Error(creationErrorMsg);
-                            throw new Win32Exception(createServiceError, creationErrorMsg);
+                            Logger.Error($"Failed to create service '{options.ServiceName}'. Win32 error: {createServiceError}");
+                            throw NativeMethodsHelpers.WithEnglishLogMessage(new Win32Exception(createServiceError, string.Format(Strings.Msg_InstallCreateServiceFailed, options.ServiceName, createServiceError)), nameof(Strings.Msg_InstallCreateServiceFailed), options.ServiceName, createServiceError);
                         }
 
                         cancellationToken.ThrowIfCancellationRequested();

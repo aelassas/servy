@@ -529,11 +529,92 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Failed to create service '{0}'. Win32 error: {1}.
+        /// </summary>
+        public static string Msg_InstallCreateServiceFailed {
+            get {
+                return ResourceManager.GetString("Msg_InstallCreateServiceFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to set delayed auto-start for service '{0}' during installation. Rolling back creation..
+        /// </summary>
+        public static string Msg_InstallDelayedAutoStartRollback {
+            get {
+                return ResourceManager.GetString("Msg_InstallDelayedAutoStartRollback", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CRITICAL STATE DRIFT: Failed to set delayed auto-start for existing service '{0}'. SCM configuration is now in an inconsistent state and database synchronization was aborted. Please re-run the full installer context to repair..
+        /// </summary>
+        public static string Msg_InstallDelayedAutoStartStateDrift {
+            get {
+                return ResourceManager.GetString("Msg_InstallDelayedAutoStartStateDrift", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to open existing service..
+        /// </summary>
+        public static string Msg_InstallOpenExistingServiceFailed {
+            get {
+                return ResourceManager.GetString("Msg_InstallOpenExistingServiceFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to open service '{0}' for configuration update. Error code: {1}.
+        /// </summary>
+        public static string Msg_InstallOpenServiceForUpdateFailed {
+            get {
+                return ResourceManager.GetString("Msg_InstallOpenServiceForUpdateFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to enable pre-shutdown for service '{0}' during installation. Rolling back creation..
+        /// </summary>
+        public static string Msg_InstallPreShutdownRollback {
+            get {
+                return ResourceManager.GetString("Msg_InstallPreShutdownRollback", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CRITICAL STATE DRIFT: Failed to update pre-shutdown timeout for existing service '{0}'. Core properties were modified but advanced configurations failed. The Servy database remains un-updated. Run re-installation immediately to prevent shutdown data corruption..
+        /// </summary>
+        public static string Msg_InstallPreShutdownStateDrift {
+            get {
+                return ResourceManager.GetString("Msg_InstallPreShutdownStateDrift", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Error installing service &apos;{0}&apos;: {1}.
         /// </summary>
         public static string Msg_InstallServiceFailed {
             get {
                 return ResourceManager.GetString("Msg_InstallServiceFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to set service description..
+        /// </summary>
+        public static string Msg_InstallSetDescriptionFailed {
+            get {
+                return ResourceManager.GetString("Msg_InstallSetDescriptionFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to update service config..
+        /// </summary>
+        public static string Msg_InstallUpdateServiceConfigFailed {
+            get {
+                return ResourceManager.GetString("Msg_InstallUpdateServiceConfigFailed", resourceCulture);
             }
         }
         

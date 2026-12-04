@@ -497,4 +497,31 @@
   <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
     <value>Falha no logon com o código de erro {0}.</value>
   </data>
+  <data name="Msg_InstallOpenExistingServiceFailed" xml:space="preserve">
+    <value>Falha ao abrir o serviço existente.</value>
+  </data>
+  <data name="Msg_InstallUpdateServiceConfigFailed" xml:space="preserve">
+    <value>Falha ao atualizar a configuração do serviço.</value>
+  </data>
+  <data name="Msg_InstallSetDescriptionFailed" xml:space="preserve">
+    <value>Falha ao definir a descrição do serviço.</value>
+  </data>
+  <data name="Msg_InstallPreShutdownRollback" xml:space="preserve">
+    <value>Falha ao habilitar o pré-desligamento para o serviço '{0}' durante a instalação. Revertendo a criação.</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartRollback" xml:space="preserve">
+    <value>Falha ao definir a inicialização automática atrasada para o serviço '{0}' durante a instalação. Revertendo a criação.</value>
+  </data>
+  <data name="Msg_InstallOpenServiceForUpdateFailed" xml:space="preserve">
+    <value>Falha ao abrir o serviço '{0}' para atualizar a configuração. Código de erro: {1}</value>
+  </data>
+  <data name="Msg_InstallPreShutdownStateDrift" xml:space="preserve">
+    <value>DESVIO DE ESTADO CRÍTICO: falha ao atualizar o tempo limite de pré-desligamento do serviço existente '{0}'. As propriedades principais foram alteradas, mas as configurações avançadas falharam. O banco de dados do Servy não foi atualizado. Reinstale o serviço imediatamente para evitar corrupção de dados no desligamento.</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartStateDrift" xml:space="preserve">
+    <value>DESVIO DE ESTADO CRÍTICO: falha ao definir a inicialização automática atrasada do serviço existente '{0}'. A configuração do Gerenciador de Controle de Serviços agora está inconsistente e a sincronização do banco de dados foi cancelada. Execute novamente a instalação completa para corrigir.</value>
+  </data>
+  <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
+    <value>Falha ao criar o serviço '{0}'. Erro do Win32: {1}</value>
+  </data>
 </root>

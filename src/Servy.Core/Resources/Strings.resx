@@ -497,4 +497,31 @@
   <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
     <value>Logon failed with error code {0}.</value>
   </data>
+  <data name="Msg_InstallOpenExistingServiceFailed" xml:space="preserve">
+    <value>Failed to open existing service.</value>
+  </data>
+  <data name="Msg_InstallUpdateServiceConfigFailed" xml:space="preserve">
+    <value>Failed to update service config.</value>
+  </data>
+  <data name="Msg_InstallSetDescriptionFailed" xml:space="preserve">
+    <value>Failed to set service description.</value>
+  </data>
+  <data name="Msg_InstallPreShutdownRollback" xml:space="preserve">
+    <value>Failed to enable pre-shutdown for service '{0}' during installation. Rolling back creation.</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartRollback" xml:space="preserve">
+    <value>Failed to set delayed auto-start for service '{0}' during installation. Rolling back creation.</value>
+  </data>
+  <data name="Msg_InstallOpenServiceForUpdateFailed" xml:space="preserve">
+    <value>Failed to open service '{0}' for configuration update. Error code: {1}</value>
+  </data>
+  <data name="Msg_InstallPreShutdownStateDrift" xml:space="preserve">
+    <value>CRITICAL STATE DRIFT: Failed to update pre-shutdown timeout for existing service '{0}'. Core properties were modified but advanced configurations failed. The Servy database remains un-updated. Run re-installation immediately to prevent shutdown data corruption.</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartStateDrift" xml:space="preserve">
+    <value>CRITICAL STATE DRIFT: Failed to set delayed auto-start for existing service '{0}'. SCM configuration is now in an inconsistent state and database synchronization was aborted. Please re-run the full installer context to repair.</value>
+  </data>
+  <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
+    <value>Failed to create service '{0}'. Win32 error: {1}</value>
+  </data>
 </root>

@@ -20,10 +20,11 @@ namespace Servy.Core.Native
         #region Helper Methods
 
         /// <summary>
-        /// Key of the <see cref="Exception.Data"/> entry in which <see cref="ValidateCredentials"/> stores the
-        /// English text of the message it throws. The <see cref="Exception.Message"/> follows the display
-        /// language of the desktop app; a caller that writes the failure to the log reads this entry instead,
-        /// so the log stays in English.
+        /// Key of the <see cref="Exception.Data"/> entry in which <see cref="ValidateCredentials"/> and the
+        /// install path of <see cref="Services.ServiceManager"/> store the English text of the message they throw.
+        /// The <see cref="Exception.Message"/> follows the display language of the desktop app; a caller that
+        /// writes the failure to the log, and <see cref="Logger"/> when it formats a logged exception, read this
+        /// entry instead, so the log stays in English.
         /// </summary>
         internal const string LogMessageDataKey = "Servy.LogMessage";
 
@@ -56,7 +57,7 @@ namespace Servy.Core.Native
         /// <param name="resourceName">The name of the Servy.Core resource the message was built from.</param>
         /// <param name="args">The values formatted into the resource, if any.</param>
         /// <returns>The same <paramref name="exception"/>.</returns>
-        private static TException WithEnglishLogMessage<TException>(TException exception, string resourceName, params object[] args)
+        internal static TException WithEnglishLogMessage<TException>(TException exception, string resourceName, params object[] args)
             where TException : Exception
         {
             var english = Strings.ResourceManager.GetString(resourceName, CultureInfo.InvariantCulture) ?? resourceName;
