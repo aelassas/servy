@@ -282,6 +282,42 @@ namespace Servy.UI.UnitTests.Localization
         }
 
         [Fact]
+        public void WriteLanguageToAll_OtherFileCannotBeReplacedInAnotherLanguage_ReportsTheEnglishReason()
+        {
+            // Arrange: a directory where the other application's settings file belongs, so the atomic write cannot replace it
+            // and refuses it with a message in the display language and its English text attached for the log
+            // (both settings file names are 24 characters, so a long directory cannot fail only one of them)
+            Directory.CreateDirectory(Path.Combine(_directory, "appsettings.manager.json"));
+            var french = new CultureInfo("fr-FR");
+            var resource = nameof(Servy.Core.Resources.Strings.Msg_ReplaceHardenedFileFailed);
+            var englishText = Servy.Core.Resources.Strings.ResourceManager.GetString(resource, CultureInfo.InvariantCulture)!;
+            var frenchText = Servy.Core.Resources.Strings.ResourceManager.GetString(resource, french)!;
+            var englishReason = englishText.Substring(0, englishText.IndexOf("{0}", StringComparison.Ordinal));
+            var frenchReason = frenchText.Substring(0, frenchText.IndexOf("{0}", StringComparison.Ordinal));
+            var previousCulture = CultureInfo.CurrentUICulture;
+            IReadOnlyList<string> failures;
+
+            try
+            {
+                CultureInfo.CurrentUICulture = french;
+
+                // Act
+                failures = StartupCulture.WriteLanguageToAll(_configPath, AppLanguage.ChineseSimplified);
+            }
+            finally
+            {
+                CultureInfo.CurrentUICulture = previousCulture;
+            }
+
+            // Assert: the own file was written, and the other file's failure is reported with the English reason
+            Assert.NotEqual(englishReason, frenchReason);
+            Assert.Equal(AppLanguage.ChineseSimplified, StartupCulture.ReadLanguage(_configPath));
+            var failure = Assert.Single(failures);
+            Assert.StartsWith("appsettings.manager.json: " + englishReason, failure);
+            Assert.DoesNotContain(frenchReason, failure);
+        }
+
+        [Fact]
         public void WriteLanguageToAll_OwnFileUnwritable_ThrowsAndLeavesTheOtherFileAlone()
         {
             // Arrange
