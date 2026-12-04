@@ -628,7 +628,7 @@ namespace Servy.Core.UnitTests.Validation
 
             // Assert: the dialog gets the display-language message, the log line the English text
             Assert.Equal(new[] { Strings.Msg_CredentialInvalidUsernameFormat }, result.Errors);
-            Assert.Contains($"Credential validation failed: {english}", log);
+            Assert.Contains($"Credential validation failed | Exception: ArgumentException: {english}", log);
         }
 
         [Fact]
