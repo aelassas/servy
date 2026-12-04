@@ -533,8 +533,11 @@
   <data name="Msg_ServyHostCreateFailed" xml:space="preserve">
     <value>无法创建服务 '{0}'。</value>
   </data>
-  <data name="Msg_ServyHostStateTimeout" xml:space="preserve">
-    <value>服务 '{0}' 未在 {2:0} 秒内达到 {1} 状态。</value>
+  <data name="Msg_ServyHostStartTimeout" xml:space="preserve">
+    <value>服务 '{0}' 未在 {1:0} 秒内达到 '正在运行' 状态。</value>
+  </data>
+  <data name="Msg_ServyHostStopTimeout" xml:space="preserve">
+    <value>服务 '{0}' 未在 {1:0} 秒内达到 '已停止' 状态。</value>
   </data>
   <data name="Msg_ServicesStopFailed" xml:space="preserve">
     <value>一个或多个服务无法停止。</value>

@@ -533,8 +533,11 @@
   <data name="Msg_ServyHostCreateFailed" xml:space="preserve">
     <value>サービス '{0}' を作成できませんでした。</value>
   </data>
-  <data name="Msg_ServyHostStateTimeout" xml:space="preserve">
-    <value>サービス '{0}' が {2:0} 秒以内に {1} 状態になりませんでした。</value>
+  <data name="Msg_ServyHostStartTimeout" xml:space="preserve">
+    <value>サービス '{0}' が {1:0} 秒以内に '実行中' 状態になりませんでした。</value>
+  </data>
+  <data name="Msg_ServyHostStopTimeout" xml:space="preserve">
+    <value>サービス '{0}' が {1:0} 秒以内に '停止' 状態になりませんでした。</value>
   </data>
   <data name="Msg_ServicesStopFailed" xml:space="preserve">
     <value>1 つ以上のサービスを停止できませんでした。</value>

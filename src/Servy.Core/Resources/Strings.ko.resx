@@ -533,8 +533,11 @@
   <data name="Msg_ServyHostCreateFailed" xml:space="preserve">
     <value>서비스 '{0}'을(를) 만들 수 없습니다.</value>
   </data>
-  <data name="Msg_ServyHostStateTimeout" xml:space="preserve">
-    <value>서비스 '{0}'이(가) {2:0}초 이내에 {1} 상태가 되지 않았습니다.</value>
+  <data name="Msg_ServyHostStartTimeout" xml:space="preserve">
+    <value>서비스 '{0}'이(가) {1:0}초 이내에 '실행 중' 상태가 되지 않았습니다.</value>
+  </data>
+  <data name="Msg_ServyHostStopTimeout" xml:space="preserve">
+    <value>서비스 '{0}'이(가) {1:0}초 이내에 '중지됨' 상태가 되지 않았습니다.</value>
   </data>
   <data name="Msg_ServicesStopFailed" xml:space="preserve">
     <value>하나 이상의 서비스를 중지할 수 없습니다.</value>
