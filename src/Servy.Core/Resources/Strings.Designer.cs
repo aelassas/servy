@@ -295,7 +295,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to username cannot be empty or whitespace..
+        ///   Looks up a localized string similar to Username cannot be empty or whitespace..
         /// </summary>
         public static string Msg_CredentialUsernameEmpty {
             get {
