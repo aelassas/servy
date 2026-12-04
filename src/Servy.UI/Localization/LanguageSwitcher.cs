@@ -69,7 +69,7 @@ namespace Servy.UI.Localization
             }
             catch (Exception ex)
             {
-                Logger.Warn($"Failed to save the {StartupCulture.LanguageSettingKey} setting: {ex.Message}");
+                Logger.Warn($"Failed to save the {StartupCulture.LanguageSettingKey} setting", ex);
                 await messageBoxService.ShowErrorAsync(string.Format(Strings.Msg_LanguageSaveFailed, ex.Message), caption);
                 return current;
             }

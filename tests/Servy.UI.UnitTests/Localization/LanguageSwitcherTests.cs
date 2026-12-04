@@ -217,6 +217,25 @@ namespace Servy.UI.UnitTests.Localization
         }
 
         [Fact]
+        public async Task ChangeAsync_SettingsFileCannotBeWritten_LogsTheExceptionForItsEnglishText()
+        {
+            // Arrange: a file that is not a valid configuration file is refused, not overwritten
+            File.WriteAllText(_configPath, "<configuration><appSettings><add key=");
+            _messageBox.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), Caption)).ReturnsAsync(true);
+            _messageBox.Setup(m => m.ShowErrorAsync(It.IsAny<string>(), Caption)).Returns(Task.CompletedTask);
+
+            // Act
+            var log = await LogCapture.RunAsync(async () =>
+            {
+                await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.English, _messageBox.Object, Caption, Restart);
+            });
+
+            // Assert: the exception itself reaches the logger, which writes the English text a Servy.Core message carries
+            Assert.Contains("Failed to save the Language setting | Exception: ", log);
+            Assert.Equal(0, _restarts);
+        }
+
+        [Fact]
         public async Task ChangeAsync_NullMessageBoxServiceOrRestart_ThrowsArgumentNullException()
         {
             // Act
