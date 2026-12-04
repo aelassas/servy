@@ -1,7 +1,9 @@
 using Servy.Core.Config;
+using Servy.Core.Native;
 using Servy.Core.Resources;
 using Servy.Core.Security;
 using Servy.Testing;
+using System.Globalization;
 using System.Security.AccessControl;
 using System.Security.Cryptography;
 using System.Security.Principal;
@@ -518,6 +520,85 @@ namespace Servy.Core.IntegrationTests.Security
 
                 // Fail closed: no key may be generated outside the cross-process lock
                 Assert.False(File.Exists(keyPath));
+            }
+        }
+
+        [Fact]
+        public void GetKey_LockFileCannotBeOpenedUnderATranslatedCulture_ShowsTheTranslatedLabelAndKeepsTheLogTextEnglish()
+        {
+            // Arrange
+            var keyPath = Path.Combine(TempDirectory, "blocked-fr.key");
+            var ivPath = Path.Combine(TempDirectory, "blocked-fr.iv");
+            Directory.CreateDirectory(keyPath + ".lock");
+            var english = $"Could not acquire the cross-process lock needed to create the encryption key at '{keyPath}'. Another Servy process may be holding it, or the lock file could not be opened.";
+
+            var previous = CultureInfo.CurrentUICulture;
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
+            try
+            {
+                using (var provider = new ProtectedKeyProvider(keyPath, ivPath))
+                {
+                    // Act
+                    var captured = LogCapture.Run(() => Record.Exception(() => provider.GetKey()));
+
+                    // Assert: the dialog text is French and names the material in French
+                    var wrapped = Assert.IsType<InvalidOperationException>(captured.Result);
+                    Assert.StartsWith("Impossible d'acqu\u00e9rir le verrou inter-processus n\u00e9cessaire pour cr\u00e9er le fichier de cl\u00e9 de chiffrement \u00ab " + keyPath + " \u00bb.", wrapped.Message);
+
+                    // Assert: the exception carries, and the log writes, the English text
+                    Assert.Equal(english, Assert.IsType<string>(wrapped.Data[NativeMethodsHelpers.LogMessageDataKey]));
+                    Assert.Contains(english, captured.Log);
+                    Assert.DoesNotContain("Impossible d'acqu", captured.Log);
+                }
+            }
+            finally
+            {
+                CultureInfo.CurrentUICulture = previous;
+            }
+        }
+
+        [Theory]
+        [InlineData("key")]
+        [InlineData("iv")]
+        public void GetMaterial_CorruptedFileUnderATranslatedCulture_ShowsTheTranslatedLabelAndKeepsTheLogTextEnglish(string targetType)
+        {
+            // Arrange
+            var keyPath = Path.Combine(TempDirectory, "corrupt-fr.key");
+            var ivPath = Path.Combine(TempDirectory, "corrupt-fr.iv");
+            var targetPath = targetType == "key" ? keyPath : ivPath;
+            var frenchLabel = targetType == "key" ? "cl\u00e9 de chiffrement" : "vecteur d'initialisation (IV)";
+            var englishLabel = targetType == "key" ? "encryption key" : "encryption IV";
+            File.WriteAllBytes(targetPath, new byte[] { 0x01, 0x02, 0x03, 0x04, 0x05 });
+
+            var previous = CultureInfo.CurrentUICulture;
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
+            try
+            {
+                using (var provider = new ProtectedKeyProvider(keyPath, ivPath))
+                {
+                    // Act
+                    var captured = LogCapture.Run(() => Record.Exception(() => targetType == "key" ? (object)provider.GetKey() : provider.GetIV()));
+
+                    // Assert: the dialog text is French and names the material in French
+                    var ex = Assert.IsType<InvalidOperationException>(captured.Result);
+                    Assert.StartsWith("CRITIQUE : impossible de d\u00e9prot\u00e9ger le fichier de " + frenchLabel + " \u00ab " + targetPath + " \u00bb.", ex.Message);
+                    Assert.Contains("Que faire :", ex.Message);
+
+                    // Assert: the exception carries, and the log writes, the English text
+                    var logText = Assert.IsType<string>(ex.Data[NativeMethodsHelpers.LogMessageDataKey]);
+                    var englishHead = $"CRITICAL: Failed to unprotect {englishLabel} at '{targetPath}'.";
+                    Assert.StartsWith(englishHead, logText);
+                    Assert.Contains("\nWhat to do:", logText);
+                    Assert.Contains("1. Do NOT delete or replace aes_key.dat or aes_iv.dat", logText);
+                    Assert.Contains(englishHead, captured.Log);
+                    Assert.Contains("What to do:", captured.Log);
+                    Assert.DoesNotContain("CRITIQUE", captured.Log);
+                    Assert.DoesNotContain("Que faire", captured.Log);
+                }
+            }
+            finally
+            {
+                CultureInfo.CurrentUICulture = previous;
             }
         }
 
