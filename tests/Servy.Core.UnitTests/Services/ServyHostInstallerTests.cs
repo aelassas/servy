@@ -5,6 +5,7 @@ using Servy.Core.Native;
 using Servy.Core.Resources;
 using Servy.Core.Services;
 using Servy.Testing;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.ServiceProcess;
 using static Servy.Core.Native.NativeMethods;
@@ -607,6 +608,70 @@ namespace Servy.Core.UnitTests.Services
             _host.Verify(h => h.Start(), Times.Never);
         }
 
+        [Theory]
+        [InlineData("scm", "Failed to open Service Control Manager.")]
+        [InlineData("open", "Failed to open the 'Servy' service.")]
+        [InlineData("configure", "Failed to configure the 'Servy' service.")]
+        [InlineData("create", "Failed to create the 'Servy' service.")]
+        public async Task EnsureInstalledAndRunningAsync_InstallArmRefused_LogsTheEnglishMessageUnderATranslatedUiCulture(string arm, string english)
+        {
+            // Arrange: each arm is refused in turn; the display text is French, the log text must stay English
+            string translated;
+            switch (arm)
+            {
+                case "scm":
+                    RegisteredAs($"\"{_hostExe}\"");
+                    _api.SetupSequence(a => a.OpenSCManager(null, null, It.IsAny<uint>()))
+                        .Returns(_handles.Scm(1))
+                        .Returns(_handles.Scm(0));
+                    break;
+                case "open":
+                    RegisteredAs($"\"{_hostExe}\"");
+                    _api.Setup(a => a.OpenService(It.IsAny<SafeScmHandle>(), "Servy", HostAccess)).Returns(() => _handles.Service(0));
+                    break;
+                case "configure":
+                    var existing = RegisteredAs($"\"{_hostExe}\"");
+                    _api.Setup(a => a.ChangeServiceConfig(existing, It.IsAny<uint>(), It.IsAny<uint>(), It.IsAny<uint>(), It.IsAny<string>(),
+                        It.IsAny<string>(), It.IsAny<IntPtr>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(false);
+                    HostStatuses(ServiceControllerStatus.Stopped);
+                    break;
+                default:
+                    NotRegistered();
+                    _api.Setup(a => a.CreateService(It.IsAny<SafeScmHandle>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<uint>(), It.IsAny<uint>(),
+                        It.IsAny<uint>(), It.IsAny<uint>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IntPtr>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+                        .Returns(() => _handles.Service(0));
+                    break;
+            }
+            if (arm != "create")
+                _errors.Setup(e => e.GetLastWin32Error()).Returns(5); // the create arm needs NotRegistered()'s "does not exist" error
+            var previous = CultureInfo.CurrentUICulture;
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
+            try
+            {
+                switch (arm)
+                {
+                    case "scm": translated = Strings.Msg_ScmOpenFailed; break;
+                    case "open": translated = string.Format(Strings.Msg_ServyHostOpenFailed, AppConfig.ServyHostServiceName); break;
+                    case "configure": translated = string.Format(Strings.Msg_ServyHostConfigureFailed, AppConfig.ServyHostServiceName); break;
+                    default: translated = string.Format(Strings.Msg_ServyHostCreateFailed, AppConfig.ServyHostServiceName); break;
+                }
+
+                // Act
+                var (result, log) = await LogCapture.RunAsync(() => Create().EnsureInstalledAndRunningAsync(_hostExe, _serviceHelper.Object, TestContext.Current.CancellationToken));
+
+                // Assert: the dialog text is French, the log line is the English literal
+                Assert.NotEqual(english, translated);
+                Assert.False(result.IsSuccess);
+                Assert.Contains(translated, result.ErrorMessage);
+                Assert.Contains(english, log);
+                Assert.DoesNotContain(translated, log);
+            }
+            finally
+            {
+                CultureInfo.CurrentUICulture = previous;
+            }
+        }
+
         [Fact]
         public async Task EnsureInstalledAndRunningAsync_ServiceNeverStarts_FailsAfterTheTimeout()
         {
@@ -988,6 +1053,32 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert: the message names the state it waited for, in the display language
             Assert.Equal(string.Format(Strings.Msg_ServyHostStopTimeout, AppConfig.ServyHostServiceName, 2.0), ex.Message);
+        }
+
+        [Fact]
+        public async Task StopAsync_NeverStops_StoresTheEnglishStopTimeoutForTheLog()
+        {
+            // Arrange
+            HostStatuses(ServiceControllerStatus.Running);
+
+            // Act
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => Create().StopAsync(TestContext.Current.CancellationToken));
+
+            // Assert
+            Assert.Equal("The 'Servy' service did not reach the 'Stopped' state within 2 seconds.", ex.Data[NativeMethodsHelpers.LogMessageDataKey]);
+        }
+
+        [Fact]
+        public async Task StartAsync_NeverStarts_StoresTheEnglishStartTimeoutForTheLog()
+        {
+            // Arrange
+            HostStatuses(ServiceControllerStatus.Stopped);
+
+            // Act
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => Create().StartAsync(TestContext.Current.CancellationToken));
+
+            // Assert
+            Assert.Equal("The 'Servy' service did not reach the 'Running' state within 2 seconds.", ex.Data[NativeMethodsHelpers.LogMessageDataKey]);
         }
 
         [Fact]
