@@ -1,4 +1,5 @@
 using Servy.Core.Config;
+using Servy.Core.Native;
 using Servy.Core.Resources;
 using System.Diagnostics;
 using System.Reflection;
@@ -1266,6 +1267,11 @@ namespace Servy.Core.UnitTests.Helpers
                 Assert.StartsWith(
                     string.Format(Strings.Msg_ReplaceHardenedFileFailed, targetPath, ex.InnerExceptions[0].Message, ex.InnerExceptions[1].Message),
                     ex.Message);
+
+                // The log reads the English text, whatever the display language
+                Assert.Equal(
+                    $"Failed to replace hardened file '{targetPath}'. Direct move failed ({ex.InnerExceptions[0].Message}) and fallback move failed ({ex.InnerExceptions[1].Message}).",
+                    ex.Data[NativeMethodsHelpers.LogMessageDataKey]);
             }
             finally
             {
@@ -1652,6 +1658,11 @@ namespace Servy.Core.UnitTests.Helpers
             // failure raised by the filesystem itself.
             Assert.Equal(AppConfig.WriteFileAtomicMaxPathLength, targetPath.Length);
             Assert.Equal(string.Format(Strings.Msg_AtomicStagingPathTooLong, targetPath.Length + 21, targetPath), ex.Message);
+
+            // The log reads the English text, whatever the display language
+            Assert.Equal(
+                $"The calculated atomic staging path length ({targetPath.Length + 21}) exceeds the Windows MAX_PATH limit for target destination '{targetPath}'. Ensure the installation path or service name fits within bounds.",
+                ex.Data[NativeMethodsHelpers.LogMessageDataKey]);
         }
 
         [Fact]
@@ -1800,6 +1811,11 @@ namespace Servy.Core.UnitTests.Helpers
                 Assert.StartsWith(
                     string.Format(Strings.Msg_ReplaceHardenedFileFailed, targetPath, ex.InnerExceptions[0].Message, ex.InnerExceptions[1].Message),
                     ex.Message);
+
+                // The log reads the English text, whatever the display language
+                Assert.Equal(
+                    $"Failed to replace hardened file '{targetPath}'. Direct move failed ({ex.InnerExceptions[0].Message}) and fallback move failed ({ex.InnerExceptions[1].Message}).",
+                    ex.Data[NativeMethodsHelpers.LogMessageDataKey]);
             }
             finally
             {
