@@ -35,6 +35,7 @@ namespace Servy.Manager.UnitTests.Views
         /// <param name="expectedMinWidth">The column's expected <c>MinWidth</c> value.</param>
         [Theory]
         [InlineData("MainWindow.xaml", "ColLogOnAs", "80")]
+        [InlineData("MainWindow.xaml", "ColDisplayName", "120")]
         [InlineData("LogsView.xaml", "ColLogEventId", "70")]
         public void Column_SizesToHeader(string relativePath, string columnName, string expectedMinWidth)
         {

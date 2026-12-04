@@ -176,6 +176,7 @@
     <Compile Include="ViewModels\ServiceRowViewModelTests.cs" />
     <Compile Include="ViewModels\ServiceSearchViewModelBaseTests.cs" />
     <Compile Include="Views\ColumnSizeToHeaderTests.cs" />
+    <Compile Include="Views\ConsoleViewInfoTextTests.cs" />
     <Compile Include="Views\SearchButtonAutomationNameTests.cs" />
     <Compile Include="Views\ServiceSearchUserControlTests.cs" />
   </ItemGroup>
