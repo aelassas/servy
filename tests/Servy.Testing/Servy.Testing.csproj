@@ -129,6 +129,7 @@
     <Compile Include="TestProcessStarter.cs" />
     <Compile Include="TestReflection.cs" />
     <Compile Include="TestTimeouts.cs" />
+    <Compile Include="UiCultureScope.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
