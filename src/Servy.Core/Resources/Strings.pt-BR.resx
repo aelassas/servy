@@ -467,4 +467,34 @@
   <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
     <value>o arquivo de destino deve ter exatamente um link físico</value>
   </data>
+  <data name="Msg_CredentialUsernameEmpty" xml:space="preserve">
+    <value>O nome de usuário não pode estar vazio nem conter apenas espaços em branco.</value>
+  </data>
+  <data name="Msg_CredentialGroupIdentity" xml:space="preserve">
+    <value>A identidade '{0}' é um grupo ou contexto de logon, não uma conta de serviço executável. Use uma conta de serviço específica (por exemplo, NetworkService) ou um usuário padrão.</value>
+  </data>
+  <data name="Msg_CredentialPasswordForBuiltInAccount" xml:space="preserve">
+    <value>Não é possível fornecer uma senha para a identidade interna sem senha '{0}'.</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameFormat" xml:space="preserve">
+    <value>O formato do nome de usuário é inválido. Formato esperado: .\NomeDeUsuário, DOMÍNIO\NomeDeUsuário ou NT AUTHORITY\ContaDeServiço.</value>
+  </data>
+  <data name="Msg_CredentialAccountNotResolved" xml:space="preserve">
+    <value>Não foi possível resolver a conta '{0}'. Verifique o nome de usuário.</value>
+  </data>
+  <data name="Msg_CredentialAccountResolveError" xml:space="preserve">
+    <value>Ocorreu um erro ao resolver a conta '{0}': {1}</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameOrPassword" xml:space="preserve">
+    <value>Nome de usuário ou senha inválidos.</value>
+  </data>
+  <data name="Msg_CredentialAccountRestriction" xml:space="preserve">
+    <value>Restrições da conta impedem o logon (por exemplo, o uso de senhas em branco é restrito).</value>
+  </data>
+  <data name="Msg_CredentialServiceLogonFailed" xml:space="preserve">
+    <value>Falha no logon do serviço. Verifique se a conta tem o direito 'Fazer logon como um serviço' (concedido automaticamente pelo Servy) e se o logon como serviço não está negado para ela.</value>
+  </data>
+  <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
+    <value>Falha no logon com o código de erro {0}.</value>
+  </data>
 </root>

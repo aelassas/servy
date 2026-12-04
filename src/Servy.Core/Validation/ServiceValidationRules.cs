@@ -152,7 +152,11 @@ namespace Servy.Core.Validation
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error("Credential validation failed", ex);
+                    // The dialog shows the localized message; the log keeps the English text stored on the exception.
+                    if (ex.Data[NativeMethodsHelpers.LogMessageDataKey] is string logMessage)
+                        Logger.Error($"Credential validation failed: {logMessage}", ex.InnerException);
+                    else
+                        Logger.Error("Credential validation failed", ex);
                     result.Errors.Add(ex.Message);
                 }
             }

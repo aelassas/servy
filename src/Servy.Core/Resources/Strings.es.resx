@@ -467,4 +467,34 @@
   <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
     <value>el archivo de destino debe tener exactamente un vínculo físico</value>
   </data>
+  <data name="Msg_CredentialUsernameEmpty" xml:space="preserve">
+    <value>El nombre de usuario no puede estar vacío ni contener solo espacios en blanco.</value>
+  </data>
+  <data name="Msg_CredentialGroupIdentity" xml:space="preserve">
+    <value>La identidad '{0}' es un grupo o un contexto de inicio de sesión, no una cuenta de servicio ejecutable. Use una cuenta de servicio específica (por ejemplo, NetworkService) o un usuario estándar.</value>
+  </data>
+  <data name="Msg_CredentialPasswordForBuiltInAccount" xml:space="preserve">
+    <value>No se puede proporcionar una contraseña para la identidad integrada sin contraseña '{0}'.</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameFormat" xml:space="preserve">
+    <value>El formato del nombre de usuario no es válido. Se esperaba .\NombreUsuario, DOMINIO\NombreUsuario o NT AUTHORITY\CuentaServicio.</value>
+  </data>
+  <data name="Msg_CredentialAccountNotResolved" xml:space="preserve">
+    <value>No se pudo resolver la cuenta '{0}'. Compruebe el nombre de usuario.</value>
+  </data>
+  <data name="Msg_CredentialAccountResolveError" xml:space="preserve">
+    <value>Error al resolver la cuenta '{0}': {1}</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameOrPassword" xml:space="preserve">
+    <value>Nombre de usuario o contraseña no válidos.</value>
+  </data>
+  <data name="Msg_CredentialAccountRestriction" xml:space="preserve">
+    <value>Las restricciones de la cuenta impiden el inicio de sesión (por ejemplo, el uso de contraseñas en blanco está restringido).</value>
+  </data>
+  <data name="Msg_CredentialServiceLogonFailed" xml:space="preserve">
+    <value>Error en el inicio de sesión del servicio. Asegúrese de que la cuenta tiene el derecho 'Iniciar sesión como servicio' (Servy lo concede automáticamente) y de que no tiene denegado el inicio de sesión como servicio.</value>
+  </data>
+  <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
+    <value>Error en el inicio de sesión con el código de error {0}.</value>
+  </data>
 </root>

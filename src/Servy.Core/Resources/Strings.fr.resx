@@ -467,4 +467,34 @@
   <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
     <value>le fichier cible doit avoir exactement un lien physique</value>
   </data>
+  <data name="Msg_CredentialUsernameEmpty" xml:space="preserve">
+    <value>Le nom d'utilisateur ne peut pas être vide ni contenir uniquement des espaces.</value>
+  </data>
+  <data name="Msg_CredentialGroupIdentity" xml:space="preserve">
+    <value>L'identité « {0} » est un groupe ou un contexte d'ouverture de session, et non un compte de service utilisable. Utilisez un compte de service spécifique (par ex. NetworkService) ou un utilisateur standard.</value>
+  </data>
+  <data name="Msg_CredentialPasswordForBuiltInAccount" xml:space="preserve">
+    <value>Aucun mot de passe ne peut être fourni pour l'identité intégrée sans mot de passe « {0} ».</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameFormat" xml:space="preserve">
+    <value>Le format du nom d'utilisateur n'est pas valide. Formats attendus : .\NomUtilisateur, DOMAINE\NomUtilisateur ou NT AUTHORITY\CompteService.</value>
+  </data>
+  <data name="Msg_CredentialAccountNotResolved" xml:space="preserve">
+    <value>Le compte « {0} » est introuvable. Vérifiez le nom d'utilisateur.</value>
+  </data>
+  <data name="Msg_CredentialAccountResolveError" xml:space="preserve">
+    <value>Une erreur s'est produite lors de la résolution du compte « {0} » : {1}</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameOrPassword" xml:space="preserve">
+    <value>Nom d'utilisateur ou mot de passe incorrect.</value>
+  </data>
+  <data name="Msg_CredentialAccountRestriction" xml:space="preserve">
+    <value>Des restrictions de compte empêchent l'ouverture de session (par ex. l'utilisation de mots de passe vides est limitée).</value>
+  </data>
+  <data name="Msg_CredentialServiceLogonFailed" xml:space="preserve">
+    <value>L'ouverture de session du service a échoué. Vérifiez que le compte dispose du droit « Ouvrir une session en tant que service » (accordé automatiquement par Servy) et que l'ouverture de session en tant que service ne lui est pas refusée.</value>
+  </data>
+  <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
+    <value>L'ouverture de session a échoué avec le code d'erreur {0}.</value>
+  </data>
 </root>

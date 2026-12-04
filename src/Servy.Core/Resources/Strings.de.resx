@@ -467,4 +467,34 @@
   <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
     <value>die Zieldatei muss genau einen Hardlink haben</value>
   </data>
+  <data name="Msg_CredentialUsernameEmpty" xml:space="preserve">
+    <value>Der Benutzername darf nicht leer sein oder nur aus Leerzeichen bestehen.</value>
+  </data>
+  <data name="Msg_CredentialGroupIdentity" xml:space="preserve">
+    <value>Die Identität "{0}" ist eine Gruppe oder ein Anmeldekontext und kein ausführbares Dienstkonto. Verwenden Sie ein bestimmtes Dienstkonto (z. B. NetworkService) oder einen Standardbenutzer.</value>
+  </data>
+  <data name="Msg_CredentialPasswordForBuiltInAccount" xml:space="preserve">
+    <value>Für die integrierte Identität ohne Kennwort "{0}" kann kein Kennwort angegeben werden.</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameFormat" xml:space="preserve">
+    <value>Das Format des Benutzernamens ist ungültig. Erwartet wird .\Benutzername, DOMÄNE\Benutzername oder NT AUTHORITY\Dienstkonto.</value>
+  </data>
+  <data name="Msg_CredentialAccountNotResolved" xml:space="preserve">
+    <value>Das Konto "{0}" konnte nicht aufgelöst werden. Überprüfen Sie den Benutzernamen.</value>
+  </data>
+  <data name="Msg_CredentialAccountResolveError" xml:space="preserve">
+    <value>Beim Auflösen des Kontos "{0}" ist ein Fehler aufgetreten: {1}</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameOrPassword" xml:space="preserve">
+    <value>Ungültiger Benutzername oder ungültiges Kennwort.</value>
+  </data>
+  <data name="Msg_CredentialAccountRestriction" xml:space="preserve">
+    <value>Kontoeinschränkungen verhindern die Anmeldung (z. B. ist die Verwendung leerer Kennwörter eingeschränkt).</value>
+  </data>
+  <data name="Msg_CredentialServiceLogonFailed" xml:space="preserve">
+    <value>Die Dienstanmeldung ist fehlgeschlagen. Stellen Sie sicher, dass das Konto das Recht "Als Dienst anmelden" besitzt (wird von Servy automatisch erteilt) und dass ihm die Anmeldung als Dienst nicht verweigert wird.</value>
+  </data>
+  <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
+    <value>Die Anmeldung ist mit dem Fehlercode {0} fehlgeschlagen.</value>
+  </data>
 </root>

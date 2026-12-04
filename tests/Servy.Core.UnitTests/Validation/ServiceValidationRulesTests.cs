@@ -4,10 +4,14 @@ using Servy.Core.DTOs;
 using Servy.Core.Helpers;
 using Servy.Core.Resources;
 using Servy.Core.UnitTests.Helpers;
+using Servy.Core.UnitTests.Logging;
 using Servy.Core.Validation;
+using Servy.Testing;
+using System.Globalization;
 
 namespace Servy.Core.UnitTests.Validation
 {
+    [Collection(LoggerCollection.Name)]
     public class ServiceValidationRulesTests
     {
         private readonly Mock<IProcessHelper> _processHelperMock;
@@ -368,7 +372,7 @@ namespace Servy.Core.UnitTests.Validation
 
             // Assert
             Assert.Single(result.Errors);
-            Assert.Contains("Username format is invalid", result.Errors[0]);
+            Assert.Equal(Strings.Msg_CredentialInvalidUsernameFormat, result.Errors[0]);
         }
 
         [Fact]
@@ -386,7 +390,7 @@ namespace Servy.Core.UnitTests.Validation
             // Assert: the comparison passed, so the account check ran and is the only error
             Assert.DoesNotContain(Strings.Msg_PasswordsDontMatch, result.Errors);
             Assert.Single(result.Errors);
-            Assert.Contains("Username format is invalid", result.Errors[0]);
+            Assert.Equal(Strings.Msg_CredentialInvalidUsernameFormat, result.Errors[0]);
         }
 
         [Fact]
@@ -424,7 +428,7 @@ namespace Servy.Core.UnitTests.Validation
             // null means "no confirmation field": no mismatch is reported and the account check is what runs.
             Assert.DoesNotContain(Strings.Msg_PasswordsDontMatch, result.Errors);
             Assert.Single(result.Errors);
-            Assert.Contains("Username format is invalid", result.Errors[0]);
+            Assert.Equal(Strings.Msg_CredentialInvalidUsernameFormat, result.Errors[0]);
         }
 
         [Fact]
@@ -444,7 +448,7 @@ namespace Servy.Core.UnitTests.Validation
             // was caught by the catch block and surfaced in result.Errors.
             Assert.False(result.IsValid);
             Assert.Single(result.Errors);
-            Assert.Contains("Username format is invalid", result.Errors[0]);
+            Assert.Equal(Strings.Msg_CredentialInvalidUsernameFormat, result.Errors[0]);
         }
 
         [Fact]
@@ -607,6 +611,24 @@ namespace Servy.Core.UnitTests.Validation
 
             // Assert
             Assert.DoesNotContain(Strings.Msg_PasswordsDontMatch, result.Errors);
+        }
+
+        [Fact]
+        public void Validate_Credentials_NativeValidationFailure_LogsTheEnglishMessage()
+        {
+            // Arrange: the account shape that makes NativeMethodsHelpers.ValidateCredentials throw
+            var dto = ServiceDtoFactory.CreateValidValidationBase();
+            dto.RunAsLocalSystem = false;
+            dto.UserAccount = "InvalidAccountFormatWithoutPrefix";
+            dto.Password = "Password123!";
+            var english = Strings.ResourceManager.GetString(nameof(Strings.Msg_CredentialInvalidUsernameFormat), CultureInfo.InvariantCulture);
+
+            // Act
+            var (result, log) = LogCapture.Run(() => _sut.Validate(dto, confirmPassword: "Password123!"));
+
+            // Assert: the dialog gets the display-language message, the log line the English text
+            Assert.Equal(new[] { Strings.Msg_CredentialInvalidUsernameFormat }, result.Errors);
+            Assert.Contains($"Credential validation failed: {english}", log);
         }
 
         [Fact]

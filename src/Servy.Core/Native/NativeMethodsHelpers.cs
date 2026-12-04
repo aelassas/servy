@@ -1,5 +1,7 @@
 using Servy.Core.Config;
 using Servy.Core.Logging;
+using Servy.Core.Resources;
+using System.Globalization;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Security;
@@ -16,6 +18,14 @@ namespace Servy.Core.Native
     public static class NativeMethodsHelpers
     {
         #region Helper Methods
+
+        /// <summary>
+        /// Key of the <see cref="Exception.Data"/> entry in which <see cref="ValidateCredentials"/> stores the
+        /// English text of the message it throws. The <see cref="Exception.Message"/> follows the display
+        /// language of the desktop app; a caller that writes the failure to the log reads this entry instead,
+        /// so the log stays in English.
+        /// </summary>
+        internal const string LogMessageDataKey = "Servy.LogMessage";
 
         /// <summary>
         /// Identifies well-known Windows groups or logon contexts that are NOT
@@ -38,6 +48,23 @@ namespace Servy.Core.Native
         };
 
         /// <summary>
+        /// Stores the English text of a Servy.Core resource message under <see cref="LogMessageDataKey"/> in
+        /// the exception's <see cref="Exception.Data"/>, and returns the exception so that it can be thrown.
+        /// </summary>
+        /// <typeparam name="TException">The type of the exception.</typeparam>
+        /// <param name="exception">The exception, whose message is the same resource in the display language.</param>
+        /// <param name="resourceName">The name of the Servy.Core resource the message was built from.</param>
+        /// <param name="args">The values formatted into the resource, if any.</param>
+        /// <returns>The same <paramref name="exception"/>.</returns>
+        private static TException WithEnglishLogMessage<TException>(TException exception, string resourceName, params object[] args)
+            where TException : Exception
+        {
+            var english = Strings.ResourceManager.GetString(resourceName, CultureInfo.InvariantCulture) ?? resourceName;
+            exception.Data[LogMessageDataKey] = args.Length == 0 ? english : string.Format(CultureInfo.InvariantCulture, english, args);
+            return exception;
+        }
+
+        /// <summary>
         /// Validates Windows credentials by resolving the identity and attempting a network logon.
         /// Handles domain accounts, local accounts, gMSAs, and built-in service identities.
         /// </summary>
@@ -50,7 +77,7 @@ namespace Servy.Core.Native
         public static void ValidateCredentials(string? username, string? password)
         {
             if (string.IsNullOrWhiteSpace(username))
-                throw new ArgumentException("username cannot be empty or whitespace.", nameof(username));
+                throw WithEnglishLogMessage(new ArgumentException(Strings.Msg_CredentialUsernameEmpty, nameof(username)), nameof(Strings.Msg_CredentialUsernameEmpty));
 
             // Keep trimming for safety
             username = username.Trim();
@@ -59,7 +86,7 @@ namespace Servy.Core.Native
             // Prevent groups or session contexts from passing as valid service runners.
             if (ForbiddenGroupIdentities.Contains(username))
             {
-                throw new ArgumentException($"The identity '{username}' is a group or logon context, not a runnable service account. Please use a specific service account (e.g., NetworkService) or a standard user.");
+                throw WithEnglishLogMessage(new ArgumentException(string.Format(Strings.Msg_CredentialGroupIdentity, username)), nameof(Strings.Msg_CredentialGroupIdentity), username);
             }
 
             // The pattern safely allows for 'NT AUTHORITY\Account', 'DOMAIN\Account', or '.\Account'
@@ -78,15 +105,14 @@ namespace Servy.Core.Native
             {
                 if (!string.IsNullOrEmpty(password))
                 {
-                    throw new ArgumentException($"A password cannot be provided for the built-in passwordless identity '{username}'.");
+                    throw WithEnglishLogMessage(new ArgumentException(string.Format(Strings.Msg_CredentialPasswordForBuiltInAccount, username)), nameof(Strings.Msg_CredentialPasswordForBuiltInAccount), username);
                 }
                 return;
             }
 
-            const string invalidMsg = "Username format is invalid. Expected .\\Username, DOMAIN\\Username, or NT AUTHORITY\\ServiceAccount.";
             if (!Regex.IsMatch(username, pattern, RegexOptions.IgnoreCase, AppConfig.InputRegexTimeout))
             {
-                throw new ArgumentException(invalidMsg);
+                throw WithEnglishLogMessage(new ArgumentException(Strings.Msg_CredentialInvalidUsernameFormat), nameof(Strings.Msg_CredentialInvalidUsernameFormat));
             }
 
             var parts = username.Split('\\');
@@ -97,7 +123,7 @@ namespace Servy.Core.Native
 
             if (string.IsNullOrWhiteSpace(domain) || string.IsNullOrWhiteSpace(user.TrimEnd('$')))
             {
-                throw new ArgumentException(invalidMsg);
+                throw WithEnglishLogMessage(new ArgumentException(Strings.Msg_CredentialInvalidUsernameFormat), nameof(Strings.Msg_CredentialInvalidUsernameFormat));
             }
 
             // 1. Identity Resolution
@@ -109,11 +135,11 @@ namespace Servy.Core.Native
             }
             catch (IdentityNotMappedException)
             {
-                throw new SecurityException($"The account '{username}' could not be resolved. Please verify the username.");
+                throw WithEnglishLogMessage(new SecurityException(string.Format(Strings.Msg_CredentialAccountNotResolved, username)), nameof(Strings.Msg_CredentialAccountNotResolved), username);
             }
             catch (Exception ex)
             {
-                throw new SecurityException($"An error occurred while resolving the account '{username}': {ex.Message}", ex);
+                throw WithEnglishLogMessage(new SecurityException(string.Format(Strings.Msg_CredentialAccountResolveError, username, ex.Message), ex), nameof(Strings.Msg_CredentialAccountResolveError), username, ex.Message);
             }
 
             // gMSAs are managed by Active Directory and bypass standard local LogonUser validation.
@@ -142,9 +168,9 @@ namespace Servy.Core.Native
                     switch (error)
                     {
                         case Errors.ERROR_LOGON_FAILURE:
-                            throw new UnauthorizedAccessException("Invalid username or password.");
+                            throw WithEnglishLogMessage(new UnauthorizedAccessException(Strings.Msg_CredentialInvalidUsernameOrPassword), nameof(Strings.Msg_CredentialInvalidUsernameOrPassword));
                         case Errors.ERROR_ACCOUNT_RESTRICTION:
-                            throw new UnauthorizedAccessException("Account restrictions prevent logon (e.g., blank password use is restricted).");
+                            throw WithEnglishLogMessage(new UnauthorizedAccessException(Strings.Msg_CredentialAccountRestriction), nameof(Strings.Msg_CredentialAccountRestriction));
                         case Errors.ERROR_LOGON_TYPE_NOT_GRANTED:
                             // Network logon denied by policy - retry with SERVICE logon type,
                             // which is the logon type the SCM will actually use.
@@ -153,11 +179,10 @@ namespace Servy.Core.Native
                                 return; // valid
                             }
                             error = Marshal.GetLastWin32Error();
-                            if (error == Errors.ERROR_LOGON_FAILURE) throw new UnauthorizedAccessException("Invalid username or password.");
-                            throw new Win32Exception(error,
-                                "Service logon failed. Ensure the account has 'Log on as a service' (granted automatically by Servy) and is not denied service logon.");
+                            if (error == Errors.ERROR_LOGON_FAILURE) throw WithEnglishLogMessage(new UnauthorizedAccessException(Strings.Msg_CredentialInvalidUsernameOrPassword), nameof(Strings.Msg_CredentialInvalidUsernameOrPassword));
+                            throw WithEnglishLogMessage(new Win32Exception(error, Strings.Msg_CredentialServiceLogonFailed), nameof(Strings.Msg_CredentialServiceLogonFailed));
                         default:
-                            throw new Win32Exception(error, $"Logon failed with error code {error}.");
+                            throw WithEnglishLogMessage(new Win32Exception(error, string.Format(Strings.Msg_CredentialLogonFailedErrorCode, error)), nameof(Strings.Msg_CredentialLogonFailedErrorCode), error);
                     }
                 }
             }
