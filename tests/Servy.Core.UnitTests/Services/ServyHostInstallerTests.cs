@@ -5,7 +5,6 @@ using Servy.Core.Native;
 using Servy.Core.Resources;
 using Servy.Core.Services;
 using Servy.Testing;
-using System.Globalization;
 using System.Runtime.InteropServices;
 using System.ServiceProcess;
 using static Servy.Core.Native.NativeMethods;
@@ -625,9 +624,7 @@ namespace Servy.Core.UnitTests.Services
             }
             if (arm != "create")
                 _errors.Setup(e => e.GetLastWin32Error()).Returns(5); // the create arm needs NotRegistered()'s "does not exist" error
-            var previous = CultureInfo.CurrentUICulture;
-            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
-            try
+            using (new UiCultureScope("fr"))
             {
                 switch (arm)
                 {
@@ -646,10 +643,6 @@ namespace Servy.Core.UnitTests.Services
                 Assert.Contains(translated, result.ErrorMessage);
                 Assert.Contains(english, log);
                 Assert.DoesNotContain(translated, log);
-            }
-            finally
-            {
-                CultureInfo.CurrentUICulture = previous;
             }
         }
 

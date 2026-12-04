@@ -175,19 +175,12 @@ namespace Servy.Manager.UnitTests
                 new KeyValuePair<string, string>("MainWindowPlacement", "10,20,1200,700,Normal"),
                 new KeyValuePair<string, string>("LogsColumnWidths", "Time=200"),
             };
-            var previousCulture = CultureInfo.CurrentUICulture;
             string log;
 
-            try
+            using (new UiCultureScope("fr-FR"))
             {
-                CultureInfo.CurrentUICulture = french;
-
                 // Act
                 log = LogCapture.Run(() => App.PersistSettings(configPath, settings));
-            }
-            finally
-            {
-                CultureInfo.CurrentUICulture = previousCulture;
             }
 
             // Assert

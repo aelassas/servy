@@ -223,20 +223,13 @@ namespace Servy.UI.UnitTests.Localization
             _messageBox.Setup(m => m.ShowErrorAsync(It.IsAny<string>(), Caption))
                 .Callback<string, string>((message, _) => shown = message)
                 .Returns(Task.CompletedTask);
-            var previousCulture = CultureInfo.CurrentUICulture;
             (AppLanguage Result, string Log) outcome;
 
-            try
+            using (new UiCultureScope("fr-FR"))
             {
-                CultureInfo.CurrentUICulture = french;
-
                 // Act
                 outcome = await LogCapture.RunAsync(() =>
                     LanguageSwitcher.ChangeAsync(configPath, AppLanguage.System, AppLanguage.English, _messageBox.Object, Caption, Restart));
-            }
-            finally
-            {
-                CultureInfo.CurrentUICulture = previousCulture;
             }
 
             // Assert

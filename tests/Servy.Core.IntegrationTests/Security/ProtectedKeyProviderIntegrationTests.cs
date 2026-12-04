@@ -3,7 +3,6 @@ using Servy.Core.Native;
 using Servy.Core.Resources;
 using Servy.Core.Security;
 using Servy.Testing;
-using System.Globalization;
 using System.Security.AccessControl;
 using System.Security.Cryptography;
 using System.Security.Principal;
@@ -532,9 +531,7 @@ namespace Servy.Core.IntegrationTests.Security
             Directory.CreateDirectory(keyPath + ".lock");
             var english = $"Could not acquire the cross-process lock needed to create the encryption key at '{keyPath}'. Another Servy process may be holding it, or the lock file could not be opened.";
 
-            var previous = CultureInfo.CurrentUICulture;
-            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
-            try
+            using (new UiCultureScope("fr"))
             {
                 using (var provider = new ProtectedKeyProvider(keyPath, ivPath))
                 {
@@ -550,10 +547,6 @@ namespace Servy.Core.IntegrationTests.Security
                     Assert.Contains(english, captured.Log);
                     Assert.DoesNotContain("Impossible d'acqu", captured.Log);
                 }
-            }
-            finally
-            {
-                CultureInfo.CurrentUICulture = previous;
             }
         }
 
@@ -967,9 +960,7 @@ namespace Servy.Core.IntegrationTests.Security
             var englishLabel = targetType == "key" ? "encryption key" : "encryption IV";
             File.WriteAllBytes(targetPath, new byte[] { 0x01, 0x02, 0x03, 0x04, 0x05 });
 
-            var previous = CultureInfo.CurrentUICulture;
-            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
-            try
+            using (new UiCultureScope("fr"))
             {
                 using (var provider = new ProtectedKeyProvider(keyPath, ivPath))
                 {
@@ -992,10 +983,6 @@ namespace Servy.Core.IntegrationTests.Security
                     Assert.DoesNotContain("CRITIQUE", captured.Log);
                     Assert.DoesNotContain("Que faire", captured.Log);
                 }
-            }
-            finally
-            {
-                CultureInfo.CurrentUICulture = previous;
             }
         }
 

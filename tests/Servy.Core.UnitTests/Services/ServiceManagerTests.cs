@@ -12,7 +12,6 @@ using Servy.Core.Services;
 using Servy.Core.UnitTests.Logging;
 using Servy.Testing;
 using System.ComponentModel;
-using System.Globalization;
 using System.Runtime.InteropServices;
 using System.ServiceProcess;
 using static Servy.Core.Native.NativeMethods;
@@ -35,24 +34,6 @@ namespace Servy.Core.UnitTests.Services
         private readonly Mock<IServiceRepository> _mockServiceRepository;
         private readonly FakeServiceHandles _handles = new FakeServiceHandles();
         private ServiceManager _serviceManager;
-
-        /// <summary>
-        /// Switches the UI culture for the lifetime of the scope, so a test can read the display text in another language.
-        /// </summary>
-        private sealed class UiCultureScope : IDisposable
-        {
-            private readonly CultureInfo _previous = CultureInfo.CurrentUICulture;
-
-            public UiCultureScope(string culture)
-            {
-                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
-            }
-
-            public void Dispose()
-            {
-                CultureInfo.CurrentUICulture = _previous;
-            }
-        }
 
         public ServiceManagerTests()
         {

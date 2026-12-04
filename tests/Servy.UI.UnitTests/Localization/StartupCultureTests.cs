@@ -294,19 +294,12 @@ namespace Servy.UI.UnitTests.Localization
             var frenchText = Servy.Core.Resources.Strings.ResourceManager.GetString(resource, french)!;
             var englishReason = englishText.Substring(0, englishText.IndexOf("{0}", StringComparison.Ordinal));
             var frenchReason = frenchText.Substring(0, frenchText.IndexOf("{0}", StringComparison.Ordinal));
-            var previousCulture = CultureInfo.CurrentUICulture;
             IReadOnlyList<string> failures;
 
-            try
+            using (new UiCultureScope("fr-FR"))
             {
-                CultureInfo.CurrentUICulture = french;
-
                 // Act
                 failures = StartupCulture.WriteLanguageToAll(_configPath, AppLanguage.ChineseSimplified);
-            }
-            finally
-            {
-                CultureInfo.CurrentUICulture = previousCulture;
             }
 
             // Assert: the own file was written, and the other file's failure is reported with the English reason
@@ -588,21 +581,14 @@ namespace Servy.UI.UnitTests.Localization
             var frenchText = Servy.Core.Resources.Strings.ResourceManager.GetString(resource, french)!;
             var englishReason = englishText.Substring(0, englishText.IndexOf("{0}", StringComparison.Ordinal));
             var frenchReason = frenchText.Substring(0, frenchText.IndexOf("{0}", StringComparison.Ordinal));
-            var previousCulture = CultureInfo.CurrentUICulture;
             StartupCultureResult result;
             string log;
 
-            try
+            using (new UiCultureScope("fr-FR"))
             {
-                CultureInfo.CurrentUICulture = french;
-
                 // Act
                 result = StartupCulture.Apply(configPath, new[] { "--lang", "en" }, Culture("en-US"), _ => { });
                 log = LogCapture.Run(() => StartupCulture.LogOutcome(result));
-            }
-            finally
-            {
-                CultureInfo.CurrentUICulture = previousCulture;
             }
 
             // Assert

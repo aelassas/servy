@@ -1,5 +1,5 @@
 using Servy.Core.Resources;
-using System.Globalization;
+using Servy.Testing;
 
 namespace Servy.Core.UnitTests.Localization
 {
@@ -9,15 +9,9 @@ namespace Servy.Core.UnitTests.Localization
 
         private static string ReadUnderChineseUiCulture()
         {
-            var previous = CultureInfo.CurrentUICulture;
-            try
+            using (new UiCultureScope("zh-CN"))
             {
-                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-CN");
                 return Strings.Msg_UnexpectedError;
-            }
-            finally
-            {
-                CultureInfo.CurrentUICulture = previous;
             }
         }
 
@@ -58,26 +52,26 @@ namespace Servy.Core.UnitTests.Localization
         [InlineData("ko-KR")]
         public void UseEnglish_TranslatedUiCulture_KeepsTheCoreStringsInEnglish(string cultureName)
         {
-            var previous = CultureInfo.CurrentUICulture;
-            try
+            using (new UiCultureScope(cultureName))
             {
-                // Arrange: without the pin the translated satellite assembly answers under that UI culture
-                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultureName);
-                ResourceLanguage.FollowUiCulture();
-                var translated = Strings.Msg_UnexpectedError;
+                try
+                {
+                    // Arrange: without the pin the translated satellite assembly answers under that UI culture
+                    ResourceLanguage.FollowUiCulture();
+                    var translated = Strings.Msg_UnexpectedError;
 
-                // Act
-                ResourceLanguage.UseEnglish();
-                var pinned = Strings.Msg_UnexpectedError;
+                    // Act
+                    ResourceLanguage.UseEnglish();
+                    var pinned = Strings.Msg_UnexpectedError;
 
-                // Assert
-                Assert.NotEqual(English, translated);
-                Assert.Equal(English, pinned);
-            }
-            finally
-            {
-                ResourceLanguage.FollowUiCulture();
-                CultureInfo.CurrentUICulture = previous;
+                    // Assert
+                    Assert.NotEqual(English, translated);
+                    Assert.Equal(English, pinned);
+                }
+                finally
+                {
+                    ResourceLanguage.FollowUiCulture();
+                }
             }
         }
     }
