@@ -468,7 +468,7 @@
     <value>the target file must have exactly one hard link</value>
   </data>
   <data name="Msg_CredentialUsernameEmpty" xml:space="preserve">
-    <value>username cannot be empty or whitespace.</value>
+    <value>Username cannot be empty or whitespace.</value>
   </data>
   <data name="Msg_CredentialGroupIdentity" xml:space="preserve">
     <value>The identity '{0}' is a group or logon context, not a runnable service account. Please use a specific service account (e.g., NetworkService) or a standard user.</value>
