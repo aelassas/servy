@@ -1,6 +1,7 @@
 using Servy.Core.Config;
 using Servy.Core.Enums;
 using Servy.Core.IO;
+using Servy.Core.Native;
 using Servy.Core.Security;
 using System;
 using System.Collections.Generic;
@@ -637,7 +638,8 @@ namespace Servy.Core.Logging
                 currentStructuralDepth = depth + 1;
 
                 // Append the core exception details
-                sb.Append(current.GetType().Name).Append(": ").Append(current.Message);
+                // A Servy.Core message shown in the display language carries its English text for the log
+                sb.Append(current.GetType().Name).Append(": ").Append(current.Data[NativeMethodsHelpers.LogMessageDataKey] as string ?? current.Message);
 
                 if (!string.IsNullOrWhiteSpace(current.StackTrace))
                 {

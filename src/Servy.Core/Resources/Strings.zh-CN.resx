@@ -500,4 +500,31 @@
   <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
     <value>登录失败，错误代码为 {0}。</value>
   </data>
+  <data name="Msg_InstallOpenExistingServiceFailed" xml:space="preserve">
+    <value>无法打开现有服务。</value>
+  </data>
+  <data name="Msg_InstallUpdateServiceConfigFailed" xml:space="preserve">
+    <value>无法更新服务配置。</value>
+  </data>
+  <data name="Msg_InstallSetDescriptionFailed" xml:space="preserve">
+    <value>无法设置服务描述。</value>
+  </data>
+  <data name="Msg_InstallPreShutdownRollback" xml:space="preserve">
+    <value>安装期间无法为服务 '{0}' 启用预关机。正在回滚创建。</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartRollback" xml:space="preserve">
+    <value>安装期间无法为服务 '{0}' 设置延迟自动启动。正在回滚创建。</value>
+  </data>
+  <data name="Msg_InstallOpenServiceForUpdateFailed" xml:space="preserve">
+    <value>无法打开服务 '{0}' 以更新配置。错误代码：{1}</value>
+  </data>
+  <data name="Msg_InstallPreShutdownStateDrift" xml:space="preserve">
+    <value>严重状态偏差：无法更新现有服务 '{0}' 的预关机超时。核心属性已修改，但高级配置失败。Servy 数据库未更新。请立即重新安装，以防关机时数据损坏。</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartStateDrift" xml:space="preserve">
+    <value>严重状态偏差：无法为现有服务 '{0}' 设置延迟自动启动。服务控制管理器中的配置现已不一致，数据库同步已中止。请重新运行完整安装以进行修复。</value>
+  </data>
+  <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
+    <value>无法创建服务 '{0}'。Win32 错误：{1}</value>
+  </data>
 </root>

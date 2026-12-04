@@ -500,4 +500,31 @@
   <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
     <value>Accesso non riuscito con codice di errore {0}.</value>
   </data>
+  <data name="Msg_InstallOpenExistingServiceFailed" xml:space="preserve">
+    <value>Impossibile aprire il servizio esistente.</value>
+  </data>
+  <data name="Msg_InstallUpdateServiceConfigFailed" xml:space="preserve">
+    <value>Impossibile aggiornare la configurazione del servizio.</value>
+  </data>
+  <data name="Msg_InstallSetDescriptionFailed" xml:space="preserve">
+    <value>Impossibile impostare la descrizione del servizio.</value>
+  </data>
+  <data name="Msg_InstallPreShutdownRollback" xml:space="preserve">
+    <value>Impossibile abilitare il pre-arresto per il servizio '{0}' durante l'installazione. Annullamento della creazione in corso.</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartRollback" xml:space="preserve">
+    <value>Impossibile impostare l'avvio automatico ritardato per il servizio '{0}' durante l'installazione. Annullamento della creazione in corso.</value>
+  </data>
+  <data name="Msg_InstallOpenServiceForUpdateFailed" xml:space="preserve">
+    <value>Impossibile aprire il servizio '{0}' per aggiornarne la configurazione. Codice di errore: {1}</value>
+  </data>
+  <data name="Msg_InstallPreShutdownStateDrift" xml:space="preserve">
+    <value>DERIVA DI STATO CRITICA: impossibile aggiornare il timeout di pre-arresto del servizio esistente '{0}'. Le proprietà principali sono state modificate, ma la configurazione avanzata non è riuscita. Il database di Servy non è stato aggiornato. Reinstallare immediatamente il servizio per evitare il danneggiamento dei dati all'arresto.</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartStateDrift" xml:space="preserve">
+    <value>DERIVA DI STATO CRITICA: impossibile impostare l'avvio automatico ritardato del servizio esistente '{0}'. La configurazione di Gestione controllo servizi è ora incoerente e la sincronizzazione del database è stata interrotta. Eseguire di nuovo l'installazione completa per ripristinarla.</value>
+  </data>
+  <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
+    <value>Impossibile creare il servizio '{0}'. Errore Win32: {1}</value>
+  </data>
 </root>

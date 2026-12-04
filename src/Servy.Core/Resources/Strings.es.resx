@@ -500,4 +500,31 @@
   <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
     <value>Error en el inicio de sesión con el código de error {0}.</value>
   </data>
+  <data name="Msg_InstallOpenExistingServiceFailed" xml:space="preserve">
+    <value>No se pudo abrir el servicio existente.</value>
+  </data>
+  <data name="Msg_InstallUpdateServiceConfigFailed" xml:space="preserve">
+    <value>No se pudo actualizar la configuración del servicio.</value>
+  </data>
+  <data name="Msg_InstallSetDescriptionFailed" xml:space="preserve">
+    <value>No se pudo establecer la descripción del servicio.</value>
+  </data>
+  <data name="Msg_InstallPreShutdownRollback" xml:space="preserve">
+    <value>No se pudo habilitar el aviso previo al apagado para el servicio '{0}' durante la instalación. Se revertirá la creación.</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartRollback" xml:space="preserve">
+    <value>No se pudo configurar el inicio automático retrasado para el servicio '{0}' durante la instalación. Se revertirá la creación.</value>
+  </data>
+  <data name="Msg_InstallOpenServiceForUpdateFailed" xml:space="preserve">
+    <value>No se pudo abrir el servicio '{0}' para actualizar su configuración. Código de error: {1}</value>
+  </data>
+  <data name="Msg_InstallPreShutdownStateDrift" xml:space="preserve">
+    <value>DESVIACIÓN DE ESTADO CRÍTICA: no se pudo actualizar el tiempo de espera previo al apagado del servicio existente '{0}'. Se modificaron las propiedades principales, pero la configuración avanzada falló. La base de datos de Servy no se ha actualizado. Vuelva a instalar el servicio de inmediato para evitar daños en los datos durante el apagado.</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartStateDrift" xml:space="preserve">
+    <value>DESVIACIÓN DE ESTADO CRÍTICA: no se pudo configurar el inicio automático retrasado del servicio existente '{0}'. La configuración del Administrador de control de servicios ahora es incoherente y se canceló la sincronización de la base de datos. Vuelva a ejecutar la instalación completa para repararlo.</value>
+  </data>
+  <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
+    <value>No se pudo crear el servicio '{0}'. Error de Win32: {1}</value>
+  </data>
 </root>

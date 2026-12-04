@@ -500,4 +500,31 @@
   <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
     <value>ログオンに失敗しました。エラー コード: {0}</value>
   </data>
+  <data name="Msg_InstallOpenExistingServiceFailed" xml:space="preserve">
+    <value>既存のサービスを開けませんでした。</value>
+  </data>
+  <data name="Msg_InstallUpdateServiceConfigFailed" xml:space="preserve">
+    <value>サービスの構成を更新できませんでした。</value>
+  </data>
+  <data name="Msg_InstallSetDescriptionFailed" xml:space="preserve">
+    <value>サービスの説明を設定できませんでした。</value>
+  </data>
+  <data name="Msg_InstallPreShutdownRollback" xml:space="preserve">
+    <value>インストール中にサービス '{0}' の事前シャットダウンを有効にできませんでした。作成をロールバックしています。</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartRollback" xml:space="preserve">
+    <value>インストール中にサービス '{0}' の遅延自動開始を設定できませんでした。作成をロールバックしています。</value>
+  </data>
+  <data name="Msg_InstallOpenServiceForUpdateFailed" xml:space="preserve">
+    <value>構成を更新するためにサービス '{0}' を開けませんでした。エラー コード: {1}</value>
+  </data>
+  <data name="Msg_InstallPreShutdownStateDrift" xml:space="preserve">
+    <value>重大な状態の不整合: 既存のサービス '{0}' の事前シャットダウン タイムアウトを更新できませんでした。基本プロパティは変更されましたが、詳細構成に失敗しました。Servy データベースは更新されていません。シャットダウン時のデータ破損を防ぐため、直ちに再インストールしてください。</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartStateDrift" xml:space="preserve">
+    <value>重大な状態の不整合: 既存のサービス '{0}' の遅延自動開始を設定できませんでした。サービス コントロール マネージャーの構成は不整合な状態になり、データベースの同期は中止されました。修復するには、インストール全体をもう一度実行してください。</value>
+  </data>
+  <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
+    <value>サービス '{0}' を作成できませんでした。Win32 エラー: {1}</value>
+  </data>
 </root>
