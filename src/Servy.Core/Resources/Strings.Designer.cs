@@ -880,6 +880,15 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to the target file must have exactly one hard link.
+        /// </summary>
+        public static string Msg_SecurityHandleReasonHardLink {
+            get {
+                return ResourceManager.GetString("Msg_SecurityHandleReasonHardLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Security Alert: Target file handle validation was rejected ({0})..
         /// </summary>
         public static string Msg_SecurityHandleValidationFailed {

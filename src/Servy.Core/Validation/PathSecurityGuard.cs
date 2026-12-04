@@ -266,7 +266,7 @@ namespace Servy.Core.Validation
                 // failed information query fails closed like the native guards above.
                 if (!NativeMethods.GetFileInformationByHandle(safeHandle, out var handleInfo) || handleInfo.NumberOfLinks != 1)
                 {
-                    var errorMsg = string.Format(Strings.Msg_SecurityHandleValidationFailed, "the target file must have exactly one hard link");
+                    var errorMsg = string.Format(Strings.Msg_SecurityHandleValidationFailed, Strings.Msg_SecurityHandleReasonHardLink);
                     Logger.Error(errorMsg);
                     return PathSecurityResult.Fail(PathSecurityFailureKind.Security, errorMsg);
                 }

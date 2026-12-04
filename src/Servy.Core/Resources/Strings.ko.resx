@@ -467,4 +467,7 @@
   <data name="Msg_ServiceDecryptionNamedField" xml:space="preserve">
     <value>중요한 필드('{0}')</value>
   </data>
+  <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
+    <value>대상 파일에는 하드 링크가 정확히 하나만 있어야 합니다</value>
+  </data>
 </root>

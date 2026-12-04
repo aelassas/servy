@@ -467,4 +467,7 @@
   <data name="Msg_ServiceDecryptionNamedField" xml:space="preserve">
     <value>敏感字段 '{0}' </value>
   </data>
+  <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
+    <value>目标文件必须恰好只有一个硬链接</value>
+  </data>
 </root>

@@ -467,4 +467,7 @@
   <data name="Msg_ServiceDecryptionNamedField" xml:space="preserve">
     <value>el campo confidencial '{0}'</value>
   </data>
+  <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
+    <value>el archivo de destino debe tener exactamente un vínculo físico</value>
+  </data>
 </root>
