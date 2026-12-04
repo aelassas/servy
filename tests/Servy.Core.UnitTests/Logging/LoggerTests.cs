@@ -456,6 +456,22 @@ namespace Servy.Core.UnitTests.Logging
             Assert.EndsWith("| beta", entries[1]);
         }
 
+        [Fact]
+        public void Report_LevelNone_WritesNothingAndDoesNotThrow()
+        {
+            // Arrange
+            Logger.Initialize(_testFileName, LogLevel.Debug);
+
+            // Act
+            var ex = Record.Exception(() => Logger.Report(LogLevel.None, "[None Report]", "none body line"));
+            Logger.Shutdown();
+
+            // Assert
+            Assert.Null(ex);
+            string content = File.Exists(_fullLogPath) ? File.ReadAllText(_fullLogPath) : string.Empty;
+            Assert.Empty(ReadEntries(content));
+        }
+
         /// <summary>
         /// Splits the captured log text into entries without depending on the host's line
         /// terminator, so the assertions read the same on the Windows runner and here.
