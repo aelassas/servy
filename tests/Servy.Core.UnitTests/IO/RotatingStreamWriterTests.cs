@@ -1521,9 +1521,11 @@ namespace Servy.Core.UnitTests.IO
             using (var writer = CreateWriter(filePath, enableSizeRotation: true, rotationSizeInBytes: 5))
             {
                 // 1. Lock the file and KEEP it locked to force an IOException during the Move operation
+                var beforeWrite = DateTime.MinValue;
                 using (var locker = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
                 {
                     // 2. Act: This write triggers the flow: CheckRotation -> PrepareRotation -> PerformPhysicalRotation
+                    beforeWrite = DateTime.UtcNow;
                     writer.Write("trigger_rotation");
                     writer.Flush();
                 }
@@ -1545,8 +1547,10 @@ namespace Servy.Core.UnitTests.IO
                 // IOException is treated as a transient contention issue, so the breaker should remain CLOSED
                 Assert.False(isDisabled, "IOException should NOT trip the circuit breaker.");
 
-                // Check that the cooldown was applied (PrepareRotation sets this to 1000ms by default)
-                Assert.True(cooldown > DateTime.UtcNow, "Rotation should be on cooldown after exhausting retries.");
+                // Check that the cooldown was applied (PrepareRotation sets it to the trigger time plus 1000ms by default).
+                // Compare against the time captured before the write, not the current time: the retry loop can outlast
+                // the cooldown window on a slow runner, so an absolute comparison against 'now' races the clock.
+                Assert.True(cooldown > beforeWrite, "Rotation should be on cooldown after exhausting retries.");
 
                 // Verify the original file still exists because the external lock blocked the File.Move
                 Assert.True(File.Exists(filePath), "The original log file should still exist because rotation was deferred.");
