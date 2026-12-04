@@ -464,4 +464,7 @@
   <data name="Msg_ServiceDecryptionNamedField" xml:space="preserve">
     <value>Das vertrauliche Feld "{0}"</value>
   </data>
+  <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
+    <value>die Zieldatei muss genau einen Hardlink haben</value>
+  </data>
 </root>

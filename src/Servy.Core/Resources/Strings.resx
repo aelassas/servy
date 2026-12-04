@@ -464,4 +464,7 @@
   <data name="Msg_ServiceDecryptionNamedField" xml:space="preserve">
     <value>the sensitive field '{0}'</value>
   </data>
+  <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
+    <value>the target file must have exactly one hard link</value>
+  </data>
 </root>

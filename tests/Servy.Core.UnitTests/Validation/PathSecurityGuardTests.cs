@@ -624,7 +624,7 @@ namespace Servy.Core.UnitTests.Validation
             stream?.Dispose();
             Assert.False(result.IsValid);
             Assert.Equal(PathSecurityFailureKind.Security, result.FailureKind);
-            Assert.Contains("hard link", result.ErrorMessage);
+            Assert.Equal(string.Format(Strings.Msg_SecurityHandleValidationFailed, Strings.Msg_SecurityHandleReasonHardLink), result.ErrorMessage);
             Assert.Null(stream);
             Assert.Equal(originalContents, File.ReadAllText(filePath));
         }

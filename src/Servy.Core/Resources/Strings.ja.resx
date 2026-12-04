@@ -464,4 +464,7 @@
   <data name="Msg_ServiceDecryptionNamedField" xml:space="preserve">
     <value>機密フィールド '{0}' </value>
   </data>
+  <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
+    <value>対象のファイルのハード リンクは 1 つだけである必要があります</value>
+  </data>
 </root>

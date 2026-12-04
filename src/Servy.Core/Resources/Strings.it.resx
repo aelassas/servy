@@ -464,4 +464,7 @@
   <data name="Msg_ServiceDecryptionNamedField" xml:space="preserve">
     <value>il campo sensibile '{0}'</value>
   </data>
+  <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
+    <value>il file di destinazione deve avere esattamente un collegamento reale</value>
+  </data>
 </root>
