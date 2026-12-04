@@ -539,6 +539,44 @@ namespace Servy.UI.UnitTests.Localization
             Assert.False(string.IsNullOrEmpty(result.SyncError));
         }
 
+        [Fact]
+        public void Apply_OptionCannotBeWrittenInAnotherLanguage_ReportsAndLogsTheEnglishReason()
+        {
+            // Arrange: a settings path whose staging file would exceed MAX_PATH, so the atomic write refuses it with a
+            // message in the display language and its English text attached for the log
+            var prefix = Path.Combine(_directory, "t");
+            var configPath = prefix + new string('a', Servy.Core.Config.AppConfig.WriteFileAtomicMaxPathLength - prefix.Length);
+            var french = new CultureInfo("fr-FR");
+            var resource = nameof(Servy.Core.Resources.Strings.Msg_AtomicStagingPathTooLong);
+            var englishText = Servy.Core.Resources.Strings.ResourceManager.GetString(resource, CultureInfo.InvariantCulture)!;
+            var frenchText = Servy.Core.Resources.Strings.ResourceManager.GetString(resource, french)!;
+            var englishReason = englishText.Substring(0, englishText.IndexOf("{0}", StringComparison.Ordinal));
+            var frenchReason = frenchText.Substring(0, frenchText.IndexOf("{0}", StringComparison.Ordinal));
+            var previousCulture = CultureInfo.CurrentUICulture;
+            StartupCultureResult result;
+            string log;
+
+            try
+            {
+                CultureInfo.CurrentUICulture = french;
+
+                // Act
+                result = StartupCulture.Apply(configPath, new[] { "--lang", "en" }, Culture("en-US"), _ => { });
+                log = LogCapture.Run(() => StartupCulture.LogOutcome(result));
+            }
+            finally
+            {
+                CultureInfo.CurrentUICulture = previousCulture;
+            }
+
+            // Assert
+            Assert.NotEqual(englishReason, frenchReason);
+            Assert.NotNull(result.SyncError);
+            Assert.StartsWith(englishReason, result.SyncError);
+            Assert.Contains("Failed to save the Language setting given with --lang to every settings file: " + englishReason, log);
+            Assert.DoesNotContain(frenchReason, log);
+        }
+
         [Theory]
         [InlineData("en-US")]
         [InlineData("ru-RU")]

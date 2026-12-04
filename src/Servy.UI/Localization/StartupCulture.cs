@@ -1,6 +1,7 @@
 using Newtonsoft.Json.Linq;
 using Servy.Core.Helpers;
 using Servy.Core.Logging;
+using Servy.Core.Native;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -84,7 +85,7 @@ namespace Servy.UI.Localization
                         }
                         catch (Exception ex)
                         {
-                            syncError = ex.Message;
+                            syncError = LogText(ex);
                         }
                     }
 
@@ -246,7 +247,8 @@ namespace Servy.UI.Localization
         /// <param name="configPath">The full path of the settings file of the running application.</param>
         /// <param name="language">The language to store.</param>
         /// <returns>
-        /// One message per other settings file that could not be written; empty when every file was written.
+        /// One message per other settings file that could not be written, for the log: it uses the English text
+        /// Servy.Core attaches to its exceptions. Empty when every file was written.
         /// </returns>
         /// <remarks>
         /// The file of the running application is written first and its failure is thrown, exactly as
@@ -265,7 +267,7 @@ namespace Servy.UI.Localization
                 }
                 catch (Exception ex)
                 {
-                    failures.Add($"{Path.GetFileName(other)}: {ex.Message}");
+                    failures.Add($"{Path.GetFileName(other)}: {LogText(ex)}");
                 }
             }
 
@@ -349,6 +351,22 @@ namespace Servy.UI.Localization
             }
 
             return remaining;
+        }
+
+        /// <summary>
+        /// Returns the text of an exception to write to the log: the English text that Servy.Core stores under
+        /// <see cref="NativeMethodsHelpers.LogMessageDataKey"/>, or <see cref="Exception.Message"/> when there is none.
+        /// </summary>
+        /// <param name="ex">The exception to describe.</param>
+        /// <returns>The English text of a Servy.Core message; otherwise the exception's own message.</returns>
+        /// <remarks>
+        /// The <see cref="Exception.Message"/> of a Servy.Core failure, such as the refusal of
+        /// <see cref="Helper.WriteFileAtomic(string, Action{Stream}, System.Threading.CancellationToken)"/>, follows the
+        /// display language; log entries stay in English.
+        /// </remarks>
+        private static string LogText(Exception ex)
+        {
+            return ex.Data[NativeMethodsHelpers.LogMessageDataKey] as string ?? ex.Message;
         }
 
         private static void Warn(IServyLogger? logger, string message)
