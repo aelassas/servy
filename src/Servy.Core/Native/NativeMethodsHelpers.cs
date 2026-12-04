@@ -34,7 +34,7 @@ namespace Servy.Core.Native
             "Network", "NT AUTHORITY\\Network",
 
             // BUILTIN\ groups: real, resolvable SIDs that can never run a service.
-            // Without these, LogonUser reports them as a bad password (see #ERROR_LOGON_FAILURE path).
+            // Without these, LogonUser reports them as a bad password (the Errors.ERROR_LOGON_FAILURE case in ValidateCredentials).
             "BUILTIN\\Administrators", "BUILTIN\\Users", "BUILTIN\\Guests",
             "BUILTIN\\Power Users", "BUILTIN\\Remote Desktop Users", "BUILTIN\\Backup Operators",
             "Administrators", "Users", "Guests"
