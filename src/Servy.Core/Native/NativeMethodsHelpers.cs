@@ -23,9 +23,10 @@ namespace Servy.Core.Native
         #region Helper Methods
 
         /// <summary>
-        /// Key of the <see cref="Exception.Data"/> entry in which <see cref="ValidateCredentials"/> and the
-        /// install path of <see cref="Services.ServiceManager"/> store the English text of the message they throw.
-        /// The <see cref="Exception.Message"/> follows the display language of the desktop app; a caller that
+        /// Key of the <see cref="Exception.Data"/> entry in which Servy.Core stores the English text of a localized
+        /// message it throws, usually through <see cref="WithEnglishLogMessage{TException}"/> (for example <see cref="ValidateCredentials"/>
+        /// and the install path of <see cref="Services.ServiceManager"/>).
+        /// The <see cref="Exception.Message"/> follows the display language of the application; a caller that
         /// writes the failure to the log, and <see cref="Logger"/> when it formats a logged exception, read this
         /// entry instead, so the log stays in English.
         /// </summary>
