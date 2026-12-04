@@ -2664,6 +2664,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
+            Assert.Equal(Strings.Msg_ScmOpenFailed, result.ErrorMessage);
         }
 
         [Fact]
@@ -3506,6 +3507,22 @@ namespace Servy.Core.UnitTests.Services
             Assert.False(result.IsSuccess);
         }
 
+        [Fact]
+        public async Task StopService_ControllerThrows_ReturnsTheStopFailedResourceMessage()
+        {
+            // Arrange
+            _mockController.Setup(c => c.Status).Throws(new InvalidOperationException("Boom!"));
+            _mockServiceRepository.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = "TestService", StopTimeout = 10 });
+
+            // Act
+            var result = await _serviceManager.StopServiceAsync("TestService", cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert: the message shown in the desktop app comes from the localized resources
+            Assert.False(result.IsSuccess);
+            Assert.Equal(string.Format(Strings.Msg_StopServiceFailed, "TestService", "Boom!"), result.ErrorMessage);
+        }
+
         [Theory]
         [InlineData(null)]
         [InlineData("")]
@@ -3662,7 +3679,8 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("Boom!", result.ErrorMessage); // Optional: verify the error message is propagated
+            var startMessage = string.Format(Strings.Msg_StartServiceFailed, "TestService", "Boom!");
+            Assert.Equal(string.Format(Strings.Msg_RestartServiceFailed, "TestService", startMessage), result.ErrorMessage);
 
             // Verify that we actually tried to start it before it blew up
             _mockController.Verify(c => c.Start(), Times.Once);
