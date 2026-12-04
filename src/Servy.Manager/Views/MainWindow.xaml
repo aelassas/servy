@@ -476,8 +476,8 @@
 
               <DataGridTemplateColumn x:Name="ColDisplayName"
                                       Header="{x:Static resx:Strings.Column_DisplayName}"
-                                      Width="120"
-                                      MinWidth="100"
+                                      Width="SizeToHeader"
+                                      MinWidth="120"
                                       Visibility="Collapsed"
                                       CanUserReorder="False"
                                       SortMemberPath="DisplayName">

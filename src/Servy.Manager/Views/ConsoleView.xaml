@@ -65,8 +65,11 @@
                 AutomationProperties.AutomationId="ResumeScrollButton"
                 AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ResumeScrollButton_HelpText}" />
 
-        <TextBlock Grid.Column="4"
+        <TextBlock Grid.Column="3"
+                   Grid.ColumnSpan="2"
                    Text="{x:Static resx:Strings.Console_Info}"
+                   TextWrapping="Wrap"
+                   TextAlignment="Right"
                    FontSize="11"
                    Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
                    VerticalAlignment="Center"
