@@ -524,4 +524,28 @@
   <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
     <value>Failed to create service '{0}'. Win32 error: {1}</value>
   </data>
+  <data name="Msg_ServyHostConfigureFailed" xml:space="preserve">
+    <value>Failed to configure the '{0}' service.</value>
+  </data>
+  <data name="Msg_ServyHostOpenFailed" xml:space="preserve">
+    <value>Failed to open the '{0}' service.</value>
+  </data>
+  <data name="Msg_ServyHostCreateFailed" xml:space="preserve">
+    <value>Failed to create the '{0}' service.</value>
+  </data>
+  <data name="Msg_ServyHostStateTimeout" xml:space="preserve">
+    <value>The '{0}' service did not reach the {1} state within {2:0} seconds.</value>
+  </data>
+  <data name="Msg_ServicesStopFailed" xml:space="preserve">
+    <value>One or more services failed to stop.</value>
+  </data>
+  <data name="Msg_ServiceStopTimedOut" xml:space="preserve">
+    <value>Timed out waiting for service '{0}' to stop.</value>
+  </data>
+  <data name="Msg_ServiceStopError" xml:space="preserve">
+    <value>An error occurred while stopping service '{0}'.</value>
+  </data>
+  <data name="Msg_ServicesQueryFailed" xml:space="preserve">
+    <value>Failed to query services for [{0}] via SCM Native APIs.</value>
+  </data>
 </root>

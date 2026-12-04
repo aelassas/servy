@@ -524,4 +524,28 @@
   <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
     <value>서비스 '{0}'을(를) 만들 수 없습니다. Win32 오류: {1}</value>
   </data>
+  <data name="Msg_ServyHostConfigureFailed" xml:space="preserve">
+    <value>서비스 '{0}'을(를) 구성할 수 없습니다.</value>
+  </data>
+  <data name="Msg_ServyHostOpenFailed" xml:space="preserve">
+    <value>서비스 '{0}'을(를) 열 수 없습니다.</value>
+  </data>
+  <data name="Msg_ServyHostCreateFailed" xml:space="preserve">
+    <value>서비스 '{0}'을(를) 만들 수 없습니다.</value>
+  </data>
+  <data name="Msg_ServyHostStateTimeout" xml:space="preserve">
+    <value>서비스 '{0}'이(가) {2:0}초 이내에 {1} 상태가 되지 않았습니다.</value>
+  </data>
+  <data name="Msg_ServicesStopFailed" xml:space="preserve">
+    <value>하나 이상의 서비스를 중지할 수 없습니다.</value>
+  </data>
+  <data name="Msg_ServiceStopTimedOut" xml:space="preserve">
+    <value>서비스 '{0}'이(가) 중지되기를 기다리는 동안 시간이 초과되었습니다.</value>
+  </data>
+  <data name="Msg_ServiceStopError" xml:space="preserve">
+    <value>서비스 '{0}'을(를) 중지하는 동안 오류가 발생했습니다.</value>
+  </data>
+  <data name="Msg_ServicesQueryFailed" xml:space="preserve">
+    <value>서비스 제어 관리자 네이티브 API를 통해 [{0}]의 서비스를 쿼리할 수 없습니다.</value>
+  </data>
 </root>

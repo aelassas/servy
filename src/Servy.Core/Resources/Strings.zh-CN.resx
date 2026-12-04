@@ -524,4 +524,28 @@
   <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
     <value>无法创建服务 '{0}'。Win32 错误：{1}</value>
   </data>
+  <data name="Msg_ServyHostConfigureFailed" xml:space="preserve">
+    <value>无法配置服务 '{0}'。</value>
+  </data>
+  <data name="Msg_ServyHostOpenFailed" xml:space="preserve">
+    <value>无法打开服务 '{0}'。</value>
+  </data>
+  <data name="Msg_ServyHostCreateFailed" xml:space="preserve">
+    <value>无法创建服务 '{0}'。</value>
+  </data>
+  <data name="Msg_ServyHostStateTimeout" xml:space="preserve">
+    <value>服务 '{0}' 未在 {2:0} 秒内达到 {1} 状态。</value>
+  </data>
+  <data name="Msg_ServicesStopFailed" xml:space="preserve">
+    <value>一个或多个服务无法停止。</value>
+  </data>
+  <data name="Msg_ServiceStopTimedOut" xml:space="preserve">
+    <value>等待服务 '{0}' 停止时超时。</value>
+  </data>
+  <data name="Msg_ServiceStopError" xml:space="preserve">
+    <value>停止服务 '{0}' 时出错。</value>
+  </data>
+  <data name="Msg_ServicesQueryFailed" xml:space="preserve">
+    <value>无法通过服务控制管理器本机 API 查询 [{0}] 的服务。</value>
+  </data>
 </root>

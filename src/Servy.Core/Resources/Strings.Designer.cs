@@ -1303,6 +1303,24 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Failed to query services for [{0}] via SCM Native APIs..
+        /// </summary>
+        public static string Msg_ServicesQueryFailed {
+            get {
+                return ResourceManager.GetString("Msg_ServicesQueryFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to One or more services failed to stop..
+        /// </summary>
+        public static string Msg_ServicesStopFailed {
+            get {
+                return ResourceManager.GetString("Msg_ServicesStopFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Service &apos;{0}&apos; was started successfully..
         /// </summary>
         public static string Msg_ServiceStarted {
@@ -1312,11 +1330,47 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to An error occurred while stopping service &apos;{0}&apos;..
+        /// </summary>
+        public static string Msg_ServiceStopError {
+            get {
+                return ResourceManager.GetString("Msg_ServiceStopError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Service &apos;{0}&apos; was stopped successfully..
         /// </summary>
         public static string Msg_ServiceStopped {
             get {
                 return ResourceManager.GetString("Msg_ServiceStopped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Timed out waiting for service &apos;{0}&apos; to stop..
+        /// </summary>
+        public static string Msg_ServiceStopTimedOut {
+            get {
+                return ResourceManager.GetString("Msg_ServiceStopTimedOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to configure the &apos;{0}&apos; service..
+        /// </summary>
+        public static string Msg_ServyHostConfigureFailed {
+            get {
+                return ResourceManager.GetString("Msg_ServyHostConfigureFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to create the &apos;{0}&apos; service..
+        /// </summary>
+        public static string Msg_ServyHostCreateFailed {
+            get {
+                return ResourceManager.GetString("Msg_ServyHostCreateFailed", resourceCulture);
             }
         }
         
@@ -1353,6 +1407,24 @@ namespace Servy.Core.Resources {
         public static string Msg_ServyHostNameTaken {
             get {
                 return ResourceManager.GetString("Msg_ServyHostNameTaken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to open the &apos;{0}&apos; service..
+        /// </summary>
+        public static string Msg_ServyHostOpenFailed {
+            get {
+                return ResourceManager.GetString("Msg_ServyHostOpenFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The &apos;{0}&apos; service did not reach the {1} state within {2:0} seconds..
+        /// </summary>
+        public static string Msg_ServyHostStateTimeout {
+            get {
+                return ResourceManager.GetString("Msg_ServyHostStateTimeout", resourceCulture);
             }
         }
         

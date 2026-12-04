@@ -524,4 +524,28 @@
   <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
     <value>Der Dienst "{0}" konnte nicht erstellt werden. Win32-Fehler: {1}</value>
   </data>
+  <data name="Msg_ServyHostConfigureFailed" xml:space="preserve">
+    <value>Der Dienst "{0}" konnte nicht konfiguriert werden.</value>
+  </data>
+  <data name="Msg_ServyHostOpenFailed" xml:space="preserve">
+    <value>Der Dienst "{0}" konnte nicht geöffnet werden.</value>
+  </data>
+  <data name="Msg_ServyHostCreateFailed" xml:space="preserve">
+    <value>Der Dienst "{0}" konnte nicht erstellt werden.</value>
+  </data>
+  <data name="Msg_ServyHostStateTimeout" xml:space="preserve">
+    <value>Der Dienst "{0}" hat den Status {1} nicht innerhalb von {2:0} Sekunden erreicht.</value>
+  </data>
+  <data name="Msg_ServicesStopFailed" xml:space="preserve">
+    <value>Mindestens ein Dienst konnte nicht beendet werden.</value>
+  </data>
+  <data name="Msg_ServiceStopTimedOut" xml:space="preserve">
+    <value>Zeitüberschreitung beim Warten auf das Beenden des Diensts "{0}".</value>
+  </data>
+  <data name="Msg_ServiceStopError" xml:space="preserve">
+    <value>Beim Beenden des Diensts "{0}" ist ein Fehler aufgetreten.</value>
+  </data>
+  <data name="Msg_ServicesQueryFailed" xml:space="preserve">
+    <value>Die Dienste für [{0}] konnten nicht über die nativen APIs des Dienststeuerungs-Managers abgefragt werden.</value>
+  </data>
 </root>
