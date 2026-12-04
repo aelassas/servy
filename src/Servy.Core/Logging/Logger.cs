@@ -442,7 +442,7 @@ namespace Servy.Core.Logging
         {
             if (string.IsNullOrEmpty(title) && string.IsNullOrEmpty(body)) return;
 
-            if ((LogLevel)_currentLogLevel > level) return;
+            if ((uint)level >= (uint)LevelStrings.Length || (LogLevel)_currentLogLevel > level) return;
 
             if (!string.IsNullOrEmpty(title))
             {
@@ -466,6 +466,9 @@ namespace Servy.Core.Logging
         /// <param name="message">The content of the log entry.</param>
         private static void Log(LogLevel level, string message)
         {
+            // Defense in depth: LogLevel.None and out-of-range casts have no LevelStrings entry.
+            if ((uint)level >= (uint)LevelStrings.Length) return;
+
             // Fast path: nothing to write to. Shutdown() is the only writer that nulls this.
             if (_writer == null) return;
 
