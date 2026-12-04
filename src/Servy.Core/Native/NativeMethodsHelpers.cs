@@ -43,7 +43,7 @@ namespace Servy.Core.Native
         /// </summary>
         /// <param name="username">The account name (e.g., DOMAIN\User, .\User, or NT AUTHORITY\NetworkService).</param>
         /// <param name="password">The account password. Must be null or empty for built-in accounts; optional for gMSAs.</param>
-        /// <exception cref="ArgumentException">Invalid username format, or a password was provided for a passwordless built-in account.</exception>
+        /// <exception cref="ArgumentException">The username is empty or whitespace, names a group or logon context in ForbiddenGroupIdentities, has an invalid format, or a password was provided for a passwordless built-in account.</exception>
         /// <exception cref="SecurityException">Identity cannot be resolved or translation failed.</exception>
         /// <exception cref="UnauthorizedAccessException">Invalid credentials or policy restriction.</exception>
         /// <exception cref="Win32Exception">Unexpected system error during logon.</exception>
