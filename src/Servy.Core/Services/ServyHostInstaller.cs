@@ -492,7 +492,7 @@ namespace Servy.Core.Services
             using (var scm = _windowsServiceApi.OpenSCManager(null, null, SC_MANAGER_CONNECT | SC_MANAGER_CREATE_SERVICE))
             {
                 if (scm == null || scm.IsInvalid)
-                    throw new Win32Exception(_win32ErrorProvider.GetLastWin32Error(), "Failed to open Service Control Manager.");
+                    throw NativeMethodsHelpers.WithEnglishLogMessage(new Win32Exception(_win32ErrorProvider.GetLastWin32Error(), Strings.Msg_ScmOpenFailed), nameof(Strings.Msg_ScmOpenFailed));
 
                 const uint access = SERVICE_QUERY_CONFIG | SERVICE_CHANGE_CONFIG | SERVICE_START | (uint)SERVICE_QUERY_STATUS;
                 using (var existing = _windowsServiceApi.OpenService(scm, AppConfig.ServyHostServiceName, access))
@@ -501,7 +501,7 @@ namespace Servy.Core.Services
                     {
                         // Startup type Automatic and the executable this app extracted; the account stays Local System
                         if (!_windowsServiceApi.ChangeServiceConfig(existing, SERVICE_NO_CHANGE, SERVICE_AUTO_START, SERVICE_NO_CHANGE, binPath, null, IntPtr.Zero, null, ServiceAccounts.LocalSystem, null, null))
-                            throw new Win32Exception(_win32ErrorProvider.GetLastWin32Error(), $"Failed to configure the '{AppConfig.ServyHostServiceName}' service.");
+                            throw NativeMethodsHelpers.WithEnglishLogMessage(new Win32Exception(_win32ErrorProvider.GetLastWin32Error(), string.Format(Strings.Msg_ServyHostConfigureFailed, AppConfig.ServyHostServiceName)), nameof(Strings.Msg_ServyHostConfigureFailed), AppConfig.ServyHostServiceName);
 
                         SetNotDelayed(existing);
                         Logger.Debug($"The '{AppConfig.ServyHostServiceName}' service is installed; its startup type is Automatic.");
@@ -510,7 +510,7 @@ namespace Servy.Core.Services
 
                     var openError = _win32ErrorProvider.GetLastWin32Error();
                     if (openError != ERROR_SERVICE_DOES_NOT_EXIST)
-                        throw new Win32Exception(openError, $"Failed to open the '{AppConfig.ServyHostServiceName}' service.");
+                        throw NativeMethodsHelpers.WithEnglishLogMessage(new Win32Exception(openError, string.Format(Strings.Msg_ServyHostOpenFailed, AppConfig.ServyHostServiceName)), nameof(Strings.Msg_ServyHostOpenFailed), AppConfig.ServyHostServiceName);
                 }
 
                 using (var created = _windowsServiceApi.CreateService(
@@ -529,7 +529,7 @@ namespace Servy.Core.Services
                     lpPassword: null))
                 {
                     if (created == null || created.IsInvalid)
-                        throw new Win32Exception(_win32ErrorProvider.GetLastWin32Error(), $"Failed to create the '{AppConfig.ServyHostServiceName}' service.");
+                        throw NativeMethodsHelpers.WithEnglishLogMessage(new Win32Exception(_win32ErrorProvider.GetLastWin32Error(), string.Format(Strings.Msg_ServyHostCreateFailed, AppConfig.ServyHostServiceName)), nameof(Strings.Msg_ServyHostCreateFailed), AppConfig.ServyHostServiceName);
 
                     SetDescription(created);
                     Logger.Info($"Installed the '{AppConfig.ServyHostServiceName}' service ({binPath}).");
@@ -582,7 +582,7 @@ namespace Servy.Core.Services
             while (sc.Status != status)
             {
                 if (DateTime.UtcNow >= deadline)
-                    throw new InvalidOperationException($"The '{AppConfig.ServyHostServiceName}' service did not reach the {status} state within {_timeout.TotalSeconds:0} seconds.");
+                    throw NativeMethodsHelpers.WithEnglishLogMessage(new InvalidOperationException(string.Format(Strings.Msg_ServyHostStateTimeout, AppConfig.ServyHostServiceName, status, _timeout.TotalSeconds)), nameof(Strings.Msg_ServyHostStateTimeout), AppConfig.ServyHostServiceName, status, _timeout.TotalSeconds);
 
                 await Task.Delay(AppConfig.ScmPollIntervalMs, cancellationToken);
                 sc.Refresh();

@@ -527,4 +527,28 @@
   <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
     <value>Impossible de créer le service « {0} ». Erreur Win32 : {1}</value>
   </data>
+  <data name="Msg_ServyHostConfigureFailed" xml:space="preserve">
+    <value>Impossible de configurer le service « {0} ».</value>
+  </data>
+  <data name="Msg_ServyHostOpenFailed" xml:space="preserve">
+    <value>Impossible d'ouvrir le service « {0} ».</value>
+  </data>
+  <data name="Msg_ServyHostCreateFailed" xml:space="preserve">
+    <value>Impossible de créer le service « {0} ».</value>
+  </data>
+  <data name="Msg_ServyHostStateTimeout" xml:space="preserve">
+    <value>Le service « {0} » n'a pas atteint l'état {1} en {2:0} secondes.</value>
+  </data>
+  <data name="Msg_ServicesStopFailed" xml:space="preserve">
+    <value>Un ou plusieurs services n'ont pas pu être arrêtés.</value>
+  </data>
+  <data name="Msg_ServiceStopTimedOut" xml:space="preserve">
+    <value>Le délai d'attente de l'arrêt du service « {0} » a expiré.</value>
+  </data>
+  <data name="Msg_ServiceStopError" xml:space="preserve">
+    <value>Une erreur s'est produite lors de l'arrêt du service « {0} ».</value>
+  </data>
+  <data name="Msg_ServicesQueryFailed" xml:space="preserve">
+    <value>Impossible d'interroger les services pour [{0}] via les API natives du Gestionnaire de contrôle des services.</value>
+  </data>
 </root>

@@ -3,6 +3,8 @@ using Servy.Core.Config;
 using Servy.Core.Data;
 using Servy.Core.DTOs;
 using Servy.Core.Helpers;
+using Servy.Core.Native;
+using Servy.Core.Resources;
 using Servy.Core.Services;
 using System;
 using System.Linq;
@@ -1051,6 +1053,36 @@ namespace Servy.Core.UnitTests.Helpers
         }
 
         [Fact]
+        public async Task StopServicesAsync_StopFails_ReportsTheResourceMessagesWithTheirEnglishLogText()
+        {
+            // Arrange
+            var serviceRepoMock = new Mock<IServiceRepository>();
+            var controllerProviderMock = new Mock<IServiceControllerProvider>();
+            var scMock = new Mock<IServiceControllerWrapper>();
+
+            scMock.Setup(x => x.Status).Returns(ServiceControllerStatus.Running);
+            scMock.Setup(x => x.Stop()).Throws(new InvalidOperationException("Access denied."));
+
+            var serviceDto = new ServiceDto { Name = "FailedService", StopTimeout = 30 };
+            serviceRepoMock.Setup(x => x.GetByNameAsync("FailedService", false, It.IsAny<CancellationToken>()))
+                           .ReturnsAsync(serviceDto);
+            controllerProviderMock.Setup(x => x.GetService("FailedService")).Returns(scMock.Object);
+
+            var serviceHelper = new ServiceHelper(serviceRepoMock.Object, controllerProviderMock.Object);
+
+            // Act
+            var aggEx = await Assert.ThrowsAsync<AggregateException>(
+                () => serviceHelper.StopServicesAsync(new[] { "FailedService" }, CancellationToken.None));
+
+            // Assert - the desktop app shows these messages in its display language; the log keeps the English text
+            Assert.StartsWith(Strings.Msg_ServicesStopFailed, aggEx.Message);
+            Assert.Equal("One or more services failed to stop.", aggEx.Data[NativeMethodsHelpers.LogMessageDataKey]);
+            var wrapper = Assert.IsType<InvalidOperationException>(Assert.Single(aggEx.InnerExceptions));
+            Assert.Equal(string.Format(Strings.Msg_ServiceStopError, "FailedService"), wrapper.Message);
+            Assert.Equal("An error occurred while stopping service 'FailedService'.", wrapper.Data[NativeMethodsHelpers.LogMessageDataKey]);
+        }
+
+        [Fact]
         public async Task StopServicesAsync_MultipleServicesWithErrors_AggregatesExceptions()
         {
             // Arrange
@@ -1214,7 +1246,8 @@ namespace Servy.Core.UnitTests.Helpers
             // Assert - the settle loop gives up before the stop command is issued.
             scMock.Verify(x => x.Stop(), Times.Never);
             var inner = Assert.IsType<InvalidOperationException>(Assert.Single(aggEx.InnerExceptions));
-            Assert.Equal("Timed out waiting for service 'PendingService' to stop.", inner.Message);
+            Assert.Equal(string.Format(Strings.Msg_ServiceStopTimedOut, "PendingService"), inner.Message);
+            Assert.Equal("Timed out waiting for service 'PendingService' to stop.", inner.Data[NativeMethodsHelpers.LogMessageDataKey]);
 
             // A null InnerException is what separates the TimeoutException arm from the generic catch arm
             // below it, which would have wrapped the cause as "An error occurred while stopping service".
@@ -1251,7 +1284,8 @@ namespace Servy.Core.UnitTests.Helpers
             // sits below it, so the batch reports a timeout and not "re-entered Running state during stop".
             scMock.Verify(x => x.Stop(), Times.Once);
             var inner = Assert.IsType<InvalidOperationException>(Assert.Single(aggEx.InnerExceptions));
-            Assert.Equal("Timed out waiting for service 'StuckService' to stop.", inner.Message);
+            Assert.Equal(string.Format(Strings.Msg_ServiceStopTimedOut, "StuckService"), inner.Message);
+            Assert.Equal("Timed out waiting for service 'StuckService' to stop.", inner.Data[NativeMethodsHelpers.LogMessageDataKey]);
             Assert.Null(inner.InnerException);
         }
 

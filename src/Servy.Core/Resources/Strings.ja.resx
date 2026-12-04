@@ -527,4 +527,28 @@
   <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
     <value>サービス '{0}' を作成できませんでした。Win32 エラー: {1}</value>
   </data>
+  <data name="Msg_ServyHostConfigureFailed" xml:space="preserve">
+    <value>サービス '{0}' を構成できませんでした。</value>
+  </data>
+  <data name="Msg_ServyHostOpenFailed" xml:space="preserve">
+    <value>サービス '{0}' を開けませんでした。</value>
+  </data>
+  <data name="Msg_ServyHostCreateFailed" xml:space="preserve">
+    <value>サービス '{0}' を作成できませんでした。</value>
+  </data>
+  <data name="Msg_ServyHostStateTimeout" xml:space="preserve">
+    <value>サービス '{0}' が {2:0} 秒以内に {1} 状態になりませんでした。</value>
+  </data>
+  <data name="Msg_ServicesStopFailed" xml:space="preserve">
+    <value>1 つ以上のサービスを停止できませんでした。</value>
+  </data>
+  <data name="Msg_ServiceStopTimedOut" xml:space="preserve">
+    <value>サービス '{0}' の停止を待機中にタイムアウトしました。</value>
+  </data>
+  <data name="Msg_ServiceStopError" xml:space="preserve">
+    <value>サービス '{0}' の停止中にエラーが発生しました。</value>
+  </data>
+  <data name="Msg_ServicesQueryFailed" xml:space="preserve">
+    <value>サービス コントロール マネージャーのネイティブ API を使用して [{0}] のサービスを照会できませんでした。</value>
+  </data>
 </root>

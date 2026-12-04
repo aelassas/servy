@@ -57,6 +57,15 @@ namespace Servy.Core.UnitTests.Services
 
         private ServyHostInstaller Create() => new ServyHostInstaller(_api.Object, _errors.Object, _controllers.Object, TimeSpan.FromSeconds(2));
 
+        /// <summary>
+        /// Formats the install failure the desktop app shows for the Servy host service around the message of the
+        /// exception that stopped the install, both taken from the localized resources.
+        /// </summary>
+        /// <param name="resourceMessage">The resource message of the exception, already formatted.</param>
+        /// <returns>The expected <see cref="Servy.Core.Common.OperationResult.ErrorMessage"/>.</returns>
+        private static string InstallFailed(string resourceMessage) =>
+            string.Format(Strings.Msg_ServyHostInstallFailed, AppConfig.ServyHostServiceName, resourceMessage);
+
         /// <summary>Makes the host controller report <paramref name="statuses"/> in turn, then the last one forever.</summary>
         private void HostStatuses(params ServiceControllerStatus[] statuses)
         {
@@ -377,7 +386,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert: the failure is reported, and the services are not left stopped
             Assert.False(result.IsSuccess);
-            Assert.Contains("did not reach the Running state", result.ErrorMessage);
+            Assert.Equal(InstallFailed(string.Format(Strings.Msg_ServyHostStateTimeout, AppConfig.ServyHostServiceName, ServiceControllerStatus.Running, 2.0)), result.ErrorMessage);
             _serviceHelper.Verify(s => s.StopServicesAsync(It.Is<IEnumerable<string>>(n => n.Single() == "UiService"), It.IsAny<CancellationToken>()), Times.Once);
             _serviceHelper.Verify(s => s.StartServicesAsync(It.Is<IEnumerable<string>>(n => n.Single() == "UiService"), CancellationToken.None), Times.Once);
         }
@@ -493,7 +502,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("Failed to open Service Control Manager", result.ErrorMessage);
+            Assert.Equal(InstallFailed(Strings.Msg_ScmOpenFailed), result.ErrorMessage);
             AssertNothingTouched();
         }
 
@@ -529,7 +538,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("Failed to open the 'Servy' service", result.ErrorMessage);
+            Assert.Equal(InstallFailed(string.Format(Strings.Msg_ServyHostOpenFailed, AppConfig.ServyHostServiceName)), result.ErrorMessage);
             AssertNothingTouched();
         }
 
@@ -583,7 +592,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("Failed to configure the 'Servy' service", result.ErrorMessage);
+            Assert.Equal(InstallFailed(string.Format(Strings.Msg_ServyHostConfigureFailed, AppConfig.ServyHostServiceName)), result.ErrorMessage);
             _host.Verify(h => h.Start(), Times.Never);
         }
 
@@ -601,7 +610,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("Failed to create the 'Servy' service", result.ErrorMessage);
+            Assert.Equal(InstallFailed(string.Format(Strings.Msg_ServyHostCreateFailed, AppConfig.ServyHostServiceName)), result.ErrorMessage);
             _host.Verify(h => h.Start(), Times.Never);
         }
 
@@ -617,7 +626,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
-            Assert.Contains("did not reach the Running state", result.ErrorMessage);
+            Assert.Equal(InstallFailed(string.Format(Strings.Msg_ServyHostStateTimeout, AppConfig.ServyHostServiceName, ServiceControllerStatus.Running, 2.0)), result.ErrorMessage);
         }
 
         [Fact]

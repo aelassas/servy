@@ -3,6 +3,7 @@ using Servy.Core.Data;
 using Servy.Core.DTOs;
 using Servy.Core.Logging;
 using Servy.Core.Native;
+using Servy.Core.Resources;
 using Servy.Core.Services;
 using System;
 using System.Collections.Generic;
@@ -333,24 +334,23 @@ namespace Servy.Core.Helpers
                 catch (System.ServiceProcess.TimeoutException)
                 {
                     // Log the warning and add to the collection instead of throwing immediately
-                    var msg = $"Timed out waiting for service '{serviceName}' to stop.";
-                    Logger.Warn(msg);
-                    exceptions.Add(new InvalidOperationException(msg));
+                    Logger.Warn($"Timed out waiting for service '{serviceName}' to stop.");
+                    exceptions.Add(NativeMethodsHelpers.WithEnglishLogMessage(new InvalidOperationException(string.Format(Strings.Msg_ServiceStopTimedOut, serviceName)), nameof(Strings.Msg_ServiceStopTimedOut), serviceName));
                 }
                 catch (OperationCanceledException) { throw; }
                 catch (Exception ex)
                 {
                     // Capture general exceptions (Access Denied, Service Not Found, etc.)
                     Logger.Error($"An error occurred while stopping service '{serviceName}'.", ex);
-                    exceptions.Add(new InvalidOperationException(
-                        $"An error occurred while stopping service '{serviceName}'.", ex));
+                    exceptions.Add(NativeMethodsHelpers.WithEnglishLogMessage(new InvalidOperationException(
+                        string.Format(Strings.Msg_ServiceStopError, serviceName), ex), nameof(Strings.Msg_ServiceStopError), serviceName));
                 }
             }
 
             // If any services failed to stop, notify the caller of all failures at once
             if (exceptions.Any())
             {
-                throw new AggregateException("One or more services failed to stop.", exceptions);
+                throw NativeMethodsHelpers.WithEnglishLogMessage(new AggregateException(Strings.Msg_ServicesStopFailed, exceptions), nameof(Strings.Msg_ServicesStopFailed));
             }
         }
 
@@ -484,7 +484,7 @@ namespace Servy.Core.Helpers
             {
                 if (scmHandle.IsInvalid)
                 {
-                    throw new InvalidOperationException("Failed to open Service Control Manager connection handle.", new Win32Exception(Marshal.GetLastWin32Error()));
+                    throw NativeMethodsHelpers.WithEnglishLogMessage(new InvalidOperationException(Strings.Msg_ScmOpenFailed, new Win32Exception(Marshal.GetLastWin32Error())), nameof(Strings.Msg_ScmOpenFailed));
                 }
 
                 try
@@ -600,7 +600,7 @@ namespace Servy.Core.Helpers
                     // Wrap any wholesale SCM communication layer failures in a deterministic exception type so callers
                     // can distinguish an operational failure from a successfully completed loop resulting in an empty tracking dataset.
                     var exeNames = string.Join(", ", wrapperExes);
-                    throw new InvalidOperationException($"Failed to query services for [{exeNames}] via SCM Native APIs.", ex);
+                    throw NativeMethodsHelpers.WithEnglishLogMessage(new InvalidOperationException(string.Format(Strings.Msg_ServicesQueryFailed, exeNames), ex), nameof(Strings.Msg_ServicesQueryFailed), exeNames);
                 }
             }
 

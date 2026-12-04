@@ -527,4 +527,28 @@
   <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
     <value>Impossibile creare il servizio '{0}'. Errore Win32: {1}</value>
   </data>
+  <data name="Msg_ServyHostConfigureFailed" xml:space="preserve">
+    <value>Impossibile configurare il servizio '{0}'.</value>
+  </data>
+  <data name="Msg_ServyHostOpenFailed" xml:space="preserve">
+    <value>Impossibile aprire il servizio '{0}'.</value>
+  </data>
+  <data name="Msg_ServyHostCreateFailed" xml:space="preserve">
+    <value>Impossibile creare il servizio '{0}'.</value>
+  </data>
+  <data name="Msg_ServyHostStateTimeout" xml:space="preserve">
+    <value>Il servizio '{0}' non ha raggiunto lo stato {1} entro {2:0} secondi.</value>
+  </data>
+  <data name="Msg_ServicesStopFailed" xml:space="preserve">
+    <value>Impossibile arrestare uno o più servizi.</value>
+  </data>
+  <data name="Msg_ServiceStopTimedOut" xml:space="preserve">
+    <value>Timeout durante l'attesa dell'arresto del servizio '{0}'.</value>
+  </data>
+  <data name="Msg_ServiceStopError" xml:space="preserve">
+    <value>Si è verificato un errore durante l'arresto del servizio '{0}'.</value>
+  </data>
+  <data name="Msg_ServicesQueryFailed" xml:space="preserve">
+    <value>Impossibile interrogare i servizi per [{0}] tramite le API native di Gestione controllo servizi.</value>
+  </data>
 </root>
