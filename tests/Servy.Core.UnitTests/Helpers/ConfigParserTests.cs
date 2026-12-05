@@ -56,7 +56,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("    ", int.MaxValue, int.MaxValue)]
         public void ParseInt_NullOrWhitespace_ReturnsDefault(string? input, int @default, int expected)
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseInt(input, @default);
 
             // Assert
@@ -66,7 +66,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void ParseInt_ValidInteger_ReturnsParsedValue()
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseInt("42", 10);
 
             // Assert
@@ -76,7 +76,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void ParseInt_PaddedInput_ReturnsParsedValue()
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseInt(" 42 ", 10);
 
             // Assert
@@ -88,7 +88,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("not-a-number", -7, -7)]
         public void ParseInt_MalformedInput_ReturnsDefault(string input, int @default, int expected)
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseInt(input, @default);
 
             // Assert
@@ -111,7 +111,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("    ", false, false)]
         public void ParseBool_NullOrWhitespace_ReturnsDefault(string? input, bool @default, bool expected)
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseBool(input, @default);
 
             // Assert
@@ -127,7 +127,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("FALSE", false)]
         public void ParseBool_ValidStandardInput_ReturnsParsedValue(string input, bool expected)
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseBool(input, !expected);
 
             // Assert
@@ -156,7 +156,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("  yes  ", true)] // Verifies trimming on alias variants
         public void ParseBool_ValidSemanticAliases_ReturnsParsedValue(string input, bool expected)
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseBool(input, !expected);
 
             // Assert
@@ -172,7 +172,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("none", true, true)]
         public void ParseBool_InvalidInput_ReturnsDefault(string input, bool @default, bool expected)
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseBool(input, @default);
 
             // Assert
@@ -186,7 +186,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void ParseEnum_Int_Null_ReturnsDefault()
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseEnum((int?)null, TestStatus.Paused);
 
             // Assert
@@ -196,7 +196,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void ParseEnum_Int_DefinedValue_ReturnsEnumMember()
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseEnum(1, TestStatus.None);
 
             // Assert
@@ -206,7 +206,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void ParseEnum_Int_UndefinedValue_ReturnsDefault()
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseEnum(999, TestStatus.Paused);
 
             // Assert
@@ -218,7 +218,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData(3, TestFlags.Combined)]
         public void ParseEnum_Int_FlagsEnum_ValidValue_ReturnsParsedValue(int input, TestFlags expected)
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseEnum(input, TestFlags.None);
 
             // Assert
@@ -228,7 +228,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void ParseEnum_Int_FlagsEnum_UnmappedBits_ReturnsDefault()
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseEnum(5, TestFlags.B);
 
             // Assert
@@ -238,7 +238,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void ParseEnum_Int_OverflowUnderlyingType_CatchesExceptionAndReturnsDefault()
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseEnum(999, ByteBackedEnum.Member);
 
             // Assert
@@ -255,7 +255,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("  ")]
         public void ParseEnum_String_NullOrWhitespace_ReturnsDefault(string? input)
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseEnum(input, TestStatus.Paused);
 
             // Assert
@@ -268,7 +268,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("2", TestStatus.Paused)]      // Numeric string check
         public void ParseEnum_String_ValidInput_ReturnsParsedValue(string input, TestStatus expected)
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseEnum(input, TestStatus.None);
 
             // Assert
@@ -282,7 +282,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("3", TestFlags.Combined)]
         public void ParseEnum_String_FlagsEnum_ValidInput_ReturnsParsedValue(string input, TestFlags expected)
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseEnum(input, TestFlags.None);
 
             // Assert
@@ -294,7 +294,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("A, Invalid")]
         public void ParseEnum_String_FlagsEnum_UnmappedInput_ReturnsDefault(string input)
         {
-            // Act
+            // Arrange & Act
             var result = ConfigParser.ParseEnum(input, TestFlags.B);
 
             // Assert
@@ -332,7 +332,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void ParseEnum_String_FlagsEnum_NegativeUnmappedInput_ReturnsDefault()
         {
-            // Act - unmapped negative value "-5" for a long-backed flags enum.
+            // Arrange & Act - unmapped negative value "-5" for a long-backed flags enum.
             // Both parse outcomes land on the default here: a rejected parse skips the block,
             // and an accepted one yields (LongFlagsEnum)(-5), whose ToString is the raw number,
             // so the flags parity check does not return early either. The assertion is therefore
@@ -349,7 +349,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("999")]
         public void ParseEnum_String_UndefinedNumericInput_ReturnsDefault(string undefinedNumeric)
         {
-            // Act
+            // Arrange & Act
             // Numeric values parse successfully but fail Enum.IsDefined verification, falling through to the default
             var result = ConfigParser.ParseEnum(undefinedNumeric, TestStatus.Paused);
 
