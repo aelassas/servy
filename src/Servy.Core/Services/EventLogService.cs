@@ -2,6 +2,7 @@ using Servy.Core.Config;
 using Servy.Core.DTOs;
 using Servy.Core.Enums;
 using Servy.Core.Logging;
+using Servy.Core.Native;
 using Servy.Core.Resources;
 using System.Diagnostics.Eventing.Reader;   // EventLogException
 using System.Security;
@@ -152,13 +153,13 @@ namespace Servy.Core.Services
                 {
                     // InvalidOperationException is appropriate when a required system service (Event Log)
                     // is not in the correct state to perform the operation.
-                    throw new InvalidOperationException(Strings.Msg_EventLogUnavailable, ex);
+                    throw NativeMethodsHelpers.WithEnglishLogMessage(new InvalidOperationException(Strings.Msg_EventLogUnavailable, ex), nameof(Strings.Msg_EventLogUnavailable));
                 }
                 catch (UnauthorizedAccessException ex)
                 {
                     // SecurityException is the standard .NET way to signal that a call failed
                     // due to insufficient permissions/privileges.
-                    throw new SecurityException(Strings.Msg_EventLogAccessDenied, ex);
+                    throw NativeMethodsHelpers.WithEnglishLogMessage(new SecurityException(Strings.Msg_EventLogAccessDenied, ex), nameof(Strings.Msg_EventLogAccessDenied));
                 }
 
                 return results
