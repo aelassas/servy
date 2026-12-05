@@ -2,6 +2,7 @@ using Servy.Core.Config;
 using Servy.Core.Data;
 using Servy.Core.Helpers;
 using Servy.Core.Logging;
+using Servy.Core.Native;
 using Servy.Core.Resources;
 using Servy.Core.Security;
 using Servy.Core.Services;
@@ -13,6 +14,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -478,13 +480,15 @@ namespace Servy.UI.Bootstrapping
 
                         if (!await resourceHelper.CopyResources(asm, _options.ResourcesNamespace, resourceItems, stopServices: false, cancellationToken: ct))
                         {
-                            throw new InvalidOperationException(Strings.Msg_EmbeddedResourcesExtractionFailed);
+                            throw WithEnglishLogMessage(new InvalidOperationException(Strings.Msg_EmbeddedResourcesExtractionFailed),
+                                nameof(Strings.Msg_EmbeddedResourcesExtractionFailed));
                         }
 
                         // The Servy host service serves every Servy service its configuration
                         if (!await resourceHelper.CopyEmbeddedResourceAsync(asm, _options.ResourcesNamespace, AppConfig.ServyHostFileName, "exe", cancellationToken: ct))
                         {
-                            throw new InvalidOperationException(string.Format(Strings.Msg_EmbeddedResourceExtractionFailed, AppConfig.ServyHostExe));
+                            throw WithEnglishLogMessage(new InvalidOperationException(string.Format(Strings.Msg_EmbeddedResourceExtractionFailed, AppConfig.ServyHostExe)),
+                                nameof(Strings.Msg_EmbeddedResourceExtractionFailed), AppConfig.ServyHostExe);
                         }
 
                         // File locks are found through the Restart Manager now: remove the Sysinternals Handle executables
@@ -817,6 +821,25 @@ namespace Servy.UI.Bootstrapping
             {
                 MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
             }
+        }
+
+        /// <summary>
+        /// Stores the English text of a Servy.Core resource message under <see cref="NativeMethodsHelpers.LogMessageDataKey"/>
+        /// in the exception's <see cref="Exception.Data"/>, and returns the exception so that it can be thrown.
+        /// </summary>
+        /// <remarks>
+        /// The <see cref="Exception.Message"/> stays in the display language, because the start-up error dialog shows it.
+        /// <see cref="Logger"/> reads the stored entry when it formats a logged exception, so the file log stays in English.
+        /// </remarks>
+        /// <param name="exception">The exception, whose message is the same resource in the display language.</param>
+        /// <param name="resourceName">The name of the Servy.Core resource the message was built from.</param>
+        /// <param name="args">The values formatted into the resource, if any.</param>
+        /// <returns>The same <paramref name="exception"/>.</returns>
+        private static InvalidOperationException WithEnglishLogMessage(InvalidOperationException exception, string resourceName, params object[] args)
+        {
+            var english = Strings.ResourceManager.GetString(resourceName, CultureInfo.InvariantCulture) ?? resourceName;
+            exception.Data[NativeMethodsHelpers.LogMessageDataKey] = args.Length == 0 ? english : string.Format(CultureInfo.InvariantCulture, english, args);
+            return exception;
         }
     }
 }

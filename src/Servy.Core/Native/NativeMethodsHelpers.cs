@@ -30,7 +30,7 @@ namespace Servy.Core.Native
         /// writes the failure to the log, and <see cref="Logger"/> when it formats a logged exception, read this
         /// entry instead, so the log stays in English.
         /// </summary>
-        internal const string LogMessageDataKey = "Servy.LogMessage";
+        public const string LogMessageDataKey = "Servy.LogMessage";
 
         /// <summary>
         /// Identifies well-known Windows groups or logon contexts that are NOT
