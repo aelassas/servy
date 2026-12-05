@@ -3,6 +3,7 @@ using Servy.Core.Config;
 using Servy.Core.Data;
 using Servy.Core.Helpers;
 using Servy.Core.Logging;
+using Servy.Core.Native;
 using Servy.Core.Resources;
 using Servy.Core.Security;
 using Servy.Core.Services;
@@ -11,6 +12,7 @@ using Servy.Infrastructure.Helpers;
 using Servy.UI.Localization;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Windows;
@@ -425,20 +427,23 @@ namespace Servy.UI.Bootstrapping
                         if (!await resourceHelper.CopyEmbeddedResourceAsync(asm, _options.ResourcesNamespace!, AppConfig.ServyServiceUIFileName, "exe", cancellationToken: ct))
                         {
                             string resourceName = $"{AppConfig.ServyServiceUIFileName}.exe";
-                            throw new InvalidOperationException(string.Format(Strings.Msg_EmbeddedResourceExtractionFailed, resourceName));
+                            throw WithEnglishLogMessage(new InvalidOperationException(string.Format(Strings.Msg_EmbeddedResourceExtractionFailed, resourceName)),
+                                nameof(Strings.Msg_EmbeddedResourceExtractionFailed), resourceName);
                         }
 
                         // The service wrapper launches the restarter from its own folder, so it is extracted next to it.
                         // No running service holds it open, so there is nothing to stop before overwriting it.
                         if (!await resourceHelper.CopyEmbeddedResourceAsync(asm, _options.ResourcesNamespace!, AppConfig.ServyRestarterFileName, "exe", cancellationToken: ct))
                         {
-                            throw new InvalidOperationException(string.Format(Strings.Msg_EmbeddedResourceExtractionFailed, AppConfig.ServyRestarterExe));
+                            throw WithEnglishLogMessage(new InvalidOperationException(string.Format(Strings.Msg_EmbeddedResourceExtractionFailed, AppConfig.ServyRestarterExe)),
+                                nameof(Strings.Msg_EmbeddedResourceExtractionFailed), AppConfig.ServyRestarterExe);
                         }
 
                         // The Servy host service serves every Servy service its configuration
                         if (!await resourceHelper.CopyEmbeddedResourceAsync(asm, _options.ResourcesNamespace!, AppConfig.ServyHostFileName, "exe", cancellationToken: ct))
                         {
-                            throw new InvalidOperationException(string.Format(Strings.Msg_EmbeddedResourceExtractionFailed, AppConfig.ServyHostExe));
+                            throw WithEnglishLogMessage(new InvalidOperationException(string.Format(Strings.Msg_EmbeddedResourceExtractionFailed, AppConfig.ServyHostExe)),
+                                nameof(Strings.Msg_EmbeddedResourceExtractionFailed), AppConfig.ServyHostExe);
                         }
 
                         // File locks are found through the Restart Manager now: remove the Sysinternals Handle executables
@@ -778,6 +783,25 @@ namespace Servy.UI.Bootstrapping
 
             var message = string.Join(Environment.NewLine + Environment.NewLine, warnings.Select(w => w.Message));
             return (message, Resources.Strings.Msg_StartupWarningsTitle);
+        }
+
+        /// <summary>
+        /// Stores the English text of a Servy.Core resource message under <see cref="NativeMethodsHelpers.LogMessageDataKey"/>
+        /// in the exception's <see cref="Exception.Data"/>, and returns the exception so that it can be thrown.
+        /// </summary>
+        /// <remarks>
+        /// The <see cref="Exception.Message"/> stays in the display language, because the start-up error dialog shows it.
+        /// <see cref="Logger"/> reads the stored entry when it formats a logged exception, so the file log stays in English.
+        /// </remarks>
+        /// <param name="exception">The exception, whose message is the same resource in the display language.</param>
+        /// <param name="resourceName">The name of the Servy.Core resource the message was built from.</param>
+        /// <param name="args">The values formatted into the resource, if any.</param>
+        /// <returns>The same <paramref name="exception"/>.</returns>
+        private static InvalidOperationException WithEnglishLogMessage(InvalidOperationException exception, string resourceName, params object[] args)
+        {
+            var english = Strings.ResourceManager.GetString(resourceName, CultureInfo.InvariantCulture) ?? resourceName;
+            exception.Data[NativeMethodsHelpers.LogMessageDataKey] = args.Length == 0 ? english : string.Format(CultureInfo.InvariantCulture, english, args);
+            return exception;
         }
     }
 }
