@@ -654,7 +654,8 @@ namespace Servy.Manager.Services
         /// </returns>
         /// <remarks>
         /// This method utilizes <see cref="ExecuteLockedAsync{T}"/> to prevent concurrent, conflicting
-        /// operations on the same service (Head-of-Line blocking). The core operation is explicitly
+        /// operations on the same service, while operations on other services are not blocked (the lock is
+        /// per service, which avoids Head-of-Line blocking). The core operation is explicitly
         /// offloaded to <see cref="Task.Run"/> to keep the UI responsive during long-running service state
         /// transitions.
         /// </remarks>
