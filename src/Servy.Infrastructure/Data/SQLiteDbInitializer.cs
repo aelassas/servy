@@ -84,7 +84,14 @@ namespace Servy.Infrastructure.Data
         /// file in it was imported, so this call can change the file system as well as the database.
         /// </remarks>
         /// <param name="connection">An open database connection to execute commands on.</param>
-        /// <param name="secureData">Encrypts the values a migration moves under encryption at rest.</param>
+        /// <param name="secureData">
+        /// Encrypts the values a migration moves under encryption at rest; <see langword="null"/> makes the version 12
+        /// migration throw, rolling every migration of this start back, when there is a heartbeat URL to encrypt.
+        /// </param>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when the version 12 migration finds a heartbeat URL stored in clear text and <paramref name="secureData"/>
+        /// is <see langword="null"/>.
+        /// </exception>
         /// <exception cref="InvalidOperationException">
         /// Thrown when the database is at a schema version above <see cref="LatestSchemaVersion"/>: it was written by a
         /// newer Servy, and it is left as it was found.
