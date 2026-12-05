@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-11-29T09:00:49Z
+> Generated on: 2026-12-05T08:14:56Z
 
 ---
 
@@ -28,7 +28,7 @@ Applications written in Node.js, Python, Java, Go, PHP, Ruby, Rust, or similar e
 
 * **Logoff:** When the user logs off, Windows ends all processes in that session, including the application.
 * **Reboot:** After a restart, the application does not run until someone logs in and starts it manually.
-* **Crashes and hangs:** If the process exits unexpectedly or stops responding, nothing restarts it.
+* **Crashes:** If the process exits unexpectedly, nothing restarts it.
 * **Output growth:** If console output is redirected to a file, the file grows without limit unless something rotates it.
 
 A Windows service wrapper registers an ordinary executable with the Windows Service Control Manager (SCM) and runs it as a service. The application then starts at boot, runs without a logged-in user, and is restarted on failure, without any change to its source code.
@@ -42,7 +42,7 @@ Servy covers the basics of running an executable as a service, plus the operatio
 | Problem | How Servy addresses it |
 | --- | --- |
 | **Application stops at logoff or does not start after reboot** | Runs the application as a Windows service in Session 0. It starts at boot, before any user logs in, on both x64 and ARM64. |
-| **Application crashes or hangs** | Monitors the process with health checks and heartbeats, restarts it according to a configurable recovery policy, and sends failure alerts through Windows notifications or email. |
+| **Application crashes or exits** | Monitors the process with health checks and heartbeats, restarts it according to a configurable recovery policy, and sends failure alerts through Windows notifications or email. |
 | **Child processes left running after a stop** | Stops the application with a `Ctrl+C` or close-window signal, forwards the stop request to its child processes, and terminates any that remain. |
 | **Log files that grow without limit** | Writes stdout and stderr to files and rotates them by size or by date. |
 | **Limited visibility into running services** | Servy Manager shows CPU and RAM usage graphs, live console output, the status of service dependencies, and searchable logs. |
@@ -62,7 +62,7 @@ Servy covers the basics of running an executable as a service, plus the operatio
 
 **Reliability**
 
-* Restart the process automatically when it crashes, hangs, or stops, based on health checks.
+* Restart the process automatically when it crashes or stops, based on health checks.
 * Send heartbeat pings to an external URL such as [healthchecks.io](https://healthchecks.io/).
 * Stop processes cleanly: `Ctrl+C` for console apps, a close request for GUI apps, `Ctrl+C` propagation to child processes, and force termination when a process does not respond.
 * Terminate the whole process tree on stop so that no orphaned processes remain.
@@ -2170,7 +2170,7 @@ This guide explains how to fine-tune the Servy ecosystem, from application refre
 
 ## Logging Configuration
 
-Servy uses a dual-channel logging engine that writes to both the **Windows Event Log** (for high-level monitoring) and **local flat files** (for detailed diagnostics).
+The Servy Windows service wrapper, the Servy host service and the Restarter write to both the **Windows Event Log** (for high-level monitoring) and **local flat files** (for detailed diagnostics). The Desktop App, Servy Manager and the CLI write their log to a local file only.
 
 **Log Directory:** `%ProgramData%\Servy\logs\`
 
@@ -2184,6 +2184,8 @@ Determines output verbosity. Values are case-insensitive.
 | **WARN** | **Both** | Logs non-fatal issues like slow shutdowns or configuration typos. |
 | **ERROR** | **Both** | Logs critical failures, crashes, or access denied errors. |
 | **NONE** | **None** | Disables the logging engine entirely. |
+
+The **Target** column applies to the three services. In the Desktop App, Manager and CLI every level is written to the log file only.
 
 ### Log Rolling Interval (`LogRollingInterval`)
 Determines how often a new log file is created. Available from Servy v7.8+.
@@ -2570,7 +2572,7 @@ Servy includes **built-in health monitoring** to ensure that your services are r
 
 If you are getting started, here are the core behaviors of the Servy health monitor:
 
-- **Heartbeats are Liveness Checks:** Servy checks if your process is running and responding every **30 seconds** (default).
+- **Heartbeats are Liveness Checks:** Servy checks if your process is still running every **30 seconds** (default).
 - **Consecutive Failures Only:** Recovery is only triggered if the service fails $N$ times **in a row**. A single successful heartbeat resets the transient failure counter to zero.
 - **The "Flapping" Protection:** Servy doesn't forget failures immediately. The persistent restart counter only resets to zero after the service has been stable (running without issue) for a specific **Probationary Period**.
 - **Reboot Persistence:** If Servy restarts the computer to fix a service, it **remembers** how many times it has tried to fix it across reboots. This prevents your machine from entering an infinite reboot loop.
@@ -2584,7 +2586,7 @@ The "Recovery" tab in the desktop app lets you configure automated health-monito
 
 Here are the available recovery options:
 
-  - **Heartbeat Interval**: optional, default is 30 seconds. This is the frequency at which Servy checks if the service is responsive. A heartbeat is an internal liveness check (process existence and state), not an application-level health probe. Minimum is 5 seconds, maximum is 86400 seconds (24 hours).
+  - **Heartbeat Interval**: optional, default is 30 seconds. This is the frequency at which Servy checks if the child process is still running. A heartbeat is an internal liveness check (process existence and state), not an application-level health probe. Minimum is 5 seconds, maximum is 86400 seconds (24 hours).
   - **Max Failed Checks**: optional, default is 3. The number of consecutive failed checks allowed before triggering a recovery action. Minimum is 1, maximum is 100000.
   - **Recovery Action**: optional. Defines what happens when health checks fail. Options:
     - `RestartService` (default): restart the service
@@ -2715,7 +2717,7 @@ The service monitors the child process using a periodic heartbeat timer to filte
 - **Failed Checks:** If the process is missing, has crashed, or exited cleanly while `RecoveryOnCleanExit` is enabled, a memory-based counter (`_failedChecks`) increments. (By default, a clean exit code of 0 stops the service intentionally).
 - **Transient Reset:** If the process returns to a healthy state and the current failure count is greater than 0, the memory counter is immediately reset to `0`. This ensures that occasional missed heartbeats do not accumulate over long periods; recovery is only triggered by **consecutive** failures.
 - **Persistence Sync:** When the process is healthy, the persistent `restartAttempts` counter is reset to `0` only if it is determined to be **expired**. A counter is considered expired if the time it was last written (the last recorded failure) is longer ago than the calculated **Adaptive Stability Window**. This ensures that the failure history is only cleared after a proven period of consistent uptime, rather than being wiped by a single "lucky" heartbeat from a "flapping" service.
-- **Threshold:** Recovery is only triggered after the number of consecutive failures reaches `MaxFailedChecks`. This prevents unnecessary restarts due to momentary OS hiccups or slow process responses.
+- **Threshold:** Recovery is only triggered after the number of consecutive failures reaches `MaxFailedChecks`. This prevents unnecessary restarts due to momentary OS hiccups.
 - **Purpose:** This dual-reset strategy ensures the watchdog is sensitive to immediate crashes but forgiving of intermittent, non-critical hiccups.
 
 ### Recovery Orchestration (The Gatekeeper)
@@ -2800,7 +2802,7 @@ For example, if a service has a **1-minute detection window** ($60\text{s}$), it
 For every heartbeat cycle, Servy follows this decision-making process:
 
 1. **The Heartbeat Check**
-   - Servy checks the liveness of the child process (process existence and responsiveness).
+   - Servy checks the liveness of the child process (whether it still exists and has not exited).
 
 2. **IF HEALTHY:**
    - **Transient Reset:** The memory-based `_failedChecks` counter is immediately reset to `0`.
@@ -2963,7 +2965,7 @@ This makes it possible to reference existing system variables, user-defined vari
 
 ## Environment Variable Expansion
 
-Servy uses a sophisticated expansion engine that allows variables to reference each other. The resolution follows this specific order:
+Variables can reference each other. Servy resolves them in this order:
 
 1. **System Environment:** All current system and process environment variables are loaded first. Since v10.2, the service first brings them up to date with the System variables in the registry (`HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment`), so a System variable **added or changed** in Windows is seen without restarting the machine (a removed one is dropped by the apps only, not by the service) - see the note below.
 2. **Custom Overrides:** Variables defined in the **Environment Variables** field (or `--envVars`) are added next. If a custom variable has the same name as a system variable, the **custom value wins**.
@@ -5437,7 +5439,7 @@ servy-cli install `
   --startupType="Automatic"
 ```
 
-If your app runs correctly from a terminal, it will run correctly as a service using this pattern.
+If your app runs correctly from a terminal, this pattern is usually all it needs; see [Works in terminal but not as a service](https://github.com/aelassas/servy/wiki/Examples-&-Recipes#works-in-terminal-but-not-as-a-service) for the cases where the service account makes a difference.
 
 ### Example: Run a simple HTTP server
 
@@ -5450,7 +5452,7 @@ servy-cli install `
   --startupType="Automatic"
 ```
 
-If `node server.js` works in your terminal, this service will work.
+If `node server.js` works in your terminal under the same account, this service runs it the same way.
 
 ## How Servy Runs Your App
 
@@ -5474,7 +5476,7 @@ By default, services are installed to run under the **LocalSystem** account.
 Keep in mind:
 * Network access may differ from your user account
 * Mapped drives are not available
-* Environment variables must be system-wide
+* User environment variables of your own account are not visible to the service; define what the app needs with `--envVars` (see [Environment Variables](https://github.com/aelassas/servy/wiki/Environment-Variables)) or as System variables
 
 If your application needs access to network shares, databases, or restricted folders, configure a **dedicated service account** instead of running under the default **LocalSystem** account.
 
@@ -5702,7 +5704,7 @@ servy-cli install `
 
 ### Run a PocketBase Instance as a Service
 
-PocketBase is a single-file backend that is highly effective when run as a service.
+PocketBase is a single-file backend, so it needs no other process to run as a service.
 
 ```powershell
 servy-cli install `
@@ -6126,7 +6128,7 @@ servy-cli install `
 This way, you can run either scripts or compiled OCaml apps as Windows services using Servy.
 
 ### Run Kopia as a Service
-Setting up Kopia as a Windows service is a smart move. It ensures your backups run in the background without needing a user to be logged in, and using Servy makes the process straightforward.
+Running Kopia as a Windows service keeps your backups running in the background without a logged-on user, and Servy makes the setup straightforward.
 
 To keep your backup server credentials safe from being exposed in command-line histories, logs, or process enumeration tools, pass the startup parameters securely using the `SERVY_PROCESS_PARAMETERS` environment variable (starting from Servy v8.5):
 
@@ -6175,7 +6177,7 @@ Once Kopia is running as a service (server mode), use Kopia's internal Policy sy
 * Uses mapped network drives
 * Insufficient NTFS permissions
 
-**Fix:** Use a dedicated service account and system-wide environment variables.
+**Fix:** Use a dedicated service account, and define the variables the app needs with `--envVars` or as System variables.
 
 ### No logs are produced
 * App logs to relative paths
@@ -6190,7 +6192,7 @@ If your application can be started from the command line, Servy can run it as a 
 
 If it cannot, Servy will not hide the problem. It will surface it clearly through logs and exit codes.
 
-* **Environment Variables:** If your application relies on specific environment variables (like `JAVA_HOME`), ensure they are set as System variables, as services run under the SYSTEM account by default.
+* **Environment Variables:** If your application relies on specific environment variables (like `JAVA_HOME`), ensure they are defined for the service with `--envVars` or set as System variables, as services run under the SYSTEM account by default.
 * **Logging:** Use the Servy Desktop App (or `--stdout`, `--stderr` and the rotation options of `servy-cli install`) to capture `stdout`/`stderr` and configure log rotation, and the Console tab of Servy Manager to follow the output live. See [Logging & Log Rotation](https://github.com/aelassas/servy/wiki/Logging-&-Log-Rotation).
 * **Permissions:** Ensure the service account has NTFS **Modify** permissions for the application's startup directory. Servy gives it the access it needs under `%ProgramData%\Servy` automatically when the service is installed (v10.2+). See [Executable Permission Hardening](https://github.com/aelassas/servy/wiki/Security#executable-permission-hardening).
 
