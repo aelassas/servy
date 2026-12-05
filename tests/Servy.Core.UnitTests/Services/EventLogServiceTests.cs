@@ -3,6 +3,7 @@ using Servy.Core.Config;
 using Servy.Core.DTOs;
 using Servy.Core.Enums;
 using Servy.Core.Logging;
+using Servy.Core.Native;
 using Servy.Core.Resources;
 using Servy.Core.Services;
 using Servy.Testing;
@@ -331,6 +332,52 @@ namespace Servy.Core.UnitTests.Services
 
             Assert.Equal(Strings.Msg_EventLogAccessDenied, ex.Message);
             Assert.IsType<UnauthorizedAccessException>(ex.InnerException);
+        }
+
+        [Fact]
+        public async Task SearchAsync_WhenReaderThrowsEventLogException_StoresEnglishLogMessage()
+        {
+            // Arrange
+            var mockReader = new Mock<IEventLogReader>();
+            mockReader.Setup(r => r.ReadEvents(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<int>()))
+                      .Returns(ThrowingIterator(new EventLogException("Service stopped")));
+
+            var service = CreateService(mockReader);
+            const string english = "Cannot access Windows Event Log. Ensure the 'Windows Event Log' service is running and the query is valid.";
+
+            using (new UiCultureScope("fr")) // the message is French, the log text must stay English
+            {
+                // Act
+                var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    service.SearchAsync(null, null, null, null, CancellationToken.None));
+
+                // Assert
+                Assert.NotEqual(english, ex.Message);
+                Assert.Equal(english, ex.Data[NativeMethodsHelpers.LogMessageDataKey]);
+            }
+        }
+
+        [Fact]
+        public async Task SearchAsync_WhenReaderThrowsUnauthorizedAccessException_StoresEnglishLogMessage()
+        {
+            // Arrange
+            var mockReader = new Mock<IEventLogReader>();
+            mockReader.Setup(r => r.ReadEvents(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<int>()))
+                      .Returns(ThrowingIterator(new UnauthorizedAccessException("Access denied")));
+
+            var service = CreateService(mockReader);
+            const string english = "Access denied to Windows Event Log. Please ensure the application is running with sufficient privileges (Administrator).";
+
+            using (new UiCultureScope("fr")) // the message is French, the log text must stay English
+            {
+                // Act
+                var ex = await Assert.ThrowsAsync<SecurityException>(() =>
+                    service.SearchAsync(null, null, null, null, CancellationToken.None));
+
+                // Assert
+                Assert.NotEqual(english, ex.Message);
+                Assert.Equal(english, ex.Data[NativeMethodsHelpers.LogMessageDataKey]);
+            }
         }
 
         #endregion
