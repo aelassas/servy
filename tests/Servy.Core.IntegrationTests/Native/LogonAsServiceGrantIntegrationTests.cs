@@ -21,7 +21,8 @@ namespace Servy.Core.IntegrationTests.Native
         private bool _accountCreatedLocally;
         private string? _accountProvisioningError;
 
-        // P/Invoke definition necessary to tear down matching LSA security descriptors before user purging
+        // NativeMethods declares no LsaRemoveAccountRights, so the teardown declares its own: it revokes the
+        // account rights a test granted before the account is deleted (RevokeLsaPrivilegeBeforeDeletion).
         [DllImport("advapi32.dll", PreserveSig = true)]
         private static extern int LsaRemoveAccountRights(
             IntPtr PolicyHandle,
