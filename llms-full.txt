@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-05T08:14:56Z
+> Generated on: 2026-12-05T09:35:21Z
 
 ---
 
@@ -948,7 +948,7 @@ This view is especially useful for understanding startup and shutdown order, dia
 
 ### Logs
 
-Servy writes logs to both the Windows Event Log and log files in `%ProgramData%\Servy\logs`, and its built-in log viewer lets you inspect them in real time directly from the GUI.
+The Servy services write their logs to both the Windows Event Log and log files in `%ProgramData%\Servy\logs`. The Logs tab searches the Servy entries in the Windows Event Log by level, date range and keyword; press **F5** to re-run the search. It does not show the log files.
 
 <img alt="servy-manager-logs" src="https://github.com/user-attachments/assets/53eba82a-a879-4aa6-8af8-68928fa5aa5a" />
 
@@ -7628,7 +7628,7 @@ The main use case is running non-service apps as proper Windows services in a re
 
 This is useful when you have background apps like web servers, workers, schedulers, or long-running tools written in Node.js, Python, Go, or .NET. For example, an internal REST API, a background job processor, a file watcher that syncs data, a message queue consumer, a local build agent, a monitoring or metrics collector, or an automation tool that needs to run continuously in the background.
 
-These types of applications usually need to start automatically on boot, restart if they crash or hang, run under specific local or domain accounts, expose logs for troubleshooting, and shut down cleanly during reboots or deployments without leaving orphaned processes behind.
+These types of applications usually need to start automatically on boot, restart if they crash or stop, run under specific local or domain accounts, expose logs for troubleshooting, and shut down cleanly during reboots or deployments without leaving orphaned processes behind.
 
 Servy is intended for developers, IT administrators, and power users who want more control and visibility than basic service wrappers provide, especially around logging, lifecycle hooks, health checks, and monitoring.
 
