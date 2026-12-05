@@ -11,7 +11,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("    ")]
         public void ParseAffinity_NullOrWhiteSpace_ReturnsIntPtrZero(string? input)
         {
-            // Act
+            // Arrange & Act
             IntPtr result = AffinityHelper.ParseAffinity(input, 64);
 
             // Assert
@@ -41,7 +41,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("0xFFFFFFFFFFFFFFFF", -1L, 64)] // Tests 64-core max allowed ternary branch (-1L mask)
         public void ParseAffinity_ValidHex_ReturnsExpectedBitmask(string input, long expectedMask, int maxAllowedCores)
         {
-            // Act
+            // Arrange & Act
             IntPtr result = AffinityHelper.ParseAffinity(input, maxAllowedCores);
 
             // Assert
@@ -57,7 +57,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData(" 0-2 , 4 ", 23L, 8)]   // 7 + 16 = 23
         public void ParseAffinity_Valid(string input, long expectedMask, int maxAllowedCores)
         {
-            // Act
+            // Arrange & Act
             IntPtr result = AffinityHelper.ParseAffinity(input, maxAllowedCores);
 
             // Assert
@@ -236,7 +236,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("0-3,8", 16)]
         public void ValidateAffinity_ValidInput_ReturnsTrueAndNullErrorMessage(string? input, int maxAllowedCores)
         {
-            // Act
+            // Arrange & Act
             bool isValid = AffinityHelper.ValidateAffinity(input, maxAllowedCores, out string? errorMessage);
 
             // Assert
