@@ -25,8 +25,8 @@ namespace Servy.Manager.Mappers
         /// when <paramref name="calculatePerf"/> is <see langword="true"/> and the service has a PID.
         /// </para>
         /// <para>
-        /// These "Pending" values are expected to be reconciled by the background
-        /// monitoring loop immediately following the initial load.
+        /// These placeholders (the status and startup type render as "Fetching...") are expected to be reconciled
+        /// by the background monitoring loop immediately following the initial load.
         /// </para>
         /// </remarks>
         /// <param name="service">The domain service instance.</param>
