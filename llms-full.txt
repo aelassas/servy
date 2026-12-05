@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-05T09:35:21Z
+> Generated on: 2026-12-05T10:35:57Z
 
 ---
 
@@ -7422,13 +7422,12 @@ Possible causes & fixes:
 
 ## Health Checks Failing Too Soon
 
-This happens when Servy thinks the app is unhealthy even though it's slow to start or performs heavy initialization.
+This happens when the heartbeat reports failures soon after the service starts. The heartbeat only checks whether the wrapped process is still running, so a slow start or a long initialization never fails a check by itself.
 
 Possible causes & fixes:
 
 * **Wrapped process exiting on startup:** Servy's heartbeat checks whether the wrapped process is still running, not an HTTP health endpoint. If the heartbeat trips, it almost always means the process crashed or exited. Check `stdout`/`stderr` logs for the actual error.
-* **Startup time exceeds initialization window:** Default is `30s × 3 = 90s` before recovery fires. If your app needs longer, increase `HeartbeatInterval` or `MaxFailedChecks`.
-* **Slow warm-up or initialization:** If your app fails to come up within the heartbeat budget because of a heavy initialization step (loading ML models, opening a SQL connection pool, etc.), move that step to a Pre-Launch hook so it completes BEFORE the main process is considered started.
+* **Process exits until a dependency is ready:** If the app exits when a database or another service is not reachable yet, make the app retry instead of exiting, or add the other service as a dependency (see [Service Dependencies](https://github.com/aelassas/servy/wiki/Service-Dependencies)).
 
 ## Process Starts but Exits Immediately
 
@@ -7823,7 +7822,7 @@ Yes, Servy can redirect `stdout/stderr` to log files with automatic rotation bas
 
 ### Is there a way to view service logs in real time?
 
-Yes, Servy Manager includes a log viewer with filtering and search, so you can quickly diagnose issues without leaving the app.
+Yes. The **Console** tab of Servy Manager streams a service's `stdout` and `stderr` live, after loading recent history, and has a filter box. The **Logs** tab searches the Servy entries in the Windows Event Log by level, date range and keyword; press **F5** to re-run the search. See [Servy Manager](https://github.com/aelassas/servy/wiki/Servy-Manager#console).
 
 ### Can Servy send notifications or emails on service failures or restarts?
 
