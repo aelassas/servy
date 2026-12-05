@@ -33,6 +33,7 @@ namespace Servy.UI.Validation
         /// A task that represents the asynchronous validation operation.
         /// The task result contains <see langword="true"/> if validation passed; otherwise, <see langword="false"/>.
         /// </returns>
+        /// <exception cref="System.OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled before validation starts.</exception>
         Task<bool> ValidateAsync(ServiceDto dto, string wrapperExePath = null, string confirmPassword = null, bool importMode = false, CancellationToken cancellationToken = default);
     }
 }
