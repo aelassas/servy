@@ -735,8 +735,8 @@ namespace Servy.Core.Security
         private static void TryWriteServyEventLog(string formattedMessage, EventLogEntryType type, int eventId)
         {
             // WriteRawToWindowsEventLog never throws: it catches every failure and logs it at Warn.
-            // Delegate Event Log writes directly through the centralized infrastructure helper core
-            // to automatically inherit message truncation constraints and explicit prefix processing policies.
+            // Delegate the write to the centralized helper so it inherits the message truncation and source-registration
+            // safeguards. The helper adds no prefix: the [EventSource] prefix is built on the next line.
             string structuredMessage = $"[{AppConfig.EventSource}] {formattedMessage}";
             EventLogLogger.WriteRawToWindowsEventLog(AppConfig.EventLogName, AppConfig.EventSource, structuredMessage, type, eventId);
         }
