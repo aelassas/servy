@@ -122,14 +122,26 @@ namespace Servy.Core.IntegrationTests.Logging
 
             EventLog.CreateEventSource(mismatchSource, targetLog);
 
+            bool isEnabled = true;
+
             // Act
             // The logger constructor calls InitializeEventLog, which will detect the mismatch
-            using (var logger = new EventLogLogger(mismatchSource, LogLevel.Info, true))
+            string logOutput = LogCapture.Run(() =>
             {
-                // Assert
-                // It should detect the mismatch, log an error, and disable itself safely.
-                Assert.False(logger.IsEventLogEnabled);
-            }
+                using (var logger = new EventLogLogger(mismatchSource, LogLevel.Info, true))
+                {
+                    isEnabled = logger.IsEventLogEnabled;
+                }
+            }, LogLevel.Error);
+
+            // Assert
+            // It should detect the mismatch, log an error, and disable itself safely.
+            Assert.False(isEnabled);
+
+            // The error line is the only place that tells the operator why Event Log output stopped,
+            // and the mismatch arm, not the generic init catch, must be the one that disabled the sink.
+            Assert.Contains($"Event source '{mismatchSource}' is already registered to log", logOutput);
+            Assert.DoesNotContain("Failed to initialize Windows Event Log", logOutput);
         }
 
         #endregion
@@ -360,17 +372,24 @@ namespace Servy.Core.IntegrationTests.Logging
             string illegalLogName = "?:\x00//IllegalLogName";
             string illegalSource = "IllegalSource_\x00";
             string testMessage = "Fallback tracking message isolation probe.";
+            Exception ex = null;
 
             // Act
             // When the OS throws an ArgumentException or Win32Exception trying to parse the malformed string parameters,
             // WriteRawToWindowsEventLog must catch it internally and return gracefully instead of crashing the thread.
-            Exception ex = Record.Exception(() =>
-                EventLogLogger.WriteRawToWindowsEventLog(illegalLogName, illegalSource, testMessage, EventLogEntryType.Error, 9999)
-            );
+            string logOutput = LogCapture.Run(() =>
+            {
+                ex = Record.Exception(() =>
+                    EventLogLogger.WriteRawToWindowsEventLog(illegalLogName, illegalSource, testMessage, EventLogEntryType.Error, 9999)
+                );
+            }, LogLevel.Warn);
 
             // Assert
             // Confirm the fail-safe boundary catches the exception internally and returns cleanly
             Assert.Null(ex);
+
+            // The method returns void, so this warning is the only trace of the lost write.
+            Assert.Contains("EventLog raw static write failed", logOutput);
         }
 
         #endregion
