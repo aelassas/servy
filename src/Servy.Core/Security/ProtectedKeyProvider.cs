@@ -728,24 +728,17 @@ namespace Servy.Core.Security
         /// <param name="eventId">The specific numerical identifier for the event, typically derived from the Core taxonomy.</param>
         /// <remarks>
         /// This method encapsulates the interaction with the Windows Event Log subsystem. It is designed to be
-        /// "fail-silent" regarding the caller; if the Event Log service is unavailable, permissions are restricted,
-        /// or the source is not registered, the exception is caught, logged to the primary file-based
-        /// <see cref="Logger"/> at a Debug level, and execution continues.
+        /// "fail-silent" regarding the caller: if the Event Log service is unavailable, permissions are restricted,
+        /// or the source cannot be registered, <see cref="EventLogLogger.WriteRawToWindowsEventLog"/> catches the
+        /// exception itself, logs it to the primary file-based <see cref="Logger"/> at Warn level, and execution continues.
         /// </remarks>
         private static void TryWriteServyEventLog(string formattedMessage, EventLogEntryType type, int eventId)
         {
-            try
-            {
-                // Delegate Event Log writes directly through the centralized infrastructure helper core
-                // to automatically inherit message truncation constraints and explicit prefix processing policies.
-                string structuredMessage = $"[{AppConfig.EventSource}] {formattedMessage}";
-                EventLogLogger.WriteRawToWindowsEventLog(AppConfig.EventLogName, AppConfig.EventSource, structuredMessage, type, eventId);
-            }
-            catch (Exception eventLogEx)
-            {
-                // Fail-over: Log the failure to the primary logger so the original diagnostic isn't lost.
-                Logger.Debug($"EventLog write failed (falling back to file logger): {eventLogEx.GetType().Name} - {eventLogEx.Message}");
-            }
+            // WriteRawToWindowsEventLog never throws: it catches every failure and logs it at Warn.
+            // Delegate Event Log writes directly through the centralized infrastructure helper core
+            // to automatically inherit message truncation constraints and explicit prefix processing policies.
+            string structuredMessage = $"[{AppConfig.EventSource}] {formattedMessage}";
+            EventLogLogger.WriteRawToWindowsEventLog(AppConfig.EventLogName, AppConfig.EventSource, structuredMessage, type, eventId);
         }
 
         #endregion
