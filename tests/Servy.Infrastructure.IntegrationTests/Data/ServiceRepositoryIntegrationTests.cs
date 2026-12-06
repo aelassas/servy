@@ -840,8 +840,12 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             // Act
             var ex = await Assert.ThrowsAsync<ServiceDecryptionFailedException>(() => _repository.UpsertAsync(incoming, true, true, ct));
 
-            // Assert
+            // Assert: the refusal is the key failure for this service and field, not the pre-v2 policy refusal
+            Assert.Equal("PoisonImport", ex.ServiceName);
             Assert.Equal(nameof(ServiceDto.Parameters), ex.FieldName);
+            Assert.False(ex.IsLegacyEncryption);
+            Assert.IsType<System.Security.Cryptography.CryptographicException>(ex.InnerException);
+            Assert.Equal(new ServiceDecryptionFailedException("PoisonImport", nameof(ServiceDto.Parameters)).Message, ex.Message);
             AssertRowUntouched(await _repository.GetByNameAsync("PoisonImport", decrypt: false, ct));
         }
 
