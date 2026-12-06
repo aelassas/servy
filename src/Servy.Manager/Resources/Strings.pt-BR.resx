@@ -295,7 +295,7 @@ Copyright © {2} Akram El Assas. Todos os direitos reservados.</value>
     <comment>Compact label intended for narrow grid columns in Servy.Manager UI</comment>
   </data>
   <data name="StartupType_AutomaticDelayedStart" xml:space="preserve">
-    <value>Automático (Atraso na Inicialização)</value>
+    <value>Automático (Atrasado)</value>
     <comment>Compact label intended for narrow grid columns in Servy.Manager UI</comment>
   </data>
   <data name="StartupType_Manual" xml:space="preserve">
@@ -389,12 +389,12 @@ Toda a configuração do serviço será perdida permanentemente e não poderá s
   </data>
 
   <data name="Msg_ServiceAlreadyExists" xml:space="preserve">
-    <value>Já existe um serviço '{0}' com este nome. Deseja substituí-lo?
+    <value>Já existe um serviço chamado '{0}'. Deseja substituí-lo?
 
 Se o serviço estiver desativado e marcado para exclusão, a instalação falhará até que você reinicie o computador.</value>
   </data>
   <data name="Msg_ImportServiceConfirmation" xml:space="preserve">
-    <value>Já existe um serviço '{0}' com este nome. Deseja substituí-lo?
+    <value>Já existe um serviço chamado '{0}'. Deseja substituí-lo?
 
 Você precisa clicar em Instalar após a importação e reiniciar o serviço para que as alterações entrem em vigor.
 Se o serviço estiver desativado e marcado para exclusão, a instalação falhará até que você reinicie o computador.</value>

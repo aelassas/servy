@@ -389,12 +389,12 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Msg_ServiceAlreadyExists" xml:space="preserve">
-    <value>この名前のサービス '{0}' は既に存在します。置き換えますか?
+    <value>'{0}' という名前のサービスは既に存在します。置き換えますか?
 
 サービスが無効になっていて削除対象としてマークされている場合は、コンピューターを再起動するまでインストールは失敗します。</value>
   </data>
   <data name="Msg_ImportServiceConfirmation" xml:space="preserve">
-    <value>この名前のサービス '{0}' は既に存在します。置き換えますか?
+    <value>'{0}' という名前のサービスは既に存在します。置き換えますか?
 
 変更を有効にするには、インポート後に [インストール] をクリックし、サービスを再起動する必要があります。
 サービスが無効になっていて削除対象としてマークされている場合は、コンピューターを再起動するまでインストールは失敗します。</value>
@@ -452,7 +452,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
 
   <!-- Service Footer Templates -->
   <data name="Footer_Service_None" xml:space="preserve">
-    <value>サービスは読み込まれませんでした ({1})</value>
+    <value>読み込まれたサービスはありません ({1})</value>
   </data>
   <data name="Footer_Service_One" xml:space="preserve">
     <value>1 個のサービスを読み込みました ({1})</value>

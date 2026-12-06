@@ -516,10 +516,10 @@
     <value>구성을 업데이트하기 위해 서비스 '{0}'을(를) 열 수 없습니다. 오류 코드: {1}</value>
   </data>
   <data name="Msg_InstallPreShutdownStateDrift" xml:space="preserve">
-    <value>심각한 상태 불일치: 기존 서비스 '{0}'의 사전 종료 시간 제한을 업데이트할 수 없습니다. 핵심 속성은 수정되었지만 고급 구성에 실패했습니다. Servy 데이터베이스는 업데이트되지 않았습니다. 종료 시 데이터 손상을 방지하려면 즉시 다시 설치하세요.</value>
+    <value>심각한 상태 불일치: 기존 서비스 '{0}'의 사전 종료 시간 제한을 업데이트할 수 없습니다. 핵심 속성은 수정되었지만 고급 구성에 실패했습니다. Servy 데이터베이스는 업데이트되지 않았습니다. 종료 시 데이터 손상을 방지하려면 즉시 다시 설치하십시오.</value>
   </data>
   <data name="Msg_InstallDelayedAutoStartStateDrift" xml:space="preserve">
-    <value>심각한 상태 불일치: 기존 서비스 '{0}'의 지연된 자동 시작을 설정할 수 없습니다. 서비스 제어 관리자 구성이 이제 일관되지 않은 상태이며 데이터베이스 동기화가 중단되었습니다. 복구하려면 전체 설치를 다시 실행하세요.</value>
+    <value>심각한 상태 불일치: 기존 서비스 '{0}'의 지연된 자동 시작을 설정할 수 없습니다. 서비스 제어 관리자 구성이 이제 일관되지 않은 상태이며 데이터베이스 동기화가 중단되었습니다. 복구하려면 전체 설치를 다시 실행하십시오.</value>
   </data>
   <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
     <value>서비스 '{0}'을(를) 만들 수 없습니다. Win32 오류: {1}</value>

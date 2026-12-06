@@ -448,7 +448,7 @@ Copyright © {2} Akram El Assas. Todos os direitos reservados.</value>
   </data>
 
   <data name="Msg_ServiceAlreadyExists" xml:space="preserve">
-    <value>Já existe um serviço '{0}' com este nome. Deseja substituí-lo?
+    <value>Já existe um serviço chamado '{0}'. Deseja substituí-lo?
 
 Se o serviço estiver desativado e marcado para exclusão, a instalação falhará até que você reinicie o computador.</value>
   </data>

@@ -302,7 +302,7 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
     <value>手动</value>
   </data>
   <data name="StartupType_Disabled" xml:space="preserve">
-    <value>已禁用</value>
+    <value>禁用</value>
   </data>
   <data name="StartupType_Unknown" xml:space="preserve">
     <value>未知</value>

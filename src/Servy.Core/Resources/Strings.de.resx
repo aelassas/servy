@@ -543,10 +543,10 @@
     <value>Mindestens ein Dienst konnte nicht beendet werden.</value>
   </data>
   <data name="Msg_ServiceStopTimedOut" xml:space="preserve">
-    <value>Zeitüberschreitung beim Warten auf das Beenden des Diensts "{0}".</value>
+    <value>Zeitüberschreitung beim Warten auf das Beenden des Dienstes "{0}".</value>
   </data>
   <data name="Msg_ServiceStopError" xml:space="preserve">
-    <value>Beim Beenden des Diensts "{0}" ist ein Fehler aufgetreten.</value>
+    <value>Beim Beenden des Dienstes "{0}" ist ein Fehler aufgetreten.</value>
   </data>
   <data name="Msg_ServicesQueryFailed" xml:space="preserve">
     <value>Die Dienste für [{0}] konnten nicht über die nativen APIs des Dienststeuerungs-Managers abgefragt werden.</value>

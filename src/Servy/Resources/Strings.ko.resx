@@ -448,7 +448,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Msg_ServiceAlreadyExists" xml:space="preserve">
-    <value>이 이름의 서비스 '{0}'이(가) 이미 있습니다. 바꾸시겠습니까?
+    <value>이름이 '{0}'인 서비스가 이미 있습니다. 바꾸시겠습니까?
 
 서비스가 사용 안 함으로 설정되어 있고 삭제 대상으로 표시된 경우 컴퓨터를 다시 시작할 때까지 설치가 실패합니다.</value>
   </data>
