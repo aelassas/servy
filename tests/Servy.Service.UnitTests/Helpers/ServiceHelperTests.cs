@@ -441,6 +441,7 @@ namespace Servy.Service.UnitTests.Helpers
         [Fact]
         public void RestartProcess_NullStartAction_ThrowsArgumentNullException()
         {
+            // Arrange
             var mockLog = new Mock<IServyLogger>();
 
             // Act & Assert
