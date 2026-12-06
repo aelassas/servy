@@ -642,6 +642,72 @@ namespace Servy.Infrastructure.IntegrationTests.Data
         }
 
         [Fact]
+        public async Task DeleteAsync_NameInAnotherCasing_RemovesTheRow()
+        {
+            // Arrange
+            var ct = TestContext.Current.CancellationToken;
+            await _repository.UpsertAsync(new ServiceDto { Name = "ÖffnenDelete", ExecutablePath = "C:\\d.exe" }, preserveExistingRuntimeState: false, preserveExistingCredentials: false, ct);
+
+            // Act - the name as a caller types it for an uninstall, not as it is stored
+            int deleted = await _repository.DeleteAsync("öffnendelete", ct);
+
+            // Assert - a plain comparison folds nothing and built-in NOCASE cannot fold 'Ö'/'ö'; only UNICODE_NOCASE finds the row.
+            Assert.Equal(1, deleted);
+            Assert.Null(await _repository.GetByNameAsync("ÖffnenDelete", decrypt: false, ct));
+        }
+
+        [Fact]
+        public async Task UpdateRestartAttemptsAsync_NameInAnotherCasing_WritesTheCounter()
+        {
+            // Arrange
+            var ct = TestContext.Current.CancellationToken;
+            await _repository.UpsertAsync(new ServiceDto { Name = "ÖffnenCounter", ExecutablePath = "C:\\c.exe" }, preserveExistingRuntimeState: false, preserveExistingCredentials: false, ct);
+            var when = new DateTime(2026, 10, 2, 10, 0, 0, DateTimeKind.Utc);
+
+            // Act
+            int written = await _repository.UpdateRestartAttemptsAsync("öffnencounter", 3, when, ct);
+
+            // Assert - read back under the stored casing, so only the name match of the write is under test
+            Assert.Equal(1, written);
+            var stored = await _repository.GetRestartAttemptsAsync("ÖffnenCounter", ct);
+            Assert.NotNull(stored);
+            Assert.Equal(3, stored.Attempts);
+            Assert.Equal(when, stored.UpdatedAtUtc);
+        }
+
+        [Fact]
+        public async Task GetServicePidAsync_NameInAnotherCasing_ReturnsThePid()
+        {
+            // Arrange
+            var ct = TestContext.Current.CancellationToken;
+            await _repository.UpsertAsync(new ServiceDto { Name = "ÖffnenPid", ExecutablePath = "C:\\p.exe", Pid = 4242 }, preserveExistingRuntimeState: false, preserveExistingCredentials: false, ct);
+
+            // Act
+            int? pid = await _repository.GetServicePidAsync("öffnenpid", ct);
+
+            // Assert
+            Assert.NotNull(pid);
+            Assert.Equal(4242, pid.Value);
+        }
+
+        [Fact]
+        public async Task GetServiceConsoleStateAsync_NameInAnotherCasing_ReturnsTheState()
+        {
+            // Arrange
+            var ct = TestContext.Current.CancellationToken;
+            await _repository.UpsertAsync(new ServiceDto { Name = "ÖffnenConsole", ExecutablePath = "C:\\c.exe", Pid = 4343, ActiveStdoutPath = "C:\\out.log", ActiveStderrPath = "C:\\err.log" }, preserveExistingRuntimeState: false, preserveExistingCredentials: false, ct);
+
+            // Act
+            var state = await _repository.GetServiceConsoleStateAsync("öffnenconsole", ct);
+
+            // Assert
+            Assert.NotNull(state);
+            Assert.Equal(4343, state.Pid);
+            Assert.Equal("C:\\out.log", state.ActiveStdoutPath);
+            Assert.Equal("C:\\err.log", state.ActiveStderrPath);
+        }
+
+        [Fact]
         public async Task DeleteAsync_WithPaddedLegacyRow_PurgesViaUntrimmedFallback()
         {
             // Arrange: Direct SQL seed injects zombie row with hidden trailing whitespace
