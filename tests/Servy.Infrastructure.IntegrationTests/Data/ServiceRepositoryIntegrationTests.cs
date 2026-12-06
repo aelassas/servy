@@ -1269,6 +1269,44 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             Assert.Equal("C:\\err.log", state.ActiveStderrPath);
         }
 
+        [Fact]
+        public async Task ByNameLookups_PaddedNameOverATrimmedRow_ReachTheStoredRow()
+        {
+            // Arrange: a row whose stored name carries no padding
+            var ct = CancellationToken.None;
+            await _repository.UpsertAsync(new ServiceDto { Name = "TrimmedRow", ExecutablePath = "C:\\t.exe", Pid = 4242, ActiveStdoutPath = "C:\\out.log" },
+                preserveExistingRuntimeState: false, preserveExistingCredentials: false, ct);
+
+            // Act: each lookup is given the name with padding the stored row does not have
+            var row = await _repository.GetByNameAsync("  TrimmedRow ", decrypt: false, ct);
+            var pid = await _repository.GetServicePidAsync("TrimmedRow\t", ct);
+            var state = await _repository.GetServiceConsoleStateAsync(" TrimmedRow", ct);
+            var attempts = await _repository.GetRestartAttemptsAsync("TrimmedRow ", ct);
+
+            // Assert: every lookup reached the stored row
+            Assert.Equal("TrimmedRow", row?.Name);
+            Assert.Equal(4242, pid);
+            Assert.Equal("C:\\out.log", state?.ActiveStdoutPath);
+            Assert.NotNull(attempts);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_PaddedNameOverATrimmedRow_RemovesTheRowAndReportsOneRow()
+        {
+            // Arrange: a row whose stored name carries no padding
+            var ct = CancellationToken.None;
+            await _repository.UpsertAsync(new ServiceDto { Name = "TrimmedDelete", ExecutablePath = "C:\\d.exe" },
+                preserveExistingRuntimeState: false, preserveExistingCredentials: false, ct);
+
+            // Act
+            var deleted = await _repository.DeleteAsync(" TrimmedDelete ", ct);
+            var remaining = await _repository.GetByNameAsync("TrimmedDelete", decrypt: false, ct);
+
+            // Assert: the row is gone, and the delete reports it
+            Assert.Null(remaining);
+            Assert.Equal(1, deleted);
+        }
+
         #endregion
 
         public void Dispose()
