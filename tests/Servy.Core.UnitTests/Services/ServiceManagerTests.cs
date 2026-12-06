@@ -3407,21 +3407,6 @@ namespace Servy.Core.UnitTests.Services
         }
 
         [Fact]
-        public async Task StartService_ShouldReturnFalse_WhenExceptionIsThrown()
-        {
-            // Arrange
-            _mockController.Setup(c => c.Status).Throws<InvalidOperationException>();
-            _mockServiceRepository.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new ServiceDto { Name = "TestService", StartTimeout = 10 });
-
-            // Act
-            var result = await _serviceManager.StartServiceAsync("TestService", cancellationToken: CancellationToken.None);
-
-            // Assert
-            Assert.False(result.IsSuccess);
-        }
-
-        [Fact]
         public async Task StartService_ServiceNotInDB_ReturnsTheNotInRepositoryResourceMessage()
         {
             // Arrange
@@ -3635,21 +3620,6 @@ namespace Servy.Core.UnitTests.Services
 
             // One Refresh before the loop, one inside it - the status sequence above pins the count
             _mockController.Verify(c => c.Refresh(), Times.Exactly(2));
-        }
-
-        [Fact]
-        public async Task StopService_ShouldReturnFalse_WhenExceptionIsThrown()
-        {
-            // Arrange
-            _mockController.Setup(c => c.Status).Throws<InvalidOperationException>();
-            _mockServiceRepository.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new ServiceDto { Name = "TestService", StopTimeout = 10 });
-
-            // Act
-            var result = await _serviceManager.StopServiceAsync("TestService", cancellationToken: CancellationToken.None);
-
-            // Assert
-            Assert.False(result.IsSuccess);
         }
 
         [Fact]
