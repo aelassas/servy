@@ -55,8 +55,10 @@ namespace Servy.Infrastructure.Data
         /// </summary>
         /// <remarks>
         /// When this start migrates the database to version 10, it also imports the restart attempts counter files of
-        /// <see cref="AppConfig.RecoveryFolderPath"/> and then deletes that folder, so on a machine with a legacy
-        /// <c>recovery\</c> folder this call changes the file system as well as the database.
+        /// <see cref="AppConfig.RecoveryFolderPath"/> and then deletes that folder, unless a counter file of an
+        /// installed service was skipped by the security checks or could not be read. The folder is deleted even when
+        /// it still holds a counter file that belongs to no installed service, which is not imported. So on a machine
+        /// with a legacy <c>recovery\</c> folder this call can change the file system as well as the database.
         /// </remarks>
         /// <param name="connection">An open database connection to execute commands on.</param>
         /// <exception cref="InvalidOperationException">
@@ -80,8 +82,9 @@ namespace Servy.Infrastructure.Data
         /// The version 12 migration encrypts every heartbeat URL stored in clear text (#7579). <paramref name="secureData"/>
         /// is used only when there is such a value, so a lazily created instance reads the keys only when needed.
         /// Like <see cref="Initialize(DbConnection)"/>, the start that migrates the database to version 10 also imports the
-        /// restart attempts counter files of <see cref="AppConfig.RecoveryFolderPath"/> and deletes that folder once every
-        /// file in it was imported, so this call can change the file system as well as the database.
+        /// restart attempts counter files of <see cref="AppConfig.RecoveryFolderPath"/> and deletes that folder, unless
+        /// a counter file of an installed service was skipped by the security checks or could not be read, so this call
+        /// can change the file system as well as the database.
         /// </remarks>
         /// <param name="connection">An open database connection to execute commands on.</param>
         /// <param name="secureData">
@@ -107,8 +110,10 @@ namespace Servy.Infrastructure.Data
         /// <param name="connection">An open database connection to execute commands on.</param>
         /// <param name="legacyRecoveryFolderPath">
         /// The legacy folder whose per-service counter files are imported into <c>RestartAttempts</c>, and which is
-        /// deleted once every file in it was imported; <see langword="null"/> imports nothing. It is read only by the
-        /// start that migrates the database to version 10; later starts never scan it.
+        /// deleted afterwards unless a counter file of an installed service was skipped by the security checks or could
+        /// not be read. It is deleted even when it still holds a counter file that belongs to no installed service,
+        /// which is not imported. <see langword="null"/> imports nothing. It is read only by the start that migrates
+        /// the database to version 10; later starts never scan it.
         /// </param>
         /// <param name="secureData">
         /// Encrypts the heartbeat URLs the version 12 migration finds in clear text; <see langword="null"/> makes that
