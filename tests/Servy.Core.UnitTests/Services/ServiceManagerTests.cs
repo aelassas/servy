@@ -4156,7 +4156,8 @@ namespace Servy.Core.UnitTests.Services
                 .Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>()))
                 .Returns(() => _handles.Scm(1));
 
-            // We MUST mock OpenService if GetAllServices iterates, otherwise it returns null handles
+            // A valid service handle lets the row reach the native queries. The status asserted below does not depend
+            // on it: MapStatus runs before PopulateNativeDetails, which turns a null handle into the access-denied sentinel
             _mockWindowsServiceApi
                 .Setup(x => x.OpenService(It.IsAny<SafeScmHandle>(), It.IsAny<string>(), It.IsAny<uint>()))
                 .Returns(() => _handles.Service(2));
@@ -4223,7 +4224,8 @@ namespace Servy.Core.UnitTests.Services
                 .Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>()))
                 .Returns(() => _handles.Scm(1));
 
-            // 2. REQUIRED: Mock OpenService to prevent NRE in PopulateNativeDetails
+            // 2. Mock OpenService with a valid handle. A null one would not throw: PopulateNativeDetails turns it into
+            // the access-denied sentinel, and the start type asserted below is mapped before that call
             _mockWindowsServiceApi
                 .Setup(x => x.OpenService(It.IsAny<SafeScmHandle>(), It.IsAny<string>(), It.IsAny<uint>()))
                 .Returns(() => _handles.Service(2));
@@ -4494,7 +4496,8 @@ namespace Servy.Core.UnitTests.Services
                 .Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>()))
                 .Returns(() => _handles.Scm(1));
 
-            // 2. REQUIRED: Mock OpenService so PopulateNativeDetails doesn't hit a null handle
+            // 2. Mock OpenService with a valid handle. A null one would not throw: PopulateNativeDetails turns it into
+            // the access-denied sentinel, and the start type asserted below is mapped before that call
             _mockWindowsServiceApi
                 .Setup(x => x.OpenService(It.IsAny<SafeScmHandle>(), It.IsAny<string>(), It.IsAny<uint>()))
                 .Returns(() => _handles.Service(2));
