@@ -166,7 +166,7 @@ Servy 可让任意应用程序作为原生 Windows 服务运行，并可完全�
     <value>手动</value>
   </data>
   <data name="StartupType_Disabled" xml:space="preserve">
-    <value>已禁用</value>
+    <value>禁用</value>
   </data>
 
   <!-- Process Priority ComboBox Items -->

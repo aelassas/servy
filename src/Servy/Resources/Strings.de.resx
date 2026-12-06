@@ -448,7 +448,7 @@ Copyright © {2} Akram El Assas. Alle Rechte vorbehalten.</value>
   </data>
 
   <data name="Msg_ServiceAlreadyExists" xml:space="preserve">
-    <value>Ein Dienst "{0}" mit diesem Namen ist bereits vorhanden. Möchten Sie ihn ersetzen?
+    <value>Ein Dienst namens "{0}" ist bereits vorhanden. Möchten Sie ihn ersetzen?
 
 Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installation fehl, bis Sie den Computer neu starten.</value>
   </data>
@@ -496,7 +496,7 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
     <value>Timeout</value>
   </data>
   <data name="Label_PreStopLogAsError" xml:space="preserve">
-    <value>Fehler vor dem Beenden als Fehler protokollieren</value>
+    <value>Fehlschlagen vor dem Beenden als Fehler protokollieren</value>
   </data>
   <data name="Info_PreStopTimeout" xml:space="preserve">
     <value>Das Timeout in Sekunden, das auf den Prozess vor dem Beenden gewartet wird. Setzen Sie das Timeout auf 0, um im Fire-and-Forget-Modus auszuführen.</value>
@@ -972,7 +972,7 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   </data>
 
   <data name="Automation_CheckBoxPreStopLogAsError_HelpText" xml:space="preserve">
-    <value>Aktivieren, um Fehler des Prozesses vor dem Beenden als Fehler zu protokollieren.</value>
+    <value>Aktivieren, um das Fehlschlagen des Prozesses vor dem Beenden als Fehler zu protokollieren.</value>
   </data>
 
   <data name="Automation_TabItemPostStop_HelpText" xml:space="preserve">

@@ -389,12 +389,12 @@ Die gesamte Dienstkonfiguration geht dauerhaft verloren und kann nicht wiederher
   </data>
 
   <data name="Msg_ServiceAlreadyExists" xml:space="preserve">
-    <value>Ein Dienst "{0}" mit diesem Namen ist bereits vorhanden. Möchten Sie ihn ersetzen?
+    <value>Ein Dienst namens "{0}" ist bereits vorhanden. Möchten Sie ihn ersetzen?
 
 Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installation fehl, bis Sie den Computer neu starten.</value>
   </data>
   <data name="Msg_ImportServiceConfirmation" xml:space="preserve">
-    <value>Ein Dienst "{0}" mit diesem Namen ist bereits vorhanden. Möchten Sie ihn ersetzen?
+    <value>Ein Dienst namens "{0}" ist bereits vorhanden. Möchten Sie ihn ersetzen?
 
 Sie müssen nach dem Import auf "Installieren" klicken und den Dienst neu starten, damit die Änderungen wirksam werden.
 Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installation fehl, bis Sie den Computer neu starten.</value>

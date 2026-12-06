@@ -568,7 +568,7 @@
 1. 请勿删除或替换 aes_key.dat 或 aes_iv.dat：新密钥永远无法解密现有数据库。
 2. 从此计算机的备份中还原 %ProgramData%\Servy\security\aes_key.dat 和 aes_iv.dat，然后重新启动 Servy。
 3. 否则，请将 %ProgramData%\Servy\db\Servy.db 复制回原始计算机（即其 aes_key.dat 加密了该数据库的计算机），并在该计算机上将服务配置导出为 XML 或 JSON。
-4. 完成后，再在此计算机上备份并删除 %ProgramData%\Servy\security 和 %ProgramData%\Servy\db，然后通过 CLI、PowerShell 或 Manager 导入导出的配置。以特定帐户运行的服务的用户名和密码不会被导出，必须重新输入。</value>
+4. 完成后，再在此计算机上备份并删除 %ProgramData%\Servy\security 和 %ProgramData%\Servy\db，然后通过 CLI、PowerShell 或 Manager 导入导出的配置。以特定账户运行的服务的用户名和密码不会被导出，必须重新输入。</value>
   </data>
   <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
     <value>无法获取创建位于 '{1}' 的{0}所需的跨进程锁。可能有另一个 Servy 进程正持有该锁，或者无法打开锁文件。</value>

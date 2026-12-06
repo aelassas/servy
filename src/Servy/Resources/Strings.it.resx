@@ -448,7 +448,7 @@ Copyright © {2} Akram El Assas. Tutti i diritti riservati.</value>
   </data>
 
   <data name="Msg_ServiceAlreadyExists" xml:space="preserve">
-    <value>Esiste già un servizio '{0}' con questo nome. Sostituirlo?
+    <value>Esiste già un servizio denominato '{0}'. Sostituirlo?
 
 Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazione non riuscirà finché non si riavvia il computer.</value>
   </data>
@@ -972,7 +972,7 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   </data>
 
   <data name="Automation_CheckBoxPreStopLogAsError_HelpText" xml:space="preserve">
-    <value>Selezionare per registrare come errori gli errori del processo pre-arresto.</value>
+    <value>Selezionare per registrare come errori i fallimenti del processo pre-arresto.</value>
   </data>
 
   <data name="Automation_TabItemPostStop_HelpText" xml:space="preserve">

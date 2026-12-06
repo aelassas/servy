@@ -389,12 +389,12 @@ Tutta la configurazione del servizio andrà persa definitivamente e non potrà e
   </data>
 
   <data name="Msg_ServiceAlreadyExists" xml:space="preserve">
-    <value>Esiste già un servizio '{0}' con questo nome. Sostituirlo?
+    <value>Esiste già un servizio denominato '{0}'. Sostituirlo?
 
 Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazione non riuscirà finché non si riavvia il computer.</value>
   </data>
   <data name="Msg_ImportServiceConfirmation" xml:space="preserve">
-    <value>Esiste già un servizio '{0}' con questo nome. Sostituirlo?
+    <value>Esiste già un servizio denominato '{0}'. Sostituirlo?
 
 Dopo l'importazione è necessario fare clic su Installa e riavviare il servizio per rendere effettive le modifiche.
 Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazione non riuscirà finché non si riavvia il computer.</value>
