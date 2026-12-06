@@ -475,7 +475,8 @@ namespace Servy.Infrastructure.Data
         /// <remarks>
         /// <para>
         /// <b>Single Source of Truth (SSoT):</b> This utility acts as the centralized authority for tracking fields
-        /// that are excluded from external export files (where <c>ShouldSerialize*() => false</c>).
+        /// that are excluded from external export files: the runtime state and credentials marked <c>[JsonIgnore]</c> and
+        /// <c>[XmlIgnore]</c>, and <c>UserAccount</c> when <see cref="ServiceDto.ShouldSerializeUserAccount"/> returns false.
         /// </para>
         /// <para>
         /// If these fields are omitted on import, the update would overwrite <c>Pid</c> and the active
