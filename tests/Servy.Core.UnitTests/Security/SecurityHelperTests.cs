@@ -457,8 +457,10 @@ namespace Servy.Core.UnitTests.Security
     }
 
     /// <summary>
-    /// Pins the current-user ACE of <see cref="SecurityHelper.ApplySecurityRules"/> against a synthetic elevation state,
-    /// so it is checked on elevated runners too, where the tests that read the real token skip themselves.
+    /// Sets <see cref="SecurityHelper.IsAdministratorCore"/> to a synthetic elevation state, so the elevation-dependent arms of
+    /// <see cref="SecurityHelper.ApplySecurityRules"/>, <see cref="SecurityHelper.CreateSecureDirectory"/> and
+    /// <see cref="SecurityHelper.EnsureAdministrator"/> are checked against a fixed state rather than the runner's own token,
+    /// for which the tests that read the real token skip one arm.
     /// </summary>
     [Collection(ElevationSeamCollection.Name)]
     public class SecurityHelperElevationTests
