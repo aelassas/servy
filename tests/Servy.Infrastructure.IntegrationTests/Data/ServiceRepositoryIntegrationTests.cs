@@ -421,8 +421,8 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             // 2. Decoy A: Matches if '%' in "development_%" is treated as a wildcard instead of a literal '%'
             await _repository.UpsertAsync(new ServiceDto { Name = "App_Development_XYZ_Test", ExecutablePath = "b.exe" }, preserveExistingRuntimeState: false, preserveExistingCredentials: false, cancellationToken);
 
-            // 3. Decoy B: Matches if '_' in "development" is treated as a wildcard (e.g. matching "developmenX")
-            await _repository.UpsertAsync(new ServiceDto { Name = "App_DevelopmenX_%_Test", ExecutablePath = "c.exe" }, preserveExistingRuntimeState: false, preserveExistingCredentials: false, cancellationToken);
+            // 3. Decoy B: Matches if '_' in "development_%" is treated as a single-character wildcard (e.g. matching "developmentX%")
+            await _repository.UpsertAsync(new ServiceDto { Name = "App_DevelopmentX%_Test", ExecutablePath = "c.exe" }, preserveExistingRuntimeState: false, preserveExistingCredentials: false, cancellationToken);
 
             // Act - Search for a keyword containing the literal "_" and "%" characters
             var results = (await _repository.SearchAsync("development_%", decrypt: true, cancellationToken)).ToList();
