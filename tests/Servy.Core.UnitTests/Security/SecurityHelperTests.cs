@@ -446,6 +446,8 @@ namespace Servy.Core.UnitTests.Security
     /// <see cref="SecurityHelper.ApplySecurityRules"/>, <see cref="SecurityHelper.CreateSecureDirectory"/> and
     /// <see cref="SecurityHelper.EnsureAdministrator"/> are checked against a fixed state rather than the runner's own token,
     /// for which the tests that read the real token skip one arm.
+    /// The class also holds the log-text test of the private <c>HandleNonAdminFallback</c>, which swaps no seam but
+    /// captures the process-global logger through <see cref="LogCapture"/>, so it relies on the same non-parallel collection.
     /// </summary>
     [Collection(ElevationSeamCollection.Name)]
     public class SecurityHelperElevationTests
