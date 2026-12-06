@@ -7,6 +7,7 @@ using Servy.Core.Mappers;
 using Servy.Core.Security;
 using Servy.Core.Services;
 using Servy.Infrastructure.Data;
+using Servy.Testing;
 using System.Data.Common;
 using System.Data.SQLite;
 
@@ -1075,6 +1076,74 @@ namespace Servy.Infrastructure.IntegrationTests.Data
 
             // Assert
             Assert.Equal("--new", (await _repository.GetByNameAsync("HealthyUpsert", decrypt: true, ct))!.Parameters);
+        }
+
+        [Fact]
+        public async Task UpsertAsync_FreshConfigurationOverAnUndecryptableRow_LogsTheRefusalInEnglish()
+        {
+            // Arrange: the import of a file over a row the current key cannot decrypt
+            var ct = TestContext.Current.CancellationToken;
+            await AddPoisonedAsync("PoisonLog");
+            var incoming = new ServiceDto { Name = "PoisonLog", ExecutablePath = "new.exe" };
+
+            using (new UiCultureScope("fr")) // the message is French, the log text must stay English
+            {
+                // Act
+                var (refusal, log) = await LogCapture.RunAsync(() =>
+                    Assert.ThrowsAsync<ServiceDecryptionFailedException>(() => _repository.UpsertAsync(incoming, true, true, ct)));
+
+                // Assert: the arm that names the field logged LogMessage, not the translated Message
+                Assert.Equal(nameof(ServiceDto.Parameters), refusal.FieldName);
+                Assert.False(refusal.IsLegacyEncryption);
+                Assert.NotEqual(refusal.LogMessage, refusal.Message);
+                Assert.Contains(refusal.LogMessage, log);
+                Assert.DoesNotContain(refusal.Message, log);
+            }
+        }
+
+        [Fact]
+        public async Task UpsertAsync_FreshConfigurationOverALegacyBlockedRow_LogsTheRefusalInEnglish()
+        {
+            // Arrange: the import of a file over a row whose Password the pre-v2 policy refuses
+            var ct = TestContext.Current.CancellationToken;
+            await AddLegacyBlockedAsync("LegacyLog", ct);
+            var incoming = new ServiceDto { Name = "LegacyLog", ExecutablePath = "new.exe" };
+
+            using (new UiCultureScope("fr")) // the message is French, the log text must stay English
+            {
+                // Act
+                var (refusal, log) = await LogCapture.RunAsync(() =>
+                    Assert.ThrowsAsync<ServiceDecryptionFailedException>(() => _repository.UpsertAsync(incoming, true, true, ct)));
+
+                // Assert: the legacy arm logged LogMessage, not the translated Message
+                Assert.Equal(nameof(ServiceDto.Password), refusal.FieldName);
+                Assert.True(refusal.IsLegacyEncryption);
+                Assert.NotEqual(refusal.LogMessage, refusal.Message);
+                Assert.Contains(refusal.LogMessage, log);
+                Assert.DoesNotContain(refusal.Message, log);
+            }
+        }
+
+        [Fact]
+        public async Task UpsertAsync_ServiceReadFromAnUndecryptableRow_LogsTheRefusalInEnglish()
+        {
+            // Arrange: the service as the UI gets it - flagged by the read, no field named
+            var ct = TestContext.Current.CancellationToken;
+            await AddPoisonedAsync("PoisonReadLog");
+            var read = await _repository.GetByNameAsync("PoisonReadLog", decrypt: true, ct);
+
+            using (new UiCultureScope("fr")) // the message is French, the log text must stay English
+            {
+                // Act
+                var (refusal, log) = await LogCapture.RunAsync(() =>
+                    Assert.ThrowsAsync<ServiceDecryptionFailedException>(() => _repository.UpsertAsync(read!, false, false, ct)));
+
+                // Assert: the arm that refuses the flagged service logged LogMessage, not the translated Message
+                Assert.Null(refusal.FieldName);
+                Assert.NotEqual(refusal.LogMessage, refusal.Message);
+                Assert.Contains(refusal.LogMessage, log);
+                Assert.DoesNotContain(refusal.Message, log);
+            }
         }
 
         #endregion
