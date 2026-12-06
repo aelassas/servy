@@ -597,6 +597,37 @@ namespace Servy.Core.UnitTests.Security
             }
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void EnsureAdministrator_ThrowsOnlyWhenNotElevated(bool elevated)
+        {
+            // Arrange
+            var originalSeam = SecurityHelper.IsAdministratorCore;
+            SecurityHelper.IsAdministratorCore = () => elevated;
+            Exception exception;
+
+            try
+            {
+                // Act
+                exception = Record.Exception(() => SecurityHelper.EnsureAdministrator());
+            }
+            finally
+            {
+                SecurityHelper.IsAdministratorCore = originalSeam;
+            }
+
+            // Assert
+            if (elevated)
+            {
+                Assert.Null(exception);
+            }
+            else
+            {
+                Assert.IsType<UnauthorizedAccessException>(exception);
+            }
+        }
+
         [Fact]
         public void ApplySecurityRules_ExplicitRulesForOtherPrincipals_LeavesOnlyTheMandatoryAces()
         {
