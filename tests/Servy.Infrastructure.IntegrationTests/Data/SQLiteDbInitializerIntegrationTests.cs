@@ -977,6 +977,29 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             }
         }
 
+        [Fact]
+        public void Initialize_PaddedZombieWithCaseVariantTwin_ReportsThePaddedRowAndNoCleanRow()
+        {
+            using (var conn = CreateConnection())
+            {
+                // Arrange: a padded row whose clean twin also differs in case, and a clean row with no twin.
+                // The unique index tolerates the pair because the padding makes the two names differ outside of casing.
+                SQLiteDbInitializer.Initialize(conn, legacyRecoveryFolderPath: null);
+                conn.Execute($"INSERT INTO {SqlConstants.ServicesTableName} (Name, ExecutablePath) VALUES ('zombiecase', 'C:\\path\\exe');");
+                conn.Execute($"INSERT INTO {SqlConstants.ServicesTableName} (Name, ExecutablePath) VALUES (' ZombieCase ', 'C:\\path\\exe');");
+                conn.Execute($"INSERT INTO {SqlConstants.ServicesTableName} (Name, ExecutablePath) VALUES ('cleanonly', 'C:\\path\\exe');");
+
+                // Act: re-run Initialize so the detector scans a database that already holds the collision
+                var log = LogCapture.Run(() => SQLiteDbInitializer.Initialize(conn, legacyRecoveryFolderPath: null));
+
+                // Assert: the twin is found across the case difference, and a clean row is never reported as a padded record
+                Assert.Contains("service record ' ZombieCase '", log);
+                Assert.Contains("clean twin 'zombiecase'", log);
+                Assert.DoesNotContain("service record 'zombiecase'", log);
+                Assert.DoesNotContain("service record 'cleanonly'", log);
+            }
+        }
+
         #endregion
 
         #region Reconciliation Self-Healing (Missing, Orphans, Mismatches)
