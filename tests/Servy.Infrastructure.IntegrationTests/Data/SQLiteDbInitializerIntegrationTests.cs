@@ -101,9 +101,9 @@ namespace Servy.Infrastructure.IntegrationTests.Data
                 Assert.Throws<SQLiteException>(() => SQLiteDbInitializer.Initialize(conn, legacyRecoveryFolderPath: null));
 
                 // Assert
-                // Verify the transaction was successfully rolled back
+                // The stored version is still 0, with or without the rollback: ApplyVersion1 throws before Initialize records version 1
                 var version = conn.QuerySingle<int>("SELECT Version FROM SchemaInfo WHERE Id = 1;");
-                Assert.Equal(0, version); // Version should NOT have incremented to 1 due to rollback
+                Assert.Equal(0, version); // Version should NOT have incremented to 1
             }
         }
 
