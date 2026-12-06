@@ -390,21 +390,6 @@ namespace Servy.Core.UnitTests.Security
         #region Non-Admin Graceful Fallback Coverage Tests
 
         [Fact]
-        public void HandleNonAdminFallback_DoesNotThrow()
-        {
-            // Arrange
-            var ex = new UnauthorizedAccessException("Access to the path is denied.");
-            string logMessage = "Test non-admin fallback message.";
-
-            // Act & Assert
-            // Invoke internal private fallback handler via reflection to ensure it executes safely
-            var exception = Record.Exception(() =>
-                TestReflection.InvokeNonPublicStatic(typeof(SecurityHelper), "HandleNonAdminFallback", ex, logMessage));
-
-            Assert.Null(exception);
-        }
-
-        [Fact]
         public void CreateSecureDirectory_ExistingDirectoryWithBreakInheritanceTrue_GracefullyHandlesNonAdminFailure()
         {
             // Skip on elevated runs
@@ -461,6 +446,24 @@ namespace Servy.Core.UnitTests.Security
     [Collection(ElevationSeamCollection.Name)]
     public class SecurityHelperElevationTests
     {
+        [Fact]
+        public void HandleNonAdminFallback_LogsWarningWithMessageAndExceptionText()
+        {
+            // Arrange
+            var ex = new UnauthorizedAccessException("Access to the path is denied.");
+            string logMessage = "Test non-admin fallback message.";
+
+            // Act
+            // Invoke the private fallback handler via reflection and capture what it logs
+            var log = LogCapture.Run(() =>
+            {
+                TestReflection.InvokeNonPublicStatic(typeof(SecurityHelper), "HandleNonAdminFallback", ex, logMessage);
+            });
+
+            // Assert
+            Assert.Contains("[WARN] | Test non-admin fallback message. (Access to the path is denied.)", log);
+        }
+
         [Theory]
         [InlineData(false, true)]
         [InlineData(true, false)]
