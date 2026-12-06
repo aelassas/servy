@@ -25,7 +25,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
         /// <summary>
         /// A lightweight, concrete test factory for managing a shared in-memory SQLite state lifespan.
         /// In-memory SQLite databases disappear the moment their connection drops; keeping a master connection
-        /// handle open allows DapperExecutor to safely open and close transient connection pools during execution.
+        /// handle open allows DapperExecutor to safely open and close transient connections during execution.
         /// </summary>
         private sealed class TestDbContext : IAppDbContext, IDisposable
         {
@@ -34,8 +34,10 @@ namespace Servy.Infrastructure.IntegrationTests.Data
 
             public TestDbContext()
             {
-                // Share the same in-memory database instance name across connection requests
-                _connectionString = $"Data Source=InMemoryTestDb_{Guid.NewGuid()};Mode=Memory;Cache=Shared;";
+                // Share the same in-memory database instance name across connection requests. System.Data.SQLite
+                // has no Mode or Cache keyword and reads "Data Source=<name>" as a file in the working directory,
+                // so the named shared-cache memory database is requested through FullUri.
+                _connectionString = $"FullUri=file:InMemoryTestDb_{Guid.NewGuid():N}?mode=memory&cache=shared;";
                 _masterConnection = new SQLiteConnection(_connectionString);
                 _masterConnection.Open(); // Keeps database alive
             }
@@ -299,8 +301,14 @@ namespace Servy.Infrastructure.IntegrationTests.Data
         }
 
         [Fact]
-        public async Task UpsertAsync_OnPooledConnectionAfterInitializer_SuccessfullySavesWithoutCollationError()
+        public async Task UpsertAsync_SecondWriteAfterInitializer_UpdatesTheSameRowWithoutCollationError()
         {
+            // NOTE: this is the write-side regression test added with the #5631 fix, but it does not run on a
+            // pooled connection, and its name no longer claims to. TestDbContext's connection string does not set
+            // Pooling=True and System.Data.SQLite leaves pooling off by default, so every repository call opens
+            // and closes its own connections and there is no pool to clear. What it does verify is that a second
+            // upsert on connections opened after the initializer resolves UNICODE_NOCASE and updates the same row.
+
             // Arrange
             var service = new ServiceDto
             {
@@ -310,9 +318,6 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             };
 
             var id = await _repository.UpsertAsync(service, preserveExistingRuntimeState: false, preserveExistingCredentials: false, cancellationToken: CancellationToken.None);
-
-            // Clear connection pools to force next connection request to take a fresh handle from pool
-            SQLiteConnection.ClearAllPools();
 
             // Act
             service.Pid = 1234;
@@ -1311,7 +1316,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
 
         public void Dispose()
         {
-            // Triggers automatic removal and cleanup of the shared SQLite state memory allocation layout
+            // Closes the master connection; SQLite drops the in-memory database once no connection to it is open
             _dbContext.Dispose();
         }
     }
