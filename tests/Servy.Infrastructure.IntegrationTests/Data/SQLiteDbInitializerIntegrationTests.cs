@@ -192,6 +192,29 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             }
         }
 
+        [Fact]
+        public void Initialize_LegacyUnversionedDatabaseWithDuplicatesAndAnUnrelatedService_RemovesOnlyTheDuplicates()
+        {
+            using (var conn = CreateConnection())
+            {
+                // Arrange: an unversioned database holding one case-duplicate pair (Ids 1 and 2) and one
+                // service whose name collides with nothing (Id 3)
+                var baseColumns = new List<string> { "Id INTEGER PRIMARY KEY AUTOINCREMENT", "Name TEXT", "EnableRotation INTEGER" };
+                var seedData = new Dictionary<string, string> { { "Name", "'TestService'" }, { "EnableRotation", "1" } };
+                var context = CreateLegacyServicesTable(conn, baseColumns, seedData, "Name", "EnableRotation", "EnableSizeRotation");
+                InsertLegacyRow(conn, context, new Dictionary<string, string>(seedData) { ["Name"] = "'testservice'" });
+                InsertLegacyRow(conn, context, new Dictionary<string, string>(seedData) { ["Name"] = "'OtherService'" });
+                conn.Execute($"CREATE INDEX idx_services_name_lower ON {SqlConstants.ServicesTableName}(LOWER(Name));");
+
+                // Act
+                SQLiteDbInitializer.Initialize(conn, legacyRecoveryFolderPath: null);
+
+                // Assert: the duplicate group lost its newer row, and the service outside the group is untouched
+                var names = conn.Query<string>($"SELECT Name FROM {SqlConstants.ServicesTableName} ORDER BY Id;").ToList();
+                Assert.Equal(new[] { "TestService", "OtherService" }, names);
+            }
+        }
+
         [Theory]
         [InlineData(false)] // only the new column: both terms are false, so this row pins the kept value, not a term
         [InlineData(true)]  // both columns: the second term decides
@@ -534,6 +557,30 @@ namespace Servy.Infrastructure.IntegrationTests.Data
 
                 Assert.Single(indexInfo);
                 Assert.Equal("Name", indexInfo[0]["name"]?.ToString());
+            }
+        }
+
+        [Fact]
+        public void ApplyVersion6_CasingDuplicatesAndAnUnrelatedService_RemovesOnlyTheDuplicates()
+        {
+            using (var conn = CreateConnection())
+            {
+                // Arrange: a Version 5 database holding one case-duplicate pair (Ids 1 and 2) and one
+                // service whose name collides with nothing (Id 3)
+                SeedSchemaInfo(conn, 5);
+                var baseColumns = new List<string> { "Id INTEGER PRIMARY KEY AUTOINCREMENT", "Name TEXT" };
+                var seedData = new Dictionary<string, string> { { "Name", "'Alpha-Service'" } };
+                var context = CreateLegacyServicesTable(conn, baseColumns, seedData, "Name");
+                conn.Execute($"CREATE INDEX idx_services_name_lower ON {SqlConstants.ServicesTableName}(LOWER(Name));");
+                InsertLegacyRow(conn, context, new Dictionary<string, string>(seedData) { ["Name"] = "'alpha-service'" });
+                InsertLegacyRow(conn, context, new Dictionary<string, string>(seedData) { ["Name"] = "'Gamma-Service'" });
+
+                // Act
+                SQLiteDbInitializer.Initialize(conn, legacyRecoveryFolderPath: null);
+
+                // Assert: the duplicate group lost its newer row, and the service outside the group is untouched
+                var names = conn.Query<string>($"SELECT Name FROM {SqlConstants.ServicesTableName} ORDER BY Id;").ToList();
+                Assert.Equal(new[] { "Alpha-Service", "Gamma-Service" }, names);
             }
         }
 
