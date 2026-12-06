@@ -928,6 +928,128 @@ namespace Servy.Infrastructure.IntegrationTests.Data
 
         #endregion
 
+        #region Retry Log Lines And Query Hand-Over
+
+        [Fact]
+        public void ExecuteWithRetry_BusyUntilTheBudgetIsSpent_LogsEachRetryThenTheExhaustionWithTheQuery()
+        {
+            // Arrange
+            const string sql = "SELECT COUNT(*) FROM TestServices;";
+            var busy = new FaultyAsyncDbConnection(SQLiteErrorCode.Busy, "database is locked");
+            _mockDbContext.Setup(db => db.CreateConnection()).Returns(busy);
+
+            // Act
+            var log = LogCapture.Run(() => { Assert.Throws<SQLiteException>(() => _executor.ExecuteScalar<int>(sql)); });
+
+            // Assert: one "busy" line per retry, numbered from 1, then the exhaustion line, each naming the query
+            for (int attempt = 1; attempt < AppConfig.DbSyncMaxAttempts; attempt++)
+            {
+                Assert.Contains($"Database busy (sync attempt {attempt}/{AppConfig.DbSyncMaxAttempts}). Retrying in ", log);
+            }
+
+            Assert.DoesNotContain($"sync attempt {AppConfig.DbSyncMaxAttempts}/{AppConfig.DbSyncMaxAttempts}", log);
+            Assert.Contains($"Sync database operation exhausted bounded retry budget. Query: [{sql}]", log);
+            Assert.Equal(AppConfig.DbSyncMaxAttempts, log.Split(new[] { $"Query: [{sql}]" }, StringSplitOptions.None).Length - 1);
+        }
+
+        [Fact]
+        public async Task ExecuteWithRetryAsync_BusyUntilTheBudgetIsSpent_LogsEachRetryThenTheExhaustionWithTheQuery()
+        {
+            // Arrange
+            const string sql = "SELECT COUNT(*) FROM TestServices;";
+            var busy = new FaultyAsyncDbConnection(SQLiteErrorCode.Busy, "database is locked");
+            _mockDbContext.Setup(db => db.CreateConnection()).Returns(busy);
+
+            // Act
+            var log = await LogCapture.RunAsync(async () =>
+            {
+                await Assert.ThrowsAsync<SQLiteException>(() =>
+                    _executor.ExecuteScalarAsync<int>(sql, cancellationToken: CancellationToken.None));
+            });
+
+            // Assert: one "busy" line per retry, numbered from 1, then the exhaustion line, each naming the query
+            for (int attempt = 1; attempt < AppConfig.DbAsyncMaxAttempts; attempt++)
+            {
+                Assert.Contains($"Database busy (async attempt {attempt}/{AppConfig.DbAsyncMaxAttempts}). Retrying in ", log);
+            }
+
+            Assert.DoesNotContain($"async attempt {AppConfig.DbAsyncMaxAttempts}/{AppConfig.DbAsyncMaxAttempts}", log);
+            Assert.Contains($"Async database operation exhausted bounded retry budget. Query: [{sql}]", log);
+            Assert.Equal(AppConfig.DbAsyncMaxAttempts, log.Split(new[] { $"Query: [{sql}]" }, StringSplitOptions.None).Length - 1);
+        }
+
+        [Theory]
+        [InlineData("Execute")]
+        [InlineData("ExecuteScalar")]
+        [InlineData("Query")]
+        [InlineData("QuerySingleOrDefault")]
+        [InlineData("BeginTransaction")]
+        public void SyncVerb_BusyUntilTheBudgetIsSpent_LogsTheQueryItHandedToTheRetryLoop(string verb)
+        {
+            // Arrange
+            string sql = $"SELECT '{verb}' FROM TestServices;";
+            string expectedQuery = verb == "BeginTransaction" ? "BEGIN TRANSACTION" : sql;
+            var busy = new FaultyAsyncDbConnection(SQLiteErrorCode.Busy, "database is locked");
+            _mockDbContext.Setup(db => db.CreateConnection()).Returns(busy);
+
+            // Act
+            var log = LogCapture.Run(() =>
+            {
+                Assert.Throws<SQLiteException>(() =>
+                {
+                    switch (verb)
+                    {
+                        case "Execute": _executor.Execute(sql); break;
+                        case "ExecuteScalar": _executor.ExecuteScalar<int>(sql); break;
+                        case "Query": _executor.Query<int>(sql); break;
+                        case "QuerySingleOrDefault": _executor.QuerySingleOrDefault<int>(sql); break;
+                        default: _executor.BeginTransaction(); break;
+                    }
+                });
+            });
+
+            // Assert
+            Assert.Contains($"Sync database operation exhausted bounded retry budget. Query: [{expectedQuery}]", log);
+            Assert.DoesNotContain("Unknown Query", log);
+        }
+
+        [Theory]
+        [InlineData("ExecuteAsync")]
+        [InlineData("ExecuteScalarAsync")]
+        [InlineData("QueryAsync")]
+        [InlineData("QuerySingleOrDefaultAsync")]
+        [InlineData("QueryFirstOrDefaultAsync")]
+        public async Task AsyncVerb_BusyUntilTheBudgetIsSpent_LogsTheQueryItHandedToTheRetryLoop(string verb)
+        {
+            // Arrange
+            string sql = $"SELECT '{verb}' FROM TestServices;";
+            var ct = CancellationToken.None;
+            var busy = new FaultyAsyncDbConnection(SQLiteErrorCode.Busy, "database is locked");
+            _mockDbContext.Setup(db => db.CreateConnection()).Returns(busy);
+
+            // Act
+            var log = await LogCapture.RunAsync(async () =>
+            {
+                await Assert.ThrowsAsync<SQLiteException>(async () =>
+                {
+                    switch (verb)
+                    {
+                        case "ExecuteAsync": await _executor.ExecuteAsync(sql, cancellationToken: ct); break;
+                        case "ExecuteScalarAsync": await _executor.ExecuteScalarAsync<int>(sql, cancellationToken: ct); break;
+                        case "QueryAsync": await _executor.QueryAsync<int>(sql, cancellationToken: ct); break;
+                        case "QuerySingleOrDefaultAsync": await _executor.QuerySingleOrDefaultAsync<int>(sql, cancellationToken: ct); break;
+                        default: await _executor.QueryFirstOrDefaultAsync<int>(sql, cancellationToken: ct); break;
+                    }
+                });
+            });
+
+            // Assert
+            Assert.Contains($"Async database operation exhausted bounded retry budget. Query: [{sql}]", log);
+            Assert.DoesNotContain("Unknown Query", log);
+        }
+
+        #endregion
+
         public override void Dispose()
         {
             // Clear SQLite pools so it releases any file locks, then delete the temp DB
