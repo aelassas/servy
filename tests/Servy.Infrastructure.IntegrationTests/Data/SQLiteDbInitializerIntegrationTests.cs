@@ -265,6 +265,29 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             }
         }
 
+        [Fact]
+        public void Initialize_LegacyUnversionedDatabaseWithOnlyEnableRotation_RenamesTheColumnAndKeepsTheValue()
+        {
+            using (var conn = CreateConnection())
+            {
+                // Arrange: a Services table and no SchemaInfo row, with the setting stored under the old column name only.
+                // This is the layout where both terms of the guard hold, so the rename runs.
+                var baseColumns = new List<string> { "Id INTEGER PRIMARY KEY AUTOINCREMENT", "Name TEXT", "EnableRotation INTEGER" };
+                var seedData = new Dictionary<string, string> { { "Name", "'LegacyV0'" }, { "EnableRotation", "1" } };
+                CreateLegacyServicesTable(conn, baseColumns, seedData, "Name", "EnableRotation", "EnableSizeRotation");
+
+                // Act
+                SQLiteDbInitializer.Initialize(conn, legacyRecoveryFolderPath: null);
+
+                // Assert: the stored setting moved with the column instead of being reset
+                Assert.Equal(1L, conn.QuerySingle<long?>($"SELECT EnableSizeRotation FROM {SqlConstants.ServicesTableName} WHERE Name = 'LegacyV0';"));
+
+                // Assert: the old column was renamed, not left behind for the version 4 rebuild to park as an orphan
+                var tables = conn.Query<string>("SELECT name FROM sqlite_master WHERE type='table';").ToList();
+                Assert.DoesNotContain($"{SqlConstants.ServicesTableName}_orphans_v4", tables);
+            }
+        }
+
         #endregion
 
         #region V4 Rebuild & Helper Skip Branches
