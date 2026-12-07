@@ -441,7 +441,7 @@ namespace Servy.Manager.UnitTests.ViewModels
                     var service = new ConsoleService { Name = "ActiveService", Pid = 100, StdoutPath = "old.txt" };
                     vm.SelectedService = service;
 
-                    // Populate RawLines/ConsoleLines with dummy data first to verify SwitchServiceAsync clears it
+                    // Populate RawLines with dummy data first to verify SwitchServiceAsync clears it
                     vm.RawLines.Add(new LogLine("Old Log Entry", LogType.StdOut, DateTime.Now));
 
                     // Simulate DB reporting a newly rotated log file path
