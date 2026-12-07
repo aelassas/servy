@@ -99,16 +99,17 @@ namespace Servy.UI.Helpers
         }
 
         /// <summary>
-        /// Formats an integer with thousands separators.
+        /// Formats an integer with the thousands separator of the UI language
+        /// (<see cref="CultureInfo.CurrentUICulture"/>).
         /// </summary>
         /// <param name="number">The number to format.</param>
         /// <returns>
         /// A string containing the formatted number.
-        /// For example: <c>1,234</c> or <c>1,000,000</c>.
+        /// For example: <c>1,234</c> or <c>1,000,000</c> in English, <c>1.234</c> in German.
         /// </returns>
         public static string FormatNumber(int number)
         {
-            return number.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+            return number.ToString("N0", CultureInfo.CurrentUICulture);
         }
 
         /// <summary>
