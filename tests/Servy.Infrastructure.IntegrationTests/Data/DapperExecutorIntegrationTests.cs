@@ -953,6 +953,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
         [InlineData("\r\n    SELECT Id FROM Services\r\n", null, "SELECT Id FROM Services")] // Trim() removes the leading/trailing whitespace left by flattened line breaks
         [InlineData("SELECT LongQueryStringThatExceedsTheStandardTruncationLimitF", null, "SELECT LongQueryStringThatExceedsTheStandardTruncationLimitF")] // Exactly 60 chars (AppConfig.DbSqlLogMaxLength): boundary is inclusive, no ellipsis
         [InlineData("", null, "Unknown Query")]
+        [InlineData("\r\n   \r\n", null, "Unknown Query")] // whitespace-only is not empty: guards IsNullOrWhiteSpace against narrowing to IsNullOrEmpty
         [InlineData(null, null, "Unknown Query")]
         public void FormatSqlForLog_Variants_EvaluatesCorrectly(string? inputSql, int? maxLength, string expectedLoggedSql)
         {
