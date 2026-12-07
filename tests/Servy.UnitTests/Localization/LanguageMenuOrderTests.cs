@@ -21,6 +21,13 @@ namespace Servy.UnitTests.Localization
             new Regex(@"CommandParameter=""\{x:Static loc:AppLanguage\.(?<name>\w+)\}""", RegexOptions.Compiled);
 
         /// <summary>
+        /// Matches one self-closing Language <c>MenuItem</c> element whose command parameter is an <see cref="AppLanguage"/> member,
+        /// capturing the member name and the whole attribute text (any whitespace before the closing <c>/&gt;</c> is absorbed).
+        /// </summary>
+        private static readonly Regex LanguageMenuItemPattern =
+            new Regex(@"<MenuItem\b(?<attrs>[^>]*CommandParameter=""\{x:Static loc:AppLanguage\.(?<name>\w+)\}""[^>]*)/>", RegexOptions.Compiled | RegexOptions.Singleline);
+
+        /// <summary>
         /// Verifies that the production <c>src/Servy/Views/MainWindow.xaml</c> offers "Follow system language"
         /// first and then English, French, German, Spanish, Portuguese (Brazil), Portuguese (European), Italian,
         /// Chinese (Simplified), Japanese and Korean, in that order.
@@ -55,6 +62,38 @@ namespace Servy.UnitTests.Localization
             // Assert
             Assert.NotEmpty(actual);
             Assert.Equal(expected, actual);
+        }
+
+        /// <summary>
+        /// Verifies that every Language menu item of the production <c>src/Servy/Views/MainWindow.xaml</c> has one entry per
+        /// <see cref="AppLanguage"/> member and that its <c>Header</c>, <c>IsChecked</c> binding,
+        /// <c>AutomationProperties.Name</c>, <c>AutomationProperties.AutomationId</c> and <c>AutomationProperties.HelpText</c>
+        /// all name the same language as its <c>CommandParameter</c>.
+        /// </summary>
+        [Fact]
+        public void LanguageMenu_EveryItemNamesTheSameLanguageInAllItsAttributes()
+        {
+            // Arrange
+            var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy", "Views", "MainWindow.xaml");
+            var xaml = File.ReadAllText(path);
+
+            // Act
+            var items = LanguageMenuItemPattern.Matches(xaml).Cast<Match>().ToList();
+
+            // Assert
+            Assert.Equal(Enum.GetValues(typeof(AppLanguage)).Length, items.Count);
+            foreach (var item in items)
+            {
+                var name = item.Groups["name"].Value;
+                var attrs = item.Groups["attrs"].Value;
+                var selected = name == nameof(AppLanguage.System) ? "IsSystemLanguageSelected" : $"Is{name}Selected";
+
+                Assert.Contains($"Header=\"{{x:Static uires:Strings.Language_{name}}}\"", attrs);
+                Assert.Contains($"IsChecked=\"{{Binding {selected}, Mode=OneWay}}\"", attrs);
+                Assert.Contains($"AutomationProperties.Name=\"{{x:Static uires:Strings.Language_{name}}}\"", attrs);
+                Assert.Contains($"AutomationProperties.AutomationId=\"Language{name}MenuItem\"", attrs);
+                Assert.Contains($"AutomationProperties.HelpText=\"{{x:Static resx:Strings.Automation_Language{name}MenuItem_HelpText}}\"", attrs);
+            }
         }
     }
 }
