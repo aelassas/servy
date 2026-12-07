@@ -509,7 +509,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
 
   <!-- Miscellaneous -->
   <data name="Msg_ManagerAppLaunchFailed" xml:space="preserve">
-    <value>Servy Manager를 시작하지 못했습니다.</value>
+    <value>Servy Manager를 실행하지 못했습니다.</value>
   </data>
 
   <!-- Automation Properties -->

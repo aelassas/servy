@@ -496,7 +496,7 @@ Si el servicio está deshabilitado y marcado para eliminación, la instalación 
     <value>Tiempo de espera</value>
   </data>
   <data name="Label_PreStopLogAsError" xml:space="preserve">
-    <value>Registrar el error del proceso previo a la detención como error</value>
+    <value>Registrar el fallo del proceso previo a la detención como error</value>
   </data>
   <data name="Info_PreStopTimeout" xml:space="preserve">
     <value>Tiempo de espera, en segundos, para el proceso previo a la detención. Establezca el tiempo de espera en 0 para ejecutarlo en modo sin espera.</value>

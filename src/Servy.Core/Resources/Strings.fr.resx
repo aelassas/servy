@@ -507,7 +507,7 @@
     <value>Impossible de définir la description du service.</value>
   </data>
   <data name="Msg_InstallPreShutdownRollback" xml:space="preserve">
-    <value>Impossible d'activer le pré-arrêt pour le service « {0} » pendant l'installation. Annulation de la création.</value>
+    <value>Impossible d'activer le pré-arrêt du système pour le service « {0} » pendant l'installation. Annulation de la création.</value>
   </data>
   <data name="Msg_InstallDelayedAutoStartRollback" xml:space="preserve">
     <value>Impossible de configurer le démarrage automatique différé du service « {0} » pendant l'installation. Annulation de la création.</value>
@@ -516,7 +516,7 @@
     <value>Impossible d'ouvrir le service « {0} » pour mettre à jour sa configuration. Code d'erreur : {1}</value>
   </data>
   <data name="Msg_InstallPreShutdownStateDrift" xml:space="preserve">
-    <value>DÉRIVE D'ÉTAT CRITIQUE : impossible de mettre à jour le délai de pré-arrêt du service existant « {0} ». Les propriétés principales ont été modifiées, mais la configuration avancée a échoué. La base de données Servy n'a pas été mise à jour. Réinstallez immédiatement le service pour éviter une corruption des données à l'arrêt.</value>
+    <value>DÉRIVE D'ÉTAT CRITIQUE : impossible de mettre à jour le délai de pré-arrêt du système du service existant « {0} ». Les propriétés principales ont été modifiées, mais la configuration avancée a échoué. La base de données Servy n'a pas été mise à jour. Réinstallez immédiatement le service pour éviter une corruption des données à l'arrêt.</value>
   </data>
   <data name="Msg_InstallDelayedAutoStartStateDrift" xml:space="preserve">
     <value>DÉRIVE D'ÉTAT CRITIQUE : impossible de configurer le démarrage automatique différé du service existant « {0} ». La configuration du Gestionnaire de contrôle des services est désormais incohérente et la synchronisation de la base de données a été annulée. Relancez l'installation complète pour corriger le problème.</value>
