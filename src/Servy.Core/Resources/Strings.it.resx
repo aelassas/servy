@@ -471,7 +471,7 @@
     <value>Il nome utente non può essere vuoto o contenere solo spazi.</value>
   </data>
   <data name="Msg_CredentialGroupIdentity" xml:space="preserve">
-    <value>L'identità '{0}' è un gruppo o un contesto di accesso, non un account di servizio eseguibile. Usare un account di servizio specifico (ad esempio NetworkService) o un utente standard.</value>
+    <value>L'identità '{0}' è un gruppo o un contesto di accesso, non un account con cui eseguire un servizio. Usare un account di servizio specifico (ad esempio NetworkService) o un utente standard.</value>
   </data>
   <data name="Msg_CredentialPasswordForBuiltInAccount" xml:space="preserve">
     <value>Non è possibile specificare una password per l'identità predefinita senza password '{0}'.</value>
