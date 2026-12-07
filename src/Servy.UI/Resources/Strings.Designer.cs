@@ -294,5 +294,14 @@ namespace Servy.UI.Resources {
                 return ResourceManager.GetString("Msg_UpdateCheckTimeout", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &lt;missing&gt;.
+        /// </summary>
+        public static string Text_MissingReleaseTag {
+            get {
+                return ResourceManager.GetString("Text_MissingReleaseTag", resourceCulture);
+            }
+        }
     }
 }

@@ -23,6 +23,10 @@
     <value>업데이트 확인은 완료되었지만 최신 릴리스 식별자 형식을 안전하게 처리할 수 없습니다: '{0}'. 프로젝트 릴리스 페이지를 직접 확인하십시오.</value>
     <comment>Displayed when the remote tag_name cannot be parsed into a deterministic .NET Version sequence.</comment>
   </data>
+  <data name="Text_MissingReleaseTag" xml:space="preserve">
+    <value>&lt;없음&gt;</value>
+    <comment>Shown as {0} of Msg_UpdateCheckInvalidTag when the update check response carries no tag_name.</comment>
+  </data>
   <data name="Msg_UpdateAvailablePrompt" xml:space="preserve">
     <value>Servy의 새 버전을 사용할 수 있습니다. 다운로드하시겠습니까?</value>
   </data>

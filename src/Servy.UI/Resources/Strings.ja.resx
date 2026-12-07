@@ -23,6 +23,10 @@
     <value>更新プログラムの確認は正常に完了しましたが、最新リリースの識別子の形式を安全に処理できませんでした: '{0}'。プロジェクトのリリース ページを手動で確認してください。</value>
     <comment>Displayed when the remote tag_name cannot be parsed into a deterministic .NET Version sequence.</comment>
   </data>
+  <data name="Text_MissingReleaseTag" xml:space="preserve">
+    <value>&lt;なし&gt;</value>
+    <comment>Shown as {0} of Msg_UpdateCheckInvalidTag when the update check response carries no tag_name.</comment>
+  </data>
   <data name="Msg_UpdateAvailablePrompt" xml:space="preserve">
     <value>Servy の新しいバージョンが利用可能です。ダウンロードしますか?</value>
   </data>
