@@ -2872,10 +2872,12 @@ namespace Servy.Manager.UnitTests.ViewModels
 
                 // Assert
                 _helpServiceMock.Verify(h => h.OpenAboutDialogAsync(
-                    It.Is<string>(text =>
-                        text.Contains("Servy Manager " + Core.Config.AppConfig.Version) &&
-                        text.Contains("Built with " + Core.Helpers.Helper.GetBuiltWithFramework())),
-                    UiAppConfig.Caption), Times.Once);
+                    string.Format(Strings.Text_About,
+                    Core.Config.AppConfig.Version,
+                    Core.Helpers.Helper.GetBuiltWithFramework(),
+                    DateTime.Now.Year),
+                    UiAppConfig.Caption,
+                    It.IsAny<CancellationToken>()), Times.Once);
                 await Task.CompletedTask;
             }, createApp: true);
         }
