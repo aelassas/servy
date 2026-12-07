@@ -82,7 +82,7 @@ namespace Servy.Core.Native
         public static void ValidateCredentials(string username, string password)
         {
             if (string.IsNullOrWhiteSpace(username))
-                throw WithEnglishLogMessage(new ArgumentException(Strings.Msg_CredentialUsernameEmpty, nameof(username)), nameof(Strings.Msg_CredentialUsernameEmpty));
+                throw WithEnglishLogMessage(new ArgumentException(Strings.Msg_CredentialUsernameEmpty), nameof(Strings.Msg_CredentialUsernameEmpty));
 
             // Keep trimming for safety
             username = username.Trim();

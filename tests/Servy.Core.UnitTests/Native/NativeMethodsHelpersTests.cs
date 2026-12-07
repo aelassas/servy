@@ -57,10 +57,11 @@ namespace Servy.Core.UnitTests.Native
         public void ValidateCredentials_EmptyUsername_ThrowsArgumentException(string invalidUsername)
         {
             // Arrange
-            var expected = new ArgumentException(Strings.Msg_CredentialUsernameEmpty, "username").Message;
+            // The dialog shows ex.Message, so it must be the localized text alone, with no English parameter-name suffix.
+            var expected = Strings.Msg_CredentialUsernameEmpty;
 
             // Act
-            var ex = Assert.Throws<ArgumentException>("username",
+            var ex = Assert.Throws<ArgumentException>(
                 () => NativeMethodsHelpers.ValidateCredentials(invalidUsername, null));
 
             // Assert
