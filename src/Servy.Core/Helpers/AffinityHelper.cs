@@ -157,7 +157,9 @@ namespace Servy.Core.Helpers
             catch (ArgumentException ex)
             {
                 errorMessage = ex.Message;
-                var suffix = ex.ParamName == null ? null : $" (Parameter '{ex.ParamName}')";
+                // The framework appends its own parameter-name suffix to Message (on .NET Framework:
+                // Environment.NewLine + "Parameter name: ..."). Build it the same way so the dialog shows the resource text only.
+                var suffix = ex.ParamName == null ? null : new ArgumentException(string.Empty, ex.ParamName).Message;
                 if (suffix != null && errorMessage.EndsWith(suffix, StringComparison.Ordinal))
                 {
                     errorMessage = errorMessage.Substring(0, errorMessage.Length - suffix.Length);

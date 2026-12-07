@@ -267,7 +267,7 @@ namespace Servy.Core.UnitTests.Helpers
             // Assert
             Assert.False(isValid);
             Assert.NotNull(errorMessage);
-            Assert.Contains(expected, errorMessage);
+            Assert.Equal(expected, errorMessage); // the localized text alone, without the framework's "Parameter name:" suffix
             Assert.DoesNotContain("(Parameter 'affinityInput')", errorMessage);
         }
     }
