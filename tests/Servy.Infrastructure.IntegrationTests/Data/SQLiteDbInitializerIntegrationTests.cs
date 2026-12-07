@@ -1,10 +1,12 @@
 using Dapper;
+using Servy.Core.Resources;
 using Servy.Infrastructure.Data;
 using Servy.Testing;
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
 using System.Data.SQLite;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Xunit;
@@ -138,6 +140,31 @@ namespace Servy.Infrastructure.IntegrationTests.Data
                 // The refusal leaves the database exactly as it was found.
                 var version = conn.QuerySingle<int>("SELECT Version FROM SchemaInfo WHERE Id = 1;");
                 Assert.Equal(SQLiteDbInitializer.LatestSchemaVersion + 1, version);
+            }
+        }
+
+        [Fact]
+        public void Initialize_DatabaseNewerThanLatestSchemaVersion_LocalizesTheMessageAndLogsEnglish()
+        {
+            // Arrange: a database written by a newer Servy, refused while the display language is French
+            var newer = SQLiteDbInitializer.LatestSchemaVersion + 1;
+            var english = string.Format(CultureInfo.InvariantCulture,
+                Strings.ResourceManager.GetString(nameof(Strings.Msg_DatabaseSchemaTooNew), CultureInfo.InvariantCulture),
+                newer, SQLiteDbInitializer.LatestSchemaVersion);
+            using (var conn = CreateConnection())
+            using (new UiCultureScope("fr")) // the message is French, the log text must stay English
+            {
+                SeedSchemaInfo(conn, newer);
+
+                // Act
+                var (ex, log) = LogCapture.Run(() =>
+                    Assert.Throws<InvalidOperationException>(() => SQLiteDbInitializer.Initialize(conn, legacyRecoveryFolderPath: null)));
+
+                // Assert: the start-up error dialog shows the resource in the display language, the file log the English text
+                Assert.Equal(string.Format(Strings.Msg_DatabaseSchemaTooNew, newer, SQLiteDbInitializer.LatestSchemaVersion), ex.Message);
+                Assert.NotEqual(english, ex.Message);
+                Assert.Contains(english, log);
+                Assert.DoesNotContain(ex.Message, log);
             }
         }
 

@@ -304,6 +304,15 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The Servy database is at schema version {0}, but this build supports up to {1}. It was created by a newer version of Servy. Upgrade Servy, or restore a database backup taken before the upgrade..
+        /// </summary>
+        public static string Msg_DatabaseSchemaTooNew {
+            get {
+                return ResourceManager.GetString("Msg_DatabaseSchemaTooNew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Dependency &apos;{0}&apos; is not accessible (Access Denied)..
         /// </summary>
         public static string Msg_DependencyAccessDenied {

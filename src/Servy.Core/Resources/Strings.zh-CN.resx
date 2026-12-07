@@ -582,4 +582,7 @@
   <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
     <value>无法替换受保护的文件 '{0}'。直接移动失败（{1}），回退移动也失败（{2}）。</value>
   </data>
+  <data name="Msg_DatabaseSchemaTooNew" xml:space="preserve">
+    <value>Servy 数据库的架构版本为 {0}，但此内部版本最高仅支持版本 {1}。该数据库由更新版本的 Servy 创建。请升级 Servy，或还原升级前创建的数据库备份。</value>
+  </data>
 </root>
