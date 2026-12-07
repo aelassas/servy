@@ -864,6 +864,49 @@ namespace Servy.Infrastructure.UnitTests.Data
         }
 
         [Fact]
+        public async Task EveryDatabaseCall_ReceivesTheCallersCancellationToken()
+        {
+            // Arrange
+            // Nothing is stored, so every lookup finds no row and every write reports zero rows.
+            // GetServicePidAsync is left out: GetServicePidAsync_PassesCancellationToken above pins it.
+            using var cts = new CancellationTokenSource();
+            var token = cts.Token;
+            var repo = CreateRepository();
+
+            // Act
+            await repo.UpsertAsync(new ServiceDto { Name = "svc" }, preserveExistingRuntimeState: true, preserveExistingCredentials: true, token);
+            await repo.DeleteAsync("svc", token);
+            await repo.UpdateRuntimeStateAsync(" svc ", new ServiceRuntimeStateDto(), token);
+            await repo.UpdateDescriptionAndStartupTypeAsync("svc", "desc", 2, token);
+            await repo.UpdateRestartAttemptsAsync("svc", 1, DateTime.UtcNow, token);
+            await repo.GetByNameAsync("svc", false, token);
+            await repo.GetServiceConsoleStateAsync("svc", token);
+            await repo.GetRestartAttemptsAsync("svc", token);
+            await repo.GetAllAsync(false, token);
+            await repo.SearchAsync(null, false, token);
+            await repo.SearchAsync("svc", false, token);
+            await repo.ExportXmlAsync("svc", token);
+            await repo.ExportJsonAsync("svc", token);
+
+            // Assert
+            // An exact token, not It.IsAny: a hand-over that passes default matches none of these.
+            // Six row lookups: two in the upsert (the stored row it checks, then the one it preserves from),
+            // the by-name read, the counter read and one per export.
+            _mockDapper.Verify(d => d.QuerySingleOrDefaultAsync<ServiceDto>(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), token), Times.Exactly(6));
+            _mockDapper.Verify(d => d.QuerySingleOrDefaultAsync<ServiceConsoleStateDto>(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), token), Times.Once);
+            _mockDapper.Verify(d => d.ExecuteScalarAsync<int>(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), token), Times.Once);
+
+            // Five writes: the delete, the three by-name updates, and the verbatim-name retry of the padded " svc ".
+            _mockDapper.Verify(d => d.ExecuteAsync(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), token), Times.Exactly(5));
+
+            // Three list reads: GetAllAsync itself and one per arm of SearchAsync.
+            _mockDapper.Verify(d => d.QueryAsync<ServiceDto>(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), token), Times.Exactly(3));
+
+            // Any call that carried another token is left unverified and fails here.
+            _mockDapper.VerifyNoOtherCalls();
+        }
+
+        [Fact]
         public async Task GetServiceConsoleStateAsync_ServiceExists_ReturnsLightweightDto()
         {
             // Arrange
