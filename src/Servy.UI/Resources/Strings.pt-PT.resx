@@ -23,6 +23,10 @@
     <value>A verificação de atualizações foi concluída, mas não foi possível processar com segurança o formato do identificador da versão mais recente: '{0}'. Consulte manualmente a página de versões do projeto.</value>
     <comment>Displayed when the remote tag_name cannot be parsed into a deterministic .NET Version sequence.</comment>
   </data>
+  <data name="Text_MissingReleaseTag" xml:space="preserve">
+    <value>&lt;em falta&gt;</value>
+    <comment>Shown as {0} of Msg_UpdateCheckInvalidTag when the update check response carries no tag_name.</comment>
+  </data>
   <data name="Msg_UpdateAvailablePrompt" xml:space="preserve">
     <value>Está disponível uma nova versão do Servy. Pretende transferi-la?</value>
   </data>

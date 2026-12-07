@@ -23,6 +23,10 @@
     <value>更新检查已完成，但无法安全处理最新版本标识的格式：'{0}'。请手动查看项目发布页面。</value>
     <comment>Displayed when the remote tag_name cannot be parsed into a deterministic .NET Version sequence.</comment>
   </data>
+  <data name="Text_MissingReleaseTag" xml:space="preserve">
+    <value>&lt;缺失&gt;</value>
+    <comment>Shown as {0} of Msg_UpdateCheckInvalidTag when the update check response carries no tag_name.</comment>
+  </data>
   <data name="Msg_UpdateAvailablePrompt" xml:space="preserve">
     <value>Servy 有新版本可用。是否下载？</value>
   </data>

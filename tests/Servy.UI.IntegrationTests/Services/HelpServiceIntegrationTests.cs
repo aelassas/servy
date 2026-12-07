@@ -102,7 +102,7 @@ namespace Servy.UI.IntegrationTests.Services
             // Assert
             _mockMessageBox.Verify(
                 m => m.ShowErrorAsync(
-                    It.Is<string>(s => s == string.Format(Strings.Msg_UpdateCheckInvalidTag, "<missing>")),
+                    It.Is<string>(s => s == string.Format(Strings.Msg_UpdateCheckInvalidTag, Strings.Text_MissingReleaseTag)),
                     Caption),
                 Times.Once);
         }
@@ -121,7 +121,7 @@ namespace Servy.UI.IntegrationTests.Services
             // Assert
             _mockMessageBox.Verify(
                 m => m.ShowErrorAsync(
-                    It.Is<string>(s => s == string.Format(Strings.Msg_UpdateCheckInvalidTag, "<missing>")),
+                    It.Is<string>(s => s == string.Format(Strings.Msg_UpdateCheckInvalidTag, Strings.Text_MissingReleaseTag)),
                     Caption),
                 Times.Once);
 
@@ -141,7 +141,7 @@ namespace Servy.UI.IntegrationTests.Services
             // Assert
             _mockMessageBox.Verify(
                 m => m.ShowErrorAsync(
-                    It.Is<string>(s => s == string.Format(Strings.Msg_UpdateCheckInvalidTag, "<missing>")),
+                    It.Is<string>(s => s == string.Format(Strings.Msg_UpdateCheckInvalidTag, Strings.Text_MissingReleaseTag)),
                     Caption),
                 Times.Once);
 

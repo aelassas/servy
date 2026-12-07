@@ -23,6 +23,10 @@
     <value>The update check completed successfully, but the latest release identifier format could not be processed safely: '{0}'. Please inspect the project release page manually.</value>
     <comment>Displayed when the remote tag_name cannot be parsed into a deterministic .NET Version sequence.</comment>
   </data>
+  <data name="Text_MissingReleaseTag" xml:space="preserve">
+    <value>&lt;missing&gt;</value>
+    <comment>Shown as {0} of Msg_UpdateCheckInvalidTag when the update check response carries no tag_name.</comment>
+  </data>
   <data name="Msg_UpdateAvailablePrompt" xml:space="preserve">
     <value>A new version of Servy is available. Do you want to download it?</value>
   </data>
