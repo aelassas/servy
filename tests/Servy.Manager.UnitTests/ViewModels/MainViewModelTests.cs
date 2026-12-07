@@ -596,10 +596,27 @@ namespace Servy.Manager.UnitTests.ViewModels
                 Assert.NotNull(timer);
                 Assert.True(timer.IsEnabled);
 
+                // Ctor also installed the refresh session.
+                var sessionCts = TestReflection.GetField<CancellationTokenSource?>(vm, "_cts");
+                Assert.NotNull(sessionCts);
+                var sessionToken = sessionCts.Token;
+                Assert.False(sessionToken.IsCancellationRequested);
+
                 // Act & Assert - each step below acts on the timer, then asserts the field it leaves behind
                 // Stop -> field nulled
                 vm.StopRefreshTimer();
                 Assert.Null(TestReflection.GetField<DispatcherTimer?>(vm, "_refreshTimer"));
+
+                // The dropped timer was stopped, not merely forgotten
+                Assert.False(timer.IsEnabled);
+
+                // OnTick was detached from it
+                var tickDelegate = TestReflection.GetField<Delegate?>(timer, "Tick");
+                Assert.True(tickDelegate is null || tickDelegate.GetInvocationList().All(d => d.Method.Name != "OnTick"));
+
+                // The refresh session was cancelled and released
+                Assert.True(sessionToken.IsCancellationRequested);
+                Assert.Null(TestReflection.GetField<CancellationTokenSource?>(vm, "_cts"));
 
                 // Re-create branch (_refreshTimer == null)
                 vm.CreateAndStartTimer();
@@ -612,6 +629,26 @@ namespace Servy.Manager.UnitTests.ViewModels
                 vm.CreateAndStartTimer();
                 Assert.True(recreated.IsEnabled);
                 Assert.Same(recreated, TestReflection.GetField<DispatcherTimer?>(vm, "_refreshTimer"));
+            }, createApp: true);
+        }
+
+        [Fact]
+        public void CreateAndStartTimer_AfterDispose_CreatesNoTimerAndNoSession()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange - Dispose runs StopRefreshTimer, which nulls both fields
+                var vm = CreateViewModel();
+                vm.Dispose();
+                Assert.Null(TestReflection.GetField<DispatcherTimer?>(vm, "_refreshTimer"));
+                Assert.Null(TestReflection.GetField<CancellationTokenSource?>(vm, "_cts"));
+
+                // Act
+                vm.CreateAndStartTimer();
+
+                // Assert - the disposed guard returned before either was rebuilt
+                Assert.Null(TestReflection.GetField<DispatcherTimer?>(vm, "_refreshTimer"));
+                Assert.Null(TestReflection.GetField<CancellationTokenSource?>(vm, "_cts"));
             }, createApp: true);
         }
 
