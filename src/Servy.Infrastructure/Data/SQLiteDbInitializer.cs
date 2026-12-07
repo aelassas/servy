@@ -2,8 +2,11 @@ using Dapper;
 using Servy.Core.Config;
 using Servy.Core.DTOs;
 using Servy.Core.Logging;
+using Servy.Core.Native;
+using Servy.Core.Resources;
 using Servy.Core.Security;
 using System.Data.Common;
+using System.Globalization;
 using System.Data.SQLite;
 using System.Reflection;
 
@@ -311,9 +314,11 @@ namespace Servy.Infrastructure.Data
                         {
                             // Refuse to touch a database written by a newer Servy: the reconciliation
                             // pass below would ADD COLUMN for anything the newer version renamed.
-                            throw new InvalidOperationException(
-                                $"The Servy database is at schema version {currentVersion}, but this build supports up to {LatestSchemaVersion}. " +
-                                "It was created by a newer version of Servy. Upgrade Servy, or restore a database backup taken before the upgrade.");
+                            // The message reaches the start-up error dialog, so it is localized; the log keeps the English text.
+                            var tooNew = new InvalidOperationException(string.Format(Strings.Msg_DatabaseSchemaTooNew, currentVersion, LatestSchemaVersion));
+                            tooNew.Data[NativeMethodsHelpers.LogMessageDataKey] = string.Format(CultureInfo.InvariantCulture,
+                                Strings.ResourceManager.GetString(nameof(Strings.Msg_DatabaseSchemaTooNew), CultureInfo.InvariantCulture)!, currentVersion, LatestSchemaVersion);
+                            throw tooNew;
                         }
                         else if (currentVersion < LatestSchemaVersion)
                         {

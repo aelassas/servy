@@ -579,4 +579,7 @@
   <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
     <value>Die geschützte Datei "{0}" konnte nicht ersetzt werden. Das direkte Verschieben ist fehlgeschlagen ({1}), ebenso das alternative Verschieben ({2}).</value>
   </data>
+  <data name="Msg_DatabaseSchemaTooNew" xml:space="preserve">
+    <value>Die Servy-Datenbank hat die Schemaversion {0}, dieser Build unterstützt jedoch höchstens Version {1}. Sie wurde von einer neueren Version von Servy erstellt. Aktualisieren Sie Servy, oder stellen Sie eine Datenbanksicherung wieder her, die vor dem Upgrade erstellt wurde.</value>
+  </data>
 </root>

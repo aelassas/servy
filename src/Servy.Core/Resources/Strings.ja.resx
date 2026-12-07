@@ -579,4 +579,7 @@
   <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
     <value>保護されたファイル '{0}' を置き換えられませんでした。直接の移動に失敗し ({1})、代替の移動にも失敗しました ({2})。</value>
   </data>
+  <data name="Msg_DatabaseSchemaTooNew" xml:space="preserve">
+    <value>Servy データベースのスキーマ バージョンは {0} ですが、このビルドでサポートされているのはバージョン {1} までです。このデータベースは新しいバージョンの Servy で作成されました。Servy をアップグレードするか、アップグレード前に作成したデータベースのバックアップを復元してください。</value>
+  </data>
 </root>

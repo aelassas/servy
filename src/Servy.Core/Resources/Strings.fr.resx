@@ -579,4 +579,7 @@
   <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
     <value>Impossible de remplacer le fichier protégé « {0} ». Le déplacement direct a échoué ({1}) et le déplacement de secours a échoué ({2}).</value>
   </data>
+  <data name="Msg_DatabaseSchemaTooNew" xml:space="preserve">
+    <value>La base de données Servy est à la version de schéma {0}, mais cette build prend en charge au maximum la version {1}. Elle a été créée par une version plus récente de Servy. Mettez à niveau Servy ou restaurez une sauvegarde de la base de données effectuée avant la mise à niveau.</value>
+  </data>
 </root>

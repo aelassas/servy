@@ -579,4 +579,7 @@
   <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
     <value>Failed to replace hardened file '{0}'. Direct move failed ({1}) and fallback move failed ({2}).</value>
   </data>
+  <data name="Msg_DatabaseSchemaTooNew" xml:space="preserve">
+    <value>The Servy database is at schema version {0}, but this build supports up to {1}. It was created by a newer version of Servy. Upgrade Servy, or restore a database backup taken before the upgrade.</value>
+  </data>
 </root>
