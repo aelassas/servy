@@ -453,6 +453,7 @@ namespace Servy.Manager.UnitTests.ViewModels
             // Retain reference to the underlying DispatcherTimer object instance before it is wiped
             var hostedTimerInstance = vm.ExposeTimer;
             Assert.NotNull(hostedTimerInstance);
+            Assert.True(hostedTimerInstance.IsEnabled); // precondition: the timer is running before Dispose
 
             // Act
             vm.ExposeDispose(true);
@@ -460,6 +461,10 @@ namespace Servy.Manager.UnitTests.ViewModels
             // Assert: Verify that references are safely torn down
             Assert.Null(vm.ExposeCts);
             Assert.Null(vm.ExposeTimer);
+
+            // The timer must be stopped, not only dropped: a started DispatcherTimer stays
+            // registered with its Dispatcher until Stop() is called.
+            Assert.False(hostedTimerInstance.IsEnabled);
 
             // Behavioral Event Disconnection Verification: Ensure the OnTick handler is detached from the timer.
             // When Dispose removes the only subscriber, the field-like event's backing delegate evaluates to null.
