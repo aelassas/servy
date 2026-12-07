@@ -1097,4 +1097,7 @@ Si le service est désactivé et marqué pour suppression, l'installation échou
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Afficher Servy Manager en coréen.</value>
   </data>
+  <data name="List_Separator" xml:space="preserve">
+    <value>, </value>
+  </data>
 </root>

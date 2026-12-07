@@ -2048,6 +2048,38 @@ namespace Servy.Manager.UnitTests.ViewModels
             }, createApp: true);
         }
 
+        [Theory]
+        [InlineData("ja", "S2\u3001S3")]    // the ideographic comma
+        [InlineData("zh-CN", "S2\u3001S3")]
+        [InlineData("fr", "S2, S3")]
+        public async Task BulkOperations_TwoOfThreeFailUnderTranslatedUi_JoinsTheFailedNamesWithTheListSeparatorOfThatLanguage(string culture, string expectedNames)
+        {
+            await Helper.RunOnSTA(async () =>
+            {
+                using (new UiCultureScope(culture))
+                {
+                    // Arrange
+                    _messageBoxServiceMock.Setup(m => m.ShowWarningAsync(It.IsAny<string>(), It.IsAny<string>())).Returns(Task.CompletedTask);
+
+                    // Act - the helper adds S1 and S2; S3 is added here. S1 succeeds, S2 and S3 fail
+                    var exception = await SetupAndRunBulkOperation(vm =>
+                    {
+                        var collection = TestReflection.GetField<BulkObservableCollection<ServiceRowViewModel>>(vm, "_services");
+                        collection.Add(new ServiceRowViewModel(new Service { Name = "S3", IsInstalled = true }, _serviceCommandsMock.Object, _cursorServiceMock.Object) { IsChecked = true });
+
+                        _messageBoxServiceMock.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(true);
+                        _serviceCommandsMock.Setup(c => c.StopServiceAsync(It.Is<Service>(s => s.Name == "S1"), false, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+                    }, async vm => await vm.StopSelectedCommand.ExecuteAsync(null));
+
+                    // Assert - the translated details template, with the names joined as that language writes a list
+                    Assert.Null(exception);
+                    _messageBoxServiceMock.Verify(m => m.ShowWarningAsync(
+                        string.Format(Strings.Msg_OperationCompletedWithErrorsDetails, expectedNames), UiAppConfig.Caption), Times.Once);
+                    _messageBoxServiceMock.Verify(m => m.ShowWarningAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+                }
+            }, createApp: true);
+        }
+
         [Fact]
         public async Task BulkOperations_TotalFailure_ShowsAllFailedWarning()
         {

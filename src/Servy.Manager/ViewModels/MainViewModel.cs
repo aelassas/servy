@@ -880,7 +880,7 @@ namespace Servy.Manager.ViewModels
                         {
                             var message = failed.Count == selectedServices.Count
                                 ? Strings.Msg_AllOperationsFailed
-                                : string.Format(Strings.Msg_OperationCompletedWithErrorsDetails, string.Join(", ", failed));
+                                : string.Format(Strings.Msg_OperationCompletedWithErrorsDetails, string.Join(Strings.List_Separator, failed));
 
                             await _messageBoxService.ShowWarningAsync(message, UiAppConfig.Caption);
                         }
