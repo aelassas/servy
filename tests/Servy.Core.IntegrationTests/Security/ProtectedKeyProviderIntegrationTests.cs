@@ -1009,7 +1009,7 @@ namespace Servy.Core.IntegrationTests.Security
 
                 // Assert: refused as CRITICAL for its real reason, the length, and never reported as a legacy v7.8 file
                 var ex = Assert.IsType<InvalidOperationException>(captured.Result);
-                Assert.StartsWith("CRITICAL:", ex.Message);
+                Assert.StartsWith(string.Format(Strings.Msg_KeyUnprotectFailed, Strings.Label_EncryptionKey, keyPath), ex.Message);
                 var reason = Assert.IsType<CryptographicException>(ex.InnerException);
                 Assert.Contains($"holds 16 bytes instead of {AppConfig.AesKeySizeBytes}", reason.Message);
                 Assert.DoesNotContain("SECURITY DEGRADATION WARNING", captured.Log);
