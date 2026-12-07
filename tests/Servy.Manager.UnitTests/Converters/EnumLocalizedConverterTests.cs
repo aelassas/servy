@@ -6,9 +6,10 @@ using Xunit;
 namespace Servy.Manager.UnitTests.Converters
 {
     /// <summary>
-    /// Tests for <see cref="EnumLocalizedConverter{TEnum}"/> itself. Both concrete converters pass a
-    /// <c>static readonly</c> dictionary literal to the base constructor, so its null-map guard cannot
-    /// be reached through them and needs a test-only derived class.
+    /// Tests for <see cref="EnumLocalizedConverter{TEnum}"/> itself. All three concrete converters
+    /// (<see cref="StartupTypeConverter"/>, <see cref="StatusConverter"/> and <see cref="LogLevelConverter"/>)
+    /// pass a non-null dictionary to the base constructor, so its null-map guard cannot be reached
+    /// through them and needs a test-only derived class.
     /// </summary>
     public class EnumLocalizedConverterTests
     {
