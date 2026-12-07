@@ -98,4 +98,16 @@
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>언어를 {0}(으)로 전환하기 위해 {1}을(를) 다시 시작합니다. 저장하지 않은 입력 내용은 손실됩니다. 지금 다시 시작하시겠습니까?</value>
   </data>
+  <data name="Unit_HoursShort" xml:space="preserve">
+    <value>{0}시간</value>
+  </data>
+  <data name="Unit_MinutesShort" xml:space="preserve">
+    <value>{0}분</value>
+  </data>
+  <data name="Unit_SecondsShort" xml:space="preserve">
+    <value>{0}초</value>
+  </data>
+  <data name="Unit_MillisecondsShort" xml:space="preserve">
+    <value>{0}밀리초</value>
+  </data>
 </root>

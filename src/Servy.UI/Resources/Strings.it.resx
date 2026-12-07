@@ -98,4 +98,16 @@ I servizi Servy non possono avviarsi finché non è in esecuzione. Per i dettagl
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>{1} verrà riavviato per passare alla lingua {0}. Tutti i dati non salvati andranno persi. Riavviare ora?</value>
   </data>
+  <data name="Unit_HoursShort" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="Unit_MinutesShort" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Unit_SecondsShort" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="Unit_MillisecondsShort" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
 </root>

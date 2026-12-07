@@ -98,4 +98,16 @@ Os serviços Servy não podem ser iniciados enquanto este não estiver em execu�
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>O {1} vai reiniciar para mudar o idioma para {0}. Todos os dados não guardados serão perdidos. Reiniciar agora?</value>
   </data>
+  <data name="Unit_HoursShort" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="Unit_MinutesShort" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Unit_SecondsShort" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="Unit_MillisecondsShort" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
 </root>

@@ -98,4 +98,16 @@
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>{1} 将重新启动以将语言切换为 {0}。所有未保存的输入都将丢失。是否立即重新启动？</value>
   </data>
+  <data name="Unit_HoursShort" xml:space="preserve">
+    <value>{0} 小时</value>
+  </data>
+  <data name="Unit_MinutesShort" xml:space="preserve">
+    <value>{0} 分钟</value>
+  </data>
+  <data name="Unit_SecondsShort" xml:space="preserve">
+    <value>{0} 秒</value>
+  </data>
+  <data name="Unit_MillisecondsShort" xml:space="preserve">
+    <value>{0} 毫秒</value>
+  </data>
 </root>

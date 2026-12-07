@@ -139,6 +139,44 @@ namespace Servy.UI.IntegrationTests.Helpers
             Assert.Equal(expected, result);
         }
 
+        [Theory]
+        [InlineData("ja", 26, 10, 5, 1, "26\u00A0\u6642\u9593 10\u00A0\u5206 5\u00A0\u79D2 1\u00A0\u30DF\u30EA\u79D2")] // jikan, fun, byo, miribyo
+        [InlineData("zh-CN", 1, 5, 0, 0, "1\u00A0\u5C0F\u65F6 5\u00A0\u5206\u949F")]                                  // xiaoshi, fenzhong
+        [InlineData("ko", 0, 0, 30, 0, "30\uCD08")]                                                                       // cho, no space
+        [InlineData("de", 1, 5, 0, 0, "1\u00A0Std. 5\u00A0Min.")]
+        [InlineData("fr", 0, -45, -15, 0, "-45\u00A0min 15\u00A0s")]
+        public void FormatDuration_TranslatedUiCulture_WritesTheUnitsOfThatLanguage(
+            string culture, int hours, int minutes, int seconds, int milliseconds, string expected)
+        {
+            // Arrange
+            var duration = new TimeSpan(0, hours, minutes, seconds, milliseconds);
+
+            using (new UiCultureScope(culture))
+            {
+                // Act
+                var result = UI.Helpers.Helper.FormatDuration(duration);
+
+                // Assert
+                Assert.Equal(expected, result);
+            }
+        }
+
+        [Fact]
+        public void FormatDuration_ZeroDurationInJapanese_WritesZeroMillisecondsInJapanese()
+        {
+            // Arrange
+            var duration = TimeSpan.Zero;
+
+            using (new UiCultureScope("ja"))
+            {
+                // Act
+                var result = UI.Helpers.Helper.FormatDuration(duration);
+
+                // Assert - 0 miribyo, not the English 0ms
+                Assert.Equal("0\u00A0\u30DF\u30EA\u79D2", result);
+            }
+        }
+
         #endregion
 
         #region FormatNumber Tests

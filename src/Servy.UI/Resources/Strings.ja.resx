@@ -98,4 +98,16 @@
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>言語を {0} に切り替えるため、{1} を再起動します。保存されていない入力内容は失われます。今すぐ再起動しますか?</value>
   </data>
+  <data name="Unit_HoursShort" xml:space="preserve">
+    <value>{0} 時間</value>
+  </data>
+  <data name="Unit_MinutesShort" xml:space="preserve">
+    <value>{0} 分</value>
+  </data>
+  <data name="Unit_SecondsShort" xml:space="preserve">
+    <value>{0} 秒</value>
+  </data>
+  <data name="Unit_MillisecondsShort" xml:space="preserve">
+    <value>{0} ミリ秒</value>
+  </data>
 </root>
