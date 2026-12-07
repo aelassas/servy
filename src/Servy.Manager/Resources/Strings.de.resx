@@ -1097,4 +1097,7 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Servy Manager auf Koreanisch anzeigen.</value>
   </data>
+  <data name="List_Separator" xml:space="preserve">
+    <value>, </value>
+  </data>
 </root>

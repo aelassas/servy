@@ -1097,4 +1097,7 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Visualizza Servy Manager in coreano.</value>
   </data>
+  <data name="List_Separator" xml:space="preserve">
+    <value>, </value>
+  </data>
 </root>

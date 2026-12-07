@@ -1097,4 +1097,8 @@ If the service is disabled and marked for deletion, the installation will fail u
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Display Servy Manager in Korean.</value>
   </data>
+  <data name="List_Separator" xml:space="preserve">
+    <value>, </value>
+    <comment>Placed between two items of a list inside a sentence, such as the failed service names of Msg_OperationCompletedWithErrorsDetails. Keep the trailing space where the language writes one.</comment>
+  </data>
 </root>
