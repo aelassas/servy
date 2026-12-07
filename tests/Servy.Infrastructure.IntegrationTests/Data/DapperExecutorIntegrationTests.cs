@@ -854,6 +854,8 @@ namespace Servy.Infrastructure.IntegrationTests.Data
         [InlineData("SELECT LongQueryStringThatExceedsTheStandardTruncationLimitForLogs", null, "SELECT LongQueryStringThatExceedsTheStandardTruncationLimitF...")] // Default 60-char limit
         [InlineData("SELECT VeryLongQueryStringThatNeedsCustomTruncationParametersForTesting", 25, "SELECT VeryLongQueryStrin...")] // Explicit maxLength (25 chars + ...); both production call sites use the 60-char default
         [InlineData("SELECT VeryLongQueryStringThatNeedsCustomTruncationParametersForTesting", 50, "SELECT VeryLongQueryStringThatNeedsCustomTruncatio...")] // Explicit maxLength (50 chars + ...); both production call sites use the 60-char default
+        [InlineData("\r\n    SELECT Id FROM Services\r\n", null, "SELECT Id FROM Services")] // Trim() removes the leading/trailing whitespace left by flattened line breaks
+        [InlineData("SELECT LongQueryStringThatExceedsTheStandardTruncationLimitF", null, "SELECT LongQueryStringThatExceedsTheStandardTruncationLimitF")] // Exactly 60 chars (AppConfig.DbSqlLogMaxLength): boundary is inclusive, no ellipsis
         [InlineData("", null, "Unknown Query")]
         [InlineData(null, null, "Unknown Query")]
         public void FormatSqlForLog_Variants_EvaluatesCorrectly(string inputSql, int? maxLength, string expectedLoggedSql)
