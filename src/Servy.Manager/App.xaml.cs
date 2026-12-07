@@ -234,7 +234,7 @@ namespace Servy.Manager
 
             // Register dependencies
             services.AddSingleton<IUiDispatcher, WpfUiDispatcher>();
-            services.AddSingleton<IProcessHelper, ProcessHelper>();
+            services.AddSingleton<IProcessHelper, UI.Helpers.UiProcessHelper>();
             services.AddSingleton<IProcessKiller, ProcessKiller>();
 
             Services = services.BuildServiceProvider();

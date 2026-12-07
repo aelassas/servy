@@ -83,6 +83,7 @@
     <Compile Include="Helpers\AppRestarter.cs" />
     <Compile Include="Helpers\ClipboardHelper.cs" />
     <Compile Include="Helpers\Helper.cs" />
+    <Compile Include="Helpers\UiProcessHelper.cs" />
     <Compile Include="Localization\AppLanguage.cs" />
     <Compile Include="Localization\LanguageSwitcher.cs" />
     <Compile Include="Localization\LocalizationCulture.cs" />

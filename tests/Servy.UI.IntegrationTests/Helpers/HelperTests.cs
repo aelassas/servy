@@ -185,23 +185,67 @@ namespace Servy.UI.IntegrationTests.Helpers
         [InlineData(123, "123")]
         [InlineData(1234, "1,234")]
         [InlineData(1000000, "1,000,000")]
-        public void FormatNumber_Integers_ReturnsInvariantCultureFormatting(int number, string expected)
+        public void FormatNumber_EnglishUiWithGermanFormattingCulture_FollowsTheUiCulture(int number, string expected)
         {
             // Arrange
             var prev = CultureInfo.CurrentCulture;
             try
             {
-                CultureInfo.CurrentCulture = new CultureInfo("de-DE"); // Wrap the assertion in a non-comma culture to prove invariance
+                CultureInfo.CurrentCulture = new CultureInfo("de-DE"); // The regional format is German, the display language English
 
-                // Act
-                var result = UI.Helpers.Helper.FormatNumber(number);   // Still comma-grouped
+                using (new UiCultureScope("en-US"))
+                {
+                    // Act
+                    var result = UI.Helpers.Helper.FormatNumber(number);   // Comma-grouped, as the English UI writes it
 
-                // Assert
-                Assert.Equal(expected, result);
+                    // Assert
+                    Assert.Equal(expected, result);
+                }
             }
             finally
             {
                 CultureInfo.CurrentCulture = prev;
+            }
+        }
+
+        [Theory]
+        [InlineData("de", 1234, "1.234")]
+        [InlineData("es", 1000000, "1.000.000")]
+        [InlineData("ja", 1234, "1,234")]
+        public void FormatNumber_TranslatedUiCulture_UsesTheGroupSeparatorOfThatLanguage(string culture, int number, string expected)
+        {
+            // Arrange
+            var prev = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.InvariantCulture; // Only the display language may decide
+
+                using (new UiCultureScope(culture))
+                {
+                    // Act
+                    var result = UI.Helpers.Helper.FormatNumber(number);
+
+                    // Assert
+                    Assert.Equal(expected, result);
+                }
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = prev;
+            }
+        }
+
+        [Fact]
+        public void GetRowsInfo_GermanUi_FormatsTheCountWithTheGermanGroupSeparator()
+        {
+            // Arrange
+            using (new UiCultureScope("de"))
+            {
+                // Act
+                var result = UI.Helpers.Helper.GetRowsInfo(1234, TimeSpan.FromSeconds(1), None, One, Many);
+
+                // Assert - 1.234, and the German unit for the second
+                Assert.Equal("Many: 1.234 1\u00A0Sek.", result);
             }
         }
 

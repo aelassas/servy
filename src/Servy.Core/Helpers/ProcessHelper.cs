@@ -300,11 +300,24 @@ namespace Servy.Core.Helpers
             return new ProcessMetrics(totalCpu, totalRam);
         }
 
+        /// <summary>
+        /// Gets the format provider that writes the number in <see cref="FormatCpuUsage(double)"/> and
+        /// <see cref="FormatRamUsage(long)"/>.
+        /// </summary>
+        /// <value>
+        /// <see cref="CultureInfo.InvariantCulture"/>, so the CLI and the logs always write <c>1.5 MB</c>.
+        /// </value>
+        /// <remarks>
+        /// A user interface overrides it to write the decimal separator of its display language; the units
+        /// (<c>%</c>, <c>B</c>, <c>KB</c>, <c>MB</c>, <c>GB</c>, <c>TB</c>) and the rounding do not change.
+        /// </remarks>
+        protected virtual IFormatProvider MetricFormatProvider => CultureInfo.InvariantCulture;
+
         /// <inheritdoc />
         public string FormatCpuUsage(double cpuUsage)
         {
             double rounded = Math.Round(cpuUsage, 1, MidpointRounding.AwayFromZero);
-            return $"{rounded.ToString("0.0", CultureInfo.InvariantCulture)}%";
+            return $"{rounded.ToString("0.0", MetricFormatProvider)}%";
         }
 
         /// <inheritdoc />
@@ -322,7 +335,7 @@ namespace Servy.Core.Helpers
                 unit++;
             }
 
-            return $"{value.ToString("0.0", CultureInfo.InvariantCulture)} {units[unit]}";
+            return $"{value.ToString("0.0", MetricFormatProvider)} {units[unit]}";
         }
 
         /// <inheritdoc />

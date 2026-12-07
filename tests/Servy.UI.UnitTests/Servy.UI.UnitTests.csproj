@@ -131,6 +131,7 @@
     <Compile Include="Design\DesignTimeMocksTests.cs" />
     <Compile Include="Helpers\AppRestarterTests.cs" />
     <Compile Include="Helpers\ClipboardHelperTests.cs" />
+    <Compile Include="Helpers\UiProcessHelperTests.cs" />
     <Compile Include="Localization\LanguageDisplayNamesTests.cs" />
     <Compile Include="Localization\LanguageSwitcherTests.cs" />
     <Compile Include="Localization\LocalizationCultureTests.cs" />
