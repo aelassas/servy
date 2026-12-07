@@ -2650,10 +2650,14 @@ namespace Servy.Service.UnitTests
 
                 // Assert
                 // 1. SCM is moved to STOP_PENDING with the pre-shutdown wait hint before the teardown
-                //    starts, and to STOPPED once it has completed
-                Assert.Equal(
-                    new[] { NativeMethods.SERVICE_STOP_PENDING, NativeMethods.SERVICE_STOPPED },
-                    service.StatusStates.ToArray());
+                //    starts, and to STOPPED once it has completed. A slow runner may add STOP_PENDING
+                //    checkpoint pulses (one per PreShutdownPulseIntervalMs) in between, so only the
+                //    order is pinned, not the count.
+                var states = service.StatusStates.ToArray();
+                Assert.True(states.Length >= 2);
+                Assert.Equal(NativeMethods.SERVICE_STOP_PENDING, states[0]);
+                Assert.Equal(NativeMethods.SERVICE_STOPPED, states[states.Length - 1]);
+                Assert.All(states.Take(states.Length - 1), s => Assert.Equal(NativeMethods.SERVICE_STOP_PENDING, s));
                 Assert.Equal(AppConfig.PreShutdownWaitHintMs, service.StatusWaitHints[0]);
                 Assert.Equal(0, service.StatusWaitHints[service.StatusWaitHints.Count - 1]);
 
