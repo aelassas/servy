@@ -2883,9 +2883,10 @@ namespace Servy.Manager.UnitTests.ViewModels
                 // Assert
                 var builtWith = Core.Helpers.Helper.GetBuiltWithFramework(); // C# 7.3: no optional arguments inside an expression tree
                 _helpServiceMock.Verify(h => h.OpenAboutDialogAsync(
-                    It.Is<string>(text =>
-                        text.Contains("Servy Manager " + Core.Config.AppConfig.Version) &&
-                        text.Contains("Built with " + builtWith)),
+                    string.Format(Strings.Text_About,
+                    Core.Config.AppConfig.Version,
+                    builtWith,
+                    DateTime.Now.Year),
                     UiAppConfig.Caption,
                     It.IsAny<CancellationToken>()), Times.Once);
                 await Task.CompletedTask;
