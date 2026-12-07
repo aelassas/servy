@@ -356,7 +356,7 @@ Copyright © {2} Akram El Assas. Alle Rechte vorbehalten.</value>
     <value>Benutzerkonto</value>
   </data>
   <data name="Info_UserAccount" xml:space="preserve">
-    <value>Der Benutzername des Dienstkontos (z. B. .\username, DOMAIN\username, DOMAIN\gMSA$ oder eine integrierte Identität wie NT AUTHORITY\LocalService, NT AUTHORITY\NetworkService, NT SERVICE\MyService oder IIS APPPOOL\MyPool). Lassen Sie die Kennwortfelder für integrierte, virtuelle und gMSA-Konten leer.</value>
+    <value>Der Benutzername des Dienstkontos (z. B. .\Benutzername, DOMÄNE\Benutzername, DOMÄNE\gMSA$ oder eine integrierte Identität wie NT AUTHORITY\LocalService, NT AUTHORITY\NetworkService, NT SERVICE\MyService oder IIS APPPOOL\MyPool). Lassen Sie die Kennwortfelder für integrierte, virtuelle und gMSA-Konten leer.</value>
   </data>
   <data name="Label_Password" xml:space="preserve">
     <value>Kennwort</value>

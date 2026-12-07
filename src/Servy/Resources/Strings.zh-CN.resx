@@ -350,7 +350,7 @@ Servy 可让任意应用程序作为原生 Windows 服务运行，并可完全�
 
   <!-- User Account -->
   <data name="Label_RunAsLocalSystem" xml:space="preserve">
-    <value>以 Local System 运行</value>
+    <value>以本地系统账户运行</value>
   </data>
   <data name="Label_UserAccount" xml:space="preserve">
     <value>用户账户</value>
@@ -774,7 +774,7 @@ Servy 可让任意应用程序作为原生 Windows 服务运行，并可完全�
     <value>配置服务的用户账户上下文。</value>
   </data>
   <data name="Automation_RadioButtonLocalSystem_HelpText" xml:space="preserve">
-    <value>以内置的 Local System 账户运行服务。</value>
+    <value>以内置的本地系统账户运行服务。</value>
   </data>
   <data name="Automation_RadioButtonUserAccount_HelpText" xml:space="preserve">
     <value>以指定的用户账户运行服务。</value>

@@ -44,7 +44,7 @@
     <value>服务名称不能以空白字符开头。</value>
   </data>
   <data name="Msg_InvalidServiceName" xml:space="preserve">
-    <value>服务名称包含无效字符。请勿使用 '\', '/', ':', '*', '?', '"', '&lt;', '&gt;', '|', ';' 以及不可打印字符。</value>
+    <value>服务名称包含无效字符。请勿使用 '\'、'/'、':'、'*'、'?'、'"'、'&lt;'、'&gt;'、'|'、';' 以及不可打印字符。</value>
   </data>
   <data name="Msg_ServiceNameLeadingTrailingDot" xml:space="preserve">
     <value>服务名称不能以句点开头或结尾。</value>

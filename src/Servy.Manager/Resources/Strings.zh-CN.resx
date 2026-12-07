@@ -182,13 +182,13 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
 
   <!-- Built-in service accounts (Log On As column values) -->
   <data name="Account_LocalSystem" xml:space="preserve">
-    <value>Local System</value>
+    <value>本地系统</value>
   </data>
   <data name="Account_LocalService" xml:space="preserve">
-    <value>Local Service</value>
+    <value>本地服务</value>
   </data>
   <data name="Account_NetworkService" xml:space="preserve">
-    <value>Network Service</value>
+    <value>网络服务</value>
   </data>
 
   <!-- Status -->

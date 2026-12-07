@@ -919,7 +919,7 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
     <value>Nutzungsinformationen</value>
   </data>
   <data name="Automation_DependenciesUsageInfo_HelpText" xml:space="preserve">
-    <value>Farbliche Statusanzeigen der Strukturknoten anzeigen: grün für ausgeführt, rot für beendet, orange für Zyklus und ein oranges Warnsymbol für eine nicht verfügbare Abhängigkeit.</value>
+    <value>Farbliche Statusanzeigen der Strukturknoten anzeigen: grün für "Wird ausgeführt", rot für "Beendet", orange für Zyklus und ein oranges Warnsymbol für eine nicht verfügbare Abhängigkeit.</value>
   </data>
 
   <data name="Automation_DependenciesShortcutInfo_Name" xml:space="preserve">
