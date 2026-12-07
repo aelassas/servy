@@ -1088,8 +1088,6 @@ namespace Servy.UnitTests.Services
 
             // Assert
             Assert.True(result);
-            // Expected text as a literal, not through the accessor: the SUT and this test now read the
-            // same Servy.Core entry, so re-deriving it here would pass whatever that entry says.
             _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(string.Format(Strings.Msg_ServiceStarted, serviceName), UiAppConfig.Caption), Times.Once);
             // The constructor defaults every verb to Success, so only a Verify can tell which verb, flag and token the SUT forwarded.
             _serviceManagerMock.Verify(m => m.StartServiceAsync(serviceName, true, TestContext.Current.CancellationToken), Times.Once);

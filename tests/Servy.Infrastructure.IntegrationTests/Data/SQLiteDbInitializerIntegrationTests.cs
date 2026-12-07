@@ -129,8 +129,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
                 // Reconciliation must be refused outright: it would ADD COLUMN for anything the
                 // newer version renamed.
                 var ex = Assert.Throws<InvalidOperationException>(() => SQLiteDbInitializer.Initialize(conn, legacyRecoveryFolderPath: null));
-                Assert.Contains($"schema version {SQLiteDbInitializer.LatestSchemaVersion + 1}", ex.Message);
-                Assert.Contains("newer version of Servy", ex.Message);
+                Assert.Equal(string.Format(Strings.Msg_DatabaseSchemaTooNew, SQLiteDbInitializer.LatestSchemaVersion + 1, SQLiteDbInitializer.LatestSchemaVersion), ex.Message);
 
                 // The refusal leaves the database exactly as it was found.
                 var version = conn.QuerySingle<int>("SELECT Version FROM SchemaInfo WHERE Id = 1;");

@@ -291,7 +291,7 @@ namespace Servy.CLI.UnitTests.Commands
 
             // Act & Assert
             var ex = Assert.Throws<SecurityException>(() => InvokeSaveFile(filePath, "data"));
-            Assert.Contains("Security Alert", ex.Message);
+            Assert.Equal(string.Format(Core.Resources.Strings.Msg_SecurityProtectedDirectoryExport, protectedDir), ex.Message);
         }
 
         #endregion
@@ -314,7 +314,8 @@ namespace Servy.CLI.UnitTests.Commands
                 var ex = Assert.Throws<SecurityException>(() => InvokeSaveFile(filePath, "new config payload"));
 
                 // The guard's message identifies the failed file-handle validation
-                Assert.Contains("Security Alert: Target file handle validation was rejected", ex.Message);
+                var template = Core.Resources.Strings.Msg_SecurityHandleValidationFailed;
+                Assert.StartsWith(template.Substring(0, template.IndexOf("{0}", StringComparison.Ordinal)), ex.Message);
             }
         }
 

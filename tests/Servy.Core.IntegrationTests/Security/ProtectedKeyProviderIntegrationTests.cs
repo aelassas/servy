@@ -341,7 +341,7 @@ namespace Servy.Core.IntegrationTests.Security
                 var ex = Assert.Throws<InvalidOperationException>(() => provider.GetKey());
 
                 // Assert: never used as a key, never migrated or replaced
-                Assert.StartsWith("CRITICAL:", ex.Message);
+                Assert.StartsWith(string.Format(Strings.Msg_KeyUnprotectFailed, Strings.Label_EncryptionKey, keyPath), ex.Message);
                 Assert.Equal(blob, File.ReadAllBytes(keyPath));
             }
         }
@@ -938,11 +938,12 @@ namespace Servy.Core.IntegrationTests.Security
 
                 // Assert: reported with what to do, logged with the same text, and never regenerated, on any attempt
                 var ex = Assert.IsType<InvalidOperationException>(captured.Result);
-                Assert.StartsWith("CRITICAL:", ex.Message);
-                Assert.Contains("Do NOT delete or replace aes_key.dat", ex.Message);
+                var expectedHead = string.Format(Strings.Msg_KeyUnprotectFailed, Strings.Label_EncryptionKey, keyPath);
+                Assert.StartsWith(expectedHead, ex.Message);
+                Assert.Contains(Strings.Msg_KeyUnprotectWhatToDo, ex.Message);
                 Assert.Contains("CRITICAL: Failed to unprotect encryption key", captured.Log);
                 Assert.Contains("Do NOT delete or replace aes_key.dat", captured.Log);
-                Assert.StartsWith("CRITICAL:", again.Message);
+                Assert.StartsWith(expectedHead, again.Message);
                 Assert.Equal(corrupt, File.ReadAllBytes(keyPath));
             }
         }
