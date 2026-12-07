@@ -98,4 +98,16 @@ Servy-Dienste können erst starten, wenn er ausgeführt wird. Details finden Sie
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>{1} wird neu gestartet, um die Sprache auf {0} umzustellen. Nicht gespeicherte Eingaben gehen verloren. Jetzt neu starten?</value>
   </data>
+  <data name="Unit_HoursShort" xml:space="preserve">
+    <value>{0} Std.</value>
+  </data>
+  <data name="Unit_MinutesShort" xml:space="preserve">
+    <value>{0} Min.</value>
+  </data>
+  <data name="Unit_SecondsShort" xml:space="preserve">
+    <value>{0} Sek.</value>
+  </data>
+  <data name="Unit_MillisecondsShort" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
 </root>

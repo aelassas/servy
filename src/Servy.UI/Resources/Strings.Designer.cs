@@ -303,5 +303,41 @@ namespace Servy.UI.Resources {
                 return ResourceManager.GetString("Text_MissingReleaseTag", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}h.
+        /// </summary>
+        public static string Unit_HoursShort {
+            get {
+                return ResourceManager.GetString("Unit_HoursShort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}ms.
+        /// </summary>
+        public static string Unit_MillisecondsShort {
+            get {
+                return ResourceManager.GetString("Unit_MillisecondsShort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}m.
+        /// </summary>
+        public static string Unit_MinutesShort {
+            get {
+                return ResourceManager.GetString("Unit_MinutesShort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}s.
+        /// </summary>
+        public static string Unit_SecondsShort {
+            get {
+                return ResourceManager.GetString("Unit_SecondsShort", resourceCulture);
+            }
+        }
     }
 }

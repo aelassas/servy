@@ -98,4 +98,16 @@ Les services Servy ne peuvent pas démarrer tant qu'il n'est pas en cours d'exé
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>{1} va redémarrer pour basculer vers la langue sélectionnée ({0}). Toute saisie non enregistrée sera perdue. Redémarrer maintenant ?</value>
   </data>
+  <data name="Unit_HoursShort" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="Unit_MinutesShort" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Unit_SecondsShort" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="Unit_MillisecondsShort" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
 </root>

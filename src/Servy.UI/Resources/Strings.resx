@@ -98,4 +98,20 @@ Servy services cannot start until it runs. See the file log for details.</value>
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>{1} will restart to switch the language to {0}. Any input that is not saved will be lost. Restart now?</value>
   </data>
+  <data name="Unit_HoursShort" xml:space="preserve">
+    <value>{0}h</value>
+    <comment>Short form of a number of hours in a duration such as the Manager footer's "Loaded 12 services in 1h 5m". {0} is the number of hours.</comment>
+  </data>
+  <data name="Unit_MinutesShort" xml:space="preserve">
+    <value>{0}m</value>
+    <comment>Short form of a number of minutes in a duration such as the Manager footer's "Loaded 12 services in 1m 5s". {0} is the number of minutes.</comment>
+  </data>
+  <data name="Unit_SecondsShort" xml:space="preserve">
+    <value>{0}s</value>
+    <comment>Short form of a number of seconds in a duration such as the Manager footer's "Loaded 12 services in 5s". {0} is the number of seconds.</comment>
+  </data>
+  <data name="Unit_MillisecondsShort" xml:space="preserve">
+    <value>{0}ms</value>
+    <comment>Short form of a number of milliseconds in a duration such as the Manager footer's "Loaded 12 services in 500ms". {0} is the number of milliseconds.</comment>
+  </data>
 </root>

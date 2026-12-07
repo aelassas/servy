@@ -1,3 +1,5 @@
+using Servy.UI.Resources;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -38,6 +40,12 @@ namespace Servy.UI.Helpers
         /// A formatted string such as <c>1h 5s</c>, <c>15s</c>, <c>-3m 10s</c>, or <c>0ms</c> when the
         /// duration is zero or shorter than one millisecond in either direction.
         /// </returns>
+        /// <remarks>
+        /// Each component is written with its short unit format from the UI language
+        /// (<see cref="Strings.Unit_HoursShort"/>, <see cref="Strings.Unit_MinutesShort"/>,
+        /// <see cref="Strings.Unit_SecondsShort"/> and <see cref="Strings.Unit_MillisecondsShort"/>),
+        /// so the examples above are the English output and another UI language writes its own units.
+        /// </remarks>
         public static string FormatDuration(TimeSpan duration)
         {
             bool isNegative = duration < TimeSpan.Zero;
@@ -48,34 +56,46 @@ namespace Servy.UI.Helpers
             // 1. Capture total hours (handling durations > 24h)
             if ((int)absDuration.TotalHours > 0)
             {
-                parts.Add($"{(int)absDuration.TotalHours}h");
+                parts.Add(FormatUnit(Strings.Unit_HoursShort, (int)absDuration.TotalHours));
             }
 
             // 2. Capture minutes (0-59)
             if (absDuration.Minutes > 0)
             {
-                parts.Add($"{absDuration.Minutes}m");
+                parts.Add(FormatUnit(Strings.Unit_MinutesShort, absDuration.Minutes));
             }
 
             // 3. Capture seconds (0-59)
             if (absDuration.Seconds > 0)
             {
-                parts.Add($"{absDuration.Seconds}s");
+                parts.Add(FormatUnit(Strings.Unit_SecondsShort, absDuration.Seconds));
             }
 
             // 4. Capture milliseconds (0-999)
             if (absDuration.Milliseconds > 0)
             {
-                parts.Add($"{absDuration.Milliseconds}ms");
+                parts.Add(FormatUnit(Strings.Unit_MillisecondsShort, absDuration.Milliseconds));
             }
 
             if (parts.Count == 0)
             {
-                return "0ms";
+                return FormatUnit(Strings.Unit_MillisecondsShort, 0);
             }
 
             string formatted = string.Join(" ", parts);
             return isNegative ? $"-{formatted}" : formatted;
+        }
+
+        /// <summary>
+        /// Writes <paramref name="value"/> into the localized short unit format <paramref name="unitFormat"/>,
+        /// for example <c>{0}h</c> in English.
+        /// </summary>
+        /// <param name="unitFormat">The unit format resource, with <c>{0}</c> standing for the number.</param>
+        /// <param name="value">The non-negative number of units.</param>
+        /// <returns>The number followed or preceded by its unit, as the UI language writes it.</returns>
+        private static string FormatUnit(string unitFormat, int value)
+        {
+            return string.Format(CultureInfo.CurrentUICulture, unitFormat, value);
         }
 
         /// <summary>
