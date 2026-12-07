@@ -8,7 +8,7 @@ namespace Servy.Manager.UnitTests.Localization
 {
     /// <summary>
     /// Tests that the Language menu of the Servy Manager main window lists the languages in the canonical order
-    /// the maintainer set on issue #8236.
+    /// the maintainer set on issue #8236, and that each of its items names one language in all its attributes.
     /// </summary>
     public class LanguageMenuOrderTests
     {
