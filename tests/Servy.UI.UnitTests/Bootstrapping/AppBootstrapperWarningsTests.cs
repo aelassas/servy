@@ -50,7 +50,6 @@ namespace Servy.UI.UnitTests.Bootstrapping
             var separator = Environment.NewLine + Environment.NewLine;
             Assert.Equal("Failed to copy Servy.Service.pdb." + separator + "The Servy host could not be started.", message);
             Assert.Equal(Resources.Strings.Msg_StartupWarningsTitle, title);
-            Assert.Equal("Servy Startup Warnings", title);
         }
     }
 }

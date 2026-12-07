@@ -1137,8 +1137,6 @@ namespace Servy.Manager.UnitTests.Services
 
             // On success the wrapper flips the UI model's status to match the verb
             Assert.Equal(ServiceStatus.Running, service.Status);
-            // Expected text as a literal, not through the accessor: the SUT and this test now read the
-            // same Servy.Core entry, so re-deriving it here would pass whatever that entry says.
             _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(string.Format(Core.Resources.Strings.Msg_ServiceStarted, service.Name), UiAppConfig.Caption), Times.Once);
         }
 
