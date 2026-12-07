@@ -221,6 +221,20 @@ namespace Servy.Infrastructure.UnitTests.Data
             Assert.Equal("MyService_6fe428", LegacyRecoveryImporter.MakeFilenameSafe("MyService"));
         }
 
+        [Fact]
+        public void MakeFilenameSafe_NonAsciiName_HashesTheUtf8BytesOfTheName()
+        {
+            // Arrange
+            // "MyService" has the same bytes in ASCII, Latin-1 and UTF-8, so it cannot tell them apart; this name can
+            string input = "正常_service_name";
+
+            // Act
+            string result = LegacyRecoveryImporter.MakeFilenameSafe(input);
+
+            // Assert
+            Assert.Equal("正常_service_name_6b4e61", result);
+        }
+
         [Theory]
         [InlineData("0", 0)]
         [InlineData("7", 7)]
