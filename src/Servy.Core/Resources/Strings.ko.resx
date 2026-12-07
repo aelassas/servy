@@ -387,7 +387,7 @@
     <value>실패 시 프로그램 매개 변수</value>
   </data>
   <data name="Msg_ExportDecryptionFailed" xml:space="preserve">
-    <value>서비스 '{0}'을(를) 내보내지 않았습니다: 하나 이상의 중요한 필드를 현재 암호화 키(aes_key.dat)로 해독할 수 없으므로 매개 변수와 환경 변수가 없는 파일이 작성됩니다. 키 파일이 손상되었거나 교체된 경우 원래 aes_key.dat를 복원하거나, Servy.db를 해당 키가 있는 컴퓨터로 다시 복사한 후 그곳에서 구성을 내보내십시오.</value>
+    <value>서비스 '{0}'을(를) 내보내지 않았습니다: 하나 이상의 중요한 필드를 현재 암호화 키(aes_key.dat)로 해독할 수 없으므로, 내보내면 매개 변수와 환경 변수가 없는 파일이 작성됩니다. 키 파일이 손상되었거나 교체된 경우 원래 aes_key.dat를 복원하거나, Servy.db를 해당 키가 있는 컴퓨터로 다시 복사한 후 그곳에서 구성을 내보내십시오.</value>
   </data>
   <data name="Msg_ExportLegacyEncryptionBlocked" xml:space="preserve">
     <value>서비스 '{0}'을(를) 내보내지 않았습니다: 하나 이상의 중요한 필드가 이전 Servy 버전의 v2 이전 암호화를 사용하며, 이 버전에서는 해당 암호화의 해독을 거부합니다. 암호화 키(aes_key.dat)와는 관계가 없습니다. 서비스를 업그레이드하려면 v1 호환 버전의 Servy로 구성을 내보내고, 여기에서 서비스를 제거한 다음 내보낸 파일을 가져오십시오.</value>
