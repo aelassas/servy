@@ -125,6 +125,20 @@ namespace Servy.Core.Domain
         public ServiceStartType StartupType { get; set; } = AppConfig.DefaultStartupType;
 
         /// <summary>
+        /// Gets or sets a value indicating whether the service's Windows Startup Type follows its explicit Start, Restart
+        /// and Stop actions through Servy, so it comes back after a reboot in the state it was last left in (#8384).
+        /// Default is <see cref="AppConfig.DefaultPreserveServiceState"/>.
+        /// </summary>
+        public bool PreserveServiceState { get; set; } = AppConfig.DefaultPreserveServiceState;
+
+        /// <summary>
+        /// Gets or sets the automatic startup type (<see cref="ServiceStartType.Automatic"/> or
+        /// <see cref="ServiceStartType.AutomaticDelayedStart"/>) a Start or Restart through Servy applies while
+        /// <see cref="PreserveServiceState"/> is on. Default is <see cref="AppConfig.DefaultPreservedStartupType"/>.
+        /// </summary>
+        public ServiceStartType PreservedStartupType { get; set; } = AppConfig.DefaultPreservedStartupType;
+
+        /// <summary>
         /// Gets or sets the process priority for the service.
         /// Default is <see cref="AppConfig.DefaultProcessPriority"/>.
         /// </summary>
@@ -569,6 +583,8 @@ namespace Servy.Core.Domain
                 StartupDirectory = StartupDirectory,
                 RealArgs = Parameters ?? string.Empty,
                 StartType = StartupType,
+                PreserveServiceState = PreserveServiceState,
+                PreservedStartupType = PreservedStartupType,
                 ProcessPriority = Priority,
                 CpuAffinity = CpuAffinity,
                 EnableConsoleUI = EnableConsoleUI,

@@ -943,6 +943,43 @@ namespace Servy.Infrastructure.IntegrationTests.Data
 
         #endregion
 
+        #region V13 PreserveServiceState Migration Branches
+
+        [Fact]
+        public void ApplyVersion13_UpgradesFromVersion12_AddsBothColumnsWithTheirDefaultsForExistingServices()
+        {
+            // Arrange: a version 12 database, i.e. without the two #8384 columns, holding one service
+            using (var conn = CreateConnection())
+            {
+                SeedSchemaInfo(conn, 12);
+                var baseColumns = new List<string> { "Id INTEGER PRIMARY KEY AUTOINCREMENT", "Name TEXT COLLATE UNICODE_NOCASE NOT NULL", "StartupType INTEGER" };
+                var seedData = new Dictionary<string, string> { { "Name", "'PreservedApp'" }, { "StartupType", "3" } };
+                CreateLegacyServicesTable(conn, baseColumns, seedData, "Name", "StartupType");
+
+                // Act
+                var log = LogCapture.Run(() => SQLiteDbInitializer.Initialize(conn, legacyRecoveryFolderPath: null));
+
+                // Assert: the version 13 migration added them, not the reconciliation safety net
+                Assert.Equal(SQLiteDbInitializer.LatestSchemaVersion, conn.QuerySingle<int>("SELECT Version FROM SchemaInfo WHERE Id = 1;"));
+                Assert.Contains("Migrating database to Version 13: Adding 'PreserveServiceState' column.", log);
+                Assert.Contains("Migrating database to Version 13: Adding 'PreservedStartupType' column.", log);
+
+                var columns = conn.Query($"PRAGMA table_info({SqlConstants.ServicesTableName});").ToDictionary(r => (string)r.name, r => r);
+                Assert.Equal("INTEGER", (string)columns["PreserveServiceState"].type);
+                Assert.Equal(1L, (long)columns["PreserveServiceState"].notnull);
+                Assert.Equal("INTEGER", (string)columns["PreservedStartupType"].type);
+                Assert.Equal(0L, (long)columns["PreservedStartupType"].notnull);
+
+                // An existing service keeps today's behaviour: the option off, no preserved type, its startup type untouched
+                var row = conn.QuerySingle($"SELECT PreserveServiceState, PreservedStartupType, StartupType FROM {SqlConstants.ServicesTableName} WHERE Name = 'PreservedApp';");
+                Assert.Equal(0L, (long)row.PreserveServiceState);
+                Assert.Null(row.PreservedStartupType);
+                Assert.Equal(3L, (long)row.StartupType);
+            }
+        }
+
+        #endregion
+
         #region Legacy Whitespace Zombie Detection
 
         [Fact]

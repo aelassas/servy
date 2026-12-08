@@ -184,7 +184,9 @@ namespace Servy.Service.Helpers
                   $"- cpuAffinity: {options.CpuAffinity}\n" +
                   $"- startTimeoutInSeconds: {options.StartTimeoutInSeconds}\n" +
                   $"- stopTimeoutInSeconds: {options.StopTimeoutInSeconds}\n" +
-                  $"- enableConsoleUI: {options.EnableConsoleUI}\n\n" +
+                  $"- enableConsoleUI: {options.EnableConsoleUI}\n" +
+                  $"- preserveServiceState: {options.PreserveServiceState}\n" +
+                  $"- preservedStartupType: {options.PreservedStartupType}\n\n" +
 
                   "--------Logging----------------\n" +
                   $"- stdoutFilePath: {options.StdoutPath}\n" +

@@ -113,6 +113,56 @@ namespace Servy.Core.Services
         Task<OperationResult> RestartServiceAsync(string? serviceName, bool logSuccessfulRestart = true, CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Starts the specified service through an explicit Start action (Desktop App, Manager, CLI, PowerShell). When the stored
+        /// service has <see cref="ServiceDto.PreserveServiceState"/> on, the Service Control Manager is first set to its preserved
+        /// automatic startup type (<see cref="ServiceDto.PreservedStartupType"/>, with the delayed auto-start flag), then the service
+        /// is started, and the startup type is set back to Manual if the start fails (#8384). Otherwise this is exactly
+        /// <see cref="StartServiceAsync"/>.
+        /// </summary>
+        /// <param name="serviceName">The unique name of the service to start.</param>
+        /// <param name="logSuccessfulStart">Indicates whether to log a success message once the service has reached the running state.</param>
+        /// <param name="cancellationToken">A <see cref="CancellationToken"/> to cancel the start request or the wait loop.</param>
+        /// <returns>
+        /// The result of the start. A startup type that could not be changed does not fail it: it is logged as a warning.
+        /// </returns>
+        /// <exception cref="ArgumentException">Thrown if <paramref name="serviceName"/> is null, empty, or only contains whitespace.</exception>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
+        Task<OperationResult> StartServicePreservingStateAsync(string? serviceName, bool logSuccessfulStart = true, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Stops the specified service through an explicit Stop action. When the stored service has
+        /// <see cref="ServiceDto.PreserveServiceState"/> on, the Service Control Manager is set to Manual once the service has
+        /// stopped; a stop that fails or times out leaves the startup type unchanged (#8384). Dependent services are stopped by the
+        /// Service Control Manager as usual, and their startup types are never changed. Otherwise this is exactly
+        /// <see cref="StopServiceAsync"/>.
+        /// </summary>
+        /// <param name="serviceName">The unique name of the service to stop.</param>
+        /// <param name="logSuccessfulStop">Indicates whether to log a success message once the service has reached the stopped state.</param>
+        /// <param name="cancellationToken">A <see cref="CancellationToken"/> to cancel the stop request or the wait loop.</param>
+        /// <returns>
+        /// The result of the stop. A startup type that could not be changed does not fail it: it is logged as a warning.
+        /// </returns>
+        /// <exception cref="ArgumentException">Thrown if <paramref name="serviceName"/> is null, empty, or only contains whitespace.</exception>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
+        Task<OperationResult> StopServicePreservingStateAsync(string? serviceName, bool logSuccessfulStop = true, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Restarts the specified service through an explicit Restart action. When the stored service has
+        /// <see cref="ServiceDto.PreserveServiceState"/> on, the stop phase never sets Manual and the start phase applies the
+        /// preserved automatic startup type exactly as <see cref="StartServicePreservingStateAsync"/> does, so a stopped Manual
+        /// service ends up running with its automatic type (#8384). Otherwise this is exactly <see cref="RestartServiceAsync"/>.
+        /// </summary>
+        /// <param name="serviceName">The unique name of the service to restart.</param>
+        /// <param name="logSuccessfulRestart">Indicates whether to log a success message once the full restart cycle is complete.</param>
+        /// <param name="cancellationToken">A <see cref="CancellationToken"/> used to cancel any part of the restart sequence.</param>
+        /// <returns>
+        /// The result of the restart. A startup type that could not be changed does not fail it: it is logged as a warning.
+        /// </returns>
+        /// <exception cref="ArgumentException">Thrown if <paramref name="serviceName"/> is null, empty, or only contains whitespace.</exception>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
+        Task<OperationResult> RestartServicePreservingStateAsync(string? serviceName, bool logSuccessfulRestart = true, CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Retrieves the current status of the specified Windows service.
         /// </summary>
         /// <param name="serviceName">The unique name of the service to interrogate.</param>

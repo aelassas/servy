@@ -1,5 +1,6 @@
 using Servy.Core.Config;
 using Servy.Core.DTOs;
+using Servy.Core.Enums;
 using Servy.Core.Logging;
 
 namespace Servy.Core.Helpers
@@ -29,6 +30,21 @@ namespace Servy.Core.Helpers
         }
 
         /// <summary>
+        /// Normalizes a stored or imported preserved startup type (#8384) to one of the two automatic variants:
+        /// <see cref="ServiceStartType.AutomaticDelayedStart"/> stays as it is, and every other value (<c>null</c>,
+        /// <see cref="ServiceStartType.Manual"/>, <see cref="ServiceStartType.Disabled"/>, an undefined number) becomes
+        /// <see cref="AppConfig.DefaultPreservedStartupType"/>.
+        /// </summary>
+        /// <param name="value">The startup type, as the integer <see cref="ServiceDto"/> stores.</param>
+        /// <returns>The automatic startup type to apply when the service is started.</returns>
+        public static ServiceStartType NormalizePreservedStartupType(int? value)
+        {
+            return value == (int)ServiceStartType.AutomaticDelayedStart
+                ? ServiceStartType.AutomaticDelayedStart
+                : AppConfig.DefaultPreservedStartupType;
+        }
+
+        /// <summary>
         /// Populates null nullable properties with their matching system configurations sourced from <see cref="AppConfig"/>,
         /// normalizes string configuration fields (environment variables and dependencies), and normalizes identity fields
         /// by trimming surrounding whitespace from <c>UserAccount</c>.
@@ -46,6 +62,17 @@ namespace Servy.Core.Helpers
 
             // Identity & Behavior
             dto.StartupType = dto.StartupType ?? (int)AppConfig.DefaultStartupType;
+
+            // Preserve service state across reboots (#8384): the preserved type is an automatic variant, taken from the
+            // configured startup type when none is given, and Servy.db keeps it as the startup type while the option is on
+            // (the Service Control Manager holds the live Manual/Automatic state)
+            dto.PreserveServiceState = dto.PreserveServiceState ?? AppConfig.DefaultPreserveServiceState;
+            dto.PreservedStartupType = (int)NormalizePreservedStartupType(
+                dto.PreservedStartupType ?? (dto.PreserveServiceState == true ? dto.StartupType : null));
+            if (dto.PreserveServiceState == true)
+            {
+                dto.StartupType = dto.PreservedStartupType;
+            }
             dto.Priority = dto.Priority ?? (int)AppConfig.DefaultProcessPriority;
             dto.RunAsLocalSystem = dto.RunAsLocalSystem ?? AppConfig.DefaultRunAsLocalSystem;
             dto.EnableDebugLogs = dto.EnableDebugLogs ?? AppConfig.DefaultEnableDebugLogs;

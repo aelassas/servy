@@ -382,6 +382,30 @@ namespace Servy.Core.UnitTests.Domain
         }
 
         [Fact]
+        public async Task Install_ForwardsPreserveServiceStateAndThePreservedStartupType()
+        {
+            // Arrange (#8384)
+            var service = CreateService();
+            service.PreserveServiceState = true;
+            service.PreservedStartupType = ServiceStartType.AutomaticDelayedStart;
+
+            InstallServiceOptions? captured = null;
+            _serviceManagerMock
+                .Setup(s => s.InstallServiceAsync(It.IsAny<InstallServiceOptions>(), It.IsAny<CancellationToken>()))
+                .Callback<InstallServiceOptions, CancellationToken>((o, _) => captured = o)
+                .ReturnsAsync(OperationResult.Success());
+
+            // Act
+            var result = await service.InstallAsync(cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(captured);
+            Assert.True(captured!.PreserveServiceState);
+            Assert.Equal(ServiceStartType.AutomaticDelayedStart, captured.PreservedStartupType);
+        }
+
+        [Fact]
         public async Task Install_ReturnsFailure_WhenServiceManagerReturnsFailure()
         {
             // Arrange

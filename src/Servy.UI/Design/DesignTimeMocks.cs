@@ -94,6 +94,18 @@ namespace Servy.UI.Design
         public Task<OperationResult> RestartServiceAsync(string? serviceName, bool logSuccessfulRestart = true, CancellationToken cancellationToken = default)
             => Task.FromResult(OperationResult.Success());
 
+        /// <inheritdoc />
+        public Task<OperationResult> StartServicePreservingStateAsync(string? serviceName, bool logSuccessfulStart = true, CancellationToken cancellationToken = default)
+            => Task.FromResult(OperationResult.Success());
+
+        /// <inheritdoc />
+        public Task<OperationResult> StopServicePreservingStateAsync(string? serviceName, bool logSuccessfulStop = true, CancellationToken cancellationToken = default)
+            => Task.FromResult(OperationResult.Success());
+
+        /// <inheritdoc />
+        public Task<OperationResult> RestartServicePreservingStateAsync(string? serviceName, bool logSuccessfulRestart = true, CancellationToken cancellationToken = default)
+            => Task.FromResult(OperationResult.Success());
+
         /// <summary>
         /// Returns null to agree with <see cref="IsServiceInstalled"/> and <see cref="GetAllServices"/>:
         /// a non-null status is the real implementation's signal that the service is present, so

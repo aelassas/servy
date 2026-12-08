@@ -21,7 +21,7 @@ namespace Servy.Infrastructure.Data
         /// <summary>
         /// Single Source of Truth for the absolute latest schema migration version sequence.
         /// </summary>
-        public const int LatestSchemaVersion = 12;
+        public const int LatestSchemaVersion = 13;
 
         private static readonly char[] SplitWhitespaceChars = { ' ', '\t' };
 
@@ -306,8 +306,16 @@ namespace Servy.Infrastructure.Data
                             currentVersion = 12;
                         }
 
+                        // Version 13 Migration to add PreserveServiceState and PreservedStartupType (#8384)
+                        if (currentVersion < 13)
+                        {
+                            ApplyVersion13(connection, transaction);
+                            UpdateSchemaVersion(connection, 13, transaction);
+                            currentVersion = 13;
+                        }
+
                         // --- FUTURE MIGRATIONS GO HERE ---
-                        // if (currentVersion < 13) { ... }
+                        // if (currentVersion < 14) { ... }
 
                         // Double check that the final tracked migration index completely aligns with the central declaration
                         if (currentVersion > LatestSchemaVersion)
@@ -906,6 +914,20 @@ namespace Servy.Infrastructure.Data
             }
 
             Logger.Info("Database successfully migrated to Version 12.");
+        }
+
+        /// <summary>
+        /// Applies the Version 13 schema migration (#8384): adds the <c>PreserveServiceState</c> column
+        /// (<c>INTEGER NOT NULL DEFAULT 0</c>, so every existing service keeps its current behaviour) and the
+        /// <c>PreservedStartupType</c> column (<c>INTEGER</c>, where <c>NULL</c> means Automatic, like <c>StartupType</c>).
+        /// </summary>
+        /// <param name="connection">The active database connection.</param>
+        /// <param name="transaction">The migration transaction.</param>
+        private static void ApplyVersion13(DbConnection connection, DbTransaction transaction)
+        {
+            const int version = 13;
+            AddColumnIfMissing(connection, transaction, version, "PreserveServiceState");
+            AddColumnIfMissing(connection, transaction, version, "PreservedStartupType");
         }
 
         #endregion

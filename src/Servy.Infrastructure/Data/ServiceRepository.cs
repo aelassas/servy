@@ -72,6 +72,10 @@ namespace Servy.Infrastructure.Data
             EnsureStoredRowDecryptable(service, await GetByNameAsync(service?.Name, decrypt: false, cancellationToken));
             var encryptedService = CreateEncryptedClone(service!);
 
+            // The PreserveServiceState column is NOT NULL (#8384): an explicit NULL would fail the insert, where an
+            // absent value means the default
+            encryptedService.PreserveServiceState = encryptedService.PreserveServiceState ?? AppConfig.DefaultPreserveServiceState;
+
             await PatchRuntimeStateAsync(
                 incoming: encryptedService,
                 preserveExistingRuntimeState: preserveExistingRuntimeState,

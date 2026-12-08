@@ -40,6 +40,8 @@ namespace Servy.Core.Mappers
 
                 // Validate Enum ranges before mapping from DTO using shared parser
                 StartupType = ConfigParser.ParseEnum(hydratedDto.StartupType, AppConfig.DefaultStartupType),
+                PreserveServiceState = hydratedDto.PreserveServiceState!.Value,
+                PreservedStartupType = ServiceDtoHelper.NormalizePreservedStartupType(hydratedDto.PreservedStartupType),
                 Priority = ConfigParser.ParseEnum(hydratedDto.Priority, AppConfig.DefaultProcessPriority),
 
                 CpuAffinity = hydratedDto.CpuAffinity,

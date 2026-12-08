@@ -2,6 +2,7 @@ using Moq;
 using Newtonsoft.Json;
 using Servy.Core.Config;
 using Servy.Core.DTOs;
+using Servy.Core.Enums;
 using Servy.Core.Helpers;
 using Servy.Core.Resources;
 using Servy.Core.Security;
@@ -291,6 +292,34 @@ namespace Servy.Core.UnitTests.Services
             Assert.Equal(AppConfig.DefaultRunAsLocalSystem, parsed.RunAsLocalSystem);
             Assert.Null(parsed.UserAccount);
             Assert.Null(parsed.Password);
+        }
+
+        [Theory]
+        [InlineData(ServiceStartType.Manual, null)]
+        [InlineData(ServiceStartType.Disabled, ServiceStartType.Disabled)]
+        public void TryValidate_JsonPreservingStateWithManualOrDisabled_HandsBackTheAutomaticType(ServiceStartType startupType, ServiceStartType? preservedStartupType)
+        {
+            // Arrange: an import with PreserveServiceState on and no automatic type anywhere (#8384)
+            var dto = new ServiceDto
+            {
+                Name = "TestService",
+                ExecutablePath = "C:\\path\\to\\exe",
+                StartupType = (int)startupType,
+                PreserveServiceState = true,
+                PreservedStartupType = (int?)preservedStartupType,
+            };
+            var content = JsonConvert.SerializeObject(dto);
+            _processHelperMock.Setup(ph => ph.ValidatePath(dto.ExecutablePath, It.IsAny<bool>())).Returns(true);
+
+            // Act
+            var result = _validator.TryValidate(content, out var error, out var parsed);
+
+            // Assert: both the preserved type and the stored startup type are normalized to Automatic
+            Assert.True(result, error);
+            Assert.NotNull(parsed);
+            Assert.True(parsed.PreserveServiceState);
+            Assert.Equal((int)ServiceStartType.Automatic, parsed.PreservedStartupType);
+            Assert.Equal((int)ServiceStartType.Automatic, parsed.StartupType);
         }
 
         [Fact]

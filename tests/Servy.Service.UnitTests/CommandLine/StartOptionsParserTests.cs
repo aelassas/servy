@@ -332,6 +332,26 @@ namespace Servy.Service.UnitTests.CommandLine
         public static IEnumerable<object[]> BooleanMappings => BooleanFlags.Select(f => new object[] { f });
 
         [Theory]
+        [InlineData(true, (int)ServiceStartType.AutomaticDelayedStart, ServiceStartType.AutomaticDelayedStart)]
+        [InlineData(true, (int)ServiceStartType.Manual, ServiceStartType.Automatic)]
+        [InlineData(null, null, ServiceStartType.Automatic)]
+        public void Parse_PreserveServiceState_MapsTheOptionAndTheNormalizedPreservedType(bool? preserve, int? preservedStartupType, ServiceStartType expected)
+        {
+            // Arrange (#8384)
+            string serviceName = "PreservingService";
+            string[] args = { "Servy.Service.exe", serviceName };
+            var serviceDto = new ServiceDto { PreserveServiceState = preserve, PreservedStartupType = preservedStartupType };
+            _mockNamedPipesService.Setup(r => r.GetByName(serviceName, It.IsAny<CancellationToken>())).Returns(serviceDto);
+
+            // Act
+            var result = StartOptionsParser.Parse(_mockNamedPipesService.Object, _mockProcessHelper.Object, args);
+
+            // Assert
+            Assert.Equal(preserve ?? AppConfig.DefaultPreserveServiceState, result.PreserveServiceState);
+            Assert.Equal(expected, result.PreservedStartupType);
+        }
+
+        [Theory]
         [MemberData(nameof(BooleanMappings))]
         public void Parse_SingleBooleanSet_MapsThatFlagAndNoOther(string flag)
         {

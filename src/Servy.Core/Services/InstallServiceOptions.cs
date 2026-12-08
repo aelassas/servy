@@ -29,6 +29,20 @@ namespace Servy.Core.Services
         /// <summary>The service startup type (Automatic, AutomaticDelayedStart, Manual, Disabled).</summary>
         public ServiceStartType StartType { get; set; } = AppConfig.DefaultStartupType;
 
+        /// <summary>
+        /// Whether the service's Windows Startup Type follows its explicit Start, Restart and Stop actions through Servy
+        /// (#8384). When <c>true</c>, <see cref="StartType"/> is not applied to the Service Control Manager: a new service is
+        /// installed <see cref="ServiceStartType.Manual"/>, and an existing one gets the type that matches its live status.
+        /// </summary>
+        public bool PreserveServiceState { get; set; } = AppConfig.DefaultPreserveServiceState;
+
+        /// <summary>
+        /// The automatic startup type (<see cref="ServiceStartType.Automatic"/> or <see cref="ServiceStartType.AutomaticDelayedStart"/>)
+        /// applied while the service runs when <see cref="PreserveServiceState"/> is <c>true</c>. Any other value is treated
+        /// as <see cref="AppConfig.DefaultPreservedStartupType"/>.
+        /// </summary>
+        public ServiceStartType PreservedStartupType { get; set; } = AppConfig.DefaultPreservedStartupType;
+
         /// <summary>Optional process priority for the service. Defaults to <see cref="AppConfig.DefaultProcessPriority"/>.</summary>
         public ProcessPriority ProcessPriority { get; set; } = AppConfig.DefaultProcessPriority;
 

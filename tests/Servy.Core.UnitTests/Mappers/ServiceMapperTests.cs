@@ -62,6 +62,23 @@ namespace Servy.Core.UnitTests.Mappers
             }
         }
 
+        [Theory]
+        [InlineData(true, (int)ServiceStartType.AutomaticDelayedStart, ServiceStartType.AutomaticDelayedStart)]
+        [InlineData(true, (int)ServiceStartType.Manual, ServiceStartType.Automatic)]
+        [InlineData(false, null, ServiceStartType.Automatic)]
+        public void ToDomain_MapsPreserveServiceStateAndThePreservedStartupType(bool preserve, int? preservedStartupType, ServiceStartType expected)
+        {
+            // Arrange (#8384)
+            var dto = new ServiceDto { Name = "S", ExecutablePath = @"C:\app.exe", PreserveServiceState = preserve, PreservedStartupType = preservedStartupType };
+
+            // Act
+            var service = ServiceDtoMapper.ToDomain(_serviceManagerMock.Object, dto);
+
+            // Assert
+            Assert.Equal(preserve, service.PreserveServiceState);
+            Assert.Equal(expected, service.PreservedStartupType);
+        }
+
         [Fact]
         public void ToDomain_MapsAllPropertiesCorrectly()
         {

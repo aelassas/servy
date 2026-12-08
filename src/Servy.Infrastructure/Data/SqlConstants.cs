@@ -28,6 +28,8 @@ namespace Servy.Infrastructure.Data
             "StartupDirectory",
             "Parameters",
             "StartupType",
+            "PreserveServiceState",
+            "PreservedStartupType",
             "Priority",
             "CpuAffinity",
             "StartTimeout",
