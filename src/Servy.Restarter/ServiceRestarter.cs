@@ -222,7 +222,7 @@ namespace Servy.Restarter
 
                     try
                     {
-                        controller.WaitForStatus(ServiceControllerStatus.Running, remaining);
+                        WaitForRunningOrStopped(serviceName, controller, remaining);
                         _logger?.Debug($"Service '{serviceName}' successfully reached Running state.");
                     }
                     catch (System.ServiceProcess.TimeoutException ex)
@@ -269,6 +269,56 @@ namespace Servy.Restarter
         }
 
         /// <summary>
+        /// Waits for the service to reach <see cref="ServiceControllerStatus.Running"/> in slices of
+        /// <see cref="AppConfig.ServiceRestarterPollIntervalMs"/>, and ends the wait at once when the service
+        /// lands on <see cref="ServiceControllerStatus.Stopped"/> between two slices.
+        /// </summary>
+        /// <param name="serviceName">Windows Service name.</param>
+        /// <param name="controller">The <see cref="IServiceControllerWrapper"/> instance to wait on.</param>
+        /// <param name="timeout">The maximum <see cref="TimeSpan"/> to wait for <see cref="ServiceControllerStatus.Running"/>.</param>
+        /// <exception cref="System.ServiceProcess.TimeoutException">
+        /// Thrown if the service reaches neither <see cref="ServiceControllerStatus.Running"/> nor
+        /// <see cref="ServiceControllerStatus.Stopped"/> within <paramref name="timeout"/>.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown if the service stops during its start. It carries no SCM error code, so the
+        /// transitional and "service gone" filters of the callers rethrow it.
+        /// </exception>
+        /// <remarks>
+        /// A service that fails during its start goes from <see cref="ServiceControllerStatus.StartPending"/> to
+        /// <see cref="ServiceControllerStatus.Stopped"/> and cannot leave it by itself, so a single
+        /// <see cref="IServiceControllerWrapper.WaitForStatus"/> for the whole budget would hold the restarter
+        /// until the budget expires and report a timeout instead of the failed start.
+        /// </remarks>
+        private void WaitForRunningOrStopped(string serviceName, IServiceControllerWrapper controller, TimeSpan timeout)
+        {
+            var stopwatch = Stopwatch.StartNew();
+            var pollInterval = TimeSpan.FromMilliseconds(AppConfig.ServiceRestarterPollIntervalMs);
+
+            while (true)
+            {
+                var remaining = timeout - stopwatch.Elapsed;
+                try
+                {
+                    controller.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromTicks(Math.Max(0, Math.Min(remaining.Ticks, pollInterval.Ticks))));
+                    return;
+                }
+                catch (System.ServiceProcess.TimeoutException)
+                {
+                    if (stopwatch.Elapsed >= timeout) throw;
+                }
+
+                // A service that fails during its start lands on Stopped and cannot leave it by itself
+                controller.Refresh();
+                if (controller.Status == ServiceControllerStatus.Stopped)
+                {
+                    _logger?.Error($"Service '{serviceName}' stopped during its start instead of reaching Running state.");
+                    throw new InvalidOperationException($"Service '{serviceName}' stopped during its start instead of reaching Running.");
+                }
+            }
+        }
+
+        /// <summary>
         /// Handles race conditions where a service enters a transitional state between
         /// a status check and a command execution.
         /// </summary>
@@ -283,6 +333,10 @@ namespace Servy.Restarter
         /// <exception cref="System.TimeoutException">
         /// Thrown if the service fails to reach the <paramref name="targetStatus"/>
         /// before the <paramref name="timeout"/> expires.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown if <paramref name="targetStatus"/> is <see cref="ServiceControllerStatus.Running"/> and the
+        /// service stops during its start.
         /// </exception>
         /// <remarks>
         /// This method uses an interrogation loop with <see cref="IServiceControllerWrapper.Refresh"/>
@@ -341,7 +395,16 @@ namespace Servy.Restarter
                             "the transition may still complete.", last);
                     }
 
-                    controller.WaitForStatus(targetStatus, remaining);
+                    // A start in progress (just re-issued, or StartPending) fails at once when the service lands on Stopped
+                    if (targetStatus == ServiceControllerStatus.Running
+                        && (status == ServiceControllerStatus.StartPending || !IsPendingState(status)))
+                    {
+                        WaitForRunningOrStopped(serviceName, controller, remaining);
+                    }
+                    else
+                    {
+                        controller.WaitForStatus(targetStatus, remaining);
+                    }
                     _logger?.Debug($"Service '{serviceName}' reached target state '{targetStatus}' after waiting.");
                     return null;
                 }

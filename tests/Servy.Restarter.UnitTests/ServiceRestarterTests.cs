@@ -250,13 +250,18 @@ namespace Servy.Restarter.UnitTests
         public void RestartService_WaitForRunningTimesOut_WrapsInSystemTimeoutException()
         {
             // Arrange
-            _mockController.SetupSequence(c => c.Status)
-                .Returns(ServiceControllerStatus.Stopped)  // Settle loop bypass
-                .Returns(ServiceControllerStatus.Stopped)  // Stop phase bypass
-                .Returns(ServiceControllerStatus.Stopped); // Pre-start validation check
+            // Stopped until Start is issued, then StartPending for the rest of the budget
+            var currentStatus = ServiceControllerStatus.Stopped;
+            _mockController.Setup(c => c.Status).Returns(() => currentStatus);
+            _mockController.Setup(c => c.Start()).Callback(() => currentStatus = ServiceControllerStatus.StartPending);
 
+            // Each wait slice runs out, as the real WaitForStatus does
             _mockController.Setup(c => c.WaitForStatus(ServiceControllerStatus.Running, It.IsAny<TimeSpan>()))
-                .Throws<System.ServiceProcess.TimeoutException>();
+                .Callback<ServiceControllerStatus, TimeSpan>((_, slice) =>
+                {
+                    Thread.Sleep(slice);
+                    throw new System.ServiceProcess.TimeoutException();
+                });
 
             // Act & Assert
             var ex = Assert.Throws<System.TimeoutException>(() =>
@@ -339,6 +344,90 @@ namespace Servy.Restarter.UnitTests
             // to block until the transition to Running completes fully.
             _mockController.Verify(c => c.WaitForStatus(ServiceControllerStatus.Running, It.IsAny<TimeSpan>()), Times.Once);
 
+            _mockController.Verify(c => c.Dispose(), Times.Once);
+        }
+
+        [Fact]
+        public void RestartService_ServiceStopsDuringStart_ThrowsWithoutWaitingOutTheTimeout()
+        {
+            // Arrange
+            // The service accepts Start and reports StartPending, then fails during its start:
+            // the first wait slice runs out and the next refresh finds it Stopped.
+            var currentStatus = ServiceControllerStatus.Stopped;
+            var started = false;
+            _mockController.Setup(c => c.Status).Returns(() => currentStatus);
+            _mockController.Setup(c => c.Start()).Callback(() =>
+            {
+                started = true;
+                currentStatus = ServiceControllerStatus.StartPending;
+            });
+            _mockController.Setup(c => c.Refresh()).Callback(() =>
+            {
+                if (started) currentStatus = ServiceControllerStatus.Stopped;
+            });
+            _mockController.Setup(c => c.WaitForStatus(ServiceControllerStatus.Running, It.IsAny<TimeSpan>()))
+                .Callback<ServiceControllerStatus, TimeSpan>((_, slice) =>
+                {
+                    Thread.Sleep(slice);
+                    throw new System.ServiceProcess.TimeoutException();
+                });
+
+            // Act
+            var ex = Record.Exception(() => _restarterWithLogger.RestartService("MyService", TestTimeouts.ServiceRestarterRestartTimeout));
+
+            // Assert
+            // The failed start ends the wait after one slice instead of the whole budget, and its
+            // InvalidOperationException carries no SCM error code, so the start-phase filter rethrows it.
+            var failure = Assert.IsType<InvalidOperationException>(ex);
+            Assert.Contains("stopped during its start", failure.Message);
+            _mockController.Verify(c => c.Start(), Times.Once);
+            _mockController.Verify(c => c.WaitForStatus(ServiceControllerStatus.Running, It.IsAny<TimeSpan>()), Times.Once);
+            _mockLogger.Verify(l => l.Error(It.Is<string>(s => s.Contains("stopped during its start")), It.IsAny<Exception>()), Times.Once);
+            _mockController.Verify(c => c.Dispose(), Times.Once);
+        }
+
+        [Fact]
+        public void HandleTransitionalError_ServiceStopsDuringReissuedStart_ThrowsWithoutWaitingOutTheTimeout()
+        {
+            // Arrange
+            // The primary Start fails transitionally, which routes execution into the recovery loop. The
+            // re-issued Start is accepted and reports StartPending, then the service fails during its start:
+            // the first wait slice runs out and the next refresh finds it Stopped.
+            var currentStatus = ServiceControllerStatus.Stopped;
+            var startCallCount = 0;
+            _mockController.Setup(c => c.Status).Returns(() => currentStatus);
+            _mockController.Setup(c => c.Start()).Callback(() =>
+            {
+                startCallCount++;
+                if (startCallCount == 1)
+                {
+                    throw new Win32Exception(Errors.ERROR_SERVICE_CANNOT_ACCEPT_CTRL);
+                }
+
+                currentStatus = ServiceControllerStatus.StartPending;
+            });
+            _mockController.Setup(c => c.Refresh()).Callback(() =>
+            {
+                if (startCallCount > 1) currentStatus = ServiceControllerStatus.Stopped;
+            });
+            _mockController.Setup(c => c.WaitForStatus(ServiceControllerStatus.Running, It.IsAny<TimeSpan>()))
+                .Callback<ServiceControllerStatus, TimeSpan>((_, slice) =>
+                {
+                    Thread.Sleep(slice);
+                    throw new System.ServiceProcess.TimeoutException();
+                });
+
+            // Act
+            var ex = Record.Exception(() => _restarterWithLogger.RestartService("MyService", TestTimeouts.ServiceRestarterRestartTimeout));
+
+            // Assert
+            // The failed start ends the recovery wait after one slice, and the recovery loop's filter
+            // rethrows the InvalidOperationException instead of polling until the budget expires.
+            var failure = Assert.IsType<InvalidOperationException>(ex);
+            Assert.Contains("stopped during its start", failure.Message);
+            _mockController.Verify(c => c.Start(), Times.Exactly(2));
+            _mockController.Verify(c => c.WaitForStatus(ServiceControllerStatus.Running, It.IsAny<TimeSpan>()), Times.Once);
+            _mockLogger.Verify(l => l.Error(It.Is<string>(s => s.Contains("stopped during its start")), It.IsAny<Exception>()), Times.Once);
             _mockController.Verify(c => c.Dispose(), Times.Once);
         }
 
@@ -1296,12 +1385,18 @@ namespace Servy.Restarter.UnitTests
         public void RestartService_WithLogger_StartWaitForStatusTimesOut_LogsErrorAndThrowsTimeout()
         {
             // Arrange
-            _mockController.SetupSequence(c => c.Status)
-                .Returns(ServiceControllerStatus.Stopped)
-                .Returns(ServiceControllerStatus.Stopped)
-                .Returns(ServiceControllerStatus.Stopped);
+            // Stopped until Start is issued, then StartPending for the rest of the budget
+            var currentStatus = ServiceControllerStatus.Stopped;
+            _mockController.Setup(c => c.Status).Returns(() => currentStatus);
+            _mockController.Setup(c => c.Start()).Callback(() => currentStatus = ServiceControllerStatus.StartPending);
+
+            // Each wait slice runs out, as the real WaitForStatus does
             _mockController.Setup(c => c.WaitForStatus(ServiceControllerStatus.Running, It.IsAny<TimeSpan>()))
-                .Throws<System.ServiceProcess.TimeoutException>();
+                .Callback<ServiceControllerStatus, TimeSpan>((_, slice) =>
+                {
+                    Thread.Sleep(slice);
+                    throw new System.ServiceProcess.TimeoutException();
+                });
 
             // Act
             var ex = Record.Exception(() => _restarterWithLogger.RestartService("MyService", TestTimeouts.ServiceRestarterRestartTimeout));
@@ -1441,7 +1536,7 @@ namespace Servy.Restarter.UnitTests
                 .Returns(ServiceControllerStatus.Stopped)        // settle phase: already stable
                 .Returns(ServiceControllerStatus.Stopped)        // stop-phase entry: nothing to stop
                 .Returns(ServiceControllerStatus.Stopped)        // start-phase check: not Running yet
-                .Returns(ServiceControllerStatus.StartPending)   // recovery poll 1: still transitioning
+                .Returns(ServiceControllerStatus.StopPending)    // recovery poll 1: still stopping, so Start was refused
                 .Returns(ServiceControllerStatus.Stopped)        // post-exception re-probe: still installed
                 .Returns(ServiceControllerStatus.Stopped);       // recovery poll 2: stable, accepts Start again
 

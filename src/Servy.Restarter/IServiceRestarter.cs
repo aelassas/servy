@@ -19,6 +19,7 @@ namespace Servy.Restarter
         /// Thrown, unwrapped, when the SCM refuses a status read or a Stop/Start command with an error that
         /// is neither transitional nor "service gone" (for example, a disabled service, a logon failure or
         /// access denied); only a missing or deleted service is reported as <see cref="RestartResult.ServiceNotFound"/>.
+        /// Also thrown when the service stops during its start instead of reaching Running.
         /// </exception>
         /// <exception cref="System.ComponentModel.Win32Exception">
         /// Thrown, unwrapped, for the same permanent SCM refusals when the underlying call surfaces the native
