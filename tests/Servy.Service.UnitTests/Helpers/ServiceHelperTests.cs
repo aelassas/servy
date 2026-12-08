@@ -1,5 +1,6 @@
 using Moq;
 using Servy.Core.Config;
+using Servy.Core.Enums;
 using Servy.Core.Data;
 using Servy.Core.EnvironmentVariables;
 using Servy.Core.Helpers;
@@ -141,6 +142,28 @@ namespace Servy.Service.UnitTests.Helpers
                 Times.Once);
 
             mockLog.Verify(l => l.Report(LogLevel.Info, It.IsAny<string>(), It.Is<string>(b => b.Contains("serviceName: TestService"))), Times.Once);
+        }
+
+        [Fact]
+        public void LogStartupArguments_LogsPreserveServiceStateNextToTheOtherStartupOptions()
+        {
+            // Arrange (#8384)
+            var options = new StartOptions
+            {
+                ServiceName = "TestService",
+                ExecutablePath = "C:\\test.exe",
+                EnableConsoleUI = false,
+                PreserveServiceState = true,
+                PreservedStartupType = ServiceStartType.AutomaticDelayedStart,
+            };
+            var mockLog = new Mock<IServyLogger>();
+
+            // Act
+            _helper.LogStartupArguments(options, mockLog.Object);
+
+            // Assert
+            mockLog.Verify(l => l.Report(LogLevel.Info, It.IsAny<string>(), It.Is<string>(b =>
+                b.Contains("- enableConsoleUI: False\n- preserveServiceState: True\n- preservedStartupType: AutomaticDelayedStart\n"))), Times.Once);
         }
 
         [Fact]

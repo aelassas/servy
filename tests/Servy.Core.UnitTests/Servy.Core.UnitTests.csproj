@@ -183,6 +183,7 @@
     <Compile Include="Services\FakeServiceHandles.cs" />
     <Compile Include="Services\ServiceManagerHostTests.cs" />
     <Compile Include="Services\ServiceManagerInstallArrange.cs" />
+    <Compile Include="Services\ServiceManagerPreserveStateTests.cs" />
     <Compile Include="Services\ServiceManagerTests.cs" />
     <Compile Include="Services\ServiceManagerDiagnosticsTests.cs" />
     <Compile Include="Services\ServiceManagerHardeningTests.cs" />

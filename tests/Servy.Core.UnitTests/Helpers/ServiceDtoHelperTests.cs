@@ -1,5 +1,6 @@
 using Servy.Core.Config;
 using Servy.Core.DTOs;
+using Servy.Core.Enums;
 using Servy.Core.Helpers;
 using System;
 using System.Reflection;
@@ -308,14 +309,56 @@ namespace Servy.Core.UnitTests.Helpers
             };
         }
 
+        [Theory]
+        [InlineData(true, (int)ServiceStartType.Manual, null, (int)ServiceStartType.Automatic, (int)ServiceStartType.Automatic)]
+        [InlineData(true, (int)ServiceStartType.Disabled, (int)ServiceStartType.Disabled, (int)ServiceStartType.Automatic, (int)ServiceStartType.Automatic)]
+        [InlineData(true, (int)ServiceStartType.AutomaticDelayedStart, null, (int)ServiceStartType.AutomaticDelayedStart, (int)ServiceStartType.AutomaticDelayedStart)]
+        [InlineData(true, (int)ServiceStartType.Manual, (int)ServiceStartType.AutomaticDelayedStart, (int)ServiceStartType.AutomaticDelayedStart, (int)ServiceStartType.AutomaticDelayedStart)]
+        [InlineData(true, (int)ServiceStartType.Manual, 99, (int)ServiceStartType.Automatic, (int)ServiceStartType.Automatic)]
+        [InlineData(false, (int)ServiceStartType.Manual, (int)ServiceStartType.Disabled, (int)ServiceStartType.Automatic, (int)ServiceStartType.Manual)]
+        public void HydrateDefaults_PreserveServiceState_NormalizesThePreservedStartupTypeToAnAutomaticVariant(
+            bool preserve, int startupType, int? preservedStartupType, int expectedPreserved, int expectedStartupType)
+        {
+            // Arrange: Manual or Disabled imported with the option on (#8384)
+            var dto = new ServiceDto { Name = "S", PreserveServiceState = preserve, StartupType = startupType, PreservedStartupType = preservedStartupType };
+
+            // Act
+            ServiceDtoHelper.HydrateDefaults(dto);
+
+            // Assert: Servy.db keeps the configured automatic variant as the startup type while the option is on
+            Assert.Equal(expectedPreserved, dto.PreservedStartupType);
+            Assert.Equal(expectedStartupType, dto.StartupType);
+        }
+
+        [Theory]
+        [InlineData(null, ServiceStartType.Automatic)]
+        [InlineData((int)ServiceStartType.Automatic, ServiceStartType.Automatic)]
+        [InlineData((int)ServiceStartType.AutomaticDelayedStart, ServiceStartType.AutomaticDelayedStart)]
+        [InlineData((int)ServiceStartType.Manual, ServiceStartType.Automatic)]
+        [InlineData((int)ServiceStartType.Disabled, ServiceStartType.Automatic)]
+        [InlineData((int)ServiceStartType.Unknown, ServiceStartType.Automatic)]
+        public void NormalizePreservedStartupType_KeepsOnlyTheTwoAutomaticVariants(int? value, ServiceStartType expected)
+        {
+            // Arrange
+            // The value as ServiceDto stores it.
+
+            // Act
+            var actual = ServiceDtoHelper.NormalizePreservedStartupType(value);
+
+            // Assert
+            Assert.Equal(expected, actual);
+        }
+
         /// <summary>
-        /// Asserts the 26 structural defaults HydrateDefaults populates. ApplyDefaultsAndResetIdentity
+        /// Asserts the 28 structural defaults HydrateDefaults populates. ApplyDefaultsAndResetIdentity
         /// delegates to HydrateDefaults for all of them, so both tests share one list and default
-        /// number 27 is added in a single place.
+        /// number 29 is added in a single place.
         /// </summary>
         private static void AssertAllStructuralDefaults(ServiceDto dto)
         {
             Assert.Equal((int)AppConfig.DefaultStartupType, dto.StartupType);
+            Assert.Equal(AppConfig.DefaultPreserveServiceState, dto.PreserveServiceState);
+            Assert.Equal((int)AppConfig.DefaultPreservedStartupType, dto.PreservedStartupType);
             Assert.Equal((int)AppConfig.DefaultProcessPriority, dto.Priority);
             Assert.Equal(AppConfig.DefaultEnableDebugLogs, dto.EnableDebugLogs);
             Assert.Equal(AppConfig.DefaultStartTimeout, dto.StartTimeout);

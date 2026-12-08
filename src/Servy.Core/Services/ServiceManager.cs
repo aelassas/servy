@@ -140,7 +140,7 @@ namespace Servy.Core.Services
         /// <param name="serviceName">The name of the service to configure.</param>
         /// <param name="description">The text description for the service.</param>
         /// <param name="binPath">The fully qualified path to the service binary executable.</param>
-        /// <param name="startType">The startup type for the service.</param>
+        /// <param name="startType">The startup type for the service, or <c>null</c> to leave the startup type the Service Control Manager holds unchanged.</param>
         /// <param name="username">The account under which the service will run.</param>
         /// <param name="password">The password for the account.</param>
         /// <param name="lpDependencies">A double null-terminated string of dependencies.</param>
@@ -151,7 +151,7 @@ namespace Servy.Core.Services
             string serviceName,
             string description,
             string binPath,
-            ServiceStartType startType,
+            ServiceStartType? startType,
             string username,
             string password,
             string lpDependencies,
@@ -177,7 +177,7 @@ namespace Servy.Core.Services
                 bool result = _windowsServiceApi.ChangeServiceConfig(
                     hService: serviceHandle,
                     dwServiceType: SERVICE_WIN32_OWN_PROCESS,
-                    dwStartType: ToScmStartType(startType),
+                    dwStartType: startType.HasValue ? ToScmStartType(startType.Value) : SERVICE_NO_CHANGE,
                     dwErrorControl: SERVICE_ERROR_NORMAL,
                     lpBinaryPathName: binPath,
                     lpLoadOrderGroup: null,
@@ -467,6 +467,12 @@ namespace Servy.Core.Services
 
                     cancellationToken.ThrowIfCancellationRequested();
 
+                    // Preserve service state across reboots (#8384): the startup type then follows the live status instead of
+                    // StartType, and a new service starts out Stopped, so it is created Manual. Servy.db keeps the configured
+                    // automatic variant as its startup type.
+                    var preservedStartType = ServiceDtoHelper.NormalizePreservedStartupType((int)options.PreservedStartupType);
+                    var createStartType = options.PreserveServiceState ? ServiceStartType.Manual : options.StartType;
+
                     // Create the service if it does not exist
                     serviceHandle = _windowsServiceApi.CreateService(
                         hSCManager: scmHandle,
@@ -474,7 +480,7 @@ namespace Servy.Core.Services
                         lpDisplayName: displayName,
                         dwDesiredAccess: SERVICE_START | SERVICE_STOP | SERVICE_QUERY_CONFIG | SERVICE_CHANGE_CONFIG | SERVICE_DELETE | SERVICE_READ_CONTROL | SERVICE_WRITE_DAC,
                         dwServiceType: SERVICE_WIN32_OWN_PROCESS,
-                        dwStartType: ToScmStartType(options.StartType),
+                        dwStartType: ToScmStartType(createStartType),
                         dwErrorControl: SERVICE_ERROR_NORMAL,
                         lpBinaryPathName: binPath,
                         lpLoadOrderGroup: null,
@@ -502,7 +508,9 @@ namespace Servy.Core.Services
                             ExecutablePath = options.RealExePath,
                             StartupDirectory = options.StartupDirectory,
                             Parameters = options.RealArgs,
-                            StartupType = (int)options.StartType,
+                            StartupType = options.PreserveServiceState ? (int)preservedStartType : (int)options.StartType,
+                            PreserveServiceState = options.PreserveServiceState,
+                            PreservedStartupType = (int)preservedStartType,
                             Priority = (int)options.ProcessPriority,
                             CpuAffinity = options.CpuAffinity,
                             EnableConsoleUI = options.EnableConsoleUI,
@@ -597,7 +605,7 @@ namespace Servy.Core.Services
                                 throw NativeMethodsHelpers.WithEnglishLogMessage(new InvalidOperationException(string.Format(Strings.Msg_InstallPreShutdownRollback, options.ServiceName)), nameof(Strings.Msg_InstallPreShutdownRollback), options.ServiceName);
                             }
 
-                            if (options.StartType == ServiceStartType.AutomaticDelayedStart)
+                            if (createStartType == ServiceStartType.AutomaticDelayedStart)
                             {
                                 var delayedAutoStartConfigSuccess = SetDelayedAutoStart(serviceHandle, true);
 
@@ -629,12 +637,17 @@ namespace Servy.Core.Services
                                     ? formerService
                                     : ReadRegisteredAccountRecord(scmHandle, options.ServiceName) ?? formerService;
 
+                                // With PreserveServiceState the startup type follows the live status; null leaves it unchanged (#8384)
+                                ServiceStartType? updateStartType = options.PreserveServiceState
+                                    ? ResolvePreservedStartTypeForLiveStatus(options.ServiceName, preservedStartType, cancellationToken)
+                                    : options.StartType;
+
                                 UpdateServiceConfig(
                                     scmHandle: scmHandle,
                                     serviceName: options.ServiceName,
                                     description: options.Description,
                                     binPath: binPath,
-                                    startType: options.StartType,
+                                    startType: updateStartType,
                                     username: lpServiceStartName,
                                     password: lpPassword,
                                     lpDependencies: lpDependencies,
@@ -677,13 +690,17 @@ namespace Servy.Core.Services
                                         throw NativeMethodsHelpers.WithEnglishLogMessage(new InvalidOperationException(string.Format(Strings.Msg_InstallPreShutdownStateDrift, options.ServiceName)), nameof(Strings.Msg_InstallPreShutdownStateDrift), options.ServiceName);
                                     }
 
-                                    // 2. Update Delayed Auto-start
-                                    var delayedAutostart = options.StartType == ServiceStartType.AutomaticDelayedStart;
-                                    var success = SetDelayedAutoStart(existingServiceHandle, delayedAutostart);
+                                    // 2. Update Delayed Auto-start, unless the startup type is left unchanged (#8384)
+                                    var delayedAutostart = updateStartType == ServiceStartType.AutomaticDelayedStart;
+                                    var success = !updateStartType.HasValue || SetDelayedAutoStart(existingServiceHandle, delayedAutostart);
 
-                                    if (success)
+                                    if (success && updateStartType.HasValue)
                                     {
                                         Logger.Info($"Delayed auto-start {(delayedAutostart ? "enabled" : "disabled")} for existing service '{options.ServiceName}'.");
+                                    }
+                                    else if (success)
+                                    {
+                                        Logger.Info($"Startup type of existing service '{options.ServiceName}' left unchanged while a start, stop or pause is in progress (PreserveServiceState).");
                                     }
                                     else
                                     {
@@ -1305,7 +1322,31 @@ namespace Servy.Core.Services
         }
 
         /// <inheritdoc />
-        public async Task<OperationResult> RestartServiceAsync(string serviceName, bool logSuccessfulRestart = true, CancellationToken cancellationToken = default)
+        public Task<OperationResult> RestartServiceAsync(string serviceName, bool logSuccessfulRestart = true, CancellationToken cancellationToken = default)
+        {
+            return RestartCoreAsync(
+                serviceName,
+                logSuccessfulRestart,
+                token => StartServiceAsync(serviceName, logSuccessfulStart: logSuccessfulRestart, token),
+                cancellationToken);
+        }
+
+        /// <summary>
+        /// Runs a restart: stops the service, then runs <paramref name="startPhase"/> once the stop succeeded, and
+        /// wraps a failure of either phase in the restart failure message.
+        /// </summary>
+        /// <param name="serviceName">The name of the service to restart.</param>
+        /// <param name="logSuccessfulRestart">Whether the stop, the start and the whole restart log their success.</param>
+        /// <param name="startPhase">The start phase, given the cancellation token.</param>
+        /// <param name="cancellationToken">A token that cancels either phase.</param>
+        /// <returns>The result of the start phase, or a restart failure wrapping the failed phase's message.</returns>
+        /// <exception cref="ArgumentException">Thrown if <paramref name="serviceName"/> is null, empty, or only contains whitespace.</exception>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
+        private async Task<OperationResult> RestartCoreAsync(
+            string serviceName,
+            bool logSuccessfulRestart,
+            Func<CancellationToken, Task<OperationResult>> startPhase,
+            CancellationToken cancellationToken)
         {
             var stopResult = await StopServiceAsync(serviceName, logSuccessfulStop: logSuccessfulRestart, cancellationToken);
             if (!stopResult.IsSuccess)
@@ -1313,7 +1354,7 @@ namespace Servy.Core.Services
                 return OperationResult.Failure(string.Format(Strings.Msg_RestartServiceFailed, serviceName, stopResult.ErrorMessage));
             }
 
-            var startResult = await StartServiceAsync(serviceName, logSuccessfulStart: logSuccessfulRestart, cancellationToken);
+            var startResult = await startPhase(cancellationToken);
 
             if (startResult.IsSuccess)
             {
@@ -1327,6 +1368,210 @@ namespace Servy.Core.Services
             }
 
             return startResult;
+        }
+
+        /// <inheritdoc />
+        public async Task<OperationResult> StartServicePreservingStateAsync(string serviceName, bool logSuccessfulStart = true, CancellationToken cancellationToken = default)
+        {
+            var preservedStartType = await GetPreservedStartupTypeAsync(serviceName, cancellationToken);
+            if (!preservedStartType.HasValue)
+                return await StartServiceAsync(serviceName, logSuccessfulStart, cancellationToken);
+
+            return await StartAndApplyPreservedStartupTypeAsync(serviceName, preservedStartType.Value, logSuccessfulStart, cancellationToken);
+        }
+
+        /// <inheritdoc />
+        public async Task<OperationResult> StopServicePreservingStateAsync(string serviceName, bool logSuccessfulStop = true, CancellationToken cancellationToken = default)
+        {
+            var preservedStartType = await GetPreservedStartupTypeAsync(serviceName, cancellationToken);
+            var result = await StopServiceAsync(serviceName, logSuccessfulStop, cancellationToken);
+
+            // Stop, wait for Stopped, then Manual. A stop that failed or timed out leaves the startup type as it was (#8384).
+            if (preservedStartType.HasValue && result.IsSuccess)
+            {
+                TrySetStartupType(serviceName, ServiceStartType.Manual);
+            }
+
+            return result;
+        }
+
+        /// <inheritdoc />
+        public async Task<OperationResult> RestartServicePreservingStateAsync(string serviceName, bool logSuccessfulRestart = true, CancellationToken cancellationToken = default)
+        {
+            var preservedStartType = await GetPreservedStartupTypeAsync(serviceName, cancellationToken);
+            if (!preservedStartType.HasValue)
+                return await RestartServiceAsync(serviceName, logSuccessfulRestart, cancellationToken);
+
+            // The stop phase never sets Manual; the start phase applies the preserved automatic type (#8384)
+            return await RestartCoreAsync(
+                serviceName,
+                logSuccessfulRestart,
+                token => StartAndApplyPreservedStartupTypeAsync(serviceName, preservedStartType.Value, logSuccessfulRestart, token),
+                cancellationToken);
+        }
+
+        /// <summary>
+        /// Reads whether the stored service preserves its state across reboots (#8384), and which automatic startup type it
+        /// applies when it is started.
+        /// </summary>
+        /// <param name="serviceName">The name of the service to look up.</param>
+        /// <param name="cancellationToken">A token that cancels the repository read.</param>
+        /// <returns>
+        /// The normalized preserved startup type when the stored service has <see cref="ServiceDto.PreserveServiceState"/> on;
+        /// otherwise <c>null</c>, also when the service is not stored or the repository cannot be read, so the caller falls
+        /// through to the plain operation, which reports those cases itself.
+        /// </returns>
+        /// <exception cref="ArgumentException">Thrown if <paramref name="serviceName"/> is null, empty, or only contains whitespace.</exception>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
+        private async Task<ServiceStartType?> GetPreservedStartupTypeAsync(string serviceName, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(serviceName))
+                throw new ArgumentException("service name cannot be null or whitespace.", nameof(serviceName));
+
+            cancellationToken.ThrowIfCancellationRequested();
+
+            ServiceDto service;
+            try
+            {
+                service = await _serviceRepository.GetByNameAsync(serviceName, decrypt: false, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Could not read whether service '{serviceName}' preserves its state across reboots; running the plain operation.", ex);
+                return null;
+            }
+
+            if (service == null || service.PreserveServiceState != true)
+                return null;
+
+            return ServiceDtoHelper.NormalizePreservedStartupType(service.PreservedStartupType);
+        }
+
+        /// <summary>
+        /// Starts a service that preserves its state across reboots (#8384): sets the Service Control Manager to the preserved
+        /// automatic startup type first (so a Disabled service can start), starts the service, and sets it back to Manual
+        /// when the start fails. Servy.db is not written: it keeps the configured automatic type.
+        /// </summary>
+        /// <param name="serviceName">The name of the service to start.</param>
+        /// <param name="preservedStartType">The automatic startup type to apply: Automatic or AutomaticDelayedStart.</param>
+        /// <param name="logSuccessfulStart">Whether a successful start is logged.</param>
+        /// <param name="cancellationToken">A token that cancels the start.</param>
+        /// <returns>The result of the start itself; a startup type that could not be changed is logged as a warning only.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
+        private async Task<OperationResult> StartAndApplyPreservedStartupTypeAsync(
+            string serviceName,
+            ServiceStartType preservedStartType,
+            bool logSuccessfulStart,
+            CancellationToken cancellationToken)
+        {
+            TrySetStartupType(serviceName, preservedStartType);
+
+            OperationResult result;
+            try
+            {
+                result = await StartServiceAsync(serviceName, logSuccessfulStart, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                // A start cancelled before the service ran must not leave it set to start at boot
+                if (GetServiceStatus(serviceName) != ServiceControllerStatus.Running)
+                    TrySetStartupType(serviceName, ServiceStartType.Manual);
+                throw;
+            }
+
+            if (!result.IsSuccess)
+            {
+                TrySetStartupType(serviceName, ServiceStartType.Manual);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Resolves the startup type an install, update or import applies to an existing service that preserves its state
+        /// across reboots (#8384), from its live status.
+        /// </summary>
+        /// <param name="serviceName">The name of the service.</param>
+        /// <param name="preservedStartType">The configured automatic startup type.</param>
+        /// <param name="cancellationToken">A token that cancels the status query.</param>
+        /// <returns>
+        /// <paramref name="preservedStartType"/> while the service runs, <see cref="ServiceStartType.Manual"/> while it is stopped,
+        /// and <c>null</c> (leave the startup type unchanged) while it is starting, stopping or paused, or its status cannot be read.
+        /// </returns>
+        private ServiceStartType? ResolvePreservedStartTypeForLiveStatus(string serviceName, ServiceStartType preservedStartType, CancellationToken cancellationToken)
+        {
+            var status = GetServiceStatus(serviceName, cancellationToken);
+            if (status == ServiceControllerStatus.Running)
+                return preservedStartType;
+            if (status == ServiceControllerStatus.Stopped)
+                return ServiceStartType.Manual;
+
+            Logger.Info($"Service '{serviceName}' is {(status.HasValue ? status.Value.ToString() : "in an unknown state")}; its startup type is left unchanged (PreserveServiceState).");
+            return null;
+        }
+
+        /// <summary>
+        /// Sets the startup type the Service Control Manager holds for a service, and nothing else: <c>ChangeServiceConfig</c>
+        /// with every other setting unchanged, plus the delayed auto-start flag for an automatic type.
+        /// </summary>
+        /// <param name="serviceName">The name of the service.</param>
+        /// <param name="startType">The startup type to set.</param>
+        /// <returns><c>true</c> when the startup type was set; <c>false</c> when it could not be, which is logged as a warning.</returns>
+        /// <remarks>
+        /// Used by the explicit Start, Restart and Stop of a service that preserves its state across reboots (#8384). A failure
+        /// never fails the operation itself: the service did start or stop, so it is reported as a warning in the log.
+        /// </remarks>
+        private bool TrySetStartupType(string serviceName, ServiceStartType startType)
+        {
+            SafeScmHandle scmHandle = null;
+            try
+            {
+                scmHandle = _windowsServiceApi.OpenSCManager(null, null, SC_MANAGER_CONNECT);
+                if (scmHandle == null || scmHandle.IsInvalid)
+                {
+                    Logger.Warn($"Could not set the startup type of service '{serviceName}' to {startType}: the Service Control Manager could not be opened (Win32 error {_win32ErrorProvider.GetLastWin32Error()}).");
+                    return false;
+                }
+
+                using (var serviceHandle = _windowsServiceApi.OpenService(scmHandle, serviceName, SERVICE_CHANGE_CONFIG))
+                {
+                    if (serviceHandle == null || serviceHandle.IsInvalid)
+                    {
+                        Logger.Warn($"Could not set the startup type of service '{serviceName}' to {startType}: the service could not be opened (Win32 error {_win32ErrorProvider.GetLastWin32Error()}).");
+                        return false;
+                    }
+
+                    if (!_windowsServiceApi.ChangeServiceConfig(serviceHandle, SERVICE_NO_CHANGE, ToScmStartType(startType), SERVICE_NO_CHANGE, null, null, IntPtr.Zero, null, null, null, null))
+                    {
+                        Logger.Warn($"Could not set the startup type of service '{serviceName}' to {startType}: ChangeServiceConfig failed (Win32 error {_win32ErrorProvider.GetLastWin32Error()}).");
+                        return false;
+                    }
+
+                    // The delayed flag only means something for an automatic type
+                    if ((startType == ServiceStartType.Automatic || startType == ServiceStartType.AutomaticDelayedStart)
+                        && !SetDelayedAutoStart(serviceHandle, startType == ServiceStartType.AutomaticDelayedStart))
+                    {
+                        Logger.Warn($"Could not set the delayed auto-start flag of service '{serviceName}' for {startType} (Win32 error {_win32ErrorProvider.GetLastWin32Error()}).");
+                        return false;
+                    }
+                }
+
+                Logger.Info($"Startup type of service '{serviceName}' set to {startType} (PreserveServiceState).");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Could not set the startup type of service '{serviceName}' to {startType}.", ex);
+                return false;
+            }
+            finally
+            {
+                scmHandle?.Dispose();
+            }
         }
 
         /// <inheritdoc />

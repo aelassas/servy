@@ -198,6 +198,29 @@ namespace Servy.Infrastructure.IntegrationTests.Data
         }
 
         [Fact]
+        public async Task PreserveServiceState_RoundTripsAndANullIsStoredAsFalse()
+        {
+            // Arrange (#8384): the column is NOT NULL, so a DTO that leaves the option unset must still save
+            var preserving = new ServiceDto { Name = "Preserving", ExecutablePath = "C:\\app.exe", PreserveServiceState = true, PreservedStartupType = 5 };
+            var unset = new ServiceDto { Name = "Unset", ExecutablePath = "C:\\app.exe" };
+
+            // Act
+            await _repository.UpsertAsync(preserving, preserveExistingRuntimeState: false, preserveExistingCredentials: false, CancellationToken.None);
+            await _repository.UpsertAsync(unset, preserveExistingRuntimeState: false, preserveExistingCredentials: false, CancellationToken.None);
+            var readPreserving = await _repository.GetByNameAsync("Preserving", decrypt: true, CancellationToken.None);
+            var readUnset = await _repository.GetByNameAsync("Unset", decrypt: true, CancellationToken.None);
+            var xml = await _repository.ExportXmlAsync("Preserving", CancellationToken.None);
+
+            // Assert
+            Assert.True(readPreserving.PreserveServiceState);
+            Assert.Equal(5, readPreserving.PreservedStartupType);
+            Assert.False(readUnset.PreserveServiceState);
+            Assert.Null(readUnset.PreservedStartupType);
+            Assert.Contains("<PreserveServiceState>true</PreserveServiceState>", xml);
+            Assert.Contains("<PreservedStartupType>5</PreservedStartupType>", xml);
+        }
+
+        [Fact]
         public async Task GetRestartAttemptsAsync_UnknownService_ReturnsNull()
         {
             // Arrange, Act & Assert

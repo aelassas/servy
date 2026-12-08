@@ -74,6 +74,9 @@ namespace Servy.Service.CommandLine
 
                 EnableConsoleUI = serviceDto.EnableConsoleUI ?? AppConfig.DefaultEnableConsoleUI,
 
+                PreserveServiceState = serviceDto.PreserveServiceState ?? AppConfig.DefaultPreserveServiceState,
+                PreservedStartupType = ServiceDtoHelper.NormalizePreservedStartupType(serviceDto.PreservedStartupType),
+
                 // Logging
                 StdoutPath = serviceDto.StdoutPath,
                 StderrPath = serviceDto.StderrPath,

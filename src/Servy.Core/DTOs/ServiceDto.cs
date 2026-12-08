@@ -115,6 +115,24 @@ namespace Servy.Core.DTOs
         public int? StartupType { get; set; }
 
         /// <summary>
+        /// Whether the service's Windows Startup Type follows its explicit Start, Restart and Stop actions through Servy
+        /// (the automatic type in <see cref="PreservedStartupType"/> while it runs, Manual while it is stopped), so that
+        /// it comes back after a reboot in the state it was last left in through Servy (#8384).
+        /// Stored as <c>INTEGER NOT NULL DEFAULT 0</c>; <c>null</c> means <see cref="Config.AppConfig.DefaultPreserveServiceState"/>.
+        /// </summary>
+        [SqlColumn("INTEGER NOT NULL DEFAULT 0")]
+        public bool? PreserveServiceState { get; set; }
+
+        /// <summary>
+        /// The automatic startup type a Start or Restart through Servy applies while <see cref="PreserveServiceState"/> is on
+        /// (stored as int, represents <see cref="Servy.Core.Enums.ServiceStartType.Automatic"/> or
+        /// <see cref="Servy.Core.Enums.ServiceStartType.AutomaticDelayedStart"/>). <c>null</c> means
+        /// <see cref="Config.AppConfig.DefaultPreservedStartupType"/>; any other value is normalized to it on load and import.
+        /// </summary>
+        [SqlColumn("INTEGER")]
+        public int? PreservedStartupType { get; set; }
+
+        /// <summary>
         /// Process priority of the service (stored as int, represents <see cref="Servy.Core.Enums.ProcessPriority"/>).
         /// </summary>
         [SqlColumn("INTEGER")]
@@ -568,6 +586,8 @@ namespace Servy.Core.DTOs
         public bool ShouldSerializeStartupDirectory() => !string.IsNullOrWhiteSpace(StartupDirectory);
         public bool ShouldSerializeParameters() => !string.IsNullOrWhiteSpace(Parameters);
         public bool ShouldSerializeStartupType() => StartupType.HasValue;
+        public bool ShouldSerializePreserveServiceState() => PreserveServiceState.HasValue;
+        public bool ShouldSerializePreservedStartupType() => PreservedStartupType.HasValue;
         public bool ShouldSerializePriority() => Priority.HasValue;
         public bool ShouldSerializeCpuAffinity() => !string.IsNullOrWhiteSpace(CpuAffinity);
         public bool ShouldSerializeStartTimeout() => StartTimeout.HasValue;

@@ -471,6 +471,20 @@ namespace Servy.Core.Config
         public const bool DefaultAllowOverriddenRuntimeVars = false;
 
         /// <summary>
+        /// Default flag for keeping a service's Windows Startup Type in step with its explicit Start, Restart and Stop
+        /// actions through Servy, so it comes back after a reboot in the state it was last left in (#8384).
+        /// Default is <c>false</c>: the Startup Type is left exactly as configured.
+        /// </summary>
+        public const bool DefaultPreserveServiceState = false;
+
+        /// <summary>
+        /// Default automatic startup type a Start or Restart through Servy applies to a service that preserves its
+        /// state across reboots (#8384). Default is <see cref="ServiceStartType.Automatic"/>; the only other accepted
+        /// value is <see cref="ServiceStartType.AutomaticDelayedStart"/>.
+        /// </summary>
+        public const ServiceStartType DefaultPreservedStartupType = ServiceStartType.Automatic;
+
+        /// <summary>
         /// The maximum time, in milliseconds, that the service wrapper (<c>Servy.Service.Net48.exe</c>) will wait for a launched
         /// Servy.Restarter.Net48.exe process to exit before force-terminating it.
         /// </summary>

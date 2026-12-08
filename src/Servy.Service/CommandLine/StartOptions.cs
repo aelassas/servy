@@ -45,6 +45,18 @@ namespace Servy.Service.CommandLine
         public bool EnableConsoleUI { get; set; } = AppConfig.DefaultEnableConsoleUI;
 
         /// <summary>
+        /// Gets or sets a value indicating whether the service's Startup Type follows its explicit Start, Restart and Stop
+        /// actions through Servy (#8384). The wrapper only logs it: the Startup Type is changed by Servy, never by the wrapper.
+        /// </summary>
+        public bool PreserveServiceState { get; set; } = AppConfig.DefaultPreserveServiceState;
+
+        /// <summary>
+        /// Gets or sets the automatic startup type a Start or Restart through Servy applies while
+        /// <see cref="PreserveServiceState"/> is on (#8384). Logged only.
+        /// </summary>
+        public ServiceStartType PreservedStartupType { get; set; } = AppConfig.DefaultPreservedStartupType;
+
+        /// <summary>
         /// Gets or sets the path to the standard output log file.
         /// </summary>
         public string StdoutPath { get; set; }
