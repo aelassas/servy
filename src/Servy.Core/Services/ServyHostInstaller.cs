@@ -68,6 +68,24 @@ namespace Servy.Core.Services
                     if (sc.Status == ServiceControllerStatus.Stopped)
                         return;
 
+                    // The SCM accepts no control while the host is still starting, so a start in progress is waited out first
+                    if (sc.Status == ServiceControllerStatus.StartPending)
+                    {
+                        try
+                        {
+                            await WaitForStatusAsync(sc, ServiceControllerStatus.Running, cancellationToken);
+                        }
+                        catch (InvalidOperationException)
+                        {
+                            // A host that fails during its start lands on Stopped, which the wait for Running does not report
+                            sc.Refresh();
+                            if (sc.Status == ServiceControllerStatus.Stopped)
+                                return;
+
+                            throw;
+                        }
+                    }
+
                     if (sc.Status != ServiceControllerStatus.StopPending)
                         sc.Stop();
                 }

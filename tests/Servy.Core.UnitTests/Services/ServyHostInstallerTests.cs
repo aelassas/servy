@@ -1113,6 +1113,66 @@ namespace Servy.Core.UnitTests.Services
         }
 
         [Fact]
+        public async Task StopAsync_StartPending_WaitsForRunningBeforeSendingStop()
+        {
+            // Arrange: the host is still starting; the SCM refuses every control in StartPending with
+            // ERROR_SERVICE_CANNOT_ACCEPT_CTRL, which ServiceController raises as InvalidOperationException. The entry
+            // read still sees StartPending; the start completes on a later refresh.
+            var status = ServiceControllerStatus.StartPending;
+            var refreshes = 0;
+            _host.SetupGet(h => h.Status).Returns(() => status);
+            _host.Setup(h => h.Refresh()).Callback(() =>
+            {
+                if (++refreshes == 1) return;
+                if (status == ServiceControllerStatus.StartPending) status = ServiceControllerStatus.Running;
+                else if (status == ServiceControllerStatus.StopPending) status = ServiceControllerStatus.Stopped;
+            });
+            _host.Setup(h => h.Stop()).Callback(() =>
+            {
+                if (status != ServiceControllerStatus.Running) throw new InvalidOperationException("cannot accept control");
+                status = ServiceControllerStatus.StopPending;
+            });
+
+            // Act
+            await Create().StopAsync(TestContext.Current.CancellationToken);
+
+            // Assert: Stop is sent once, after the host reached Running, and the host ends stopped
+            _host.Verify(h => h.Stop(), Times.Once);
+            Assert.Equal(ServiceControllerStatus.Stopped, _host.Object.Status);
+        }
+
+        [Fact]
+        public async Task StopAsync_StartPendingEndsStopped_ReturnsWithoutSendingStop()
+        {
+            // Arrange: the host fails during its start and lands on Stopped instead of Running, so the wait for
+            // Running runs into its timeout; Stop on a host that is not running is refused by the SCM as well
+            HostStatuses(ServiceControllerStatus.StartPending, ServiceControllerStatus.StartPending, ServiceControllerStatus.Stopped);
+            _host.Setup(h => h.Stop()).Throws(new InvalidOperationException("cannot accept control"));
+
+            // Act
+            var ex = await Record.ExceptionAsync(() => Create().StopAsync(TestContext.Current.CancellationToken));
+
+            // Assert: the host is already where the caller wanted it, and no Stop is sent
+            Assert.Null(ex);
+            _host.Verify(h => h.Stop(), Times.Never);
+        }
+
+        [Fact]
+        public async Task StopAsync_StartPendingNeverSettles_ThrowsTheStartTimeoutWithoutSendingStop()
+        {
+            // Arrange: the host never leaves StartPending, and Stop is refused in that state
+            HostStatuses(ServiceControllerStatus.StartPending);
+            _host.Setup(h => h.Stop()).Throws(new InvalidOperationException("cannot accept control"));
+
+            // Act
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => Create().StopAsync(TestContext.Current.CancellationToken));
+
+            // Assert: the timeout of the wait for Running, not the refusal the Stop command would have produced
+            Assert.Equal(string.Format(Strings.Msg_ServyHostStartTimeout, AppConfig.ServyHostServiceName, 2.0), ex.Message);
+            _host.Verify(h => h.Stop(), Times.Never);
+        }
+
+        [Fact]
         public async Task StartAndStop_Cancelled_Throw()
         {
             using (var cts = new CancellationTokenSource())
