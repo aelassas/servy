@@ -35,7 +35,7 @@ namespace Servy.Core.Services
         /// </summary>
         /// <param name="cancellationToken">A token that stops the wait.</param>
         /// <returns>A task that completes when the service is stopped, or was not running.</returns>
-        /// <exception cref="InvalidOperationException">Thrown when the service did not stop in time.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when a start in progress did not end in time, the service did not stop in time, or the Service Control Manager refused the stop.</exception>
         /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task StopAsync(CancellationToken cancellationToken = default);
 
@@ -44,7 +44,7 @@ namespace Servy.Core.Services
         /// </summary>
         /// <param name="cancellationToken">A token that stops the wait.</param>
         /// <returns>A task that completes when the service runs.</returns>
-        /// <exception cref="InvalidOperationException">Thrown when the service did not start in time, or is not installed.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when the service did not start in time, stopped during its start, or is not installed.</exception>
         /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
         Task StartAsync(CancellationToken cancellationToken = default);
 
