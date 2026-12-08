@@ -442,7 +442,7 @@ namespace Servy.Core.Security
                     break;
                 case ExePermissionsHardeningStatus.Failed:
                     Logger.Error($"Purging the non-administrative entries of Servy's vault failed on: {string.Join(", ", result.Failed)}. " +
-                        "The purge is tried again on the next elevated start of the desktop app, the Manager or the CLI (Release builds); " +
+                        "The purge is tried again on the next elevated start of the desktop app, the Manager or the CLI; " +
                         "a link (a reparse point, or a file with more than one hard link) is refused every time, so its entries and owner stay until they are changed by hand.");
                     break;
                 default:
@@ -1370,7 +1370,7 @@ namespace Servy.Core.Security
                 case ExePermissionsHardeningStatus.Failed:
                     Logger.Error($"Executable permission hardening for '{account}' failed on: {string.Join(", ", result.Failed)}. " +
                         "Check file locks and the vault's permissions; the hardening is re-applied the next time the service is installed " +
-                        "and on the next elevated start of the desktop app, the Manager or the CLI (Release builds).");
+                        "and on the next elevated start of the desktop app, the Manager or the CLI.");
                     return false;
                 default:
                     Logger.Error($"Executable permission hardening for '{account}' was not applied: {result.Reason}.");
@@ -1404,7 +1404,7 @@ namespace Servy.Core.Security
                     return true;
                 case ExePermissionsHardeningStatus.Failed:
                     Logger.Error($"Revoking the access of '{account}' to Servy's vault failed on: {string.Join(", ", result.Failed)}. " +
-                        "Its entries on those items are removed on the next elevated start of the desktop app, the Manager or the CLI (Release builds), " +
+                        "Its entries on those items are removed on the next elevated start of the desktop app, the Manager or the CLI, " +
                         "except on a link (a reparse point, or a file with more than one hard link), where they stay until they are removed by hand.");
                     return false;
                 default:
