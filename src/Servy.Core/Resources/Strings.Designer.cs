@@ -1541,6 +1541,15 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The &apos;{0}&apos; service stopped during its start..
+        /// </summary>
+        public static string Msg_ServyHostStoppedDuringStart {
+            get {
+                return ResourceManager.GetString("Msg_ServyHostStoppedDuringStart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unexpected error occurred while trying to drop stale casing-variant row &apos;{0}&apos;. Details: {1}.
         /// </summary>
         public static string Msg_StaleCasingVariantRowDropFailed {

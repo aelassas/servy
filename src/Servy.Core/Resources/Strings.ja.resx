@@ -545,6 +545,9 @@
   <data name="Msg_ServyHostStopTimeout" xml:space="preserve">
     <value>サービス '{0}' が {1:0} 秒以内に '停止' 状態になりませんでした。</value>
   </data>
+  <data name="Msg_ServyHostStoppedDuringStart" xml:space="preserve">
+    <value>サービス '{0}' が開始処理中に停止しました。</value>
+  </data>
   <data name="Msg_ServicesStopFailed" xml:space="preserve">
     <value>1 つ以上のサービスを停止できませんでした。</value>
   </data>

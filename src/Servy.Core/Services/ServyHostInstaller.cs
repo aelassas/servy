@@ -79,17 +79,21 @@ namespace Servy.Core.Services
                     {
                         try
                         {
-                            await WaitForStatusAsync(sc, ServiceControllerStatus.Running, cancellationToken);
+                            await WaitForStatusAsync(sc, ServiceControllerStatus.Running, cancellationToken, giveUpOn: ServiceControllerStatus.Stopped);
                         }
                         catch (InvalidOperationException)
                         {
-                            // A host that fails during its start lands on Stopped, which the wait for Running does not report
+                            // The wait timed out, but a host that landed on Stopped since the last poll needs no Stop
                             sc.Refresh();
                             if (sc.Status == ServiceControllerStatus.Stopped)
                                 return;
 
                             throw;
                         }
+
+                        // A host that fails during its start lands on Stopped, which ends the wait for Running at once
+                        if (sc.Status == ServiceControllerStatus.Stopped)
+                            return;
                     }
 
                     if (sc.Status != ServiceControllerStatus.StopPending)
@@ -123,7 +127,12 @@ namespace Servy.Core.Services
                 if (sc.Status != ServiceControllerStatus.StartPending)
                     sc.Start();
 
-                await WaitForStatusAsync(sc, ServiceControllerStatus.Running, cancellationToken);
+                await WaitForStatusAsync(sc, ServiceControllerStatus.Running, cancellationToken, giveUpOn: ServiceControllerStatus.Stopped);
+
+                // A host that fails during its start lands on Stopped, which ends the wait for Running at once
+                if (sc.Status == ServiceControllerStatus.Stopped)
+                    throw NativeMethodsHelpers.WithEnglishLogMessage(new InvalidOperationException(string.Format(Strings.Msg_ServyHostStoppedDuringStart, AppConfig.ServyHostServiceName)), nameof(Strings.Msg_ServyHostStoppedDuringStart), AppConfig.ServyHostServiceName);
+
                 Logger.Info($"Started the '{AppConfig.ServyHostServiceName}' service.");
             }
         }
@@ -591,14 +600,20 @@ namespace Servy.Core.Services
         /// <param name="sc">The service controller.</param>
         /// <param name="status">The status to wait for.</param>
         /// <param name="cancellationToken">A token that stops the wait.</param>
-        /// <returns>A task that completes when the service reached the status.</returns>
+        /// <param name="giveUpOn">A status the service cannot leave by itself; reaching it ends the wait at once,
+        /// and the caller reads <c>sc.Status</c> to tell it from <paramref name="status"/>.</param>
+        /// <returns>A task that completes when the service reached the status, or <paramref name="giveUpOn"/>.</returns>
         /// <exception cref="InvalidOperationException">Thrown when the service did not reach it within the timeout.</exception>
-        private async Task WaitForStatusAsync(IServiceControllerWrapper sc, ServiceControllerStatus status, CancellationToken cancellationToken)
+        private async Task WaitForStatusAsync(IServiceControllerWrapper sc, ServiceControllerStatus status, CancellationToken cancellationToken, ServiceControllerStatus? giveUpOn = null)
         {
             var deadline = DateTime.UtcNow + _timeout;
             sc.Refresh();
             while (sc.Status != status)
             {
+                // A state the service cannot leave by itself ends the wait at once
+                if (giveUpOn.HasValue && sc.Status == giveUpOn.Value)
+                    return;
+
                 if (DateTime.UtcNow >= deadline)
                 {
                     // The state name is part of each message, so every language spells it in its own words

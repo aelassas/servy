@@ -149,7 +149,7 @@ namespace Servy.Core.UnitTests.Services
             var created = _handles.Service(2);
             _api.Setup(a => a.CreateService(It.IsAny<SafeScmHandle>(), "Servy", "Servy", HostAccess, (uint)SERVICE_WIN32_OWN_PROCESS, (uint)SERVICE_AUTO_START,
                 SERVICE_ERROR_NORMAL, $"\"{_hostExe}\"", null, IntPtr.Zero, null, null, null)).Returns(created);
-            HostStatuses(ServiceControllerStatus.Stopped, ServiceControllerStatus.Stopped, ServiceControllerStatus.Running);
+            HostStatuses(ServiceControllerStatus.Stopped, ServiceControllerStatus.StartPending, ServiceControllerStatus.Running);
 
             // Act
             var result = await Create().EnsureInstalledAndRunningAsync(_hostExe, _serviceHelper.Object, CancellationToken.None);
@@ -168,7 +168,7 @@ namespace Servy.Core.UnitTests.Services
         {
             // Arrange
             var existing = RegisteredAs($"\"{_hostExe}\"");
-            HostStatuses(ServiceControllerStatus.Stopped, ServiceControllerStatus.Stopped, ServiceControllerStatus.StartPending, ServiceControllerStatus.Running);
+            HostStatuses(ServiceControllerStatus.Stopped, ServiceControllerStatus.StartPending, ServiceControllerStatus.StartPending, ServiceControllerStatus.Running);
 
             // Act
             var result = await Create().EnsureInstalledAndRunningAsync(_hostExe, _serviceHelper.Object, CancellationToken.None);
@@ -379,7 +379,7 @@ namespace Servy.Core.UnitTests.Services
             RegisteredAs("\"C:\\Dev\\Servy\\bin\\Debug\\Servy.Host.exe\"");
             _serviceHelper.Setup(s => s.GetRunningServyServices()).Returns(new List<string> { "UiService" });
             _controllers.Setup(c => c.GetServices()).Returns(Array.Empty<IServiceControllerWrapper>());
-            HostStatuses(ServiceControllerStatus.Stopped);
+            HostStatuses(ServiceControllerStatus.Stopped, ServiceControllerStatus.Stopped, ServiceControllerStatus.StartPending);
 
             // Act
             var result = await Create().EnsureInstalledAndRunningAsync(_hostExe, _serviceHelper.Object, CancellationToken.None);
@@ -532,7 +532,7 @@ namespace Servy.Core.UnitTests.Services
             _api.Setup(a => a.CreateService(It.IsAny<SafeScmHandle>(), "Servy", "Servy", HostAccess, (uint)SERVICE_WIN32_OWN_PROCESS, (uint)SERVICE_AUTO_START,
                 SERVICE_ERROR_NORMAL, $"\"{_hostExe}\"", null, IntPtr.Zero, null, null, null)).Returns(created);
             _api.Setup(a => a.ChangeServiceConfig2(It.IsAny<SafeServiceHandle>(), It.IsAny<uint>(), ref It.Ref<SERVICE_DESCRIPTION>.IsAny)).Returns(false);
-            HostStatuses(ServiceControllerStatus.Stopped, ServiceControllerStatus.Stopped, ServiceControllerStatus.Running);
+            HostStatuses(ServiceControllerStatus.Stopped, ServiceControllerStatus.StartPending, ServiceControllerStatus.Running);
 
             // Act
             var (result, log) = await LogCapture.RunAsync(() => Create().EnsureInstalledAndRunningAsync(_hostExe, _serviceHelper.Object, CancellationToken.None));
@@ -658,7 +658,7 @@ namespace Servy.Core.UnitTests.Services
         {
             // Arrange
             RegisteredAs($"\"{_hostExe}\"");
-            HostStatuses(ServiceControllerStatus.Stopped);
+            HostStatuses(ServiceControllerStatus.Stopped, ServiceControllerStatus.StartPending);
 
             // Act
             var result = await Create().EnsureInstalledAndRunningAsync(_hostExe, _serviceHelper.Object, CancellationToken.None);
@@ -1053,7 +1053,7 @@ namespace Servy.Core.UnitTests.Services
         public async Task StartAsync_NeverStarts_StoresTheEnglishStartTimeoutForTheLog()
         {
             // Arrange
-            HostStatuses(ServiceControllerStatus.Stopped);
+            HostStatuses(ServiceControllerStatus.Stopped, ServiceControllerStatus.StartPending);
 
             // Act
             var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => Create().StartAsync(CancellationToken.None));
@@ -1067,7 +1067,7 @@ namespace Servy.Core.UnitTests.Services
         {
             // Arrange
             HostStatuses(ServiceControllerStatus.StopPending, ServiceControllerStatus.StopPending, ServiceControllerStatus.Stopped,
-                ServiceControllerStatus.Stopped, ServiceControllerStatus.Running);
+                ServiceControllerStatus.StartPending, ServiceControllerStatus.Running);
 
             // Act
             await Create().StartAsync(CancellationToken.None);
@@ -1081,7 +1081,7 @@ namespace Servy.Core.UnitTests.Services
         {
             // Arrange
             HostStatuses(ServiceControllerStatus.StopPending, ServiceControllerStatus.StopPending, ServiceControllerStatus.Stopped,
-                ServiceControllerStatus.Stopped, ServiceControllerStatus.Running);
+                ServiceControllerStatus.StartPending, ServiceControllerStatus.Running);
             ServiceControllerStatus? statusAtStart = null;
             _host.Setup(h => h.Start()).Callback(() => statusAtStart = _host.Object.Status);
 
@@ -1151,17 +1151,43 @@ namespace Servy.Core.UnitTests.Services
         [Fact]
         public async Task StopAsync_StartPendingEndsStopped_ReturnsWithoutSendingStop()
         {
-            // Arrange: the host fails during its start and lands on Stopped instead of Running, so the wait for
-            // Running runs into its timeout; Stop on a host that is not running is refused by the SCM as well
+            // Arrange: the host fails during its start and lands on Stopped instead of Running, which ends the wait for
+            // Running at once; Stop on a host that is not running is refused by the SCM as well. The timeout is long,
+            // so a wait that only ends on Running hangs instead of passing.
             HostStatuses(ServiceControllerStatus.StartPending, ServiceControllerStatus.StartPending, ServiceControllerStatus.Stopped);
             _host.Setup(h => h.Stop()).Throws(new InvalidOperationException("cannot accept control"));
+            var installer = new ServyHostInstaller(_api.Object, _errors.Object, _controllers.Object, TimeSpan.FromMinutes(5));
 
             // Act
-            var ex = await Record.ExceptionAsync(() => Create().StopAsync(CancellationToken.None));
+            var task = installer.StopAsync(CancellationToken.None);
+            var finished = await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(10), CancellationToken.None));
 
-            // Assert: the host is already where the caller wanted it, and no Stop is sent
-            Assert.Null(ex);
+            // Assert: the call ends without waiting out the timeout, the host is already where the caller wanted it,
+            // and no Stop is sent
+            Assert.Same(task, finished);
+            Assert.Null(await Record.ExceptionAsync(() => task));
             _host.Verify(h => h.Stop(), Times.Never);
+        }
+
+        [Fact]
+        public async Task StartAsync_HostStopsDuringStart_FailsWithoutWaitingOutTheTimeout()
+        {
+            // Arrange: the host is stopped, Start() is sent, and the host is Stopped again on every later read. The
+            // timeout is long, so a wait that only ends on Running hangs instead of passing.
+            HostStatuses(ServiceControllerStatus.Stopped);
+            var installer = new ServyHostInstaller(_api.Object, _errors.Object, _controllers.Object, TimeSpan.FromMinutes(5));
+
+            // Act
+            var task = installer.StartAsync(CancellationToken.None);
+            var finished = await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(10), CancellationToken.None));
+
+            // Assert: the call ends at once with the stopped-during-start failure, in the display language with the
+            // English text kept for the log, and Start was sent once
+            Assert.Same(task, finished);
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => task);
+            Assert.Equal(string.Format(Strings.Msg_ServyHostStoppedDuringStart, AppConfig.ServyHostServiceName), ex.Message);
+            Assert.Equal("The 'Servy' service stopped during its start.", ex.Data[NativeMethodsHelpers.LogMessageDataKey]);
+            _host.Verify(h => h.Start(), Times.Once);
         }
 
         [Fact]
@@ -1197,7 +1223,7 @@ namespace Servy.Core.UnitTests.Services
         [Theory]
         [InlineData(false, ServiceControllerStatus.Running)]      // StopAsync, waiting for Stopped
         [InlineData(true, ServiceControllerStatus.StopPending)]   // StartAsync, waiting out a pending stop
-        [InlineData(true, ServiceControllerStatus.Stopped)]       // StartAsync, waiting for Running
+        [InlineData(true, ServiceControllerStatus.StartPending)]  // StartAsync, waiting for Running
         public async Task StartAndStop_CancelledAfterTheEntryCheck_EndTheWaitInsteadOfRunningIntoTheTimeout(bool start, ServiceControllerStatus status)
         {
             // Arrange: the token is cancelled when the controller is opened, which is after the entry check, and the

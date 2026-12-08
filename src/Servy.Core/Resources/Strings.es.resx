@@ -545,6 +545,9 @@
   <data name="Msg_ServyHostStopTimeout" xml:space="preserve">
     <value>El servicio '{0}' no alcanzó el estado 'Detenido' en {1:0} segundos.</value>
   </data>
+  <data name="Msg_ServyHostStoppedDuringStart" xml:space="preserve">
+    <value>El servicio '{0}' se detuvo durante su inicio.</value>
+  </data>
   <data name="Msg_ServicesStopFailed" xml:space="preserve">
     <value>No se pudieron detener uno o varios servicios.</value>
   </data>
