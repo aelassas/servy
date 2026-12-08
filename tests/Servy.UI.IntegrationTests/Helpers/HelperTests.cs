@@ -348,8 +348,9 @@ namespace Servy.UI.IntegrationTests.Helpers
                 // Act
                 var result = UI.Helpers.Helper.GetRowsInfo(1234, TimeSpan.FromSeconds(1), None, One, Many);
 
-                // Assert - 1 234 grouped with U+00A0 (the .NET Framework NLS data; ICU on .NET 8 uses U+202F), and the French second with U+00A0
-                Assert.Equal("Many: 1\u00A0234 1\u00A0s", result);
+                // Assert - Windows 10/11 NLS and .NET ICU both use U+202F as the fr-FR group separator
+                var sep = CultureInfo.CurrentUICulture.NumberFormat.NumberGroupSeparator;
+                Assert.Equal($"Many: 1{sep}234 1\u00A0s", result);
             }
         }
 
