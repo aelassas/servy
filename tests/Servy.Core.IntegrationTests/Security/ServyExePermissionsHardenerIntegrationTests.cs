@@ -1077,6 +1077,140 @@ namespace Servy.Core.IntegrationTests.Security
 
         #endregion
 
+#if DEBUG
+        #region Debug binary directory (#8374)
+
+        [Fact]
+        public void Harden_DebugBinaryDirectory_GrantsReadAndExecuteAndKeepsTheDeveloperEntries()
+        {
+            Assert.SkipUnless(_isElevated, NotElevatedSkipReason);
+
+            // Arrange
+            CreateVault();
+            var bin = CreateDebugBinaryDirectory();
+            _sut.DebugBinaryDirectory = bin;
+
+            // Act
+            var result = _sut.Harden(TargetAccount, Services, CancellationToken.None);
+
+            // Assert: one inheritable Read & Execute entry on the folder reaches every binary in it, without write or Delete
+            Assert.Equal(ExePermissionsHardeningStatus.Hardened, result.Status);
+            Assert.Empty(result.Failed);
+            Assert.Contains(bin, result.GrantedFolders);
+            var grant = Assert.Single(ExplicitRules(bin, TargetSid, AccessControlType.Allow));
+            Assert.Equal(InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, grant.InheritanceFlags);
+            Assert.Equal(PropagationFlags.None, grant.PropagationFlags);
+            foreach (var file in DebugBinaries)
+            {
+                var rights = AllowedRights(Path.Combine(bin, file), TargetSid);
+                Assert.True(Has(rights, FileSystemRights.ReadAndExecute), $"{file} is Read & Execute");
+                Assert.False(Has(rights, FileSystemRights.WriteData), $"{file} is not writable");
+                Assert.False(Has(rights, FileSystemRights.Delete), $"{file} is not deletable");
+            }
+
+            // The developer's entry and the folder's inheritance are left as they are
+            Assert.Single(ExplicitRules(bin, OtherSid, AccessControlType.Allow));
+            Assert.True(Has(AllowedRights(Path.Combine(bin, AppConfig.ServyServiceUIExe), OtherSid), FileSystemRights.Modify));
+            Assert.False(new DirectoryInfo(bin).GetAccessControl(AccessControlSections.Access).AreAccessRulesProtected);
+        }
+
+        [Fact]
+        public void Harden_DebugBinaryDirectoryIsTheVault_GrantsNothingOnTheVaultRoot()
+        {
+            Assert.SkipUnless(_isElevated, NotElevatedSkipReason);
+
+            // Arrange: the base directory ends with a separator, the vault directory does not
+            CreateVault();
+            _sut.DebugBinaryDirectory = _vault + Path.DirectorySeparatorChar;
+
+            // Act
+            var result = _sut.Harden(TargetAccount, Services, CancellationToken.None);
+
+            // Assert
+            Assert.Equal(ExePermissionsHardeningStatus.Hardened, result.Status);
+            Assert.Equal(ServyExePermissionsHardener.GetWritableFolders(Services), result.GrantedFolders);
+            Assert.Empty(ExplicitRules(_vault, TargetSid, AccessControlType.Allow));
+        }
+
+        [Fact]
+        public void RevokeIfUnused_DebugBinaryDirectory_RemovesOnlyTheHardeningGrant()
+        {
+            Assert.SkipUnless(_isElevated, NotElevatedSkipReason);
+
+            // Arrange: the hardening granted the folder, and the developer gave the account an entry of their own there
+            CreateVault();
+            var bin = CreateDebugBinaryDirectory();
+            _sut.DebugBinaryDirectory = bin;
+            _sut.Harden(TargetAccount, Services, CancellationToken.None);
+            var info = new DirectoryInfo(bin);
+            var acl = info.GetAccessControl(AccessControlSections.Access);
+            acl.AddAccessRule(new FileSystemAccessRule(TargetSid, FileSystemRights.ReadAttributes, InheritanceFlags.None, PropagationFlags.None, AccessControlType.Allow));
+            info.SetAccessControl(acl);
+
+            // Act
+            var result = _sut.RevokeIfUnused(TargetAccount, ServiceName, new List<ServiceDto> { new ServiceDto { Name = OtherServiceName, UserAccount = OtherAccount } }, CancellationToken.None);
+
+            // Assert: the binaries are out of reach, and only the developer's entries remain
+            Assert.Equal(ExePermissionsHardeningStatus.Revoked, result.Status);
+            Assert.Contains(bin, result.Revoked);
+            var remaining = Assert.Single(ExplicitRules(bin, TargetSid, AccessControlType.Allow));
+            Assert.Equal(InheritanceFlags.None, remaining.InheritanceFlags);
+            foreach (var file in DebugBinaries)
+                Assert.Equal(0, AllowedRights(Path.Combine(bin, file), TargetSid));
+            Assert.Single(ExplicitRules(bin, OtherSid, AccessControlType.Allow));
+            Assert.False(info.GetAccessControl(AccessControlSections.Access).AreAccessRulesProtected);
+        }
+
+        [Fact]
+        public void RevokeIfUnused_DebugBinaryDirectory_AccountStillRunsAService_KeepsTheGrant()
+        {
+            Assert.SkipUnless(_isElevated, NotElevatedSkipReason);
+
+            // Arrange
+            CreateVault();
+            var bin = CreateDebugBinaryDirectory();
+            _sut.DebugBinaryDirectory = bin;
+            _sut.Harden(TargetAccount, Services, CancellationToken.None);
+            var before = Sddl(bin);
+
+            // Act
+            var result = _sut.RevokeIfUnused(TargetAccount, ServiceName, new List<ServiceDto> { new ServiceDto { Name = ServiceName, UserAccount = TargetAccount } }, CancellationToken.None);
+
+            // Assert
+            Assert.Equal(ExePermissionsHardeningStatus.InUse, result.Status);
+            Assert.Single(ExplicitRules(bin, TargetSid, AccessControlType.Allow));
+            Assert.True(Has(AllowedRights(Path.Combine(bin, AppConfig.ServyServiceUIExe), TargetSid), FileSystemRights.ReadAndExecute));
+            Assert.Equal(before, Sddl(bin));
+        }
+
+        /// <summary>
+        /// The files <see cref="CreateDebugBinaryDirectory"/> puts in the Debug build output folder: a wrapper, the
+        /// restarter and a DLL they load.
+        /// </summary>
+        private static readonly string[] DebugBinaries = { AppConfig.ServyServiceUIExe, AppConfig.ServyRestarterExe, "Servy.Core.dll" };
+
+        /// <summary>
+        /// Creates a Debug build output folder outside the vault holding the <see cref="DebugBinaries"/>, and gives
+        /// <c>NT AUTHORITY\NetworkService</c> an entry of the developer's own on it: Modify on the folder and everything in it.
+        /// </summary>
+        /// <returns>The folder's full path.</returns>
+        private string CreateDebugBinaryDirectory()
+        {
+            var bin = Path.GetFullPath(Path.Combine(TempDirectory, "bin", "Debug"));
+            Directory.CreateDirectory(bin);
+            foreach (var file in DebugBinaries)
+                File.WriteAllText(Path.Combine(bin, file), "test");
+
+            var info = new DirectoryInfo(bin);
+            var acl = info.GetAccessControl(AccessControlSections.Access);
+            acl.AddAccessRule(new FileSystemAccessRule(OtherSid, FileSystemRights.Modify, InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+            info.SetAccessControl(acl);
+            return bin;
+        }
+
+        #endregion
+#endif
+
         #region Seams against the real system
 
         [Theory]

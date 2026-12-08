@@ -63,6 +63,18 @@ namespace Servy.Core.UnitTests.Security
             Assert.Equal(AppConfig.ProgramDataPath, sut.VaultDirectory);
         }
 
+#if DEBUG
+        [Fact]
+        public void Constructor_Default_GrantsTheDebugBuildOutputFolder()
+        {
+            // Act
+            var sut = new ServyExePermissionsHardener();
+
+            // Assert: Debug builds run the wrappers and the restarter from the build output folder (#8374)
+            Assert.Equal(AppDomain.CurrentDomain.BaseDirectory, sut.DebugBinaryDirectory);
+        }
+#endif
+
         [Theory]
         [InlineData(null, false)]
         [InlineData("", false)]
