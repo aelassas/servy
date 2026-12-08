@@ -1172,7 +1172,8 @@ namespace Servy.Core.Services
 
                 using (var sc = _controllerFactory(serviceName))
                 {
-                    if (sc.Status == ServiceControllerStatus.Running)
+                    var status = sc.Status;
+                    if (status == ServiceControllerStatus.Running)
                         return OperationResult.Success();
 
                     timeout = ServiceHelper.CalculateStartTimeout(
@@ -1181,7 +1182,18 @@ namespace Servy.Core.Services
                         service.PreLaunchRetryAttempts ?? 0);
 
                     Logger.Info($"Attempting to start service '{serviceName}' with a timeout of {timeout} seconds.");
-                    sc.Start();
+
+                    // The SCM refuses Start while the service is still stopping or already starting, so a
+                    // stop in progress is waited out and a start in progress is joined instead of repeated
+                    if (status == ServiceControllerStatus.StopPending
+                        && !await WaitForStatusAsync(sc, ServiceControllerStatus.Stopped, timeout, cancellationToken))
+                    {
+                        Logger.Warn($"Service '{serviceName}' did not finish stopping within the {timeout}s timeout, so it could not be started.");
+                        return OperationResult.Failure(string.Format(Strings.Msg_StartServiceTimeout, serviceName, timeout));
+                    }
+
+                    if (status != ServiceControllerStatus.StartPending)
+                        sc.Start();
 
                     if (!await WaitForStatusAsync(sc, ServiceControllerStatus.Running, timeout, cancellationToken))
                     {
@@ -1226,7 +1238,8 @@ namespace Servy.Core.Services
 
                 using (var sc = _controllerFactory(serviceName))
                 {
-                    if (sc.Status == ServiceControllerStatus.Stopped)
+                    var status = sc.Status;
+                    if (status == ServiceControllerStatus.Stopped)
                         return OperationResult.Success();
 
                     timeout = ServiceHelper.CalculateStopTimeout(
@@ -1235,7 +1248,10 @@ namespace Servy.Core.Services
                         ServiceHelper.ResolvePreStopTimeout(service));
 
                     Logger.Info($"Attempting to stop service '{serviceName}' with a timeout of {timeout} seconds.");
-                    sc.Stop();
+
+                    // The SCM refuses Stop while the service is already stopping, so a stop in progress is joined
+                    if (status != ServiceControllerStatus.StopPending)
+                        sc.Stop();
 
                     if (!await WaitForStatusAsync(sc, ServiceControllerStatus.Stopped, timeout, cancellationToken))
                     {

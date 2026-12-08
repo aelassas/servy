@@ -3480,7 +3480,10 @@ namespace Servy.Core.UnitTests.Services
 
             UseVirtualClock(_serviceManager);
 
-            _mockController.Setup(c => c.Status).Returns(ServiceControllerStatus.StartPending);
+            // Stopped when the method looks, StartPending once Start has been sent
+            var status = ServiceControllerStatus.Stopped;
+            _mockController.Setup(c => c.Status).Returns(() => status);
+            _mockController.Setup(c => c.Start()).Callback(() => status = ServiceControllerStatus.StartPending);
             _mockServiceRepository.Setup(r => r.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new ServiceDto { Name = serviceName });
 
@@ -3515,8 +3518,10 @@ namespace Servy.Core.UnitTests.Services
         [Fact]
         public async Task StartService_CancelledDuringThePoll_Rethrows()
         {
-            // Arrange
-            _mockController.Setup(c => c.Status).Returns(ServiceControllerStatus.StartPending);
+            // Arrange: Stopped when the method looks, StartPending once Start has been sent
+            var status = ServiceControllerStatus.Stopped;
+            _mockController.Setup(c => c.Status).Returns(() => status);
+            _mockController.Setup(c => c.Start()).Callback(() => status = ServiceControllerStatus.StartPending);
             _mockServiceRepository.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new ServiceDto { Name = "TestService" });
 
@@ -3533,6 +3538,76 @@ namespace Servy.Core.UnitTests.Services
                 Assert.Equal(1, polls());
                 _mockController.Verify(c => c.Start(), Times.Once);
             }
+        }
+
+        [Fact]
+        public async Task StartService_AlreadyStartPending_JoinsTheStartWithoutSendingStart()
+        {
+            // Arrange: the service is already starting; the SCM refuses a second Start with
+            // ERROR_SERVICE_ALREADY_RUNNING, which ServiceController raises as InvalidOperationException
+            var status = ServiceControllerStatus.StartPending;
+            _mockController.Setup(c => c.Status).Returns(() => status);
+            _mockController.Setup(c => c.Refresh()).Callback(() => status = ServiceControllerStatus.Running);
+            _mockController.Setup(c => c.Start()).Throws(new InvalidOperationException("already running"));
+            _mockServiceRepository.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = "TestService" });
+
+            // Act
+            var result = await _serviceManager.StartServiceAsync("TestService", cancellationToken: CancellationToken.None);
+
+            // Assert: the start in progress is waited out to Running and no second Start is sent
+            Assert.True(result.IsSuccess);
+            _mockController.Verify(c => c.Start(), Times.Never);
+        }
+
+        [Fact]
+        public async Task StartService_StopPending_WaitsForStoppedBeforeSendingStart()
+        {
+            // Arrange: the service is still stopping; the SCM refuses Start until it has stopped
+            var status = ServiceControllerStatus.StopPending;
+            _mockController.Setup(c => c.Status).Returns(() => status);
+            _mockController.Setup(c => c.Refresh()).Callback(() =>
+            {
+                if (status == ServiceControllerStatus.StopPending) status = ServiceControllerStatus.Stopped;
+            });
+            _mockController.Setup(c => c.Start()).Callback(() =>
+            {
+                if (status != ServiceControllerStatus.Stopped) throw new InvalidOperationException("already running");
+                status = ServiceControllerStatus.Running;
+            });
+            _mockServiceRepository.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = "TestService" });
+
+            // Act
+            var result = await _serviceManager.StartServiceAsync("TestService", cancellationToken: CancellationToken.None);
+
+            // Assert: Start is sent once, after the service reached Stopped
+            Assert.True(result.IsSuccess);
+            _mockController.Verify(c => c.Start(), Times.Once);
+        }
+
+        [Fact]
+        public async Task StartService_StopPendingNeverSettles_ReturnsTheStartTimeoutMessageWithoutSendingStart()
+        {
+            // Arrange: the service never leaves StopPending, so the wait for Stopped runs to the end of the
+            // start budget; the virtual clock walks that budget without spending real time
+            var serviceName = "TestService";
+            var expectedTimeout = ServiceHelper.CalculateStartTimeout(null, 0, 0);
+
+            UseVirtualClock(_serviceManager);
+
+            _mockController.Setup(c => c.Status).Returns(ServiceControllerStatus.StopPending);
+            _mockController.Setup(c => c.Start()).Throws(new InvalidOperationException("already running"));
+            _mockServiceRepository.Setup(r => r.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = serviceName });
+
+            // Act
+            var result = await _serviceManager.StartServiceAsync(serviceName, cancellationToken: CancellationToken.None);
+
+            // Assert: the timeout message, not the Start failure the refused command would have produced
+            Assert.False(result.IsSuccess);
+            Assert.Equal(string.Format(Strings.Msg_StartServiceTimeout, serviceName, expectedTimeout), result.ErrorMessage);
+            _mockController.Verify(c => c.Start(), Times.Never);
         }
 
         [Fact]
@@ -3620,6 +3695,26 @@ namespace Servy.Core.UnitTests.Services
 
             // One Refresh before the loop, one inside it - the status sequence above pins the count
             _mockController.Verify(c => c.Refresh(), Times.Exactly(2));
+        }
+
+        [Fact]
+        public async Task StopService_AlreadyStopPending_JoinsTheStopWithoutSendingStop()
+        {
+            // Arrange: the service is already stopping; the SCM refuses a second Stop with
+            // ERROR_SERVICE_CANNOT_ACCEPT_CTRL, which ServiceController raises as InvalidOperationException
+            var status = ServiceControllerStatus.StopPending;
+            _mockController.Setup(c => c.Status).Returns(() => status);
+            _mockController.Setup(c => c.Refresh()).Callback(() => status = ServiceControllerStatus.Stopped);
+            _mockController.Setup(c => c.Stop()).Throws(new InvalidOperationException("cannot accept control"));
+            _mockServiceRepository.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = "TestService" });
+
+            // Act
+            var result = await _serviceManager.StopServiceAsync("TestService", cancellationToken: CancellationToken.None);
+
+            // Assert: the stop in progress is waited out to Stopped and no second Stop is sent
+            Assert.True(result.IsSuccess);
+            _mockController.Verify(c => c.Stop(), Times.Never);
         }
 
         [Fact]
