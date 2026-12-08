@@ -107,6 +107,10 @@ namespace Servy.Core.Security
         /// </summary>
         public ServyExePermissionsHardener() : this(AppConfig.ProgramDataPath)
         {
+#if DEBUG
+            // Debug builds register their services against the wrappers and the restarter in the build output folder
+            DebugBinaryDirectory = AppDomain.CurrentDomain.BaseDirectory;
+#endif
         }
 
         /// <summary>
@@ -127,6 +131,20 @@ namespace Servy.Core.Security
         /// Gets the vault directory this instance hardens.
         /// </summary>
         public string VaultDirectory { get; }
+
+#if DEBUG
+        /// <summary>
+        /// Gets or sets the folder a Debug build runs its wrappers and its restarter from instead of the vault: the build
+        /// output folder, where Debug builds extract them and register their services against them (#8374). The hardening
+        /// grants the account Read &amp; Execute on it and the revocation takes that grant back; <see langword="null"/>, a
+        /// missing folder or the vault itself grants nothing outside the vault. Only Debug builds have it.
+        /// </summary>
+        /// <remarks>
+        /// The parameterless constructor sets it to the application's base directory; the constructor that takes a vault
+        /// directory leaves it <see langword="null"/>.
+        /// </remarks>
+        internal string DebugBinaryDirectory { get; set; }
+#endif
 
         /// <summary>
         /// Determines whether an account needs the hardening: any account other than Local System.
@@ -550,6 +568,10 @@ namespace Servy.Core.Security
                 RevokeEntries(target.RelativePath, targetSid, result);
             }
 
+#if DEBUG
+            RevokeDebugBinaryDirectory(targetSid, result);
+#endif
+
             return result.Complete(result.Failed.Count > 0 ? ExePermissionsHardeningStatus.Failed : ExePermissionsHardeningStatus.Revoked);
         }
 
@@ -715,6 +737,10 @@ namespace Servy.Core.Security
             // Revoke permissions from Servy.Host.Net48.exe and Servy.Host.Net48.exe.config for custom accounts
             RevokeEntries(AppConfig.ServyHostExe, targetSid, result);
             RevokeEntries(HostSettingsFileName, targetSid, result);
+
+#if DEBUG
+            GrantDebugBinaryDirectory(targetSid, result);
+#endif
 
             var status = result.Failed.Count > 0
                 ? ExePermissionsHardeningStatus.Failed
@@ -1023,6 +1049,108 @@ namespace Servy.Core.Security
                 result.AddFailed(relativePath);
             }
         }
+
+#if DEBUG
+        /// <summary>
+        /// Gets the <see cref="DebugBinaryDirectory"/> the hardening grants and the revocation revokes.
+        /// </summary>
+        /// <returns>The folder's full path, or <see langword="null"/> when it is not set, does not exist or is the vault
+        /// itself.</returns>
+        private string GetActiveDebugBinaryDirectory()
+        {
+            if (string.IsNullOrWhiteSpace(DebugBinaryDirectory) || !Directory.Exists(DebugBinaryDirectory))
+                return null;
+
+            var folder = Path.GetFullPath(DebugBinaryDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            var vault = Path.GetFullPath(VaultDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            return string.Equals(folder, vault, StringComparison.OrdinalIgnoreCase) ? null : folder;
+        }
+
+        /// <summary>
+        /// Creates the entry the hardening adds to the <see cref="DebugBinaryDirectory"/>: Read &amp; Execute on the folder
+        /// and, by inheritance, on every file and folder in it, the wrappers, the restarter and the files they load included.
+        /// </summary>
+        /// <param name="targetSid">The target account.</param>
+        /// <returns>The entry, the same one for the grant and the revocation.</returns>
+        private static FileSystemAccessRule CreateDebugBinaryDirectoryRule(SecurityIdentifier targetSid)
+            => new FileSystemAccessRule(
+                targetSid,
+                FileSystemRights.ReadAndExecute,
+                InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit,
+                PropagationFlags.None,
+                AccessControlType.Allow);
+
+        /// <summary>
+        /// Grants the target Read &amp; Execute on the <see cref="DebugBinaryDirectory"/>, so a Debug build can start the
+        /// services it registered against the binaries there (#8374). The entry is added to the folder's ACL: the
+        /// developer's own entries, its owner and its inheritance are left as they are.
+        /// </summary>
+        /// <param name="targetSid">The target account.</param>
+        /// <param name="result">Receives the folder as granted, or as failed when its ACL cannot be rewritten.</param>
+        private void GrantDebugBinaryDirectory(SecurityIdentifier targetSid, ExePermissionsHardeningResult result)
+        {
+            var folder = GetActiveDebugBinaryDirectory();
+            if (folder == null)
+                return;
+
+            try
+            {
+                var info = new DirectoryInfo(folder);
+                var acl = info.GetAccessControl(AccessControlSections.Access);
+                acl.AddAccessRule(CreateDebugBinaryDirectoryRule(targetSid));
+                info.SetAccessControl(acl);
+
+                Logger.Debug($"Granted '{result.Account}' Read & Execute on the Debug binaries in '{folder}'.");
+                result.AddGrantedFolder(folder);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Failed to grant '{result.Account}' Read & Execute on the Debug binaries in '{folder}'.", ex);
+                result.AddFailed(folder);
+            }
+        }
+
+        /// <summary>
+        /// Removes the entry <see cref="GrantDebugBinaryDirectory"/> added to the <see cref="DebugBinaryDirectory"/>, and
+        /// only that entry: any other entry the developer gave the account there stays.
+        /// </summary>
+        /// <param name="targetSid">The account whose grant is removed.</param>
+        /// <param name="result">Receives the folder as revoked when it held the grant, or as failed when its ACL cannot be
+        /// rewritten.</param>
+        private void RevokeDebugBinaryDirectory(SecurityIdentifier targetSid, ExePermissionsHardeningResult result)
+        {
+            var folder = GetActiveDebugBinaryDirectory();
+            if (folder == null)
+                return;
+
+            try
+            {
+                var info = new DirectoryInfo(folder);
+                var acl = info.GetAccessControl(AccessControlSections.Access);
+                var grant = CreateDebugBinaryDirectoryRule(targetSid);
+                var held = acl.GetAccessRules(true, false, typeof(SecurityIdentifier))
+                    .Cast<FileSystemAccessRule>()
+                    .Any(rule => targetSid.Equals(rule.IdentityReference)
+                        && rule.AccessControlType == grant.AccessControlType
+                        && rule.FileSystemRights == grant.FileSystemRights
+                        && rule.InheritanceFlags == grant.InheritanceFlags
+                        && rule.PropagationFlags == grant.PropagationFlags);
+                if (!held)
+                    return;
+
+                acl.RemoveAccessRuleSpecific(grant);
+                info.SetAccessControl(acl);
+
+                Logger.Debug($"Revoked the access of '{result.Account}' to the Debug binaries in '{folder}'.");
+                result.AddRevoked(folder);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Failed to revoke the access of '{result.Account}' to the Debug binaries in '{folder}'.", ex);
+                result.AddFailed(folder);
+            }
+        }
+#endif
 
         /// <summary>
         /// Locks one file down for the target account.
