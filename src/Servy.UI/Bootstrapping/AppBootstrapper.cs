@@ -495,11 +495,10 @@ namespace Servy.UI.Bootstrapping
                         // an earlier version extracted to the vault. A failure is logged and does not stop the start-up.
                         resourceHelper.DeleteLegacyHandleExecutables();
 
-#if !DEBUG
                         // Purge every non-administrative entry in the vault, then grant the service accounts their access
-                        // again, newly extracted files included (#7526). Debug builds extract next to the executable instead.
+                        // again, newly extracted files included (#7526). Debug builds extract next to the executable, so the
+                        // grants they add there come after the extraction as well (#8378).
                         await new ServyExePermissionsHardener().SecureVaultAsync(ServiceRepository, ct);
-#endif
                         // Install the Servy host service when it is missing, keep its startup type Automatic, and start it
                         var hostExePath = Path.Combine(resourceHelper.BaseExtractionDirectory, AppConfig.ServyHostExe);
                         var hostResult = await hostInstaller.EnsureInstalledAndRunningAsync(hostExePath, sh, ct);

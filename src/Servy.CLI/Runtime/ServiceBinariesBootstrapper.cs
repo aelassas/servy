@@ -160,11 +160,10 @@ namespace Servy.CLI.Runtime
                 // earlier version extracted to the vault. A failure is logged and does not stop the CLI.
                 _extractor.DeleteLegacyHandleExecutables();
 
-#if !DEBUG
                 // Purge every non-administrative entry in the vault, then grant the service accounts their access
-                // again, newly extracted files included (#7526). Debug builds extract next to the executable instead.
+                // again, newly extracted files included (#7526). Debug builds extract next to the executable, so the
+                // grants they add there come after the extraction as well (#8378).
                 await _hardener.SecureVaultAsync(_serviceRepository, cancellationToken);
-#endif
                 // Install the Servy host service when it is missing, keep its startup type Automatic, and start it
                 var hostResult = await _hostInstaller.EnsureInstalledAndRunningAsync(Path.Combine(_extractor.BaseExtractionDirectory, AppConfig.ServyHostExe), _serviceHelper, cancellationToken);
                 if (hostResult.IsSuccess)

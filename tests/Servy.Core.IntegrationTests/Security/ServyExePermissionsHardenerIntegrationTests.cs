@@ -2,6 +2,7 @@ using Moq;
 using Servy.Core.Config;
 using Servy.Core.Data;
 using Servy.Core.DTOs;
+using Servy.Core.Helpers;
 using Servy.Core.Logging;
 using Servy.Core.Security;
 using Servy.Testing;
@@ -10,6 +11,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Threading;
@@ -1194,6 +1196,156 @@ namespace Servy.Core.IntegrationTests.Security
             Assert.Single(ExplicitRules(bin, TargetSid, AccessControlType.Allow));
             Assert.True(Has(AllowedRights(Path.Combine(bin, AppConfig.ServyServiceUIExe), TargetSid), FileSystemRights.ReadAndExecute));
             Assert.Equal(before, Sddl(bin));
+        }
+
+        [Fact]
+        public void Harden_DebugBinaryDirectory_InheritanceDisabledBinaries_GrantsEachOfThemReadAndExecute()
+        {
+            if (!_isElevated) return; // rewriting file owners and DACLs requires an elevated process
+
+            // Arrange: the build left every file with inheritance disabled, so the entry on the folder reaches none of them
+            CreateVault();
+            var bin = CreateInheritanceDisabledDebugBinaries();
+            _sut.DebugBinaryDirectory = bin;
+
+            // Act
+            var result = _sut.Harden(TargetAccount, Services, CancellationToken.None);
+
+            // Assert: each wrapper, restarter and companion file holds its own Read & Execute entry, and nothing more
+            Assert.Equal(ExePermissionsHardeningStatus.Hardened, result.Status);
+            Assert.Empty(result.Failed);
+            Assert.Single(ExplicitRules(bin, TargetSid, AccessControlType.Allow));
+            foreach (var file in GrantedDebugBinaries)
+            {
+                var path = Path.Combine(bin, file);
+                var grant = Assert.Single(ExplicitRules(path, TargetSid, AccessControlType.Allow));
+                Assert.Equal(InheritanceFlags.None, grant.InheritanceFlags);
+                var rights = AllowedRights(path, TargetSid);
+                Assert.True(Has(rights, FileSystemRights.ReadAndExecute), $"{file} is Read & Execute");
+                Assert.False(Has(rights, FileSystemRights.WriteData), $"{file} is not writable");
+                Assert.False(Has(rights, FileSystemRights.Delete), $"{file} is not deletable");
+
+                // The file keeps its inheritance setting and the entries it had
+                var acl = new FileInfo(path).GetAccessControl(AccessControlSections.Access);
+                Assert.True(acl.AreAccessRulesProtected, $"{file} still has inheritance disabled");
+                Assert.Single(ExplicitRules(path, AdministratorsSid, AccessControlType.Allow));
+            }
+
+            // A file the wrappers do not load is left alone
+            Assert.Equal(0, AllowedRights(Path.Combine(bin, UngrantedDebugFile), TargetSid));
+        }
+
+        [Fact]
+        public async Task Harden_DebugBinaryDirectory_AfterTheResourceExtraction_GrantsTheExtractedWrapper()
+        {
+            if (!_isElevated) return; // rewriting file owners and DACLs requires an elevated process
+
+            // Arrange: a Debug build extracts the wrapper into its build output folder with the vault's protected ACL
+            CreateVault();
+            var bin = CreateDebugBinaryDirectory();
+            var wrapper = Path.Combine(bin, AppConfig.ServyServiceCLIExe);
+            var assembly = new WrapperResourceAssembly();
+            var processKiller = new Mock<IProcessKiller>();
+            processKiller.Setup(k => k.KillProcessTreeAndParents(It.IsAny<string>(), It.IsAny<bool>())).Returns(true);
+            var resourceHelper = new ResourceHelper(new Mock<IServiceHelper>().Object, processKiller.Object) { BaseExtractionDirectory = bin };
+            Assert.True(await resourceHelper.CopyEmbeddedResourceAsync(assembly, "Servy.Resources", AppConfig.ServyServiceCLIFileName, "exe", cancellationToken: CancellationToken.None));
+            Assert.True(new FileInfo(wrapper).GetAccessControl(AccessControlSections.Access).AreAccessRulesProtected);
+            Assert.Equal(0, AllowedRights(wrapper, TargetSid));
+            _sut.DebugBinaryDirectory = bin;
+
+            // Act
+            var result = _sut.Harden(TargetAccount, Services, CancellationToken.None);
+
+            // Assert
+            Assert.Equal(ExePermissionsHardeningStatus.Hardened, result.Status);
+            Assert.Single(ExplicitRules(wrapper, TargetSid, AccessControlType.Allow));
+            Assert.True(Has(AllowedRights(wrapper, TargetSid), FileSystemRights.ReadAndExecute));
+        }
+
+        [Fact]
+        public void RevokeIfUnused_DebugBinaryDirectory_RemovesTheGrantOnEachBinary()
+        {
+            if (!_isElevated) return; // rewriting file owners and DACLs requires an elevated process
+
+            // Arrange
+            CreateVault();
+            var bin = CreateInheritanceDisabledDebugBinaries();
+            _sut.DebugBinaryDirectory = bin;
+            _sut.Harden(TargetAccount, Services, CancellationToken.None);
+
+            // Act
+            var result = _sut.RevokeIfUnused(TargetAccount, ServiceName, new List<ServiceDto> { new ServiceDto { Name = OtherServiceName, UserAccount = OtherAccount } }, CancellationToken.None);
+
+            // Assert: no binary is left within reach, and each keeps its inheritance setting and the entries it had
+            Assert.Equal(ExePermissionsHardeningStatus.Revoked, result.Status);
+            Assert.Empty(result.Failed);
+            foreach (var file in GrantedDebugBinaries)
+            {
+                var path = Path.Combine(bin, file);
+                Assert.Contains(path, result.Revoked);
+                Assert.Empty(ExplicitRules(path, TargetSid, AccessControlType.Allow));
+                Assert.Equal(0, AllowedRights(path, TargetSid));
+                Assert.True(new FileInfo(path).GetAccessControl(AccessControlSections.Access).AreAccessRulesProtected, $"{file} still has inheritance disabled");
+                Assert.Single(ExplicitRules(path, AdministratorsSid, AccessControlType.Allow));
+            }
+        }
+
+        /// <summary>
+        /// An assembly that embeds the CLI service wrapper as <c>Servy.Resources.&lt;wrapper&gt;.exe</c>. Moq cannot proxy
+        /// <see cref="Assembly"/> on .NET Framework 4.8, which implements <c>ISerializable</c> without a deserialization
+        /// constructor.
+        /// </summary>
+        private sealed class WrapperResourceAssembly : Assembly
+        {
+            /// <summary>
+            /// Returns a two-byte stand-in for the wrapper, and <see langword="null"/> for any other resource.
+            /// </summary>
+            /// <param name="name">The manifest resource name.</param>
+            /// <returns>The stream, or <see langword="null"/>.</returns>
+            public override Stream GetManifestResourceStream(string name)
+                => name == $"Servy.Resources.{AppConfig.ServyServiceCLIFileName}.exe" ? new MemoryStream(new byte[] { 0x4D, 0x5A }) : null;
+        }
+
+        /// <summary>
+        /// The files <see cref="CreateInheritanceDisabledDebugBinaries"/> puts in the Debug build output folder that the
+        /// hardening grants one by one: the wrappers and the restarter of both builds, and a file of each companion kind.
+        /// </summary>
+        private static readonly string[] GrantedDebugBinaries =
+        {
+            AppConfig.ServyServiceUIExe, AppConfig.ServyServiceCLIExe, AppConfig.ServyRestarterExe,
+            AppConfig.OtherBuildServiceUIExe, AppConfig.OtherBuildServiceCLIExe, AppConfig.OtherBuildRestarterExe,
+            "Servy.Core.dll", AppConfig.ServyServiceUIExe + ".config", "Servy.Service.deps.json", "Servy.Service.runtimeconfig.json",
+        };
+
+        /// <summary>
+        /// A file <see cref="CreateInheritanceDisabledDebugBinaries"/> puts in the Debug build output folder that the
+        /// hardening does not grant.
+        /// </summary>
+        private const string UngrantedDebugFile = "Servy.Service.pdb";
+
+        /// <summary>
+        /// Creates the folder <see cref="CreateDebugBinaryDirectory"/> creates, adds the <see cref="GrantedDebugBinaries"/>
+        /// and the <see cref="UngrantedDebugFile"/> to it, and disables the inheritance of every file in it, leaving Full
+        /// Control for Administrators and Local System only, as the build output can.
+        /// </summary>
+        /// <returns>The folder's full path.</returns>
+        private string CreateInheritanceDisabledDebugBinaries()
+        {
+            var bin = CreateDebugBinaryDirectory();
+            foreach (var file in GrantedDebugBinaries.Append(UngrantedDebugFile))
+                File.WriteAllText(Path.Combine(bin, file), "test");
+
+            foreach (var path in Directory.GetFiles(bin))
+            {
+                var info = new FileInfo(path);
+                var acl = info.GetAccessControl(AccessControlSections.Access);
+                acl.SetAccessRuleProtection(true, false);
+                acl.AddAccessRule(new FileSystemAccessRule(AdministratorsSid, FileSystemRights.FullControl, AccessControlType.Allow));
+                acl.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null), FileSystemRights.FullControl, AccessControlType.Allow));
+                info.SetAccessControl(acl);
+            }
+
+            return bin;
         }
 
         /// <summary>
