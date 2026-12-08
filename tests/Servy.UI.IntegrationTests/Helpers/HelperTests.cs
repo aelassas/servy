@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using Servy.Testing;
+using Servy.UI.Resources;
 
 namespace Servy.UI.IntegrationTests.Helpers
 {
@@ -115,25 +116,42 @@ namespace Servy.UI.IntegrationTests.Helpers
         #region FormatDuration Tests
 
         [Theory]
-        [InlineData(0, 0, 0, 0, "0ms")]                  // Branch: Zero duration
-        [InlineData(0, 0, 0, 500, "500ms")]              // Branch: Milliseconds > 0
-        [InlineData(0, 0, 30, 0, "30s")]                 // Branch: Seconds > 0
-        [InlineData(0, 45, 0, 0, "45m")]                 // Branch: Minutes > 0
-        [InlineData(5, 0, 0, 0, "5h")]                   // Branch: TotalHours > 0
-        [InlineData(26, 10, 5, 1, "26h 10m 5s 1ms")]     // Branch: All components > 0
-        [InlineData(0, 0, 0, -500, "-500ms")]            // Branch: Negative milliseconds
-        [InlineData(0, -45, -15, 0, "-45m 15s")]         // Branch: Negative compound duration
+        [InlineData(0, 0, 0, 0, "ms:0")]                 // Branch: Zero duration
+        [InlineData(0, 0, 0, 500, "ms:500")]             // Branch: Milliseconds > 0
+        [InlineData(0, 0, 30, 0, "s:30")]                // Branch: Seconds > 0
+        [InlineData(0, 45, 0, 0, "m:45")]                // Branch: Minutes > 0
+        [InlineData(5, 0, 0, 0, "h:5")]                  // Branch: TotalHours > 0
+        [InlineData(26, 10, 5, 1, "h:26 m:10 s:5 ms:1")] // Branch: All components > 0
+        [InlineData(0, 0, 0, -500, "-ms:500")]           // Branch: Negative milliseconds
+        [InlineData(0, -45, -15, 0, "-m:45 s:15")]       // Branch: Negative compound duration
         public void FormatDuration_VariousTimeSpans_ReturnsExpectedFormat(
-            int hours, int minutes, int seconds, int milliseconds, string expected)
+            int hours, int minutes, int seconds, int milliseconds, string expectedParts)
         {
             // Arrange
             var duration = new TimeSpan(0, hours, minutes, seconds, milliseconds);
+            var expected = ExpectedDuration(expectedParts); // Built from the Unit_*Short templates of the current UI culture
 
             // Act
             var result = UI.Helpers.Helper.FormatDuration(duration);
 
             // Assert
             Assert.Equal(expected, result);
+        }
+
+        [Fact]
+        public void FormatDuration_FrenchRegionalUi_WritesTheFrenchUnitsWithANonBreakingSpace()
+        {
+            // Arrange
+            var duration = new TimeSpan(0, 0, 0, 1, 500);
+
+            using (new UiCultureScope("fr-FR"))
+            {
+                // Act
+                var result = UI.Helpers.Helper.FormatDuration(duration);
+
+                // Assert - 1 s 500 ms, each number and unit separated by U+00A0
+                Assert.Equal("1\u00A0s 500\u00A0ms", result);
+            }
         }
 
         [Theory]
@@ -250,6 +268,36 @@ namespace Servy.UI.IntegrationTests.Helpers
 
         #region GetRowsInfo Tests
 
+        /// <summary>
+        /// Writes <paramref name="value"/> into the unit template of the current UI culture, as the helper does.
+        /// </summary>
+        private static string Unit(string template, int value)
+        {
+            return string.Format(CultureInfo.CurrentUICulture, template, value);
+        }
+
+        /// <summary>
+        /// Builds the expected duration text from <c>unit:value</c> parts (<c>h</c>, <c>m</c>, <c>s</c>, <c>ms</c>),
+        /// with a leading <c>-</c> for a negative duration, using the Unit_*Short templates of the current UI culture.
+        /// </summary>
+        private static string ExpectedDuration(string parts)
+        {
+            var negative = parts.StartsWith("-", StringComparison.Ordinal);
+            var texts = parts.TrimStart('-').Split(' ').Select(part =>
+            {
+                var pieces = part.Split(':');
+                var value = int.Parse(pieces[1], CultureInfo.InvariantCulture);
+                switch (pieces[0])
+                {
+                    case "h": return Unit(Strings.Unit_HoursShort, value);
+                    case "m": return Unit(Strings.Unit_MinutesShort, value);
+                    case "s": return Unit(Strings.Unit_SecondsShort, value);
+                    default: return Unit(Strings.Unit_MillisecondsShort, value);
+                }
+            });
+            return (negative ? "-" : string.Empty) + string.Join(" ", texts);
+        }
+
         private const string None = "None: {1}";
         private const string One = "One: {1}";
         private const string Many = "Many: {0} {1}";
@@ -262,7 +310,7 @@ namespace Servy.UI.IntegrationTests.Helpers
             var result = UI.Helpers.Helper.GetRowsInfo(0, TimeSpan.FromSeconds(1), None, One, Many);
 
             // Assert
-            Assert.Equal("None: 1s", result);
+            Assert.Equal("None: " + Unit(Strings.Unit_SecondsShort, 1), result);
         }
 
         [Fact]
@@ -273,7 +321,7 @@ namespace Servy.UI.IntegrationTests.Helpers
             var result = UI.Helpers.Helper.GetRowsInfo(1, TimeSpan.FromSeconds(1), None, One, Many);
 
             // Assert
-            Assert.Equal("One: 1s", result);
+            Assert.Equal("One: " + Unit(Strings.Unit_SecondsShort, 1), result);
         }
 
         [Fact]
@@ -284,7 +332,22 @@ namespace Servy.UI.IntegrationTests.Helpers
             var result = UI.Helpers.Helper.GetRowsInfo(1234, TimeSpan.FromSeconds(1), None, One, Many);
 
             // Assert
-            Assert.Equal("Many: 1,234 1s", result);
+            var count = 1234.ToString("N0", CultureInfo.CurrentUICulture);
+            Assert.Equal("Many: " + count + " " + Unit(Strings.Unit_SecondsShort, 1), result);
+        }
+
+        [Fact]
+        public void GetRowsInfo_FrenchRegionalUi_FormatsTheCountWithTheFrenchGroupSeparator()
+        {
+            // Arrange
+            using (new UiCultureScope("fr-FR"))
+            {
+                // Act
+                var result = UI.Helpers.Helper.GetRowsInfo(1234, TimeSpan.FromSeconds(1), None, One, Many);
+
+                // Assert - 1 234 grouped with U+202F, and the French second with U+00A0
+                Assert.Equal("Many: 1\u202F234 1\u00A0s", result);
+            }
         }
 
         #endregion
