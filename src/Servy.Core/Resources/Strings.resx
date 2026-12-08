@@ -440,6 +440,9 @@
   <data name="Msg_StartServiceTimeout" xml:space="preserve">
     <value>Service '{0}' did not reach 'Running' status within the {1}s timeout. It may still be initializing.</value>
   </data>
+  <data name="Msg_ServiceStoppedDuringStart" xml:space="preserve">
+    <value>The service stopped during startup.</value>
+  </data>
   <data name="Msg_StopServiceTimeout" xml:space="preserve">
     <value>Service '{0}' did not stop within {1} seconds. A forceful termination may be required.</value>
   </data>

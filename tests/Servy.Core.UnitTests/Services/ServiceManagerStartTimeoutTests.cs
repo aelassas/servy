@@ -38,10 +38,12 @@ namespace Servy.Core.UnitTests.Services
             var mockWin32ErrorProvider = new Mock<IWin32ErrorProvider>();
             var mockServiceRepository = new Mock<IServiceRepository>();
 
-            // 1. Initial check (Stopped) 2. First poll (Stopped) 3. Second poll (Running) -> loop exits
+            // 1. Initial check (Stopped) 2. First poll (StartPending) 3. Give-up check (StartPending, not Stopped)
+            // 4. Second poll (Running) -> loop exits
             mockController.SetupSequence(c => c.Status)
                 .Returns(ServiceControllerStatus.Stopped)
-                .Returns(ServiceControllerStatus.Stopped)
+                .Returns(ServiceControllerStatus.StartPending)
+                .Returns(ServiceControllerStatus.StartPending)
                 .Returns(ServiceControllerStatus.Running);
 
             mockServiceRepository.Setup(r => r.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
@@ -93,10 +95,12 @@ namespace Servy.Core.UnitTests.Services
             var mockWin32ErrorProvider = new Mock<IWin32ErrorProvider>();
             var mockServiceRepository = new Mock<IServiceRepository>();
 
-            // 1. Initial check (Stopped) 2. First poll (Stopped) 3. Second poll (Running) -> loop exits
+            // 1. Initial check (Stopped) 2. First poll (StartPending) 3. Give-up check (StartPending, not Stopped)
+            // 4. Second poll (Running) -> loop exits
             mockController.SetupSequence(c => c.Status)
                 .Returns(ServiceControllerStatus.Stopped)
-                .Returns(ServiceControllerStatus.Stopped)
+                .Returns(ServiceControllerStatus.StartPending)
+                .Returns(ServiceControllerStatus.StartPending)
                 .Returns(ServiceControllerStatus.Running);
 
             mockServiceRepository.Setup(r => r.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))

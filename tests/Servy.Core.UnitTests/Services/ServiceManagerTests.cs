@@ -3337,13 +3337,17 @@ namespace Servy.Core.UnitTests.Services
             var serviceName = "TestService";
 
             // We simulate the progression:
-            // 1. Initial check (Stopped)
-            // 2. First loop poll (Stopped)
-            // 3. Second loop poll (Running) -> Loop exits
-            _mockController.SetupSequence(c => c.Status)
-                .Returns(ServiceControllerStatus.Stopped)
-                .Returns(ServiceControllerStatus.Stopped)
-                .Returns(ServiceControllerStatus.Running);
+            // 1. Initial check (Stopped), then Start moves the service to StartPending
+            // 2. First refresh, before the loop (still StartPending) -> one poll
+            // 3. Second refresh, inside the loop (Running) -> Loop exits
+            var status = ServiceControllerStatus.Stopped;
+            var refreshes = 0;
+            _mockController.Setup(c => c.Status).Returns(() => status);
+            _mockController.Setup(c => c.Start()).Callback(() => status = ServiceControllerStatus.StartPending);
+            _mockController.Setup(c => c.Refresh()).Callback(() =>
+            {
+                if (++refreshes == 2) status = ServiceControllerStatus.Running;
+            });
 
             _mockServiceRepository.Setup(r => r.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new ServiceDto
@@ -3362,7 +3366,7 @@ namespace Servy.Core.UnitTests.Services
             // Verify the native Start command was issued
             _mockController.Verify(c => c.Start(), Times.Once);
 
-            // One Refresh before the loop, one inside it - the status sequence above pins the count
+            // One Refresh before the loop, one inside it - the progression above pins the count
             _mockController.Verify(c => c.Refresh(), Times.Exactly(2));
         }
 
@@ -3472,6 +3476,39 @@ namespace Servy.Core.UnitTests.Services
             Assert.Equal(string.Format(Strings.Msg_StartServiceTimeout, serviceName, expectedTimeout), result.ErrorMessage);
 
             // The command was issued: the failure is the deadline expiring, not a skipped Start
+            _mockController.Verify(c => c.Start(), Times.Once);
+        }
+
+        [Fact]
+        public async Task StartService_StoppedDuringStart_ReturnsTheStartFailedMessageWithoutWaitingOutTheStartBudget()
+        {
+            // Arrange: Start is accepted and the service is StartPending at the first refresh, then fails during its
+            // start and is Stopped at the second; Stopped is a state it cannot leave by itself, so the wait for
+            // Running must end there instead of walking the start budget and reporting a timeout
+            var serviceName = "TestService";
+            var status = ServiceControllerStatus.Stopped;
+            var refreshes = 0;
+
+            var polls = UseVirtualClock(_serviceManager);
+
+            _mockController.Setup(c => c.Status).Returns(() => status);
+            _mockController.Setup(c => c.Start()).Callback(() => status = ServiceControllerStatus.StartPending);
+            _mockController.Setup(c => c.Refresh()).Callback(() =>
+            {
+                if (++refreshes >= 2) status = ServiceControllerStatus.Stopped;
+            });
+            _mockServiceRepository.Setup(r => r.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = serviceName });
+
+            // Act
+            var result = await _serviceManager.StartServiceAsync(serviceName, cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert: the start-failed message with the localized reason, not the timeout message
+            Assert.False(result.IsSuccess);
+            Assert.Equal(string.Format(Strings.Msg_StartServiceFailed, serviceName, Strings.Msg_ServiceStoppedDuringStart), result.ErrorMessage);
+
+            // One poll delay, the one between the two refreshes, so the start budget was never walked
+            Assert.Equal(1, polls());
             _mockController.Verify(c => c.Start(), Times.Once);
         }
 
@@ -3893,16 +3930,19 @@ namespace Servy.Core.UnitTests.Services
         public async Task RestartService_ShouldStopAndStart_AndRefreshStatus()
         {
             // Arrange
-            _mockController.SetupSequence(c => c.Status)
-                // --- STOP PHASE ---
-                .Returns(ServiceControllerStatus.Running)      // Entry check (proceed to stop)
-                .Returns(ServiceControllerStatus.StopPending)  // 1st Loop check (enter loop)
-                .Returns(ServiceControllerStatus.Stopped)      // 2nd Loop check (exit loop)
-
-                // --- START PHASE ---
-                .Returns(ServiceControllerStatus.Stopped)      // Entry check (proceed to start)
-                .Returns(ServiceControllerStatus.StartPending) // 1st Loop check (enter loop)
-                .Returns(ServiceControllerStatus.Running);     // 2nd Loop check (exit loop)
+            // Each phase: the entry check sees the settled state (Running, then Stopped), the command moves the
+            // service to its pending state, the refresh before the loop still sees it pending (enter loop),
+            // and the refresh inside the loop sees it settled (exit loop)
+            var status = ServiceControllerStatus.Running;
+            var phaseRefreshes = 0;
+            _mockController.Setup(c => c.Status).Returns(() => status);
+            _mockController.Setup(c => c.Stop()).Callback(() => { status = ServiceControllerStatus.StopPending; phaseRefreshes = 0; });
+            _mockController.Setup(c => c.Start()).Callback(() => { status = ServiceControllerStatus.StartPending; phaseRefreshes = 0; });
+            _mockController.Setup(c => c.Refresh()).Callback(() =>
+            {
+                if (++phaseRefreshes == 2)
+                    status = status == ServiceControllerStatus.StopPending ? ServiceControllerStatus.Stopped : ServiceControllerStatus.Running;
+            });
 
             _mockServiceRepository.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new ServiceDto { Name = "TestService" });

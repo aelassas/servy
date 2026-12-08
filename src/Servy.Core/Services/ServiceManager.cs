@@ -1194,8 +1194,15 @@ namespace Servy.Core.Services
                     if (status != ServiceControllerStatus.StartPending)
                         sc.Start();
 
-                    if (!await WaitForStatusAsync(sc, ServiceControllerStatus.Running, timeout, cancellationToken))
+                    if (!await WaitForStatusAsync(sc, ServiceControllerStatus.Running, timeout, cancellationToken, giveUpOn: ServiceControllerStatus.Stopped))
                     {
+                        // A service that fails during its start lands on Stopped, which ends the wait for Running at once
+                        if (sc.Status == ServiceControllerStatus.Stopped)
+                        {
+                            Logger.Error($"Service '{serviceName}' stopped during its start instead of reaching 'Running' status.");
+                            return OperationResult.Failure(string.Format(Strings.Msg_StartServiceFailed, serviceName, Strings.Msg_ServiceStoppedDuringStart));
+                        }
+
                         string msg = $"Service '{serviceName}' did not reach 'Running' status within the {timeout}s timeout. It may still be initializing.";
                         Logger.Warn(msg);
                         return OperationResult.Failure(string.Format(Strings.Msg_StartServiceTimeout, serviceName, timeout));

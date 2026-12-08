@@ -440,6 +440,9 @@
   <data name="Msg_StartServiceTimeout" xml:space="preserve">
     <value>Der Dienst "{0}" hat den Status "Wird ausgeführt" nicht innerhalb des Zeitlimits von {1} s erreicht. Möglicherweise wird er noch initialisiert.</value>
   </data>
+  <data name="Msg_ServiceStoppedDuringStart" xml:space="preserve">
+    <value>Der Dienst wurde während des Startvorgangs beendet.</value>
+  </data>
   <data name="Msg_StopServiceTimeout" xml:space="preserve">
     <value>Der Dienst "{0}" wurde nicht innerhalb von {1} Sekunden beendet. Möglicherweise muss er zwangsweise beendet werden.</value>
   </data>
