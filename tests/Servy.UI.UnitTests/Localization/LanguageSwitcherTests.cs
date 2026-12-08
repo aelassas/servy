@@ -5,7 +5,6 @@ using Servy.UI.Localization;
 using Servy.UI.Resources;
 using Servy.UI.Services;
 using System.Globalization;
-using Xunit;
 
 namespace Servy.UI.UnitTests.Localization
 {
