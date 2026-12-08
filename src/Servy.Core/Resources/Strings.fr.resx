@@ -542,6 +542,9 @@
   <data name="Msg_ServyHostStopTimeout" xml:space="preserve">
     <value>Le service « {0} » n'a pas atteint l'état « Arrêté » en {1:0} secondes.</value>
   </data>
+  <data name="Msg_ServyHostStoppedDuringStart" xml:space="preserve">
+    <value>Le service « {0} » s'est arrêté pendant son démarrage.</value>
+  </data>
   <data name="Msg_ServicesStopFailed" xml:space="preserve">
     <value>Un ou plusieurs services n'ont pas pu être arrêtés.</value>
   </data>

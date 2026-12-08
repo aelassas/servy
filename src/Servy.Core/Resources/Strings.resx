@@ -542,6 +542,9 @@
   <data name="Msg_ServyHostStopTimeout" xml:space="preserve">
     <value>The '{0}' service did not reach the 'Stopped' state within {1:0} seconds.</value>
   </data>
+  <data name="Msg_ServyHostStoppedDuringStart" xml:space="preserve">
+    <value>The '{0}' service stopped during its start.</value>
+  </data>
   <data name="Msg_ServicesStopFailed" xml:space="preserve">
     <value>One or more services failed to stop.</value>
   </data>

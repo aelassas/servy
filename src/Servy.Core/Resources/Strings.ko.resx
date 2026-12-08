@@ -542,6 +542,9 @@
   <data name="Msg_ServyHostStopTimeout" xml:space="preserve">
     <value>서비스 '{0}'이(가) {1:0}초 이내에 '중지됨' 상태가 되지 않았습니다.</value>
   </data>
+  <data name="Msg_ServyHostStoppedDuringStart" xml:space="preserve">
+    <value>서비스 '{0}'이(가) 시작하는 동안 중지되었습니다.</value>
+  </data>
   <data name="Msg_ServicesStopFailed" xml:space="preserve">
     <value>하나 이상의 서비스를 중지할 수 없습니다.</value>
   </data>

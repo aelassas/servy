@@ -542,6 +542,9 @@
   <data name="Msg_ServyHostStopTimeout" xml:space="preserve">
     <value>Der Dienst "{0}" hat den Status "Beendet" nicht innerhalb von {1:0} Sekunden erreicht.</value>
   </data>
+  <data name="Msg_ServyHostStoppedDuringStart" xml:space="preserve">
+    <value>Der Dienst "{0}" wurde während seines Starts beendet.</value>
+  </data>
   <data name="Msg_ServicesStopFailed" xml:space="preserve">
     <value>Mindestens ein Dienst konnte nicht beendet werden.</value>
   </data>
