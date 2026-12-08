@@ -1236,6 +1236,36 @@ namespace Servy.Core.IntegrationTests.Security
         }
 
         [Fact]
+        public void Harden_DebugBinaryDirectoryCannotBeListed_ReportsTheFolderAsFailedOnce()
+        {
+            if (!_isElevated) return; // rewriting file owners and DACLs requires an elevated process
+
+            // Arrange: the folder's ACL can still be rewritten, but its content cannot be listed
+            CreateVault();
+            var bin = CreateInheritanceDisabledDebugBinaries();
+            _sut.DebugBinaryDirectory = bin;
+            SetListingDenied(bin, true);
+
+            try
+            {
+                // Act
+                var result = _sut.Harden(TargetAccount, Services, CancellationToken.None);
+
+                // Assert: the folder entry was written, the listing failure is reported once, and no binary was granted
+                Assert.Equal(ExePermissionsHardeningStatus.Failed, result.Status);
+                Assert.Contains(bin, result.GrantedFolders);
+                Assert.Equal(new[] { bin }, result.Failed);
+                foreach (var file in GrantedDebugBinaries)
+                    Assert.Empty(ExplicitRules(Path.Combine(bin, file), TargetSid, AccessControlType.Allow));
+            }
+            finally
+            {
+                // The Deny would also stop the temporary directory from being cleaned up
+                SetListingDenied(bin, false);
+            }
+        }
+
+        [Fact]
         public async Task Harden_DebugBinaryDirectory_AfterTheResourceExtraction_GrantsTheExtractedWrapper()
         {
             if (!_isElevated) return; // rewriting file owners and DACLs requires an elevated process
