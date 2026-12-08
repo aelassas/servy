@@ -18,6 +18,12 @@ namespace Servy.Testing
         public static readonly string PowerShellPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"WindowsPowerShell\v1.0\powershell.exe");
 
         /// <summary>
+        /// Gets the path of the Windows command interpreter the tests spawn, resolved from the system directory
+        /// so that a <c>cmd.exe</c> next to the test host can never stand in for it.
+        /// </summary>
+        public static readonly string CmdPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "cmd.exe");
+
+        /// <summary>
         /// Starts <paramref name="psi"/> and waits for the first standard-output line that satisfies <paramref name="accept"/>.
         /// </summary>
         /// <remarks>

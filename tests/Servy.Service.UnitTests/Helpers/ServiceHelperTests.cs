@@ -764,7 +764,7 @@ namespace Servy.Service.UnitTests.Helpers
             {
                 exitedProcess.StartInfo = new ProcessStartInfo
                 {
-                    FileName = "cmd.exe",
+                    FileName = TestProcessStarter.CmdPath,
                     Arguments = $"/c exit {exitCode}",
                     CreateNoWindow = true,
                     UseShellExecute = false

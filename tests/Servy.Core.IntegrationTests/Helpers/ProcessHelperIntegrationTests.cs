@@ -74,7 +74,7 @@ namespace Servy.Core.IntegrationTests.Helpers
                 // Start a transient native process that exits instantly
                 using (var transientProcess = Process.Start(new ProcessStartInfo
                 {
-                    FileName = "cmd.exe",
+                    FileName = TestProcessStarter.CmdPath,
                     Arguments = "/c exit",
                     CreateNoWindow = true,
                     WindowStyle = ProcessWindowStyle.Hidden

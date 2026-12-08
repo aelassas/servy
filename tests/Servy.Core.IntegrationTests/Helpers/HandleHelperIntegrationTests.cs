@@ -207,7 +207,7 @@ namespace Servy.Core.IntegrationTests.Helpers
             // Arrange
             // Copy a self-contained system executable to a unique temp path so concurrent OS powershell.exe
             // instances cannot inflate RmGetList's process count during the call.
-            string systemCmd = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "cmd.exe");
+            string systemCmd = TestProcessStarter.CmdPath;
             string tempExe = Path.Combine(Path.GetTempPath(), $"ServyTest_{Guid.NewGuid():N}.exe");
             File.Copy(systemCmd, tempExe);
             _tempFiles.Add(tempExe);
