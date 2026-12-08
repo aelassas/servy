@@ -1244,6 +1244,19 @@ namespace Servy.Core.Services
 
                     Logger.Info($"Attempting to stop service '{serviceName}' with a timeout of {timeout} seconds.");
 
+                    // The SCM accepts no control while the service is still starting, so a start in progress is waited out first
+                    if (status == ServiceControllerStatus.StartPending
+                        && !await WaitForStatusAsync(sc, ServiceControllerStatus.Running, timeout, cancellationToken))
+                    {
+                        // A service that fails during its start lands on Stopped, which the wait for Running does not report
+                        sc.Refresh();
+                        if (sc.Status == ServiceControllerStatus.Stopped)
+                            return OperationResult.Success();
+
+                        Logger.Warn($"Service '{serviceName}' did not finish starting within the {timeout}s timeout, so it could not be stopped.");
+                        return OperationResult.Failure(string.Format(Strings.Msg_StopServiceTimeout, serviceName, timeout));
+                    }
+
                     // The SCM refuses Stop while the service is already stopping, so a stop in progress is joined
                     if (status != ServiceControllerStatus.StopPending)
                         sc.Stop();
