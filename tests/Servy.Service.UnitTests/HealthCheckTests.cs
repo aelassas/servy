@@ -526,8 +526,8 @@ namespace Servy.Service.UnitTests
 
         /// <summary>
         /// Builds a <see cref="StartOptions"/> whose heartbeat fields pin the stability threshold that
-        /// <c>ConditionalResetRestartAttemptsAsync</c> computes, so a test can choose a file age that
-        /// falls on a known side of it.
+        /// <c>ConditionalResetRestartAttemptsAsync</c> computes, so a test can choose a counter age (the time since
+        /// the host last stamped <c>UpdatedAtUtc</c>) that falls on a known side of it.
         /// </summary>
         /// <param name="heartbeatIntervalInSeconds">The heartbeat interval, the first factor of the detection window.</param>
         /// <param name="maxFailedChecks">The failed-check allowance, the second factor of the detection window.</param>
