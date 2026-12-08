@@ -460,7 +460,7 @@ namespace Servy.Service.UnitTests
             _service.StartForTest();
 
             // A real process that has already exited. Only this test's own PID is touched.
-            using var exited = Process.Start(new ProcessStartInfo("cmd.exe", "/c exit 0") { UseShellExecute = false, CreateNoWindow = true })!;
+            using var exited = Process.Start(new ProcessStartInfo(TestProcessStarter.CmdPath, "/c exit 0") { UseShellExecute = false, CreateNoWindow = true })!;
             Assert.True(exited.WaitForExit(TestTimeouts.CiGenerousMs), "the helper process never exited");
             exited.WaitForExit();
 
@@ -489,7 +489,7 @@ namespace Servy.Service.UnitTests
             _service.StartForTest();
 
             // A real, still-running process. Only this test's own PID (and its ping child) is touched.
-            using var running = Process.Start(new ProcessStartInfo("cmd.exe", "/c ping -n 60 127.0.0.1 >nul") { UseShellExecute = false, CreateNoWindow = true })!;
+            using var running = Process.Start(new ProcessStartInfo(TestProcessStarter.CmdPath, "/c ping -n 60 127.0.0.1 >nul") { UseShellExecute = false, CreateNoWindow = true })!;
             var pid = running.Id;
             var childPid = 0;
             var ownedChildren = new List<Process>();
