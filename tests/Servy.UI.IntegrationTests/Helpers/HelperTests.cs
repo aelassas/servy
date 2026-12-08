@@ -345,7 +345,8 @@ namespace Servy.UI.IntegrationTests.Helpers
                 // Act
                 var result = UI.Helpers.Helper.GetRowsInfo(1234, TimeSpan.FromSeconds(1), None, One, Many);
 
-                // Assert - Windows 10/11 NLS and .NET ICU both use U+202F as the fr-FR group separator
+                // Assert - the fr-FR group separator comes from the host's culture data (U+202F under .NET ICU, U+00A0
+                // under the NLS data of the net48 CI runner), so the expected count uses the running culture's separator
                 var sep = CultureInfo.CurrentUICulture.NumberFormat.NumberGroupSeparator;
                 Assert.Equal($"Many: 1{sep}234 1\u00A0s", result);
             }
