@@ -195,16 +195,35 @@ namespace Servy.Core.IntegrationTests.Helpers
         public void GetProcessesUsingFile_RunningExecutable_ListsTheProcessRunningIt()
         {
             // Arrange
-            // The case Servy depends on: a running Servy.Service.exe holds its own image, which is what blocks the
-            // extraction of a new version. powershell.exe stands in for it.
-            string testFile = CreateTempFile();
-            var holder = StartFileHolder(testFile);
+            // Copy a self-contained system executable to a unique temp path so concurrent OS powershell.exe
+            // instances cannot inflate RmGetList's process count during the call.
+            string systemCmd = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "cmd.exe");
+            string tempExe = Path.Combine(Path.GetTempPath(), $"ServyTest_{Guid.NewGuid():N}.exe");
+            File.Copy(systemCmd, tempExe);
+            _tempFiles.Add(tempExe);
+
+            var psi = new ProcessStartInfo
+            {
+                FileName = tempExe,
+                Arguments = "/c \"echo READY & ping -n 30 127.0.0.1 > nul\"",
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+
+            var (holder, _) = TestProcessStarter.StartWithHandshake(
+                psi,
+                line => line.Contains("READY"),
+                TimeSpan.FromSeconds(TestTimeouts.ProcessKillerFileLockTimeoutSeconds),
+                _processes.Add);
 
             // Act
-            var results = HandleHelper.GetProcessesUsingFile(TestProcessStarter.PowerShellPath);
+            var results = HandleHelper.GetProcessesUsingFile(tempExe);
 
             // Assert
-            Assert.Contains(results, r => r.ProcessId == holder.Id);
+            var match = Assert.Single(results, r => r.ProcessId == holder.Id);
+            Assert.Equal(Path.GetFileNameWithoutExtension(tempExe), match.ProcessName, ignoreCase: true);
         }
     }
 }
