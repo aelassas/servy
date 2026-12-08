@@ -1621,7 +1621,7 @@ namespace Servy.Core.IntegrationTests.Security
         /// </summary>
         private static void RunCmd(string arguments)
         {
-            var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/c " + arguments)
+            var psi = new ProcessStartInfo(TestProcessStarter.CmdPath, "/c " + arguments)
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,

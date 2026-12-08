@@ -1285,7 +1285,7 @@ namespace Servy.Core.UnitTests.Validation
         /// </remarks>
         private static void CreateJunction(string junctionPath, string targetDirectory)
         {
-            var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), $"/c mklink /J \"{junctionPath}\" \"{targetDirectory}\"")
+            var psi = new ProcessStartInfo(TestProcessStarter.CmdPath, $"/c mklink /J \"{junctionPath}\" \"{targetDirectory}\"")
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
