@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-07T00:21:30Z
+> Generated on: 2026-12-08T17:23:05Z
 
 ---
 
@@ -6295,7 +6295,7 @@ In previous versions, Servy relied on Windows defaults for the `%ProgramData%\Se
 * **Restricted Entry:** `SYSTEM` and `Administrators` are granted Full Control, and every other explicit entry on the folders Servy secures is removed, Allow and Deny alike; the installing user is preserved only in the non-elevated case (see the table below). This prevents Local Privilege Escalation: the risk of a standard user tampering with a service to gain Admin rights.
 
 * **Downward Inheritance:** All subfolders and files within `%ProgramData%\Servy` automatically inherit these strict parent ACLs, ensuring new service directories, configurations, and logs remain locked down by default.
-* **Custom Permissions Are Not Preserved:** On every elevated start of the Desktop App, Servy Manager or `servy-cli` (Release builds), Servy removes every explicit entry for a principal other than `Administrators` and `Local System` from the vault and from every file and folder below it, and gives items owned by another principal to `BUILTIN\Administrators`. Service accounts recorded in the Servy database get their grants back straight afterwards (see [What Is Hardened](https://github.com/aelassas/servy/wiki/Security#what-is-hardened)). An ACE you add by hand for any other account is removed at the next elevated start.
+* **Custom Permissions Are Not Preserved:** On every elevated start of the Desktop App, Servy Manager or `servy-cli`, Servy removes every explicit entry for a principal other than `Administrators` and `Local System` from the vault and from every file and folder below it, and gives items owned by another principal to `BUILTIN\Administrators`. Service accounts recorded in the Servy database get their grants back straight afterwards (see [What Is Hardened](https://github.com/aelassas/servy/wiki/Security#what-is-hardened)). An ACE you add by hand for any other account is removed at the next elevated start.
 
 ### 2. Machine-Unique Encryption (Dynamic Entropy)
 
