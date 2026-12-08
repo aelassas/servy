@@ -482,12 +482,15 @@ namespace Servy.Core.UnitTests.Services
         /// <summary>
         /// Replaces the manager's clock and poll delay with a virtual clock that advances by the requested
         /// delay on every poll, so a WaitForStatusAsync budget is walked in full without spending wall-clock.
+        /// Returns the poll count.
         /// </summary>
-        private static void UseVirtualClock(ServiceManager manager)
+        private static Func<int> UseVirtualClock(ServiceManager manager)
         {
+            var polls = 0;
             var now = DateTimeOffset.UtcNow;
             manager.UtcNow = () => now;
-            manager.DelayAsync = (ms, _) => { now = now.AddMilliseconds(ms); return Task.CompletedTask; };
+            manager.DelayAsync = (ms, _) => { polls++; now = now.AddMilliseconds(ms); return Task.CompletedTask; };
+            return () => polls;
         }
 
         /// <summary>
@@ -3745,9 +3748,9 @@ namespace Servy.Core.UnitTests.Services
         [Fact]
         public async Task StopService_StartPendingEndsStopped_ReturnsSuccessWithoutSendingStop()
         {
-            // Arrange: the service fails during its start and lands on Stopped instead of Running, so the wait
-            // for Running runs to the end of the stop budget; the virtual clock walks that budget without
-            // spending real time. Stop on a service that is not running is refused by the SCM as well.
+            // Arrange: the service fails during its start and lands on Stopped instead of Running; the virtual
+            // clock keeps the wait for Running from spending real time should it ever walk the stop budget.
+            // Stop on a service that is not running is refused by the SCM as well.
             var status = ServiceControllerStatus.StartPending;
 
             UseVirtualClock(_serviceManager);
@@ -3763,6 +3766,30 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert: the service is already where the caller wanted it, and no Stop is sent
             Assert.True(result.IsSuccess);
+            _mockController.Verify(c => c.Stop(), Times.Never);
+        }
+
+        [Fact]
+        public async Task StopService_StartPendingEndsStopped_ReturnsWithoutWaitingOutTheStopBudget()
+        {
+            // Arrange: the service fails during its start and is Stopped by the first refresh; Stopped is a state it
+            // cannot leave by itself, so the wait for Running must end there instead of walking the stop budget
+            var status = ServiceControllerStatus.StartPending;
+
+            var polls = UseVirtualClock(_serviceManager);
+
+            _mockController.Setup(c => c.Status).Returns(() => status);
+            _mockController.Setup(c => c.Refresh()).Callback(() => status = ServiceControllerStatus.Stopped);
+            _mockController.Setup(c => c.Stop()).Throws(new InvalidOperationException("cannot accept control"));
+            _mockServiceRepository.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = "TestService" });
+
+            // Act
+            var result = await _serviceManager.StopServiceAsync("TestService", cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert: success without a single poll delay, so the stop budget was never walked
+            Assert.True(result.IsSuccess);
+            Assert.Equal(0, polls());
             _mockController.Verify(c => c.Stop(), Times.Never);
         }
 
