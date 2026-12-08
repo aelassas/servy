@@ -1163,6 +1163,23 @@ namespace Servy.Core.UnitTests.Services
         }
 
         [Fact]
+        public async Task StopAsync_StartPendingTimesOutThenReadsStopped_ReturnsWithoutSendingStop()
+        {
+            // Arrange: StopAsync's entry read and the wait's first read both see StartPending, the zero timeout ends the
+            // wait for Running at its first deadline check, and the re-read in the catch sees Stopped
+            HostStatuses(ServiceControllerStatus.StartPending, ServiceControllerStatus.StartPending, ServiceControllerStatus.Stopped);
+            _host.Setup(h => h.Stop()).Throws(new InvalidOperationException("cannot accept control"));
+            var installer = new ServyHostInstaller(_api.Object, _errors.Object, _controllers.Object, TimeSpan.Zero);
+
+            // Act
+            var ex = await Record.ExceptionAsync(() => installer.StopAsync(TestContext.Current.CancellationToken));
+
+            // Assert: the timed-out wait is not reported, because the host is already stopped, and no Stop is sent
+            Assert.Null(ex);
+            _host.Verify(h => h.Stop(), Times.Never);
+        }
+
+        [Fact]
         public async Task StartAsync_HostStopsDuringStart_FailsWithoutWaitingOutTheTimeout()
         {
             // Arrange: the host is stopped, Start() is sent, and the host is Stopped again on every later read. The
