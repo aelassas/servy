@@ -443,6 +443,9 @@
   <data name="Msg_StartServiceTimeout" xml:space="preserve">
     <value>服务 '{0}' 未在 {1} 秒超时内达到 '正在运行' 状态。它可能仍在初始化。</value>
   </data>
+  <data name="Msg_ServiceStoppedDuringStart" xml:space="preserve">
+    <value>服务在启动过程中已停止。</value>
+  </data>
   <data name="Msg_StopServiceTimeout" xml:space="preserve">
     <value>服务 '{0}' 未在 {1} 秒内停止。可能需要强制终止。</value>
   </data>

@@ -443,6 +443,9 @@
   <data name="Msg_StartServiceTimeout" xml:space="preserve">
     <value>Il servizio '{0}' non ha raggiunto lo stato 'In esecuzione' entro il timeout di {1} s. Potrebbe essere ancora in fase di inizializzazione.</value>
   </data>
+  <data name="Msg_ServiceStoppedDuringStart" xml:space="preserve">
+    <value>Il servizio si è arrestato durante l'avvio.</value>
+  </data>
   <data name="Msg_StopServiceTimeout" xml:space="preserve">
     <value>Il servizio '{0}' non si è arrestato entro {1} secondi. Potrebbe essere necessaria una terminazione forzata.</value>
   </data>

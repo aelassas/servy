@@ -443,6 +443,9 @@
   <data name="Msg_StartServiceTimeout" xml:space="preserve">
     <value>サービス '{0}' は {1} 秒のタイムアウト内に '実行中' 状態になりませんでした。まだ初期化中の可能性があります。</value>
   </data>
+  <data name="Msg_ServiceStoppedDuringStart" xml:space="preserve">
+    <value>サービスは開始処理中に停止しました。</value>
+  </data>
   <data name="Msg_StopServiceTimeout" xml:space="preserve">
     <value>サービス '{0}' は {1} 秒以内に停止しませんでした。強制終了が必要な場合があります。</value>
   </data>

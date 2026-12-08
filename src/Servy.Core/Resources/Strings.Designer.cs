@@ -1442,6 +1442,15 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The service stopped during startup..
+        /// </summary>
+        public static string Msg_ServiceStoppedDuringStart {
+            get {
+                return ResourceManager.GetString("Msg_ServiceStoppedDuringStart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Timed out waiting for service &apos;{0}&apos; to stop..
         /// </summary>
         public static string Msg_ServiceStopTimedOut {
