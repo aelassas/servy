@@ -295,17 +295,21 @@ namespace Servy.Core.Services
         /// <param name="desired">The target status to reach.</param>
         /// <param name="timeoutSeconds">Maximum wait duration in seconds.</param>
         /// <param name="cancellationToken">Token to observe while polling.</param>
+        /// <param name="giveUpOn">A status the service cannot leave by itself; reaching it ends the wait at once. <c>null</c> waits for <paramref name="desired"/> only.</param>
         /// <returns><c>true</c> if the service reached the desired status before timing out; otherwise, <c>false</c>.</returns>
         private async Task<bool> WaitForStatusAsync(
             IServiceControllerWrapper sc,
             ServiceControllerStatus desired,
             int timeoutSeconds,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            ServiceControllerStatus? giveUpOn = null)
         {
             sc.Refresh();
             var deadline = UtcNow().AddSeconds(timeoutSeconds);
             while (sc.Status != desired)
             {
+                // A state the service cannot leave by itself ends the wait at once
+                if (giveUpOn.HasValue && sc.Status == giveUpOn.Value) return false;
                 if (UtcNow() >= deadline) return false;
                 await DelayAsync(AppConfig.ScmPollIntervalMs, cancellationToken);
                 sc.Refresh();
@@ -1251,9 +1255,9 @@ namespace Servy.Core.Services
 
                     // The SCM accepts no control while the service is still starting, so a start in progress is waited out first
                     if (status == ServiceControllerStatus.StartPending
-                        && !await WaitForStatusAsync(sc, ServiceControllerStatus.Running, timeout, cancellationToken))
+                        && !await WaitForStatusAsync(sc, ServiceControllerStatus.Running, timeout, cancellationToken, giveUpOn: ServiceControllerStatus.Stopped))
                     {
-                        // A service that fails during its start lands on Stopped, which the wait for Running does not report
+                        // A service that fails during its start lands on Stopped, which ends the wait for Running at once
                         sc.Refresh();
                         if (sc.Status == ServiceControllerStatus.Stopped)
                             return OperationResult.Success();
