@@ -299,7 +299,7 @@ namespace Servy.Service.IntegrationTests.ProcessManagement
             // Arrange
             // The full path in FileName decides which cmd.exe runs; WorkingDirectory is only the
             // child's current directory and is not used to find the executable.
-            var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+            var cmd = TestProcessStarter.CmdPath;
             using (var wrapper = CreateWrapper(cmd, "/c exit 0"))
             {
                 wrapper.Start();
@@ -334,7 +334,7 @@ namespace Servy.Service.IntegrationTests.ProcessManagement
         public void WaitForExit_InfiniteBlock_ExecutesSuccessfullyOnTerminatedProcess()
         {
             // Arrange
-            var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+            var cmd = TestProcessStarter.CmdPath;
             using (var wrapper = CreateWrapper(cmd, "/c exit 0"))
             {
                 wrapper.Start();
@@ -554,7 +554,7 @@ namespace Servy.Service.IntegrationTests.ProcessManagement
             {
                 var psi = new ProcessStartInfo
                 {
-                    FileName = Path.Combine(Environment.SystemDirectory, "cmd.exe"),
+                    FileName = TestProcessStarter.CmdPath,
                     Arguments = "/c exit 0",
                     CreateNoWindow = true,
                     UseShellExecute = false,
@@ -1588,7 +1588,7 @@ namespace Servy.Service.IntegrationTests.ProcessManagement
 
             // Arrange
             // Launch cmd.exe with CreateNoWindow = false so Windows allocates a console buffer.
-            var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+            var cmd = TestProcessStarter.CmdPath;
             using (var wrapper = CreateWrapper(cmd, "/c pause", createNoWindow: false))
             {
                 wrapper.Start();

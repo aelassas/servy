@@ -266,7 +266,7 @@ namespace Servy.Testing
 
             using (var process = new Process())
             {
-                process.StartInfo.FileName = "cmd.exe";
+                process.StartInfo.FileName = TestProcessStarter.CmdPath;
                 // /C runs the string command and terminates. Quotes wrap paths securely against space separation.
                 process.StartInfo.Arguments = $"/c mklink /J \"{junctionPath}\" \"{targetDir}\"";
                 process.StartInfo.CreateNoWindow = true;
@@ -317,7 +317,7 @@ namespace Servy.Testing
 
             using (var process = new Process())
             {
-                process.StartInfo.FileName = "cmd.exe";
+                process.StartInfo.FileName = TestProcessStarter.CmdPath;
                 // NOTE: No /J flag here because it's a file, not a directory.
                 process.StartInfo.Arguments = $"/c mklink \"{symlinkFilePath}\" \"{targetFilePath}\"";
                 process.StartInfo.CreateNoWindow = true;
@@ -370,7 +370,7 @@ namespace Servy.Testing
 
             using (var process = new Process())
             {
-                process.StartInfo.FileName = "cmd.exe";
+                process.StartInfo.FileName = TestProcessStarter.CmdPath;
                 // NOTE: Using /D flag here because it's a directory symbolic link, not a file.
                 process.StartInfo.Arguments = $"/c mklink /D \"{symlinkDirectoryPath}\" \"{targetDirectoryPath}\"";
                 process.StartInfo.CreateNoWindow = true;

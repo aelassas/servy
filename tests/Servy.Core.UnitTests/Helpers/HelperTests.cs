@@ -1444,7 +1444,7 @@ namespace Servy.Core.UnitTests.Helpers
         /// </summary>
         private static void CreateJunctionWithMklink(string junctionPath, string targetDirectory)
         {
-            var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), $"/c mklink /J \"{junctionPath}\" \"{targetDirectory}\"")
+            var psi = new ProcessStartInfo(Servy.Testing.TestProcessStarter.CmdPath, $"/c mklink /J \"{junctionPath}\" \"{targetDirectory}\"")
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,

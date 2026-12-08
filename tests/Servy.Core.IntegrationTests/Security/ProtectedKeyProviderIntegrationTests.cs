@@ -1273,7 +1273,7 @@ namespace Servy.Core.IntegrationTests.Security
         /// <param name="targetPath">The file the link points at.</param>
         private static void CreateFileSymbolicLink(string linkPath, string targetPath)
         {
-            var psi = new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), $"/c mklink \"{linkPath}\" \"{targetPath}\"")
+            var psi = new System.Diagnostics.ProcessStartInfo(TestProcessStarter.CmdPath, $"/c mklink \"{linkPath}\" \"{targetPath}\"")
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,

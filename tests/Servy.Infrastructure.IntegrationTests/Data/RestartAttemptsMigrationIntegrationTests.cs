@@ -572,7 +572,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             {
                 using (var mklink = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
                 {
-                    FileName = "cmd.exe",
+                    FileName = TestProcessStarter.CmdPath,
                     Arguments = "/c mklink /J \"" + link + "\" \"" + target + "\"",
                     UseShellExecute = false,
                     CreateNoWindow = true
