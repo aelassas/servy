@@ -220,9 +220,10 @@ namespace Servy.Core.Helpers
         /// </summary>
         /// <param name="filePath">The file that was just written.</param>
         /// <remarks>
-        /// The service accounts lose the Read &amp; Execute grant the replaced file carried. In Release builds the caller
-        /// re-applies it right after the extraction pass, for every account found in the database, through
-        /// <see cref="ServyExePermissionsHardener.SecureVaultAsync"/>.
+        /// The service accounts lose the Read &amp; Execute grant the replaced file carried. The caller re-applies it right
+        /// after the extraction pass, for every account found in the database, through
+        /// <see cref="ServyExePermissionsHardener.SecureVaultAsync"/>; in Debug builds that includes the files extracted to
+        /// the build output folder (#8378).
         /// </remarks>
         private static void ApplyVaultFileSecurity(string filePath)
         {

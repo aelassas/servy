@@ -277,26 +277,33 @@ namespace Servy.CLI.UnitTests.Runtime
 
 #if DEBUG
         [Fact]
-        public async Task EnsureAsync_DebugBuild_ExtractsTheDebugSymbolsAndNeverHardens()
+        public async Task EnsureAsync_DebugBuild_ExtractsTheDebugSymbolsThenSecuresTheVault()
         {
             // Arrange
+            const string vaultSecured = "<vault secured>";
             _extractor.NeedingExtraction.Add($"{AppConfig.ServyServiceCLIFileName}.exe");
+            _hardener
+                .Setup(h => h.SecureVaultAsync(It.IsAny<IServiceRepository>(), It.IsAny<CancellationToken>()))
+                .Callback(() => _extractor.Copied.Add(vaultSecured))
+                .Returns(Task.CompletedTask);
             var bootstrapper = CreateBootstrapper();
 
             // Act
             await bootstrapper.EnsureAsync(CancellationToken.None);
 
             // Assert
-            // Debug builds extract next to the executable, outside the vault, so there is nothing to harden.
+            // Debug builds extract next to the executable and run their services from there, so the service accounts are
+            // granted the extracted binaries once every file, the debug symbols included, is in place (#8378).
             Assert.Equal(
                 new[]
                 {
                     $"{AppConfig.ServyServiceCLIFileName}.pdb",
                     $"{AppConfig.ServyRestarterFileName}.pdb",
                     $"{AppConfig.ServyHostFileName}.pdb",
+                    vaultSecured,
                 },
                 _extractor.Copied.Skip(4));
-            _hardener.Verify(h => h.SecureVaultAsync(It.IsAny<IServiceRepository>(), It.IsAny<CancellationToken>()), Times.Never);
+            _hardener.Verify(h => h.SecureVaultAsync(_repository.Object, It.IsAny<CancellationToken>()), Times.Once);
         }
 #else
         [Theory]
@@ -318,12 +325,14 @@ namespace Servy.CLI.UnitTests.Runtime
             Assert.Equal(4, _extractor.Copied.Count);
             _hardener.Verify(h => h.SecureVaultAsync(_repository.Object, It.IsAny<CancellationToken>()), Times.Once);
         }
+#endif
 
         [Fact]
-        public async Task EnsureAsync_ReleaseBuild_SecuresTheVaultAfterTheExtraction()
+        public async Task EnsureAsync_SecuresTheVaultAfterTheExtraction()
         {
             // Arrange
-            // The purge and re-grant must cover the newly extracted files (#7526), so it is recorded after the last copy.
+            // The purge and re-grant must cover the newly extracted files (#7526), in Debug builds the binaries extracted
+            // next to the executable (#8378), so it is recorded after the last copy.
             const string vaultSecured = "<vault secured>";
             _hardener
                 .Setup(h => h.SecureVaultAsync(It.IsAny<IServiceRepository>(), It.IsAny<CancellationToken>()))
@@ -339,7 +348,7 @@ namespace Servy.CLI.UnitTests.Runtime
         }
 
         [Fact]
-        public async Task EnsureAsync_ReleaseBuild_ForwardsTheCallersTokenToTheVaultHardening()
+        public async Task EnsureAsync_ForwardsTheCallersTokenToTheVaultHardening()
         {
             // Arrange
             using var cts = new CancellationTokenSource();
@@ -351,7 +360,6 @@ namespace Servy.CLI.UnitTests.Runtime
             // Assert
             _hardener.Verify(h => h.SecureVaultAsync(_repository.Object, cts.Token), Times.Once);
         }
-#endif
 
         [Fact]
         public async Task EnsureAsync_HostInstalled_InstallsItFromTheExtractionFolderAndMakesEveryServiceDependOnIt()

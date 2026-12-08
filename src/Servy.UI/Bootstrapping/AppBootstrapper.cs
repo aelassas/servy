@@ -471,11 +471,11 @@ namespace Servy.UI.Bootstrapping
                                 string.Format(Resources.Strings.Msg_FailedCopyingEmbeddedResource, $"{AppConfig.ServyHostFileName}.pdb"),
                                 _options.ResourceExtractionWarningTitle));
                         }
-    #else
-                        // Purge every non-administrative entry in the vault, then grant the service accounts their access
-                        // again, newly extracted files included (#7526). Debug builds extract next to the executable instead.
-                        await new ServyExePermissionsHardener().SecureVaultAsync(ServiceRepository!, ct);
     #endif
+                        // Purge every non-administrative entry in the vault, then grant the service accounts their access
+                        // again, newly extracted files included (#7526). Debug builds extract next to the executable, so the
+                        // grants they add there come after the extraction as well (#8378).
+                        await new ServyExePermissionsHardener().SecureVaultAsync(ServiceRepository!, ct);
                         // Install the Servy host service when it is missing, keep its startup type Automatic, and start it
                         var hostExePath = Path.Combine(resourceHelper.BaseExtractionDirectory, AppConfig.ServyHostExe);
                         var hostResult = await hostInstaller.EnsureInstalledAndRunningAsync(hostExePath, sh, ct);
