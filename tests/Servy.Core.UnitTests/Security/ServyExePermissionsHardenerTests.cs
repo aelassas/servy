@@ -756,6 +756,7 @@ namespace Servy.Core.UnitTests.Security
             // Assert
             Assert.False(capture.Result);
             Assert.Contains("failed on: Servy.Restarter.exe", capture.Log);
+            Assert.Contains("and on the next elevated start of the desktop app, the Manager or the CLI.", capture.Log);
         }
 
         [Fact]
@@ -771,7 +772,7 @@ namespace Servy.Core.UnitTests.Security
 
             // Assert
             Assert.Contains("failed on: Servy.Restarter.exe", log);
-            Assert.Contains("tried again on the next elevated start of the desktop app, the Manager or the CLI (Release builds)", log);
+            Assert.Contains("tried again on the next elevated start of the desktop app, the Manager or the CLI; ", log);
             Assert.Contains("is refused every time, so its entries and owner stay until they are changed by hand", log);
         }
 
@@ -1269,6 +1270,7 @@ namespace Servy.Core.UnitTests.Security
             // Assert
             Assert.False(capture.Result);
             Assert.Contains($"Revoking the access of 'svc' to Servy's vault failed on: {ServiceLogsFolder}.", capture.Log);
+            Assert.Contains("removed on the next elevated start of the desktop app, the Manager or the CLI, except on a link", capture.Log);
             Assert.Contains("where they stay until they are removed by hand", capture.Log);
         }
 
