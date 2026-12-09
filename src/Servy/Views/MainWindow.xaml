@@ -48,6 +48,29 @@
       <Setter Property="Margin" Value="5" />
     </Style>
 
+    <!-- Info Icon Button Style -->
+    <Style x:Key="InfoButtonStyle" TargetType="Button">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Margin" Value="6,0,0,0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="Transparent">
+              <Path Data="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M11,16.5H13V18.5H11V16.5M12,6.5A3.5,3.5 0 0,0 8.5,10H10.5A1.5,1.5 0 0,1 12,8.5A1.5,1.5 0 0,1 13.5,10C13.5,11.5 11.25,11.25 11.25,13.5H12.75C12.75,12 15,11.75 15,10A3.5,3.5 0 0,0 12,6.5Z"
+                    Fill="{DynamicResource {x:Static SystemColors.HotTrackBrushKey}}"
+                    Stretch="Uniform" />
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <!-- Standard Tab Grid Style - Keyed so it doesn't pollute layout Grids -->
     <Style x:Key="TabGridStyle" TargetType="Grid">
       <Setter Property="Margin" Value="20" />
@@ -452,36 +475,31 @@
                         AutomationProperties.Name="{x:Static resx:Strings.Label_PreserveServiceState}"
                         AutomationProperties.AutomationId="CheckBoxPreserveServiceState"
                         AutomationProperties.HelpText="{x:Static resx:Strings.Automation_CheckBoxPreserveServiceState_HelpText}" />
-              <ComboBox Grid.Row="12" Grid.Column="1"
-                        Margin="0,5"
-                        ItemsSource="{Binding PreservedStartupTypes}"
-                        DisplayMemberPath="DisplayName"
-                        SelectedValue="{Binding SelectedPreservedStartupType}"
-                        SelectedValuePath="Value"
-                        IsEnabled="{Binding PreserveServiceState}"
-                        ToolTip="{x:Static resx:Strings.Label_PreservedStartupType}"
-                        AutomationProperties.Name="{x:Static resx:Strings.Label_PreservedStartupType}"
-                        AutomationProperties.AutomationId="ComboBoxPreservedStartupType"
-                        AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ComboBoxPreservedStartupType_HelpText}" />
-              <Button Grid.Row="12" Grid.Column="2"
-                      Command="{Binding ShowPreserveServiceStateHelpCommand}"
-                      Margin="6,0,0,0" Padding="0"
-                      Width="16" Height="16"
-                      Cursor="Hand" Background="Transparent" BorderThickness="0"
-                      HorizontalAlignment="Left" VerticalAlignment="Center"
-                      ToolTip="{x:Static resx:Strings.Tooltip_PreserveServiceStateHelp}"
-                      AutomationProperties.Name="{x:Static resx:Strings.Tooltip_PreserveServiceStateHelp}"
-                      AutomationProperties.AutomationId="ButtonPreserveServiceStateHelp"
-                      AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ButtonPreserveServiceStateHelp_HelpText}">
-                <Button.Template>
-                  <ControlTemplate TargetType="Button">
-                    <Border Background="Transparent">
-                      <Path Data="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M11,16.5H13V18.5H11V16.5M12,6.5A3.5,3.5 0 0,0 8.5,10H10.5A1.5,1.5 0 0,1 12,8.5A1.5,1.5 0 0,1 13.5,10C13.5,11.5 11.25,11.25 11.25,13.5H12.75C12.75,12 15,11.75 15,10A3.5,3.5 0 0,0 12,6.5Z"
-                            Fill="{DynamicResource {x:Static SystemColors.HotTrackBrushKey}}" Stretch="Uniform" />
-                    </Border>
-                  </ControlTemplate>
-                </Button.Template>
-              </Button>
+              <Grid Grid.Row="12" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,5">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <ComboBox Grid.Column="0"
+                          ItemsSource="{Binding PreservedStartupTypes}"
+                          DisplayMemberPath="DisplayName"
+                          SelectedValue="{Binding SelectedPreservedStartupType}"
+                          SelectedValuePath="Value"
+                          IsEnabled="{Binding PreserveServiceState}"
+                          ToolTip="{x:Static resx:Strings.Label_PreservedStartupType}"
+                          AutomationProperties.Name="{x:Static resx:Strings.Label_PreservedStartupType}"
+                          AutomationProperties.AutomationId="ComboBoxPreservedStartupType"
+                          AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ComboBoxPreservedStartupType_HelpText}" />
+
+                <Button Grid.Column="1"
+                        Style="{StaticResource InfoButtonStyle}"
+                        Command="{Binding ShowPreserveServiceStateHelpCommand}"
+                        ToolTip="{x:Static resx:Strings.Tooltip_PreserveServiceStateHelp}"
+                        AutomationProperties.Name="{x:Static resx:Strings.Tooltip_PreserveServiceStateHelp}"
+                        AutomationProperties.AutomationId="ButtonPreserveServiceStateHelp"
+                        AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ButtonPreserveServiceStateHelp_HelpText}" />
+              </Grid>
 
               <TextBlock Grid.Row="13" Grid.Column="0"
                          Style="{StaticResource FieldLabelStyle}"
@@ -786,24 +804,13 @@
                         AutomationProperties.AutomationId="ComboBoxRecoveryAction"
                         AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ComboBoxRecoveryAction_HelpText}" />
               <Button Grid.Row="3" Grid.Column="2"
+                      Style="{StaticResource InfoButtonStyle}"
+                      HorizontalAlignment="Left"
                       Command="{Binding ShowRecoveryActionHelpCommand}"
-                      Margin="6,0,0,0" Padding="0"
-                      Width="16" Height="16"
-                      Cursor="Hand" Background="Transparent" BorderThickness="0"
-                      HorizontalAlignment="Left" VerticalAlignment="Center"
                       ToolTip="{x:Static resx:Strings.Tooltip_RecoveryActionHelp}"
                       AutomationProperties.Name="{x:Static resx:Strings.Tooltip_RecoveryActionHelp}"
                       AutomationProperties.AutomationId="ButtonRecoveryActionHelp"
-                      AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ButtonRecoveryActionHelp_HelpText}">
-                <Button.Template>
-                  <ControlTemplate TargetType="Button">
-                    <Border Background="Transparent">
-                      <Path Data="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M11,16.5H13V18.5H11V16.5M12,6.5A3.5,3.5 0 0,0 8.5,10H10.5A1.5,1.5 0 0,1 12,8.5A1.5,1.5 0 0,1 13.5,10C13.5,11.5 11.25,11.25 11.25,13.5H12.75C12.75,12 15,11.75 15,10A3.5,3.5 0 0,0 12,6.5Z"
-                            Fill="{DynamicResource {x:Static SystemColors.HotTrackBrushKey}}" Stretch="Uniform" />
-                    </Border>
-                  </ControlTemplate>
-                </Button.Template>
-              </Button>
+                      AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ButtonRecoveryActionHelp_HelpText}" />
 
               <CheckBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2"
                         Content="{x:Static resx:Strings.Label_RecoveryOnCleanExit}"
