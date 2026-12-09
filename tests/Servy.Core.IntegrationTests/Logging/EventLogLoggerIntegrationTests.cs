@@ -832,25 +832,40 @@ namespace Servy.Core.IntegrationTests.Logging
 
         private const int EventLogReadBackMaxRetries = 10;
         private const int EventLogReadBackFirstDelayMs = 50;
+        private const int EventLogReadAccessDeniedErrorCode = 5; // ERROR_ACCESS_DENIED
 
         /// <summary>
         /// Scans <paramref name="eventLog"/> newest-first for an entry that satisfies <paramref name="matches"/>,
         /// retrying with exponential backoff because the Event Log service flushes asynchronously.
         /// </summary>
+        /// <remarks>
+        /// A read of the Application log can be denied intermittently on the ARM64 runner even though the
+        /// write succeeded (#8385), so an access-denied <see cref="Win32Exception"/> raised while reading is
+        /// retried like a not-yet-flushed entry. It is rethrown on the last attempt, so a denial that
+        /// persists for the whole retry budget still surfaces.
+        /// </remarks>
         /// <returns>The newest matching entry, or <c>null</c> when none appeared within the retry budget.</returns>
+        /// <exception cref="Win32Exception">The read was still denied on the last attempt.</exception>
         private static EventLogEntry? PollForNewestEntry(EventLog eventLog, Func<EventLogEntry, bool> matches)
         {
             int delayMs = EventLogReadBackFirstDelayMs;
 
             for (int attempt = 0; attempt < EventLogReadBackMaxRetries; attempt++)
             {
-                for (int i = eventLog.Entries.Count - 1; i >= 0; i--)
+                try
                 {
-                    EventLogEntry entry = eventLog.Entries[i];
-                    if (matches(entry))
+                    for (int i = eventLog.Entries.Count - 1; i >= 0; i--)
                     {
-                        return entry;
+                        EventLogEntry entry = eventLog.Entries[i];
+                        if (matches(entry))
+                        {
+                            return entry;
+                        }
                     }
+                }
+                catch (Win32Exception ex) when (ex.NativeErrorCode == EventLogReadAccessDeniedErrorCode && attempt < EventLogReadBackMaxRetries - 1)
+                {
+                    // Transient ERROR_ACCESS_DENIED on the read side: fall through to the backoff and read again.
                 }
 
                 Thread.Sleep(delayMs);
