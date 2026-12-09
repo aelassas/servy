@@ -908,6 +908,10 @@ namespace Servy.Core.IntegrationTests.Security
                 Assert.Equal(new[] { ServiceLogsFolder }, result.Failed);
                 Assert.Contains("another service still runs under it", result.Reason);
                 AssertWritableFolder(Path.Combine(_vault, OtherServiceLogsFolder));
+
+                // ...and the folder's own grant was still revoked before its listing failed
+                Assert.Equal(new[] { ServiceLogsFolder }, result.Revoked);
+                Assert.Empty(ExplicitRules(removedFolder, TargetSid, AccessControlType.Allow));
             }
             finally
             {
