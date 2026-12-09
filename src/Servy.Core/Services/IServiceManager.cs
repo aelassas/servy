@@ -166,6 +166,15 @@ namespace Servy.Core.Services
         Task<OperationResult> RestartServicePreservingStateAsync(string serviceName, bool logSuccessfulRestart = true, CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Reads whether the stored service has <see cref="ServiceDto.PreserveServiceState"/> on (#8384).
+        /// </summary>
+        /// <param name="serviceName">The name of the service to look up.</param>
+        /// <param name="cancellationToken">A token that cancels the repository read.</param>
+        /// <returns><c>true</c> when the option is on; <c>false</c> when it is off, when the service is not stored, or when the record cannot be read (logged as a warning).</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
+        Task<bool> PreservesServiceStateAsync(string serviceName, CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Retrieves the current status of the specified Windows service.
         /// </summary>
         /// <param name="serviceName">The unique name of the service to interrogate.</param>
