@@ -11,7 +11,7 @@ namespace Servy.Core.Security
         /// <summary>Every file that exists was hardened; some required files are not present yet.</summary>
         Incomplete,
 
-        /// <summary>The vault is a link or its access could not be revoked, or a writable folder or at least one present file could not be hardened; for a revocation, the vault is a link or the account's entries could not be removed from at least one item; for a vault purge, at least one item below the vault root could not be listed or rewritten, or the purge threw.</summary>
+        /// <summary>The vault is a link or its access could not be revoked, or a writable folder or at least one present file could not be hardened, or in Debug builds the build output folder or a binary in it could not be listed or granted (#8374, #8378); for a revocation, the vault is a link or the account's entries could not be removed from at least one item; for a vault purge, at least one item below the vault root could not be listed or rewritten, or the purge threw.</summary>
         Failed,
 
         /// <summary>
