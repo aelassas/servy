@@ -48,6 +48,8 @@ namespace Servy.Core.Helpers
         /// Populates null nullable properties with their matching system configurations sourced from <see cref="AppConfig"/>,
         /// normalizes string configuration fields (environment variables and dependencies), and normalizes identity fields
         /// by trimming surrounding whitespace from <c>UserAccount</c>.
+        /// It also normalizes <c>PreservedStartupType</c> to an automatic variant (see <see cref="NormalizePreservedStartupType"/>),
+        /// and while <c>PreserveServiceState</c> is <c>true</c> it overwrites <c>StartupType</c> with that value, even a non-null one (#8384).
         /// Unlike <see cref="ApplyDefaultsAndResetIdentity"/>, it never resets or clears identity values.
         /// </summary>
         /// <param name="dto">The service data transfer object layout to populate. The instance is modified in place.</param>
