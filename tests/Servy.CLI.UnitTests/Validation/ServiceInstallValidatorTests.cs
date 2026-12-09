@@ -148,6 +148,26 @@ namespace Servy.CLI.UnitTests.Validation
             Assert.DoesNotContain("--recoveryAction", result.Message);
         }
 
+        [Fact]
+        public void Validate_InvalidStartupTypeAndInvalidPreservedStartupType_ReportsOnlyTheFirst()
+        {
+            // Arrange
+            // MapPreservedStartupType parses with its own local error, so its "error != null" guard is the only thing that
+            // keeps the earlier --startupType error (#8384).
+            var opts = CreateValidOptions();
+            opts.ServiceStartType = "CorruptValue1"; // First MapEnum call
+            opts.PreserveServiceState = true;
+            opts.PreservedStartupType = "Manual";    // Would fail on its own: not an automatic type
+
+            // Act
+            var result = _validator.Validate(opts);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Contains("--startupType", result.Message);
+            Assert.DoesNotContain("--preservedStartupType", result.Message);
+        }
+
         [Theory]
         [InlineData("RestartService, RestartProcess")]
         [InlineData("RestartService, RestartComputer")]
@@ -189,6 +209,33 @@ namespace Servy.CLI.UnitTests.Validation
             _rulesMock.Verify(r => r.Validate(It.Is<ServiceDto>(dto =>
                 dto.RotationSize == null &&
                 dto.Priority == null),
+                null,    // wrapperExePath - the CLI supplies none, so no ValidatePath check is added
+                null,    // confirmPassword - the CLI deliberately opts out of the confirm-password check
+                false),  // importMode - must stay false or credential validation is skipped
+                Times.Once);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("   ")]
+        public void Validate_BlankPreservedStartupType_IsMappedAsNullWithoutError(string blank)
+        {
+            // Arrange
+            var opts = CreateValidOptions();
+            opts.PreserveServiceState = true;
+            opts.PreservedStartupType = blank;
+
+            var validationResult = new ValidationResult { };
+            _rulesMock.Setup(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>())).Returns(validationResult);
+
+            // Act
+            var result = _validator.Validate(opts);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            _rulesMock.Verify(r => r.Validate(It.Is<ServiceDto>(dto =>
+                dto.PreserveServiceState == true &&
+                dto.PreservedStartupType == null),
                 null,    // wrapperExePath - the CLI supplies none, so no ValidatePath check is added
                 null,    // confirmPassword - the CLI deliberately opts out of the confirm-password check
                 false),  // importMode - must stay false or credential validation is skipped
