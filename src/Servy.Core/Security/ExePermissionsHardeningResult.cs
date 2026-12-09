@@ -33,7 +33,11 @@ namespace Servy.Core.Security
         /// <summary>Every explicit entry the account held in the vault was removed (revocation only); for a vault purge, every non-administrative entry below the vault root was removed.</summary>
         Revoked,
 
-        /// <summary>Nothing was changed: another service still runs under the account (revocation only).</summary>
+        /// <summary>
+        /// Another service still runs under the account, so its access to the vault was kept (revocation only). The one change
+        /// it can carry: the account's entries were removed from the removed service's log folder when no remaining service
+        /// under the account writes there, and those items are listed in <see cref="ExePermissionsHardeningResult.Revoked"/>.
+        /// </summary>
         InUse,
     }
 
