@@ -68,7 +68,10 @@ namespace Servy.Core.Security
         /// <summary>Gets a human-readable reason for a status that changed nothing, or <see langword="null"/>.</summary>
         public string? Reason { get; private set; }
 
-        /// <summary>Gets the writable folders (relative to the vault) the account was granted access to.</summary>
+        /// <summary>
+        /// Gets the writable folders (relative to the vault) the account was granted access to, and in Debug builds the
+        /// build output folder, by its full path, that it was granted Read &amp; Execute on (#8374).
+        /// </summary>
         public IReadOnlyList<string> GrantedFolders => _grantedFolders;
 
         /// <summary>Gets the files (relative to the vault) that were hardened.</summary>
@@ -77,7 +80,11 @@ namespace Servy.Core.Security
         /// <summary>Gets the required files (relative to the vault) that are not present.</summary>
         public IReadOnlyList<string> Missing => _missing;
 
-        /// <summary>Gets the files and folders (relative to the vault), or the vault itself, that could not be hardened, or from which a revocation or a vault purge could not remove the entries.</summary>
+        /// <summary>
+        /// Gets the files and folders (relative to the vault), or the vault itself, that could not be hardened, or from which a
+        /// revocation or a vault purge could not remove the entries. In Debug builds it also holds, by their full paths, the
+        /// build output folder and the binaries in it whose grant or revocation failed (#8374, #8378).
+        /// </summary>
         public IReadOnlyList<string> Failed => _failed;
 
         /// <summary>Gets the optional files (relative to the vault) that are not present and were skipped.</summary>
@@ -86,7 +93,8 @@ namespace Servy.Core.Security
         /// <summary>
         /// Gets the files and folders, relative to the vault (the vault itself by its full path), from which a
         /// revocation removed the account's explicit entries, or on which a vault purge removed the non-administrative
-        /// entries or replaced the owner.
+        /// entries or replaced the owner. In Debug builds it also holds, by their full paths, the build output folder and the
+        /// binaries in it whose grant a revocation removed (#8374, #8378).
         /// </summary>
         public IReadOnlyList<string> Revoked => _revoked;
 
@@ -101,7 +109,8 @@ namespace Servy.Core.Security
         internal void AddGrantedFolder(string name) => _grantedFolders.Add(name);
 
         /// <summary>Records an item a revocation removed the account's entries from, or that a vault purge rewrote.</summary>
-        /// <param name="name">The item, relative to the vault, or the vault itself by its full path.</param>
+        /// <param name="name">The item, relative to the vault, or the vault itself, or in Debug builds an item of the build
+        /// output folder, by its full path.</param>
         internal void AddRevoked(string name) => _revoked.Add(name);
 
         /// <summary>
