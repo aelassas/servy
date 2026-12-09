@@ -414,6 +414,29 @@ namespace Servy.CLI.UnitTests.Commands
             Assert.Equal(CliStrings.Msg_ServiceDisabledError, result.Message);
         }
 
+        /// <summary>
+        /// Runs the scenario of a Disabled service whose stored record read is cancelled: the cancellation is reported as the
+        /// command being cancelled, not swallowed into <see cref="CliStrings.Msg_ServiceDisabledError"/>.
+        /// </summary>
+        protected async Task AssertDisabledServiceWhoseRecordReadIsCancelledReportsCancellationAsync()
+        {
+            // Arrange
+            const string serviceName = "CancelledPreCheckService";
+            var options = CreateValidOptions(serviceName);
+            SetupServiceManagerSuccess(MockServiceManager, serviceName);
+            MockServiceManager.Setup(sm => sm.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(Core.Enums.ServiceStartType.Disabled);
+            MockServiceRepository
+                .Setup(r => r.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new OperationCanceledException());
+
+            // Act
+            var result = await ExecuteCommandAsync(Command, options);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(string.Format(CliStrings.Msg_CommandCancelled, ExpectedCommandName), result.Message);
+        }
+
         #endregion
 
         #region IDisposable Implementation
