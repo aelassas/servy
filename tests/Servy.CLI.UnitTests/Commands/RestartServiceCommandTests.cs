@@ -51,6 +51,9 @@ namespace Servy.CLI.UnitTests.Commands
         public Task Execute_ServiceIsDisabled_ReturnsServiceDisabledError() => AssertDisabledStartupTypeIsRefusedAsync();
 
         [Fact]
+        public Task Execute_ServiceIsNotDisabled_DoesNotReadTheStoredRecord() => AssertNonDisabledServiceDoesNotReadTheStoredRecordAsync();
+
+        [Fact]
         public Task Execute_DisabledServiceThatPreservesItsState_SkipsTheDisabledPreCheck() => AssertDisabledServiceThatPreservesItsStateIsNotRefusedAsync();
 
         [Fact]
