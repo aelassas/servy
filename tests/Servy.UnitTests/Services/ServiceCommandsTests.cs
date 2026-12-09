@@ -1144,6 +1144,8 @@ namespace Servy.UnitTests.Services
             _serviceManagerMock.Verify(m => m.StartServicePreservingStateAsync(serviceName, true, cts.Token), Times.Once);
             _serviceManagerMock.Verify(m => m.IsServiceInstalled(serviceName, cts.Token), Times.Once);
             _serviceManagerMock.Verify(m => m.GetServiceStartupType(serviceName, cts.Token), Times.Once);
+            // The stored record is read only for a Disabled service (#8384).
+            _serviceRepositoryMock.Verify(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
             _serviceManagerMock.Verify(m => m.StopServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
             _serviceManagerMock.Verify(m => m.RestartServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
             _cursorServiceMock.Verify(c => c.SetWaitCursor(), Times.Once);
@@ -1750,6 +1752,8 @@ namespace Servy.UnitTests.Services
             _serviceManagerMock.Verify(m => m.RestartServicePreservingStateAsync(serviceName, true, CancellationToken.None), Times.Once);
             _serviceManagerMock.Verify(m => m.StartServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
             _serviceManagerMock.Verify(m => m.StopServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+            // The stored record is read only for a Disabled service (#8384).
+            _serviceRepositoryMock.Verify(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -1794,6 +1798,8 @@ namespace Servy.UnitTests.Services
             // Assert
             Assert.True(result);
             _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(Resources.Strings.Msg_ServiceDisabledError, UiAppConfig.Caption), Times.Never);
+            // The record is read without decrypting the stored password (#8384).
+            _serviceRepositoryMock.Verify(r => r.GetByNameAsync(serviceName, false, CancellationToken.None), Times.Once);
             if (restart)
                 _serviceManagerMock.Verify(m => m.RestartServicePreservingStateAsync(serviceName, true, CancellationToken.None), Times.Once);
             else

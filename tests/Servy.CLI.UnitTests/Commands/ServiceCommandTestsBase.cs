@@ -371,6 +371,28 @@ namespace Servy.CLI.UnitTests.Commands
             // Assert
             Assert.True(result.IsSuccess);
             Assert.Equal(ExpectedSuccessMessage(serviceName), result.Message);
+            MockServiceRepository.Verify(r => r.GetByNameAsync(serviceName, false, It.IsAny<CancellationToken>()), Times.Once);
+            MockServiceRepository.Verify(r => r.GetByNameAsync(It.IsAny<string>(), true, It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        /// <summary>
+        /// Runs the scenario of a service that is not Disabled: the pre-check passes without reading the stored record (#8384).
+        /// </summary>
+        protected async Task AssertNonDisabledServiceDoesNotReadTheStoredRecordAsync()
+        {
+            // Arrange
+            const string serviceName = "AutomaticService";
+            var options = CreateValidOptions(serviceName);
+            SetupServiceManagerSuccess(MockServiceManager, serviceName);
+
+            // Act
+            var result = await ExecuteCommandAsync(Command, options);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            MockServiceRepository.Verify(
+                r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()),
+                Times.Never);
         }
 
         /// <summary>
