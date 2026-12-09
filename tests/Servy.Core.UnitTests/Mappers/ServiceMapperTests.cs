@@ -296,6 +296,9 @@ namespace Servy.Core.UnitTests.Mappers
         /// Builds a <see cref="ServiceDto"/> with every mapped property populated, each value chosen
         /// so the hydration fallback would not produce it. Shared by the mapping test and the
         /// non-mutation test, which needs a populated DTO for an overwrite to be observable.
+        /// <see cref="ServiceDto.PreserveServiceState"/> and <see cref="ServiceDto.PreservedStartupType"/> are left
+        /// unset: turning preservation on makes the hydration overwrite <see cref="ServiceDto.StartupType"/>, so
+        /// <see cref="ToDomain_MapsPreserveServiceStateAndThePreservedStartupType"/> covers those two on their own.
         /// </summary>
         private static ServiceDto CreateFullyPopulatedDto()
         {
