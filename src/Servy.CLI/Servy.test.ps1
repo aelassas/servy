@@ -2,7 +2,7 @@
 
 <#
 .SYNOPSIS
-    Unit tests for $script:EnvVarValidationPattern and Set-ServyHardenedFileAcl in Servy.psm1.
+    Unit tests for $script:EnvVarValidationPattern, Set-ServyHardenedFileAcl and Install-ServyService argument forwarding in Servy.psm1.
 
 .DESCRIPTION
     Tests valid and invalid environment variable string formats against
@@ -11,6 +11,8 @@
     Also tests Set-ServyHardenedFileAcl permission inheritance breaking,
     exclusive Administrators/SYSTEM FullControl access enforcement, bracketed path handling,
     and owner transfer to Builtin Administrators.
+    Also tests that Install-ServyService forwards -PreserveServiceState and
+    -PreservedStartupType to servy-cli (#8384).
 
 .NOTES
     Compatible with PowerShell 2.0 and later.
@@ -288,6 +290,106 @@ finally {
     if (Test-Path -LiteralPath $tempTestFile) { Remove-Item -LiteralPath $tempTestFile -Force -ErrorAction SilentlyContinue }
     if (Test-Path -LiteralPath $tempTestDir)  { Remove-Item -LiteralPath $tempTestDir -Recurse -Force -ErrorAction SilentlyContinue }
     if (Test-Path -LiteralPath $bracketTestDir) { Remove-Item -LiteralPath $bracketTestDir -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
+Write-Host ""
+
+# --- 7. Install-ServyService Preserve Service State Forwarding (#8384) ---
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host " Running Install-ServyService Forwarding Tests      " -ForegroundColor Cyan
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host ""
+
+function Assert-InstallForwarding {
+    param (
+        [bool]$Condition,
+        [string]$Description,
+        [array]$ActualArgs
+    )
+
+    $script:TotalTests++
+    if ($Condition) {
+        $script:PassedTests++
+        Write-Host "  [PASS] $Description" -ForegroundColor Green
+    }
+    else {
+        $script:FailedTests++
+        Write-Host "  [FAIL] $Description" -ForegroundColor Red
+        Write-Host "         Forwarded: $($ActualArgs -join ' ')" -ForegroundColor Yellow
+    }
+}
+
+$servyModule = Get-Module Servy
+$installTestExe = [System.IO.Path]::GetTempFileName()
+
+try {
+    # Stub the elevation check and the CLI call inside the module, so the test captures the
+    # arguments Install-ServyService would pass to servy-cli without running it.
+    & $servyModule {
+        function script:Assert-Administrator { }
+        function script:Invoke-ServyCli {
+            param([string]$Command, [array]$Arguments, [switch]$Quiet, [string]$ErrorContext, [hashtable]$EnvironmentVariables)
+            $global:ServyTestInstallArgs = @($Arguments)
+        }
+    }
+
+    # Arrange
+    $global:ServyTestInstallArgs = @()
+
+    # Act
+    Install-ServyService -Name "ServyPreserveTest" -Path $installTestExe -PreserveServiceState
+
+    # Assert
+    Assert-InstallForwarding -Condition ($global:ServyTestInstallArgs -contains '--preserveServiceState') `
+        -Description "-PreserveServiceState forwards --preserveServiceState as a bare flag" -ActualArgs $global:ServyTestInstallArgs
+
+    # Arrange
+    $global:ServyTestInstallArgs = @()
+
+    # Act
+    Install-ServyService -Name "ServyPreserveTest" -Path $installTestExe -PreserveServiceState -PreservedStartupType "AutomaticDelayedStart"
+
+    # Assert
+    Assert-InstallForwarding -Condition ($global:ServyTestInstallArgs -contains '--preservedStartupType="AutomaticDelayedStart"') `
+        -Description "-PreservedStartupType forwards --preservedStartupType with its value" -ActualArgs $global:ServyTestInstallArgs
+
+    # Arrange
+    $global:ServyTestInstallArgs = @()
+
+    # Act
+    Install-ServyService -Name "ServyPreserveTest" -Path $installTestExe
+
+    # Assert
+    $forwardedPreserveArg = @($global:ServyTestInstallArgs | Where-Object { $_ -like '--preserve*' })
+    Assert-InstallForwarding -Condition ($forwardedPreserveArg.Count -eq 0) `
+        -Description "Without -PreserveServiceState or -PreservedStartupType, neither option is forwarded (servy-cli defaults apply)" -ActualArgs $global:ServyTestInstallArgs
+
+    # Arrange
+    $global:ServyTestInstallArgs = @()
+    $manualRejected = $false
+
+    # Act
+    try {
+        Install-ServyService -Name "ServyPreserveTest" -Path $installTestExe -PreserveServiceState -PreservedStartupType "Manual"
+    }
+    catch {
+        $manualRejected = $true
+    }
+
+    # Assert
+    Assert-InstallForwarding -Condition ($manualRejected -and $global:ServyTestInstallArgs.Count -eq 0) `
+        -Description "-PreservedStartupType rejects a non-automatic type (Manual) before servy-cli is called" -ActualArgs $global:ServyTestInstallArgs
+}
+catch {
+    $script:TotalTests++
+    $script:FailedTests++
+    Write-Host "  [FAIL] Install-ServyService forwarding tests threw an exception: $_" -ForegroundColor Red
+}
+finally {
+    # Reload the module so the stubs do not outlive this section.
+    Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
+    Remove-Variable -Name ServyTestInstallArgs -Scope Global -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $installTestExe) { Remove-Item -LiteralPath $installTestExe -Force -ErrorAction SilentlyContinue }
 }
 
 Write-Host ""

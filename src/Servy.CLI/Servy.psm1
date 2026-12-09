@@ -1010,6 +1010,17 @@ function Install-ServyService {
         .PARAMETER StartupType
             Startup type of the service. Options: Automatic, AutomaticDelayedStart, Manual, Disabled. Optional.
 
+        .PARAMETER PreserveServiceState
+            Switch to preserve the service state across system reboots. Optional.
+            When enabled, starting or restarting the service through Servy sets its startup type to the one given by
+            -PreservedStartupType, and stopping it through Servy sets it to Manual, so after a reboot the service runs
+            only if it was running before. A new service is installed with the Manual startup type, and -StartupType is not used.
+            Starts and stops from services.msc or sc.exe, crashes and OS shutdowns leave the startup type unchanged.
+
+        .PARAMETER PreservedStartupType
+            The automatic startup type applied when the service is started or restarted through Servy while
+            -PreserveServiceState is enabled. Options: Automatic, AutomaticDelayedStart. Optional. Defaults to Automatic.
+
         .PARAMETER Priority
             Process priority. Options: Idle, BelowNormal, Normal, AboveNormal, High, RealTime. Optional.
 
@@ -1261,6 +1272,11 @@ function Install-ServyService {
         [ValidateSet("Automatic", "AutomaticDelayedStart", "Manual", "Disabled")]
         [string] $StartupType,
 
+        [switch] $PreserveServiceState,
+
+        [ValidateSet("Automatic", "AutomaticDelayedStart")]
+        [string] $PreservedStartupType,
+
         [ValidateSet("Idle", "BelowNormal", "Normal", "AboveNormal", "High", "RealTime")]
         [string] $Priority,
 
@@ -1492,6 +1508,7 @@ function Install-ServyService {
         "--description"                = "Description"
         "--startupDir"                 = "StartupDir"
         "--startupType"                = "StartupType"
+        "--preservedStartupType"       = "PreservedStartupType"
         "--priority"                   = "Priority"
         "--cpuAffinity"                = "CpuAffinity"
         "--stdout"                     = "Stdout"
@@ -1539,6 +1556,7 @@ function Install-ServyService {
     }
 
     # 3. Handle standalone Flags/Switches separately
+    if ($PreserveServiceState)                    { $argsList = Add-Arg $argsList "--preserveServiceState" -Flag }
     if ($EnableConsoleUI)                         { $argsList = Add-Arg $argsList "--enableConsoleUI" -Flag }
     if ($EnableRotation)                          { Write-Warning "-EnableRotation is deprecated. Use -EnableSizeRotation instead." }
     if ($EnableRotation -or $EnableSizeRotation)  { $argsList = Add-Arg $argsList "--enableSizeRotation" -Flag }
