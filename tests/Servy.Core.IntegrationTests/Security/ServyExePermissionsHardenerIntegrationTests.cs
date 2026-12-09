@@ -1320,6 +1320,29 @@ namespace Servy.Core.IntegrationTests.Security
             }
         }
 
+        [Fact]
+        public void RevokeIfUnused_DebugBinaryDirectoryNeverGranted_ReportsNothingThereAsRevoked()
+        {
+            if (!_isElevated) return; // rewriting file owners and DACLs requires an elevated process
+
+            // Arrange: a Debug build output folder whose folder and binaries never received the hardening grant
+            CreateVault();
+            var bin = CreateInheritanceDisabledDebugBinaries();
+            _sut.DebugBinaryDirectory = bin;
+            var before = Sddl(bin);
+
+            // Act
+            var result = _sut.RevokeIfUnused(TargetAccount, ServiceName, new List<ServiceDto> { new ServiceDto { Name = OtherServiceName, UserAccount = OtherAccount } }, CancellationToken.None);
+
+            // Assert: nothing there held the grant, so neither the folder nor any binary is reported as revoked
+            Assert.Equal(ExePermissionsHardeningStatus.Revoked, result.Status);
+            Assert.Empty(result.Failed);
+            Assert.DoesNotContain(bin, result.Revoked);
+            foreach (var file in GrantedDebugBinaries)
+                Assert.DoesNotContain(Path.Combine(bin, file), result.Revoked);
+            Assert.Equal(before, Sddl(bin));
+        }
+
         /// <summary>
         /// An assembly that embeds the CLI service wrapper as <c>Servy.Resources.&lt;wrapper&gt;.exe</c>. Moq cannot proxy
         /// <see cref="Assembly"/> on .NET Framework 4.8, which implements <c>ISerializable</c> without a deserialization
