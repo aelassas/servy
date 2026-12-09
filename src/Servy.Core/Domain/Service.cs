@@ -471,9 +471,14 @@ namespace Servy.Core.Domain
         /// An <see cref="OperationResult"/> describing whether the start succeeded
         /// (<see cref="OperationResult.Success"/>) along with any failure context.
         /// </returns>
+        /// <remarks>
+        /// The start goes through <see cref="IServiceManager.StartServicePreservingStateAsync"/>, so a service that preserves
+        /// its state across system reboots gets its preserved automatic startup type (#8384). For any other service it is the
+        /// plain start.
+        /// </remarks>
         public async Task<OperationResult> StartAsync(CancellationToken cancellationToken = default)
         {
-            return await _serviceManager.StartServiceAsync(Name, logSuccessfulStart: true, cancellationToken);
+            return await _serviceManager.StartServicePreservingStateAsync(Name, logSuccessfulStart: true, cancellationToken);
         }
 
         /// <summary>
@@ -484,9 +489,14 @@ namespace Servy.Core.Domain
         /// An <see cref="OperationResult"/> describing whether the stop succeeded
         /// (<see cref="OperationResult.Success"/>) along with any failure context.
         /// </returns>
+        /// <remarks>
+        /// The stop goes through <see cref="IServiceManager.StopServicePreservingStateAsync"/>, so a service that preserves
+        /// its state across system reboots is set to Manual once it has stopped (#8384). For any other service it is the plain
+        /// stop.
+        /// </remarks>
         public async Task<OperationResult> StopAsync(CancellationToken cancellationToken = default)
         {
-            return await _serviceManager.StopServiceAsync(Name, logSuccessfulStop: true, cancellationToken);
+            return await _serviceManager.StopServicePreservingStateAsync(Name, logSuccessfulStop: true, cancellationToken);
         }
 
         /// <summary>
@@ -497,9 +507,14 @@ namespace Servy.Core.Domain
         /// An <see cref="OperationResult"/> describing whether the restart succeeded
         /// (<see cref="OperationResult.Success"/>) along with any failure context.
         /// </returns>
+        /// <remarks>
+        /// The restart goes through <see cref="IServiceManager.RestartServicePreservingStateAsync"/>, so a service that
+        /// preserves its state across system reboots ends up running with its preserved automatic startup type (#8384). For
+        /// any other service it is the plain restart.
+        /// </remarks>
         public async Task<OperationResult> RestartAsync(CancellationToken cancellationToken = default)
         {
-            return await _serviceManager.RestartServiceAsync(Name, logSuccessfulRestart: true, cancellationToken);
+            return await _serviceManager.RestartServicePreservingStateAsync(Name, logSuccessfulRestart: true, cancellationToken);
         }
 
         /// <summary>

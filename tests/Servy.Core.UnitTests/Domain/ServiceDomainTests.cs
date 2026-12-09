@@ -37,14 +37,14 @@ namespace Servy.Core.UnitTests.Domain
         {
             // Arrange
             var service = CreateService();
-            _serviceManagerMock.Setup(s => s.StartServiceAsync("TestService", true, It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Success());
+            _serviceManagerMock.Setup(s => s.StartServicePreservingStateAsync("TestService", true, It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Success());
 
             // Act
             var result = await service.StartAsync(CancellationToken.None);
 
             // Assert
             Assert.True(result.IsSuccess);
-            _serviceManagerMock.Verify(s => s.StartServiceAsync("TestService", true, It.IsAny<CancellationToken>()), Times.Once);
+            _serviceManagerMock.Verify(s => s.StartServicePreservingStateAsync("TestService", true, It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -52,7 +52,7 @@ namespace Servy.Core.UnitTests.Domain
         {
             // Arrange
             var service = CreateService();
-            _serviceManagerMock.Setup(sm => sm.StartServiceAsync("TestService", It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Failure("Failed to start service."));
+            _serviceManagerMock.Setup(sm => sm.StartServicePreservingStateAsync("TestService", It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Failure("Failed to start service."));
 
             // Act
             var result = await service.StartAsync(cancellationToken: CancellationToken.None);
@@ -60,7 +60,7 @@ namespace Servy.Core.UnitTests.Domain
             // Assert
             Assert.False(result.IsSuccess);
             Assert.Equal("Failed to start service.", result.ErrorMessage);
-            _serviceManagerMock.Verify(sm => sm.StartServiceAsync("TestService", It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+            _serviceManagerMock.Verify(sm => sm.StartServicePreservingStateAsync("TestService", It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -68,14 +68,14 @@ namespace Servy.Core.UnitTests.Domain
         {
             // Arrange
             var service = CreateService();
-            _serviceManagerMock.Setup(s => s.StopServiceAsync("TestService", true, It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Success());
+            _serviceManagerMock.Setup(s => s.StopServicePreservingStateAsync("TestService", true, It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Success());
 
             // Act
             var result = await service.StopAsync(CancellationToken.None);
 
             // Assert
             Assert.True(result.IsSuccess);
-            _serviceManagerMock.Verify(s => s.StopServiceAsync("TestService", true, It.IsAny<CancellationToken>()), Times.Once);
+            _serviceManagerMock.Verify(s => s.StopServicePreservingStateAsync("TestService", true, It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -83,7 +83,7 @@ namespace Servy.Core.UnitTests.Domain
         {
             // Arrange
             var service = CreateService();
-            _serviceManagerMock.Setup(sm => sm.StopServiceAsync("TestService", It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Failure("Failed to stop service."));
+            _serviceManagerMock.Setup(sm => sm.StopServicePreservingStateAsync("TestService", It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Failure("Failed to stop service."));
 
             // Act
             var result = await service.StopAsync(cancellationToken: CancellationToken.None);
@@ -91,7 +91,7 @@ namespace Servy.Core.UnitTests.Domain
             // Assert
             Assert.False(result.IsSuccess);
             Assert.Equal("Failed to stop service.", result.ErrorMessage);
-            _serviceManagerMock.Verify(sm => sm.StopServiceAsync("TestService", It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+            _serviceManagerMock.Verify(sm => sm.StopServicePreservingStateAsync("TestService", It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -99,14 +99,14 @@ namespace Servy.Core.UnitTests.Domain
         {
             // Arrange
             var service = CreateService();
-            _serviceManagerMock.Setup(s => s.RestartServiceAsync("TestService", true, It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Success());
+            _serviceManagerMock.Setup(s => s.RestartServicePreservingStateAsync("TestService", true, It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Success());
 
             // Act
             var result = await service.RestartAsync(CancellationToken.None);
 
             // Assert
             Assert.True(result.IsSuccess);
-            _serviceManagerMock.Verify(s => s.RestartServiceAsync("TestService", true, It.IsAny<CancellationToken>()), Times.Once);
+            _serviceManagerMock.Verify(s => s.RestartServicePreservingStateAsync("TestService", true, It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -114,7 +114,7 @@ namespace Servy.Core.UnitTests.Domain
         {
             // Arrange
             var service = CreateService();
-            _serviceManagerMock.Setup(sm => sm.RestartServiceAsync("TestService", It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Failure("Failed to restart service."));
+            _serviceManagerMock.Setup(sm => sm.RestartServicePreservingStateAsync("TestService", It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Failure("Failed to restart service."));
 
             // Act
             var result = await service.RestartAsync(cancellationToken: CancellationToken.None);
@@ -122,7 +122,7 @@ namespace Servy.Core.UnitTests.Domain
             // Assert
             Assert.False(result.IsSuccess);
             Assert.Equal("Failed to restart service.", result.ErrorMessage);
-            _serviceManagerMock.Verify(sm => sm.RestartServiceAsync("TestService", It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+            _serviceManagerMock.Verify(sm => sm.RestartServicePreservingStateAsync("TestService", It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         #endregion
@@ -652,9 +652,9 @@ namespace Servy.Core.UnitTests.Domain
             {
                 var token = cts.Token;
                 var service = CreateService();
-                _serviceManagerMock.Setup(s => s.StartServiceAsync("TestService", true, token)).ReturnsAsync(OperationResult.Success());
-                _serviceManagerMock.Setup(s => s.StopServiceAsync("TestService", true, token)).ReturnsAsync(OperationResult.Success());
-                _serviceManagerMock.Setup(s => s.RestartServiceAsync("TestService", true, token)).ReturnsAsync(OperationResult.Success());
+                _serviceManagerMock.Setup(s => s.StartServicePreservingStateAsync("TestService", true, token)).ReturnsAsync(OperationResult.Success());
+                _serviceManagerMock.Setup(s => s.StopServicePreservingStateAsync("TestService", true, token)).ReturnsAsync(OperationResult.Success());
+                _serviceManagerMock.Setup(s => s.RestartServicePreservingStateAsync("TestService", true, token)).ReturnsAsync(OperationResult.Success());
                 _serviceManagerMock.Setup(s => s.UninstallServiceAsync("TestService", token)).ReturnsAsync(OperationResult.Success());
 
                 // Act
@@ -664,9 +664,9 @@ namespace Servy.Core.UnitTests.Domain
                 await service.UninstallAsync(token);
 
                 // Assert - an exact token, not It.IsAny: a hand-over that passes default matches none of these.
-                _serviceManagerMock.Verify(s => s.StartServiceAsync("TestService", true, token), Times.Once);
-                _serviceManagerMock.Verify(s => s.StopServiceAsync("TestService", true, token), Times.Once);
-                _serviceManagerMock.Verify(s => s.RestartServiceAsync("TestService", true, token), Times.Once);
+                _serviceManagerMock.Verify(s => s.StartServicePreservingStateAsync("TestService", true, token), Times.Once);
+                _serviceManagerMock.Verify(s => s.StopServicePreservingStateAsync("TestService", true, token), Times.Once);
+                _serviceManagerMock.Verify(s => s.RestartServicePreservingStateAsync("TestService", true, token), Times.Once);
                 _serviceManagerMock.Verify(s => s.UninstallServiceAsync("TestService", token), Times.Once);
             }
         }
