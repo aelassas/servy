@@ -1,9 +1,12 @@
 using Moq;
+using Servy.Core.Common;
 using Servy.Core.Data;
 using Servy.Core.DTOs;
 using Servy.Core.Enums;
 using Servy.Core.Native;
 using Servy.Core.Services;
+using Servy.Core.UnitTests.Logging;
+using Servy.Testing;
 using System;
 using System.Collections.Generic;
 using System.ServiceProcess;
@@ -19,6 +22,7 @@ namespace Servy.Core.UnitTests.Services
     /// helpers of <see cref="ServiceManager"/> keep the Service Control Manager's startup type in step with the action,
     /// and an install or update with the option on applies the startup type that matches the service's live status.
     /// </summary>
+    [Collection(LoggerCollection.Name)] // the warnings are read back from the static Logger
     public class ServiceManagerPreserveStateTests : IDisposable
     {
         private const string ServiceName = "PreservedService";
@@ -469,6 +473,106 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             await Assert.ThrowsAsync<OperationCanceledException>(act);
+        }
+
+        #endregion
+
+        #region Logged warnings and the name guard
+
+        [Fact]
+        public async Task StartPreservingState_DelayedAutoStartFlagFails_StillStartsAndLogsTheFlagWarning()
+        {
+            // Arrange: the startup type is accepted but the delayed auto-start flag is refused
+            ArrangeStoredService(true, ServiceStartType.AutomaticDelayedStart);
+            _windowsServiceApi
+                .Setup(x => x.ChangeServiceConfig2(It.IsAny<SafeServiceHandle>(), It.IsAny<uint>(), ref It.Ref<SERVICE_DELAYED_AUTO_START_INFO>.IsAny))
+                .Returns(false);
+            OperationResult result = null;
+
+            // Act
+            var log = await LogCapture.RunAsync(async () =>
+            {
+                result = await _serviceManager.StartServicePreservingStateAsync(ServiceName, cancellationToken: CancellationToken.None);
+            });
+
+            // Assert: a flag that could not be set is a logged warning, not a failed start
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess, result.ErrorMessage);
+            Assert.Equal(new[] { "config:Auto", "Start" }, _calls);
+            Assert.Contains($"Could not set the delayed auto-start flag of service '{ServiceName}' for AutomaticDelayedStart", log);
+        }
+
+        [Fact]
+        public async Task PreservesServiceState_RecordCannotBeRead_LogsTheKeepTheDisabledCheckWarning()
+        {
+            // Arrange
+            _serviceRepository.Setup(x => x.GetByNameAsync(ServiceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new InvalidOperationException("database is locked"));
+            var preserves = true;
+
+            // Act
+            var log = await LogCapture.RunAsync(async () =>
+            {
+                preserves = await _serviceManager.PreservesServiceStateAsync(ServiceName, CancellationToken.None);
+            });
+
+            // Assert
+            Assert.False(preserves);
+            Assert.Contains($"[WARN] | Could not read whether service '{ServiceName}' preserves its state across reboots; keeping the Disabled check.", log);
+            Assert.Contains("database is locked", log);
+        }
+
+        [Fact]
+        public async Task StartPreservingState_RecordCannotBeRead_LogsTheRunThePlainOperationWarning()
+        {
+            // Arrange: the option lookup fails, the plain start's own read answers
+            _serviceRepository.SetupSequence(x => x.GetByNameAsync(ServiceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new InvalidOperationException("database is locked"))
+                .ReturnsAsync(new ServiceDto { Name = ServiceName });
+            OperationResult result = null;
+
+            // Act
+            var log = await LogCapture.RunAsync(async () =>
+            {
+                result = await _serviceManager.StartServicePreservingStateAsync(ServiceName, cancellationToken: CancellationToken.None);
+            });
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess, result.ErrorMessage);
+            Assert.Contains($"[WARN] | Could not read whether service '{ServiceName}' preserves its state across reboots; running the plain operation.", log);
+            Assert.Contains("database is locked", log);
+        }
+
+        [Theory]
+        [InlineData("Start", null)]
+        [InlineData("Start", "")]
+        [InlineData("Start", "   ")]
+        [InlineData("Stop", null)]
+        [InlineData("Stop", "   ")]
+        [InlineData("Restart", null)]
+        [InlineData("Restart", "   ")]
+        public async Task PreservingState_BlankServiceName_ThrowsBeforeReadingTheRepository(string operation, string blankName)
+        {
+            // Arrange
+            Func<Task<OperationResult>> act = () =>
+            {
+                switch (operation)
+                {
+                    case "Start": return _serviceManager.StartServicePreservingStateAsync(blankName, cancellationToken: CancellationToken.None);
+                    case "Stop": return _serviceManager.StopServicePreservingStateAsync(blankName, cancellationToken: CancellationToken.None);
+                    default: return _serviceManager.RestartServicePreservingStateAsync(blankName, cancellationToken: CancellationToken.None);
+                }
+            };
+
+            // Act
+            var ex = await Assert.ThrowsAsync<ArgumentException>(act);
+
+            // Assert: the guard in the preserved-type lookup answers (lower-case message), not the plain operation's own check
+            Assert.Equal("serviceName", ex.ParamName);
+            Assert.StartsWith("service name cannot be null or whitespace.", ex.Message, StringComparison.Ordinal);
+            _serviceRepository.Verify(x => x.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+            Assert.Empty(_calls);
         }
 
         #endregion
