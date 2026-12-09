@@ -175,6 +175,55 @@ namespace Servy.Core.UnitTests.Services
             Assert.Equal(new[] { "config:Auto", "Start" }, _calls);
         }
 
+        [Fact]
+        public async Task StartPreservingState_RepositoryReadFails_FallsBackToAPlainStart()
+        {
+            // Arrange: the option lookup fails, the plain start's own read answers
+            _serviceRepository.SetupSequence(x => x.GetByNameAsync(ServiceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new InvalidOperationException("database locked"))
+                .ReturnsAsync(new ServiceDto { Name = ServiceName, PreserveServiceState = true, PreservedStartupType = (int)ServiceStartType.Automatic });
+
+            // Act
+            var result = await _serviceManager.StartServicePreservingStateAsync(ServiceName, cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert: no startup type change, just the start
+            Assert.True(result.IsSuccess, result.ErrorMessage);
+            Assert.Equal(new[] { "Start" }, _calls);
+        }
+
+        [Fact]
+        public async Task StartPreservingState_RepositoryReadCancelled_Propagates()
+        {
+            // Arrange: only the first read is cancelled, so a swallowed cancellation would go on to start the service
+            _serviceRepository.SetupSequence(x => x.GetByNameAsync(ServiceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new OperationCanceledException())
+                .ReturnsAsync(new ServiceDto { Name = ServiceName, PreserveServiceState = true });
+
+            // Act & Assert
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                () => _serviceManager.StartServicePreservingStateAsync(ServiceName, cancellationToken: TestContext.Current.CancellationToken));
+            Assert.Empty(_calls);
+        }
+
+        [Fact]
+        public async Task StartPreservingState_CancelledWhileStarting_RevertsTheStartupTypeToManual()
+        {
+            // Arrange: the service stays StartPending and the caller cancels during the wait for Running
+            ArrangeStoredService(true, ServiceStartType.AutomaticDelayedStart);
+            using (var cts = new CancellationTokenSource())
+            {
+                _controller.Setup(c => c.Start()).Callback(() => { _calls.Add("Start"); _status = ServiceControllerStatus.StartPending; cts.Cancel(); });
+                _serviceManager.DelayAsync = (delay, token) => { token.ThrowIfCancellationRequested(); return Task.CompletedTask; };
+
+                // Act
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                    () => _serviceManager.StartServicePreservingStateAsync(ServiceName, cancellationToken: cts.Token));
+            }
+
+            // Assert: the automatic type applied before the start is taken back
+            Assert.Equal(new[] { "config:Auto", "delayed:True", "Start", "config:Manual" }, _calls);
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(null)]
