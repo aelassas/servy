@@ -393,6 +393,42 @@ namespace Servy.Core.UnitTests.Services
 
         #endregion
 
+        #region Service not stored
+
+        [Theory]
+        [InlineData("Start")]
+        [InlineData("Stop")]
+        [InlineData("Restart")]
+        public async Task PreservingState_ServiceNotStored_FailsNamingTheServiceAndTouchesNothing(string operation)
+        {
+            // Arrange: the repository has no row for the service, so there is no preserved startup type to read
+            _serviceRepository.Setup(x => x.GetByNameAsync(ServiceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((ServiceDto?)null);
+
+            // Act
+            OperationResult result;
+            switch (operation)
+            {
+                case "Start":
+                    result = await _serviceManager.StartServicePreservingStateAsync(ServiceName, cancellationToken: TestContext.Current.CancellationToken);
+                    break;
+                case "Stop":
+                    result = await _serviceManager.StopServicePreservingStateAsync(ServiceName, cancellationToken: TestContext.Current.CancellationToken);
+                    break;
+                default:
+                    result = await _serviceManager.RestartServicePreservingStateAsync(ServiceName, cancellationToken: TestContext.Current.CancellationToken);
+                    break;
+            }
+
+            // Assert: the plain operation reports the missing row, nothing reaches the SCM, and the row is read twice (option lookup, then the plain operation)
+            Assert.False(result.IsSuccess);
+            Assert.Contains(ServiceName, result.ErrorMessage);
+            Assert.Empty(_calls);
+            _serviceRepository.Verify(x => x.GetByNameAsync(ServiceName, false, It.IsAny<CancellationToken>()), Times.Exactly(2));
+        }
+
+        #endregion
+
         #region PreservesServiceStateAsync
 
         [Fact]
