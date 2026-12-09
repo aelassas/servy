@@ -168,6 +168,12 @@ Copyright © {2} Akram El Assas. Alle Rechte vorbehalten.</value>
   <data name="StartupType_Disabled" xml:space="preserve">
     <value>Deaktiviert</value>
   </data>
+  <data name="Label_PreserveServiceState" xml:space="preserve">
+    <value>Dienststatus über Systemneustarts hinweg beibehalten</value>
+  </data>
+  <data name="Label_PreservedStartupType" xml:space="preserve">
+    <value>Beim Starten des Dienstes angewendeter Starttyp</value>
+  </data>
 
   <!-- Process Priority ComboBox Items -->
   <data name="Label_ProcessPriority" xml:space="preserve">
@@ -293,6 +299,18 @@ Copyright © {2} Akram El Assas. Alle Rechte vorbehalten.</value>
   </data>
   <data name="Info_RecoveryAction" xml:space="preserve">
     <value>Die Aktionen "Dienst neu starten" und "Computer neu starten" sind nicht verfügbar, wenn der Dienst unter NT AUTHORITY\LocalService, NT AUTHORITY\NetworkService, einer IIS-Anwendungspoolidentität (IIS APPPOOL\...) oder einem Benutzerkonto ohne die erforderlichen Rechte ausgeführt wird.</value>
+  </data>
+  <data name="Tooltip_PreserveServiceStateHelp" xml:space="preserve">
+    <value>Hilfe zum Beibehalten des Dienststatus</value>
+  </data>
+  <data name="Info_PreserveServiceState" xml:space="preserve">
+    <value>Wenn "Dienststatus über Systemneustarts hinweg beibehalten" aktiviert ist, hält Servy den Starttyp dieses Dienstes in Übereinstimmung mit dem Zustand, in dem Sie ihn zuletzt belassen haben, sodass der Dienst nach einem Neustart im selben Zustand zurückkehrt.
+
+Der hier ausgewählte automatische Startmodus (Automatisch oder Automatisch (Verzögerter Start)) wird bei jedem Start des Dienstes angewendet: Starten und Neu starten setzen ihn, bevor der Dienst gestartet wird, und setzen den Starttyp wieder auf Manuell, wenn der Start fehlschlägt. Beenden setzt den Starttyp auf Manuell, sobald der Dienst beendet wurde.
+
+Nur über Servy ausgelöste Aktionen zum Starten, Neustarten und Beenden ändern den Starttyp. Das Starten oder Beenden des Dienstes über services.msc oder sc.exe sowie ein Absturz lassen ihn unverändert.
+
+Diese Option gilt nur für diesen Dienst. Abhängige Dienste werden nicht geändert, und Windows kann diesen Dienst beim Systemstart dennoch starten, wenn ein anderer Dienst mit dem Starttyp Automatisch von ihm abhängt.</value>
   </data>
 
   <data name="Label_RecoveryOnCleanExit" xml:space="preserve">
@@ -624,6 +642,15 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   </data>
   <data name="Automation_ComboBoxStartupType_HelpText" xml:space="preserve">
     <value>Wählen Sie den Starttyp des Dienstes aus.</value>
+  </data>
+  <data name="Automation_CheckBoxPreserveServiceState_HelpText" xml:space="preserve">
+    <value>Aktivieren, um den Starttyp des Dienstes an seine Aktionen zum Starten, Neustarten und Beenden über Servy anzupassen, sodass der Dienst nach einem Neustart im zuletzt belassenen Zustand zurückkehrt.</value>
+  </data>
+  <data name="Automation_ComboBoxPreservedStartupType_HelpText" xml:space="preserve">
+    <value>Wählen Sie den automatischen Starttyp aus, der bei jedem Start des Dienstes über Servy angewendet wird.</value>
+  </data>
+  <data name="Automation_ButtonPreserveServiceStateHelp_HelpText" xml:space="preserve">
+    <value>Hilfeinformationen zum Beibehalten des Dienststatus über Systemneustarts hinweg anzeigen.</value>
   </data>
   <data name="Automation_ComboBoxProcessPriority_HelpText" xml:space="preserve">
     <value>Wählen Sie die Prioritätsstufe des Prozesses aus.</value>

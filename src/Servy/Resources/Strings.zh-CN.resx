@@ -168,6 +168,12 @@ Servy 可让任意应用程序作为原生 Windows 服务运行，并可完全�
   <data name="StartupType_Disabled" xml:space="preserve">
     <value>禁用</value>
   </data>
+  <data name="Label_PreserveServiceState" xml:space="preserve">
+    <value>在系统重启后保留服务状态</value>
+  </data>
+  <data name="Label_PreservedStartupType" xml:space="preserve">
+    <value>启动服务时应用的启动类型</value>
+  </data>
 
   <!-- Process Priority ComboBox Items -->
   <data name="Label_ProcessPriority" xml:space="preserve">
@@ -293,6 +299,18 @@ Servy 可让任意应用程序作为原生 Windows 服务运行，并可完全�
   </data>
   <data name="Info_RecoveryAction" xml:space="preserve">
     <value>如果服务以 NT AUTHORITY\LocalService、NT AUTHORITY\NetworkService、IIS 应用程序池标识（IIS APPPOOL\...）运行，或以缺少所需权限的用户账户运行，则“重启服务”和“重启计算机”操作不可用。</value>
+  </data>
+  <data name="Tooltip_PreserveServiceStateHelp" xml:space="preserve">
+    <value>保留服务状态帮助</value>
+  </data>
+  <data name="Info_PreserveServiceState" xml:space="preserve">
+    <value>勾选“在系统重启后保留服务状态”后，Servy 会使此服务的启动类型与您最后一次操作后的状态保持一致，使服务在重启后恢复到相同的状态。
+
+此处选择的自动启动模式（自动或自动（延迟启动））会在每次启动服务时应用：启动和重启会在启动服务之前设置该模式，如果启动失败，则将启动类型恢复为手动。停止会在服务停止后将启动类型设置为手动。
+
+只有通过 Servy 执行的启动、重启和停止操作才会更新启动类型。通过 services.msc 或 sc.exe 启动或停止服务，或者服务崩溃，都不会更改启动类型。
+
+此选项仅适用于此服务。其依赖服务不会被更改；如果另一个启动类型为自动的服务依赖于此服务，Windows 仍可能在启动时启动此服务。</value>
   </data>
 
   <data name="Label_RecoveryOnCleanExit" xml:space="preserve">
@@ -624,6 +642,15 @@ Servy 可让任意应用程序作为原生 Windows 服务运行，并可完全�
   </data>
   <data name="Automation_ComboBoxStartupType_HelpText" xml:space="preserve">
     <value>选择服务启动类型。</value>
+  </data>
+  <data name="Automation_CheckBoxPreserveServiceState_HelpText" xml:space="preserve">
+    <value>勾选以使服务的启动类型跟随通过 Servy 执行的启动、重启和停止操作，使服务在重启后恢复到最后的状态。</value>
+  </data>
+  <data name="Automation_ComboBoxPreservedStartupType_HelpText" xml:space="preserve">
+    <value>选择每次通过 Servy 启动服务时应用的自动启动类型。</value>
+  </data>
+  <data name="Automation_ButtonPreserveServiceStateHelp_HelpText" xml:space="preserve">
+    <value>显示有关在系统重启后保留服务状态的帮助信息。</value>
   </data>
   <data name="Automation_ComboBoxProcessPriority_HelpText" xml:space="preserve">
     <value>选择进程优先级。</value>

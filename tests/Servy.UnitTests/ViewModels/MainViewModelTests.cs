@@ -564,6 +564,8 @@ namespace Servy.UnitTests.ViewModels
             _viewModel.StartupDirectory = @"C:\App";
             _viewModel.Parameters = "--args";
             _viewModel.SelectedStartupType = ServiceStartType.Disabled;
+            _viewModel.PreserveServiceState = !DefaultPreserveServiceState;
+            _viewModel.SelectedPreservedStartupType = ServiceStartType.AutomaticDelayedStart;
             _viewModel.SelectedProcessPriority = ProcessPriority.RealTime;
             _viewModel.CpuAffinity = "0x1";
             _viewModel.EnableConsoleUI = !DefaultEnableConsoleUI;
@@ -632,6 +634,8 @@ namespace Servy.UnitTests.ViewModels
             Assert.Equal(string.Empty, _viewModel.StartupDirectory);
             Assert.Equal(string.Empty, _viewModel.Parameters);
             Assert.Equal(DefaultStartupType, _viewModel.SelectedStartupType);
+            Assert.Equal(DefaultPreserveServiceState, _viewModel.PreserveServiceState);
+            Assert.Equal(DefaultPreservedStartupType, _viewModel.SelectedPreservedStartupType);
             Assert.Equal(DefaultProcessPriority, _viewModel.SelectedProcessPriority);
             Assert.Equal(string.Empty, _viewModel.CpuAffinity);
             Assert.Equal(DefaultEnableConsoleUI, _viewModel.EnableConsoleUI);
@@ -840,6 +844,141 @@ namespace Servy.UnitTests.ViewModels
 
             // Assert
             _messageBoxService.Verify(m => m.ShowInfoAsync(Strings.Info_RecoveryAction, UiAppConfig.Caption), Times.Once);
+        }
+
+        #endregion
+
+        #region Preserve Service State Tests
+
+        [Fact]
+        public void Constructor_PreserveServiceStateIsOffAndThePreservedStartupTypeIsTheAutomaticDefault()
+        {
+            // Arrange - the view model built by the test constructor
+
+            // Act
+            var preserveServiceState = _viewModel.PreserveServiceState;
+            var preservedStartupType = _viewModel.SelectedPreservedStartupType;
+
+            // Assert - the preserved type is never the enum's zero value (Unknown), which the selector does not list
+            Assert.Equal(DefaultPreserveServiceState, preserveServiceState);
+            Assert.Equal(DefaultPreservedStartupType, preservedStartupType);
+        }
+
+        [Fact]
+        public void PreservedStartupTypes_ListsOnlyTheTwoAutomaticStartupTypes()
+        {
+            // Arrange - the view model built by the test constructor
+
+            // Act
+            var items = _viewModel.PreservedStartupTypes;
+
+            // Assert
+            Assert.Equal(new[] { ServiceStartType.Automatic, ServiceStartType.AutomaticDelayedStart }, items.Select(i => i.Value).ToArray());
+            Assert.Equal(new[] { Strings.StartupType_Automatic, Strings.StartupType_AutomaticDelayedStart }, items.Select(i => i.DisplayName).ToArray());
+        }
+
+        [Fact]
+        public void PreserveServiceState_Changed_RaisesPropertyChangedForTheStartupTypeBindings()
+        {
+            // Arrange - the main Startup Type and the automatic-type selector are enabled from this property in the view
+            var raised = new List<string?>();
+            _viewModel.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+            // Act
+            _viewModel.PreserveServiceState = !DefaultPreserveServiceState;
+
+            // Assert
+            Assert.Equal(!DefaultPreserveServiceState, _viewModel.PreserveServiceState);
+            Assert.Contains(nameof(MainViewModel.PreserveServiceState), raised);
+        }
+
+        [Fact]
+        public async Task ShowPreserveServiceStateHelpCommand_ShowsTheInfoMessage()
+        {
+            // Arrange - the message box service mock built by the test constructor
+
+            // Act
+            await _viewModel.ShowPreserveServiceStateHelpCommand.ExecuteAsync(null);
+
+            // Assert
+            _messageBoxService.Verify(m => m.ShowInfoAsync(Strings.Info_PreserveServiceState, UiAppConfig.Caption), Times.Once);
+            _messageBoxService.Verify(m => m.ShowInfoAsync(Strings.Info_RecoveryAction, It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public void BindServiceDtoToModel_PreserveServiceStateOn_BindsTheOptionAndThePreservedStartupType()
+        {
+            // Arrange
+            var dto = new ServiceDto
+            {
+                Name = "PreservedService",
+                ExecutablePath = "C:\\proc.exe",
+                StartupType = (int)ServiceStartType.AutomaticDelayedStart,
+                PreserveServiceState = true,
+                PreservedStartupType = (int)ServiceStartType.AutomaticDelayedStart,
+            };
+
+            // Act
+            _viewModel.BindServiceDtoToModel(dto);
+
+            // Assert
+            Assert.True(_viewModel.PreserveServiceState);
+            Assert.Equal(ServiceStartType.AutomaticDelayedStart, _viewModel.SelectedPreservedStartupType);
+        }
+
+        [Fact]
+        public void BindServiceDtoToModel_PreserveServiceStateOnWithAManualPreservedType_BindsTheAutomaticDefault()
+        {
+            // Arrange - a file or record carrying Manual as the preserved type is normalized like every other load
+            var dto = new ServiceDto
+            {
+                Name = "PreservedManualService",
+                ExecutablePath = "C:\\proc.exe",
+                PreserveServiceState = true,
+                PreservedStartupType = (int)ServiceStartType.Manual,
+            };
+            _viewModel.SelectedPreservedStartupType = ServiceStartType.AutomaticDelayedStart;
+
+            // Act
+            _viewModel.BindServiceDtoToModel(dto);
+
+            // Assert
+            Assert.True(_viewModel.PreserveServiceState);
+            Assert.Equal(ServiceStartType.Automatic, _viewModel.SelectedPreservedStartupType);
+        }
+
+        [Fact]
+        public void ModelToServiceDto_PreserveServiceStateOn_MapsTheOptionAndStoresThePreservedTypeAsTheStartupType()
+        {
+            // Arrange - the main Startup Type is disabled in the view while the option is on, so its value is not used
+            _viewModel.SelectedStartupType = ServiceStartType.Manual;
+            _viewModel.PreserveServiceState = true;
+            _viewModel.SelectedPreservedStartupType = ServiceStartType.AutomaticDelayedStart;
+
+            // Act
+            var dto = _viewModel.ModelToServiceDto();
+
+            // Assert
+            Assert.True(dto.PreserveServiceState);
+            Assert.Equal((int)ServiceStartType.AutomaticDelayedStart, dto.PreservedStartupType);
+            Assert.Equal((int)ServiceStartType.AutomaticDelayedStart, dto.StartupType);
+        }
+
+        [Fact]
+        public void ModelToServiceDto_PreserveServiceStateOff_KeepsTheSelectedStartupType()
+        {
+            // Arrange
+            _viewModel.SelectedStartupType = ServiceStartType.Manual;
+            _viewModel.PreserveServiceState = false;
+            _viewModel.SelectedPreservedStartupType = ServiceStartType.AutomaticDelayedStart;
+
+            // Act
+            var dto = _viewModel.ModelToServiceDto();
+
+            // Assert
+            Assert.False(dto.PreserveServiceState);
+            Assert.Equal((int)ServiceStartType.AutomaticDelayedStart, dto.PreservedStartupType);
+            Assert.Equal((int)ServiceStartType.Manual, dto.StartupType);
         }
 
         #endregion
