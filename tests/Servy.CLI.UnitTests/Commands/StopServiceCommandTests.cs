@@ -29,19 +29,19 @@ namespace Servy.CLI.UnitTests.Commands
         protected override void SetupServiceManagerSuccess(Mock<IServiceManager> mockManager, string serviceName)
         {
             mockManager.Setup(sm => sm.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
-            mockManager.Setup(sm => sm.StopServiceAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Success());
+            mockManager.Setup(sm => sm.StopServicePreservingStateAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Success());
         }
 
         protected override void SetupServiceManagerFailure(Mock<IServiceManager> mockManager, string serviceName, string errorMsg)
         {
             mockManager.Setup(sm => sm.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
-            mockManager.Setup(sm => sm.StopServiceAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Failure(errorMsg));
+            mockManager.Setup(sm => sm.StopServicePreservingStateAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Failure(errorMsg));
         }
 
         protected override void SetupServiceManagerException<TException>(Mock<IServiceManager> mockManager, string serviceName)
         {
             mockManager.Setup(sm => sm.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
-            mockManager.Setup(sm => sm.StopServiceAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>())).Throws<TException>();
+            mockManager.Setup(sm => sm.StopServicePreservingStateAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>())).Throws<TException>();
         }
 
         [Fact]
@@ -57,13 +57,35 @@ namespace Servy.CLI.UnitTests.Commands
             // Assert
             Assert.True(result.IsSuccess);
             MockServiceManager.Verify(
-                sm => sm.StopServiceAsync(serviceName, true, It.IsAny<CancellationToken>()),
+                sm => sm.StopServicePreservingStateAsync(serviceName, true, It.IsAny<CancellationToken>()),
                 Times.Once);
 
             // Exact token, not It.IsAny: a hand-over that passes default matches nothing.
             MockServiceManager.Verify(
-                sm => sm.StopServiceAsync(serviceName, true, TestContext.Current.CancellationToken),
+                sm => sm.StopServicePreservingStateAsync(serviceName, true, TestContext.Current.CancellationToken),
                 Times.Once);
+        }
+
+        [Fact]
+        public async Task Execute_ValidOptions_StopsThroughThePreservingStateHelperAndNeverThePlainStop()
+        {
+            // Arrange
+            // A servy-cli stop is an explicit Stop action, so it must go through the helper that sets Manual once the service
+            // has stopped (#8384). The helper itself calls the plain stop, so the command never does.
+            const string serviceName = "PreservedService";
+            SetupServiceManagerSuccess(MockServiceManager, serviceName);
+
+            // Act
+            var result = await ExecuteCommandAsync(Command, CreateValidOptions(serviceName));
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            MockServiceManager.Verify(
+                sm => sm.StopServicePreservingStateAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()),
+                Times.Once);
+            MockServiceManager.Verify(
+                sm => sm.StopServiceAsync(It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()),
+                Times.Never);
         }
     }
 }

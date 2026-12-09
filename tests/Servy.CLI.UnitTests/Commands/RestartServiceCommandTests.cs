@@ -29,21 +29,21 @@ namespace Servy.CLI.UnitTests.Commands
         {
             mockManager.Setup(sm => sm.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
             mockManager.Setup(sm => sm.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(Core.Enums.ServiceStartType.Automatic);
-            mockManager.Setup(sm => sm.RestartServiceAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Success());
+            mockManager.Setup(sm => sm.RestartServicePreservingStateAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Success());
         }
 
         protected override void SetupServiceManagerFailure(Mock<IServiceManager> mockManager, string serviceName, string errorMsg)
         {
             mockManager.Setup(sm => sm.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
             mockManager.Setup(sm => sm.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(Core.Enums.ServiceStartType.Automatic);
-            mockManager.Setup(sm => sm.RestartServiceAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Failure(errorMsg));
+            mockManager.Setup(sm => sm.RestartServicePreservingStateAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Failure(errorMsg));
         }
 
         protected override void SetupServiceManagerException<TException>(Mock<IServiceManager> mockManager, string serviceName)
         {
             mockManager.Setup(sm => sm.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
             mockManager.Setup(sm => sm.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(Core.Enums.ServiceStartType.Automatic);
-            mockManager.Setup(sm => sm.RestartServiceAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>())).Throws<TException>();
+            mockManager.Setup(sm => sm.RestartServicePreservingStateAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>())).Throws<TException>();
         }
 
         [Fact]
@@ -62,13 +62,36 @@ namespace Servy.CLI.UnitTests.Commands
             // Assert
             Assert.True(result.IsSuccess);
             MockServiceManager.Verify(
-                sm => sm.RestartServiceAsync(serviceName, true, It.IsAny<CancellationToken>()),
+                sm => sm.RestartServicePreservingStateAsync(serviceName, true, It.IsAny<CancellationToken>()),
                 Times.Once);
 
             // Exact token, not It.IsAny: a hand-over that passes default matches nothing.
             MockServiceManager.Verify(
-                sm => sm.RestartServiceAsync(serviceName, true, TestContext.Current.CancellationToken),
+                sm => sm.RestartServicePreservingStateAsync(serviceName, true, TestContext.Current.CancellationToken),
                 Times.Once);
+        }
+
+        [Fact]
+        public async Task Execute_ValidOptions_RestartsThroughThePreservingStateHelperAndNeverThePlainRestart()
+        {
+            // Arrange
+            // A servy-cli restart is an explicit Restart action, so it must go through the helper that applies the preserved
+            // startup type in its start phase (#8384). The helper itself calls the plain restart when the option is off, so the
+            // command never does.
+            const string serviceName = "PreservedService";
+            SetupServiceManagerSuccess(MockServiceManager, serviceName);
+
+            // Act
+            var result = await ExecuteCommandAsync(Command, CreateValidOptions(serviceName));
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            MockServiceManager.Verify(
+                sm => sm.RestartServicePreservingStateAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()),
+                Times.Once);
+            MockServiceManager.Verify(
+                sm => sm.RestartServiceAsync(It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()),
+                Times.Never);
         }
     }
 }

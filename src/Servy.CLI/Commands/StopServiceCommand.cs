@@ -27,6 +27,11 @@ namespace Servy.CLI.Commands
         /// <summary>
         /// Executes the stop of the service with the specified options.
         /// </summary>
+        /// <remarks>
+        /// The stop goes through <see cref="IServiceManager.StopServicePreservingStateAsync"/>, so a service that preserves
+        /// its state across system reboots is set to Manual once it has stopped (#8384). For any other service it is the
+        /// plain stop.
+        /// </remarks>
         /// <param name="opts">Options containing the service name to stop.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>A <see cref="CommandResult"/> indicating the result of the stop operation.</returns>
@@ -41,7 +46,7 @@ namespace Servy.CLI.Commands
                 suggestion: suggestion,
                 serviceName: opts.ServiceName,
                 serviceManager: _serviceManager,
-                operation: (token) => _serviceManager.StopServiceAsync(opts.ServiceName, cancellationToken: token),
+                operation: (token) => _serviceManager.StopServicePreservingStateAsync(opts.ServiceName, cancellationToken: token),
                 successMessageFormatter: (name) => string.Format(Strings.Msg_StopSuccess, name),
                 cancellationToken: cancellationToken);
         }

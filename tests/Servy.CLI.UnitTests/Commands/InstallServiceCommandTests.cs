@@ -249,6 +249,8 @@ namespace Servy.CLI.UnitTests.Commands
                 StartupDirectory = "C:\\map\\workdir",
                 ProcessParameters = "--real-args",
                 ServiceStartType = "Manual",
+                PreserveServiceState = true,
+                PreservedStartupType = "AutomaticDelayedStart",
                 ProcessPriority = "High",
                 CpuAffinity = "3",
                 StartTimeout = "31",
@@ -325,6 +327,8 @@ namespace Servy.CLI.UnitTests.Commands
             Assert.Equal("C:\\map\\workdir", captured.StartupDirectory);
             Assert.Equal("--real-args", captured.RealArgs);
             Assert.Equal(ServiceStartType.Manual, captured.StartType);
+            Assert.True(captured.PreserveServiceState);
+            Assert.Equal(ServiceStartType.AutomaticDelayedStart, captured.PreservedStartupType);
             Assert.Equal(ProcessPriority.High, captured.ProcessPriority);
             Assert.Equal("3", captured.CpuAffinity);
             Assert.Equal(31, captured.StartTimeout);
@@ -414,6 +418,7 @@ namespace Servy.CLI.UnitTests.Commands
                 (nameof(InstallServiceOptions.AllowOverriddenRuntimeVars), o => o.AllowOverriddenRuntimeVars = true, c => c.AllowOverriddenRuntimeVars),
                 (nameof(InstallServiceOptions.PreLaunchIgnoreFailure), o => o.PreLaunchIgnoreFailure = true, c => c.PreLaunchIgnoreFailure),
                 (nameof(InstallServiceOptions.PreStopLogAsError), o => o.PreStopLogAsError = true, c => c.PreStopLogAsError),
+                (nameof(InstallServiceOptions.PreserveServiceState), o => o.PreserveServiceState = true, c => c.PreserveServiceState),
             };
 
             InstallServiceOptions? captured = null;
@@ -474,6 +479,8 @@ namespace Servy.CLI.UnitTests.Commands
             Assert.NotNull(captured);
 
             Assert.Equal(AppConfig.DefaultStartupType, captured!.StartType);
+            Assert.Equal(AppConfig.DefaultPreserveServiceState, captured.PreserveServiceState);
+            Assert.Equal(AppConfig.DefaultPreservedStartupType, captured.PreservedStartupType);
             Assert.Equal(AppConfig.DefaultProcessPriority, captured.ProcessPriority);
             Assert.Equal(AppConfig.DefaultDateRotationType, captured.DateRotationType);
             Assert.Equal(AppConfig.DefaultRecoveryAction, captured.RecoveryAction);
@@ -493,6 +500,73 @@ namespace Servy.CLI.UnitTests.Commands
             Assert.Equal(string.Empty, captured.Description);
             Assert.Equal(string.Empty, captured.StartupDirectory);
             Assert.Equal(string.Empty, captured.RealArgs);
+        }
+
+        [Theory]
+        [InlineData("Automatic", ServiceStartType.Automatic)]
+        [InlineData("AutomaticDelayedStart", ServiceStartType.AutomaticDelayedStart)]
+        [InlineData("automaticdelayedstart", ServiceStartType.AutomaticDelayedStart)]
+        public async Task Execute_PreserveServiceStateOptionsSet_AreMappedOntoInstallServiceOptions(string preservedStartupType, ServiceStartType expected)
+        {
+            // Arrange
+            // --preserveServiceState and --preservedStartupType (#8384) reach the service manager, which decides the SCM
+            // startup type from them. ServiceStartType is Manual so the preserved type cannot be read from it by mistake.
+            var options = new CLI.Options.InstallServiceOptions
+            {
+                ServiceName = "PreservedService",
+                ProcessPath = "C:\\path\\to\\app.exe",
+                ServiceStartType = "Manual",
+                PreserveServiceState = true,
+                PreservedStartupType = preservedStartupType
+            };
+
+            InstallServiceOptions? captured = null;
+
+            _mockValidator.Setup(v => v.Validate(options)).Returns(CommandResult.Ok(""));
+
+            _mockServiceManager.Setup(sm => sm.InstallServiceAsync(It.IsAny<InstallServiceOptions>(), It.IsAny<CancellationToken>()))
+                .Callback<InstallServiceOptions, CancellationToken>((o, _) => captured = o)
+                .ReturnsAsync(OperationResult.Success());
+
+            // Act
+            var result = await _command.ExecuteAsync(options, TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(captured);
+            Assert.True(captured!.PreserveServiceState);
+            Assert.Equal(expected, captured.PreservedStartupType);
+            Assert.Equal(ServiceStartType.Manual, captured.StartType);
+        }
+
+        [Fact]
+        public async Task Execute_PreserveServiceStateOptionsOmitted_FallBackToTheAppConfigDefaults()
+        {
+            // Arrange
+            // Without the two options (#8384) the option is off and the preserved startup type is the AppConfig default,
+            // Automatic, so an install that does not ask for the feature behaves as before.
+            var options = new CLI.Options.InstallServiceOptions
+            {
+                ServiceName = "DefaultsService",
+                ProcessPath = "C:\\path\\to\\app.exe"
+            };
+
+            InstallServiceOptions? captured = null;
+
+            _mockValidator.Setup(v => v.Validate(options)).Returns(CommandResult.Ok(""));
+
+            _mockServiceManager.Setup(sm => sm.InstallServiceAsync(It.IsAny<InstallServiceOptions>(), It.IsAny<CancellationToken>()))
+                .Callback<InstallServiceOptions, CancellationToken>((o, _) => captured = o)
+                .ReturnsAsync(OperationResult.Success());
+
+            // Act
+            var result = await _command.ExecuteAsync(options, TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(captured);
+            Assert.False(captured!.PreserveServiceState);
+            Assert.Equal(ServiceStartType.Automatic, captured.PreservedStartupType);
         }
 
         [Theory]

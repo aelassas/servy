@@ -78,6 +78,7 @@ namespace Servy.CLI.Commands
 
                 // Parse enums safely with defaults
                 var startupType = ConfigParser.ParseEnum(opts.ServiceStartType, AppConfig.DefaultStartupType);
+                var preservedStartupType = ConfigParser.ParseEnum(opts.PreservedStartupType, AppConfig.DefaultPreservedStartupType);
                 var processPriority = ConfigParser.ParseEnum(opts.ProcessPriority, AppConfig.DefaultProcessPriority);
                 var dateRotationType = ConfigParser.ParseEnum(opts.DateRotationType, AppConfig.DefaultDateRotationType);
                 var recoveryAction = ConfigParser.ParseEnum(opts.RecoveryAction, AppConfig.DefaultRecoveryAction);
@@ -104,6 +105,11 @@ namespace Servy.CLI.Commands
                     StartupDirectory = opts.StartupDirectory ?? string.Empty,
                     RealArgs = opts.ProcessParameters ?? string.Empty,
                     StartType = startupType,
+
+                    // Preserve service state across system reboots (#8384)
+                    PreserveServiceState = opts.PreserveServiceState,
+                    PreservedStartupType = preservedStartupType,
+
                     ProcessPriority = processPriority,
                     CpuAffinity = opts.CpuAffinity,
                     EnableConsoleUI = opts.EnableConsoleUI,

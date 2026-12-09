@@ -27,6 +27,11 @@ namespace Servy.CLI.Commands
         /// <summary>
         /// Executes the start of the service with the specified options.
         /// </summary>
+        /// <remarks>
+        /// The start goes through <see cref="IServiceManager.StartServicePreservingStateAsync"/>, so a service that preserves
+        /// its state across system reboots gets its preserved automatic startup type (#8384). For any other service it is the
+        /// plain start.
+        /// </remarks>
         /// <param name="opts">Start service options.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>A <see cref="CommandResult"/> indicating success or failure.</returns>
@@ -41,7 +46,7 @@ namespace Servy.CLI.Commands
                 suggestion: suggestion,
                 serviceName: opts.ServiceName,
                 serviceManager: _serviceManager,
-                operation: (token) => _serviceManager.StartServiceAsync(opts.ServiceName, cancellationToken: token),
+                operation: (token) => _serviceManager.StartServicePreservingStateAsync(opts.ServiceName, cancellationToken: token),
                 successMessageFormatter: (name) => string.Format(Strings.Msg_StartSuccess, name),
                 preCheck: NotDisabledPreCheck(_serviceManager, opts.ServiceName),
                 cancellationToken: cancellationToken);
