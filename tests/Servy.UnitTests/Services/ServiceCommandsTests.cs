@@ -1833,7 +1833,8 @@ namespace Servy.UnitTests.Services
         public async Task StartOrRestart_DisabledService_RepositoryReadCanceled_PropagatesInsteadOfShowingDisabledError(bool restart)
         {
             // Arrange
-            // A cancelled repository read inside the Disabled pre-check must propagate, not be swallowed into the "keep the check" warning path.
+            // A cancellation from IServiceManager.PreservesServiceStateAsync inside the Disabled pre-check must propagate, not be turned into the
+            // Disabled error. The repository read and its "keep the check" warning path now live in ServiceManager (#8394), mocked away here.
             var sut = CreateSut();
             var serviceName = "CancelledPreCheckService";
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
