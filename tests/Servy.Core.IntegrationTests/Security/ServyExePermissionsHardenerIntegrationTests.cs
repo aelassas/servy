@@ -1308,6 +1308,29 @@ namespace Servy.Core.IntegrationTests.Security
             }
         }
 
+        [Fact]
+        public void RevokeIfUnused_DebugBinaryDirectoryNeverGranted_ReportsNothingThereAsRevoked()
+        {
+            Assert.SkipUnless(_isElevated, NotElevatedSkipReason);
+
+            // Arrange: a Debug build output folder whose folder and binaries never received the hardening grant
+            CreateVault();
+            var bin = CreateInheritanceDisabledDebugBinaries();
+            _sut.DebugBinaryDirectory = bin;
+            var before = Sddl(bin);
+
+            // Act
+            var result = _sut.RevokeIfUnused(TargetAccount, ServiceName, new List<ServiceDto> { new ServiceDto { Name = OtherServiceName, UserAccount = OtherAccount } }, CancellationToken.None);
+
+            // Assert: nothing there held the grant, so neither the folder nor any binary is reported as revoked
+            Assert.Equal(ExePermissionsHardeningStatus.Revoked, result.Status);
+            Assert.Empty(result.Failed);
+            Assert.DoesNotContain(bin, result.Revoked);
+            foreach (var file in GrantedDebugBinaries)
+                Assert.DoesNotContain(Path.Combine(bin, file), result.Revoked);
+            Assert.Equal(before, Sddl(bin));
+        }
+
         /// <summary>
         /// The files <see cref="CreateInheritanceDisabledDebugBinaries"/> puts in the Debug build output folder that the
         /// hardening grants one by one: the wrappers and the restarter of both builds, and a file of each companion kind.
