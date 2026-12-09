@@ -96,6 +96,9 @@ namespace Servy.UI.UnitTests.Design
             Assert.True((await manager.StartServiceAsync("test", cancellationToken: ct)).IsSuccess);
             Assert.True((await manager.StopServiceAsync("test", cancellationToken: ct)).IsSuccess);
             Assert.True((await manager.RestartServiceAsync("test", cancellationToken: ct)).IsSuccess);
+            Assert.True((await manager.StartServicePreservingStateAsync("test", cancellationToken: ct)).IsSuccess);
+            Assert.True((await manager.StopServicePreservingStateAsync("test", cancellationToken: ct)).IsSuccess);
+            Assert.True((await manager.RestartServicePreservingStateAsync("test", cancellationToken: ct)).IsSuccess);
 
             // Act & Assert - Status branches
             Assert.Null(manager.GetServiceStatus("test", cancellationToken: ct));
