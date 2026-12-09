@@ -182,10 +182,15 @@ namespace Servy.Manager.Services
         }
 
         /// <inheritdoc />
+        /// <remarks>
+        /// The start goes through <see cref="IServiceManager.StartServicePreservingStateAsync"/>, so a service that preserves
+        /// its state across system reboots gets its preserved automatic startup type (#8384). For any other service it is the
+        /// plain start. The bulk Start of the main window calls this method too.
+        /// </remarks>
         public Task<bool> StartServiceAsync(Service? service, bool showMessageBox = true, CancellationToken cancellationToken = default) =>
             ExecuteServiceCommandAsync(
                 service,
-                d => d.StartAsync(cancellationToken),
+                d => _serviceManager.StartServicePreservingStateAsync(d.Name, cancellationToken: cancellationToken),
                 ServiceStatus.Running,
                 string.Format(Core.Resources.Strings.Msg_ServiceStarted, service?.Name),
                 checkDisabled: true,
@@ -193,9 +198,14 @@ namespace Servy.Manager.Services
                 cancellationToken: cancellationToken);
 
         /// <inheritdoc />
+        /// <remarks>
+        /// The stop goes through <see cref="IServiceManager.StopServicePreservingStateAsync"/>, so a service that preserves
+        /// its state across system reboots is set to Manual once it has stopped (#8384). For any other service it is the plain
+        /// stop. The bulk Stop of the main window calls this method too.
+        /// </remarks>
         public Task<bool> StopServiceAsync(Service? service, bool showMessageBox = true, CancellationToken cancellationToken = default) =>
             ExecuteServiceCommandAsync(service,
-                d => d.StopAsync(cancellationToken),
+                d => _serviceManager.StopServicePreservingStateAsync(d.Name, cancellationToken: cancellationToken),
                 ServiceStatus.Stopped,
                 string.Format(Core.Resources.Strings.Msg_ServiceStopped, service?.Name),
                 checkDisabled: false,
@@ -203,9 +213,14 @@ namespace Servy.Manager.Services
                 cancellationToken: cancellationToken);
 
         /// <inheritdoc />
+        /// <remarks>
+        /// The restart goes through <see cref="IServiceManager.RestartServicePreservingStateAsync"/>, so a service that
+        /// preserves its state across system reboots ends up running with its preserved automatic startup type (#8384). For
+        /// any other service it is the plain restart. The bulk Restart of the main window calls this method too.
+        /// </remarks>
         public Task<bool> RestartServiceAsync(Service? service, bool showMessageBox = true, CancellationToken cancellationToken = default) =>
             ExecuteServiceCommandAsync(service,
-                d => d.RestartAsync(cancellationToken),
+                d => _serviceManager.RestartServicePreservingStateAsync(d.Name, cancellationToken: cancellationToken),
                 ServiceStatus.Running,
                 string.Format(Core.Resources.Strings.Msg_ServiceRestarted, service?.Name),
                 checkDisabled: true,
@@ -639,7 +654,8 @@ namespace Servy.Manager.Services
         /// <param name="successMessage">The localized message string to display in a success dialog
         /// if <paramref name="showMessageBox"/> is <c>true</c>.</param>
         /// <param name="checkDisabled">If <c>true</c>, verifies the service is not 'Disabled' before
-        /// invoking the operation.</param>
+        /// invoking the operation. A service that preserves its state across system reboots skips this check: its Start and
+        /// Restart apply the preserved automatic startup type before the service is started (#8384).</param>
         /// <param name="showMessageBox">Indicates whether to display success/error dialogs to the user
         /// after execution.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
@@ -679,7 +695,7 @@ namespace Servy.Manager.Services
                     {
                         errorMessage = Core.Resources.Strings.Msg_ServiceNotFound;
                     }
-                    else if (checkDisabled && await Task.Run(() => _serviceManager.GetServiceStartupType(service.Name, cancellationToken: cancellationToken), cancellationToken) == ServiceStartType.Disabled)
+                    else if (checkDisabled && !serviceDomain.PreserveServiceState && await Task.Run(() => _serviceManager.GetServiceStartupType(service.Name, cancellationToken: cancellationToken), cancellationToken) == ServiceStartType.Disabled)
                     {
                         errorMessage = Strings.Msg_ServiceDisabledError;
                     }
