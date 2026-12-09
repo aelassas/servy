@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-08T17:23:05Z
+> Generated on: 2026-12-09T11:56:18Z
 
 ---
 
@@ -752,6 +752,25 @@ This tab lets you configure the main service properties such as name, descriptio
 
 For more details on CPU affinity, see the [FAQ](https://github.com/aelassas/servy/wiki/FAQ#how-and-why-should-i-use-cpu-affinity-with-servy).
 
+#### Preserve Service State Across System Reboots
+
+Check **Preserve service state across system reboots**, directly under **Startup Type**, to have a service come back after a reboot in the state it was last left in through Servy: running if it was running, stopped if it was stopped. While the box is checked, the **Startup Type** combo box is disabled, and the combo box under the box (tooltip: **Startup type applied when the service is started**) selects the automatic startup type the service gets whenever it is started: **Automatic (default)** or **Automatic (delayed start)**. The info button next to it summarizes the rules below.
+
+With the option on, Servy sets the Windows Startup Type of the service as follows:
+
+- **Install:** a new service is created with the **Manual** startup type. Installing over an existing service sets the selected automatic type if the service is running and **Manual** if it is stopped. While it is starting, stopping or paused, its startup type is left unchanged.
+- **Start:** sets the selected automatic type before the service is started, and sets **Manual** again if the start fails. A service that was set to **Disabled** outside Servy is started the same way instead of being refused.
+- **Stop:** sets **Manual** once the service has stopped. A stop that fails or times out leaves the startup type unchanged.
+- **Restart:** never sets **Manual** while the service stops, and sets the selected automatic type before it starts again (**Manual** again if that start fails). A stopped **Manual** service that you restart therefore ends up running with its automatic type.
+
+If the startup type cannot be changed after a successful start or stop, the operation still succeeds and a warning is written to the log. The same rules apply to Start, Stop and Restart in [Servy Manager](https://github.com/aelassas/servy/wiki/Servy-Manager), to `servy-cli start`, `stop` and `restart` (see [Servy CLI](https://github.com/aelassas/servy/wiki/Servy-CLI)), and to `Start-ServyService`, `Stop-ServyService` and `Restart-ServyService` (see [Servy PowerShell Module](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module)). With the option off, these actions leave the startup type alone, as before.
+
+Limits of the option:
+
+- **Only Start, Restart and Stop actions initiated through Servy update the Startup Type.** Starting or stopping the service through `services.msc`, `sc.exe` or `net stop`, a crash, an OS shutdown or reboot, the restarts done by recovery actions and the pause during a Servy update all leave it unchanged. After a reboot the service is therefore in the state it was last set to through Servy.
+- **The option applies only to this service.** Its dependent services are not changed, and Windows can still start this service at boot if another service set to **Automatic** depends on it. See [Stopped Service Starts Again After Reboot](https://github.com/aelassas/servy/wiki/Troubleshooting#stopped-service-starts-again-after-reboot).
+- **Two startup types are kept.** Servy's database, exports and `servy-cli show` keep the selected automatic type as the service's startup type, while Windows (`services.msc`) shows the live type: the automatic type while the service runs through Servy and **Manual** after a stop through Servy.
+
 ### Logging
 
 This tab lets you configure `stdout` and `stderr` logging, including size-based log rotation, date-based log rotation, the maximum number of rotated log files to retain, and additional options such as enabling debug logs.
@@ -921,6 +940,8 @@ Servy Manager is a central administrative application for managing and monitorin
 The Manager provides a central place to view all installed services, their status, CPU & RAM usage in real time, and quick actions (start, stop, restart, install, uninstall, remove, edit, copy PID).
 
 <img alt="servy-manager-services" src="https://github.com/user-attachments/assets/bed472ea-35b5-4b78-9f19-3377f2a73342" />
+
+**Start**, **Stop** and **Restart**, and **Start Selected**, **Stop Selected** and **Restart Selected** for several services at once, follow each service's **Preserve service state across system reboots** option (see [Preserve Service State Across System Reboots](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#preserve-service-state-across-system-reboots)). For a service with the option on, Start and Restart set its configured automatic startup type before the service starts (and **Manual** again if the start fails), and Stop sets **Manual** once the service has stopped, so it comes back after a reboot in the state you left it in. Such a service is started even if it was set to **Disabled** outside Servy. The **Startup Type** column shows the live Windows startup type (**Manual** after a stop), while Servy's database keeps the configured automatic type. Starts and stops outside Servy (`services.msc`, `sc.exe`, crashes) do not change the startup type, and a service that another **Automatic** service depends on can still be started at boot.
 
 ### Performance
 
@@ -1159,6 +1180,23 @@ Copyright © 2026 Akram El Assas. All rights reserved.
 
   --startupType                   Service startup type. Options: Automatic,
                                   AutomaticDelayedStart, Manual, Disabled. Defaults to
+                                  Automatic.
+
+  --preserveServiceState          Preserve the service state across system reboots.
+                                  When enabled, starting or restarting the service
+                                  through Servy sets its startup type to the one given
+                                  by --preservedStartupType, and stopping it through
+                                  Servy sets it to Manual, so after a reboot the
+                                  service runs only if it was running before. A new
+                                  service is installed with the Manual startup type,
+                                  and --startupType is not used. Starts and stops from
+                                  services.msc or sc.exe, crashes and OS shutdowns
+                                  leave the startup type unchanged. Default is false.
+
+  --preservedStartupType          The automatic startup type applied when the service
+                                  is started or restarted through Servy while
+                                  --preserveServiceState is enabled. Options:
+                                  Automatic, AutomaticDelayedStart. Defaults to
                                   Automatic.
 
   --priority                      Process priority level. Options: Idle, BelowNormal,
@@ -1570,7 +1608,7 @@ Copyright © 2026 Akram El Assas. All rights reserved.
 
 ### One service
 
-Pass `--name` (or `-n`) to print every stored setting of a single service, grouped by category. The service name comes first, then its live status and process id, then the rest. A category whose section trigger or path is unconfigured is omitted entirely, so features or hooks you never configured cost no screen space. Categories with active feature triggers (such as `Logs`, `Recovery`, and the hook sections) render all of their rows, displaying `-` for unset fields. The categories built only from optional paths and values: `Logs` (when stdout/stderr are blank), `Recovery` (when health monitoring is disabled), `Failure Program`, `Pre-Launch`, `Post-Launch`, `Pre-Stop` and `Post-Stop`, are omitted when inactive. Every on/off setting reads `Yes` or `No`; `Status`, `Startup Type`, `Priority`, `Rotation Period` and `Recovery` are printed as invariant enum names that are never localized, so they stay safe to parse. `Status` uses the same tokens the [`status`](https://github.com/aelassas/servy/wiki/Servy-CLI#additional-commands) command prints.
+Pass `--name` (or `-n`) to print every stored setting of a single service, grouped by category. The service name comes first, then its live status and process id, then the rest. A category whose section trigger or path is unconfigured is omitted entirely, so features or hooks you never configured cost no screen space. Categories with active feature triggers (such as `Logs`, `Recovery`, and the hook sections) render all of their rows, displaying `-` for unset fields. The categories built only from optional paths and values: `Logs` (when stdout/stderr are blank), `Recovery` (when health monitoring is disabled), `Failure Program`, `Pre-Launch`, `Post-Launch`, `Pre-Stop` and `Post-Stop`, are omitted when inactive. Every on/off setting reads `Yes` or `No`; `Status`, `Startup Type`, `Preserved Startup Type`, `Priority`, `Rotation Period` and `Recovery` are printed as invariant enum names that are never localized, so they stay safe to parse. `Status` uses the same tokens the [`status`](https://github.com/aelassas/servy/wiki/Servy-CLI#additional-commands) command prints.
 
 ```text
 PS> servy-cli show -n telegraf
@@ -1580,6 +1618,8 @@ Pid                             : 7312
 Display Name                    : Telegraf Agent
 Description                     : Metrics collection agent
 Startup Type                    : AutomaticDelayedStart
+Preserve Service State          : No
+Preserved Startup Type          : Automatic
 Priority                        : Normal
 Executable                      : C:\Program Files\telegraf\telegraf.exe
 Startup Dir                     : C:\Program Files\telegraf
@@ -1625,6 +1665,8 @@ Pid                             : 7312
 Display Name                    : Telegraf Agent
 Description                     : Metrics collection agent
 Startup Type                    : AutomaticDelayedStart
+Preserve Service State          : No
+Preserved Startup Type          : Automatic
 Priority                        : Normal
 Executable                      : C:\Program Files\telegraf\telegraf.exe
 Startup Dir                     : C:\Program Files\telegraf
@@ -1704,6 +1746,8 @@ backup-agent  Backup Agent  Nightly backup job  Manual        Stopped  -
 * `import`: Import a Windows service configuration into Servy's database and optionally install it.
 * `show`: Show a Servy Windows service configuration in a human-readable form, or list all services when no name is given. Encrypted fields are masked unless `--decrypt` is passed.
 * `--version`: Show CLI version (it's a global flag).
+
+For a service installed with `--preserveServiceState`, `start` and `restart` set the startup type given by `--preservedStartupType` before the service starts and set it back to `Manual` if the start fails, and `stop` sets `Manual` once the service has stopped (a stop that fails or times out leaves it unchanged). `restart` never sets `Manual` in its stop phase. `start` and `restart` also start such a service when it was set to `Disabled` outside Servy, which they refuse for any other service. Starts and stops through `services.msc` or `sc.exe`, and crashes, leave the startup type unchanged, and the option does not change dependent services. See [Preserve Service State Across System Reboots](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#preserve-service-state-across-system-reboots).
 
 ## Tips
 * Always run the CLI with Administrator privileges when executing commands that modify Windows services.
@@ -2004,6 +2048,8 @@ Uninstall-ServyService @uninstallParams
 | `-StartupDir` | string | No | Working directory for the service process |
 | `-Params` | string | No | Additional parameters passed to the executable |
 | `-StartupType` | string | No | Options: `Automatic`, `AutomaticDelayedStart`, `Manual`, `Disabled` |
+| `-PreserveServiceState` | switch | No | Preserve the service state across system reboots: `Start-ServyService` and `Restart-ServyService` set the startup type given by `-PreservedStartupType`, and `Stop-ServyService` sets `Manual`, so after a reboot the service runs only if it was running before. A new service is installed with the `Manual` startup type, and `-StartupType` is not used. Starts and stops from `services.msc` or `sc.exe`, crashes and OS shutdowns leave the startup type unchanged, and dependent services are not changed. See [Preserve Service State Across System Reboots](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#preserve-service-state-across-system-reboots) |
+| `-PreservedStartupType` | string | No | Options: `Automatic`, `AutomaticDelayedStart` (default: `Automatic`). The automatic startup type applied when the service is started or restarted through Servy while `-PreserveServiceState` is enabled |
 | `-Priority` | string | No | Options: `Idle`, `BelowNormal`, `Normal`, `AboveNormal`, `High`, `RealTime` |
 | `-CpuAffinity` | string | No | Logical CPUs allowed (e.g., `'0-3,8'` or `'0xFF00'`) |
 | `-User` | string | No | Service account username (`.\username` or `DOMAIN\username`) |
@@ -3367,6 +3413,8 @@ Only the **Name** and **ExecutablePath** fields are required; all others are opt
 | StartupDirectory | string? | No | Optional startup directory for the service executable. |
 | Parameters | string? | No | Optional parameters to pass to the service executable. |
 | StartupType | int? | No | Startup type of the service (integer value from [StartupType](https://github.com/aelassas/servy/wiki/Export-Import-Services#startuptype) table). |
+| PreserveServiceState | bool? | No | When true, the service's Windows startup type follows its Start, Restart and Stop actions through Servy (the `PreservedStartupType` while it runs, `Manual` while it is stopped), so it comes back after a reboot in the state it was last left in through Servy. See [Preserve Service State Across System Reboots](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#preserve-service-state-across-system-reboots). Default is false. |
+| PreservedStartupType | int? | No | The automatic startup type applied when the service is started or restarted through Servy while `PreserveServiceState` is true: `2` (Automatic) or `5` (AutomaticDelayedStart) from the [StartupType](https://github.com/aelassas/servy/wiki/Export-Import-Services#startuptype) table. Default is `2`. |
 | Priority | int? | No | Process priority of the service (integer value from [Priority](https://github.com/aelassas/servy/wiki/Export-Import-Services#priority) table). |
 | CpuAffinity | string? | No | Logical CPUs the process may run on, as a core list/range or hex mask (e.g. `0-3,8` or `0xFF00`). |
 | StdoutPath | string? | No | Optional path for the standard output log. |
@@ -3421,6 +3469,9 @@ Only the **Name** and **ExecutablePath** fields are required; all others are opt
 > [!IMPORTANT]
 > `Password` and `RunAsLocalSystem` are never exported or imported. `UserAccount` is exported only for a passwordless account (LocalService, NetworkService, `NT SERVICE\<name>`, `IIS APPPOOL\<pool>` or a gMSA (`DOMAIN\name$`)), or a local user account with no stored password, on a service that does not run as LocalSystem. On import, a passwordless `UserAccount` is **kept** and the service runs under it. A local user account (`.\name` or `MACHINE\name`) with a blank password is treated the same way, but only when `LimitBlankPasswordUse` is `0` on the importing machine and a blank-password logon for the account succeeds there; setting `LimitBlankPasswordUse` to `0` is not recommended (see [Local Accounts with a Blank Password](https://github.com/aelassas/servy/wiki/Security#7-local-accounts-with-a-blank-password-limitblankpassworduse)). Any other account in the file is **discarded** (the service is reset to a password-less **LocalSystem** baseline). Either way an informational notice is logged; re-enter an account that needs a password manually after import. When the service already exists, an imported passwordless account replaces its stored account and password. When the file names no such account, a stored passwordless account (one an export would have written) is cleared and the service is reset to LocalSystem, while a stored account that has a password is kept together with its password. `Pid`, `PreviousStopTimeout`, `ActiveStdoutPath`, `ActiveStderrPath`, `RestartAttempts` and `RestartAttemptsUpdatedAtTicks` are silently ignored and cannot be set through an import file.
 
+> [!NOTE]
+> On import, any `PreservedStartupType` other than `5` becomes `2`. When `PreserveServiceState` is true and `PreservedStartupType` is missing, an automatic `StartupType` (`2` or `5`) is used for it, and `StartupType` is replaced by the preserved type, which is what an export of such a service writes. When the import installs or updates the service, a new service is created with the `Manual` startup type, and an existing one gets the preserved type while it is running and `Manual` while it is stopped (unchanged while it is starting, stopping or paused).
+
 #### StartupType
 
 | Value | Name      | Description |
@@ -3471,6 +3522,8 @@ Only the **Name** and **ExecutablePath** fields are required; all others are opt
   <StartupDirectory>C:\Program Files\TestService</StartupDirectory>
   <Parameters>-arg1 -arg2</Parameters>
   <StartupType>2</StartupType>
+  <PreserveServiceState>false</PreserveServiceState>
+  <PreservedStartupType>2</PreservedStartupType>
   <Priority>1</Priority>
   <CpuAffinity>0-3,8</CpuAffinity>
   <StdoutPath>C:\Logs\TestService_out.log</StdoutPath>
@@ -3535,6 +3588,8 @@ Only the **Name** and **ExecutablePath** fields are required; all others are opt
   "StartupDirectory": "C:\\Program Files\\TestService",
   "Parameters": "-arg1 -arg2",
   "StartupType": 2,
+  "PreserveServiceState": false,
+  "PreservedStartupType": 2,
   "Priority": 1,
   "CpuAffinity": "0-3,8",
   "StdoutPath": "C:\\Logs\\TestService_out.log",
@@ -7356,6 +7411,7 @@ On `main`, the test runner uses Microsoft.Testing.Platform (MTP) as configured i
 1. [High CPU or Memory Usage](https://github.com/aelassas/servy/wiki/Troubleshooting#high-cpu-or-memory-usage)
 1. [Changes Not Applying After Updating Configuration](https://github.com/aelassas/servy/wiki/Troubleshooting#changes-not-applying-after-updating-configuration)
 1. [Service Using a Domain Account Does Not Start After Reboot](https://github.com/aelassas/servy/wiki/Troubleshooting#service-using-a-domain-account-does-not-start-after-reboot)
+1. [Stopped Service Starts Again After Reboot](https://github.com/aelassas/servy/wiki/Troubleshooting#stopped-service-starts-again-after-reboot)
 1. [Servy "Check for Updates..." Not Working on Windows 7](https://github.com/aelassas/servy/wiki/Troubleshooting#servy-check-for-updates-not-working-on-windows-7)
 
 ## Introduction
@@ -7484,6 +7540,17 @@ If the server is not joined to a domain, you can configure the setting locally u
 When this issue occurs, Windows records the failure in Event Viewer (`eventvwr.msc`) under Windows Logs, System, with the source set to Service Control Manager. The log entry typically states that the service could not log on because the user does not have the requested logon type on the computer. This confirms that the issue is related to Windows security policy rather than Servy itself.
 
 Also, check the Servy log for the automatic hardening of the domain account (v10.2+); it is what gives the account write access to the log folder of its own services under `%ProgramData%\Servy\logs\services\` and read access to the binaries and configuration files it needs. See [Executable Permission Hardening](https://github.com/aelassas/servy/wiki/Security#executable-permission-hardening).
+
+## Stopped Service Starts Again After Reboot
+
+Windows decides whether a service starts at boot from its Startup Type alone, not from whether it was running before the reboot. To keep a stopped service stopped across reboots, enable **Preserve service state across system reboots** on it (`--preserveServiceState` in the CLI, `-PreserveServiceState` in PowerShell, `PreserveServiceState` in an import file). Servy then sets the Startup Type to the configured automatic type when you start or restart the service through Servy, and to **Manual** when you stop it through Servy. See [Preserve Service State Across System Reboots](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#preserve-service-state-across-system-reboots).
+
+If a service with the option on still starts after a reboot, check the following:
+
+* **Another Automatic service depends on it:** The option applies only to this service and does not change its dependent services. When Windows starts a service set to **Automatic** at boot, it first starts the services that service depends on, whatever their own Startup Type. Run `sc.exe enumdepend <ServiceName>` to list the services that depend on it, and set those to **Manual** as well (or, for services managed by Servy, enable the option on them too and stop them through Servy).
+* **It was stopped outside Servy:** Only Start, Restart and Stop actions initiated through Servy update the Startup Type. Stopping the service through `services.msc`, `sc.exe` or `net stop`, or a crash, leaves the automatic type set by the last start through Servy, so the service starts at the next boot. Stop it again through the Desktop App, Servy Manager, `servy-cli stop` or `Stop-ServyService`.
+* **The stop did not complete:** A stop that fails or times out leaves the Startup Type unchanged. Check the Servy log and the Windows Event Log for the stop error.
+* **The Startup Type could not be changed:** If Windows refuses the change after a successful stop, the stop still succeeds and a warning is written to the log. Check the Startup Type in `services.msc`.
 
 ## Servy "Check for Updates..." Not Working on Windows 7
 
