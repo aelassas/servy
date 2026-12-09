@@ -1343,6 +1343,80 @@ namespace Servy.Core.IntegrationTests.Security
             Assert.Equal(before, Sddl(bin));
         }
 
+        [Fact]
+        public void Harden_DebugBinaryAclCannotBeRewritten_ReportsTheFileAsFailedAndGrantsTheOthers()
+        {
+            if (!_isElevated) return; // rewriting file owners and DACLs requires an elevated process
+
+            // Arrange: one wrapper in the Debug build output folder refuses an ACL rewrite, even to an elevated process
+            CreateVault();
+            var bin = CreateInheritanceDisabledDebugBinaries();
+            _sut.DebugBinaryDirectory = bin;
+            var locked = Path.Combine(bin, AppConfig.ServyServiceCLIExe);
+            DenyAclRewrite(locked, keepTargetEntries: false);
+
+            // Act
+            var result = _sut.Harden(TargetAccount, Services, CancellationToken.None);
+
+            // Assert: the file is reported by its full path and holds no grant, and every other binary was still granted
+            Assert.Equal(ExePermissionsHardeningStatus.Failed, result.Status);
+            Assert.Equal(new[] { locked }, result.Failed);
+            Assert.Empty(ExplicitRules(locked, TargetSid, AccessControlType.Allow));
+            foreach (var file in GrantedDebugBinaries.Where(f => f != AppConfig.ServyServiceCLIExe))
+                Assert.Single(ExplicitRules(Path.Combine(bin, file), TargetSid, AccessControlType.Allow));
+        }
+
+        [Fact]
+        public void RevokeIfUnused_DebugBinaryAclCannotBeRewritten_ReportsTheFileAsFailedAndRevokesTheOthers()
+        {
+            if (!_isElevated) return; // rewriting file owners and DACLs requires an elevated process
+
+            // Arrange: every binary was granted, then one of them stopped accepting an ACL rewrite with its grant still on it
+            CreateVault();
+            var bin = CreateInheritanceDisabledDebugBinaries();
+            _sut.DebugBinaryDirectory = bin;
+            _sut.Harden(TargetAccount, Services, CancellationToken.None);
+            var locked = Path.Combine(bin, AppConfig.ServyServiceCLIExe);
+            DenyAclRewrite(locked, keepTargetEntries: true);
+
+            // Act
+            var result = _sut.RevokeIfUnused(TargetAccount, ServiceName, new List<ServiceDto> { new ServiceDto { Name = OtherServiceName, UserAccount = OtherAccount } }, CancellationToken.None);
+
+            // Assert: the file is reported as failed and keeps its grant, and every other binary was still revoked
+            Assert.Equal(ExePermissionsHardeningStatus.Failed, result.Status);
+            Assert.Equal(new[] { locked }, result.Failed);
+            Assert.Single(ExplicitRules(locked, TargetSid, AccessControlType.Allow));
+            Assert.DoesNotContain(locked, result.Revoked);
+            foreach (var file in GrantedDebugBinaries.Where(f => f != AppConfig.ServyServiceCLIExe))
+                Assert.Contains(Path.Combine(bin, file), result.Revoked);
+        }
+
+        /// <summary>
+        /// Gives a file a protected DACL in which nobody, its owner included, holds Change Permissions: OWNER RIGHTS and
+        /// Everyone get Full Control without it, and only the explicit entries of the target account stay when asked. An
+        /// elevated process is refused <c>SetAccessControl</c> on such a file (measured by #8271), and Everyone keeps Delete,
+        /// so the temporary directory can still be removed.
+        /// </summary>
+        /// <param name="file">The file to lock.</param>
+        /// <param name="keepTargetEntries"><see langword="true"/> to keep the explicit entries of the target account,
+        /// <see langword="false"/> to drop every explicit entry.</param>
+        private static void DenyAclRewrite(string file, bool keepTargetEntries)
+        {
+            var info = new FileInfo(file);
+            var acl = info.GetAccessControl(AccessControlSections.Access);
+            acl.SetAccessRuleProtection(true, false);
+            foreach (FileSystemAccessRule rule in acl.GetAccessRules(true, false, typeof(SecurityIdentifier)))
+            {
+                if (!keepTargetEntries || !TargetSid.Equals(rule.IdentityReference))
+                    acl.RemoveAccessRuleSpecific(rule);
+            }
+
+            var noChangePermissions = FileSystemRights.FullControl & ~FileSystemRights.ChangePermissions;
+            acl.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier("S-1-3-4"), noChangePermissions, AccessControlType.Allow));
+            acl.AddAccessRule(new FileSystemAccessRule(EveryoneSid, noChangePermissions, AccessControlType.Allow));
+            info.SetAccessControl(acl);
+        }
+
         /// <summary>
         /// An assembly that embeds the CLI service wrapper as <c>Servy.Resources.&lt;wrapper&gt;.exe</c>. Moq cannot proxy
         /// <see cref="Assembly"/> on .NET Framework 4.8, which implements <c>ISerializable</c> without a deserialization
