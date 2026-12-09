@@ -224,6 +224,36 @@ namespace Servy.Core.UnitTests.Services
             Assert.Equal(new[] { "config:Auto", "delayed:True", "Start", "config:Manual" }, _calls);
         }
 
+        [Fact]
+        public async Task StartPreservingState_ScmCannotBeOpened_StillStartsWithoutChangingTheStartupType()
+        {
+            // Arrange
+            ArrangeStoredService(true);
+            _windowsServiceApi.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>())).Returns(() => _handles.Scm(0));
+
+            // Act
+            var result = await _serviceManager.StartServicePreservingStateAsync(ServiceName, cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.True(result.IsSuccess, result.ErrorMessage);
+            Assert.Equal(new[] { "Start" }, _calls);
+        }
+
+        [Fact]
+        public async Task StartPreservingState_ServiceCannotBeOpenedForConfig_StillStartsWithoutChangingTheStartupType()
+        {
+            // Arrange
+            ArrangeStoredService(true);
+            _windowsServiceApi.Setup(x => x.OpenService(It.IsAny<SafeScmHandle>(), ServiceName, It.IsAny<uint>())).Returns(() => _handles.Service(0));
+
+            // Act
+            var result = await _serviceManager.StartServicePreservingStateAsync(ServiceName, cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.True(result.IsSuccess, result.ErrorMessage);
+            Assert.Equal(new[] { "Start" }, _calls);
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(null)]
@@ -273,6 +303,22 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.False(result.IsSuccess);
+            Assert.Equal(new[] { "Stop" }, _calls);
+        }
+
+        [Fact]
+        public async Task StopPreservingState_ScmThrows_StillStopsAndSucceeds()
+        {
+            // Arrange: the Manual change after the stop throws
+            ArrangeStoredService(true);
+            _status = ServiceControllerStatus.Running;
+            _windowsServiceApi.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>())).Throws(new InvalidOperationException("SCM unavailable"));
+
+            // Act
+            var result = await _serviceManager.StopServicePreservingStateAsync(ServiceName, cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert: a startup type that could not be set never fails the stop
+            Assert.True(result.IsSuccess, result.ErrorMessage);
             Assert.Equal(new[] { "Stop" }, _calls);
         }
 
