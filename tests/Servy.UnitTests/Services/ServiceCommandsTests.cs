@@ -61,13 +61,13 @@ namespace Servy.UnitTests.Services
             _serviceManagerMock.Setup(m => m.UninstallServiceAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(OperationResult.Success());
 
-            _serviceManagerMock.Setup(m => m.StartServiceAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            _serviceManagerMock.Setup(m => m.StartServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(OperationResult.Success());
 
-            _serviceManagerMock.Setup(m => m.StopServiceAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            _serviceManagerMock.Setup(m => m.StopServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(OperationResult.Success());
 
-            _serviceManagerMock.Setup(m => m.RestartServiceAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            _serviceManagerMock.Setup(m => m.RestartServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(OperationResult.Success());
 
             SetupDummyWrapperExe();
@@ -471,6 +471,8 @@ namespace Servy.UnitTests.Services
                 StartupDirectory = @"C:\mapped\main-dir",
                 Parameters = "--main-args",
                 StartupType = (int)ServiceStartType.Manual,
+                PreserveServiceState = true,
+                PreservedStartupType = (int)ServiceStartType.AutomaticDelayedStart,
                 Priority = (int)ProcessPriority.High,
                 CpuAffinity = "3",
                 EnableConsoleUI = true,
@@ -555,6 +557,8 @@ namespace Servy.UnitTests.Services
             Assert.Equal(dto.StartupDirectory, captured.StartupDirectory);
             Assert.Equal(dto.Parameters, captured.RealArgs);
             Assert.Equal(ServiceStartType.Manual, captured.StartType);
+            Assert.True(captured.PreserveServiceState);
+            Assert.Equal(ServiceStartType.AutomaticDelayedStart, captured.PreservedStartupType);
             Assert.Equal(ProcessPriority.High, captured.ProcessPriority);
             Assert.Equal(dto.CpuAffinity, captured.CpuAffinity);
             Assert.Equal(dto.EnableConsoleUI, captured.EnableConsoleUI);
@@ -619,6 +623,38 @@ namespace Servy.UnitTests.Services
         }
 
         [Theory]
+        [InlineData(ServiceStartType.Manual)]
+        [InlineData(ServiceStartType.Disabled)]
+        public async Task InstallService_PreservedStartupTypeNotAutomatic_MapsTheAutomaticDefault(ServiceStartType preservedStartupType)
+        {
+            // Arrange
+            // The preserved startup type is the one Start and Restart apply (#8384): only Automatic and
+            // AutomaticDelayedStart are accepted, so any other value must reach the install options as Automatic.
+            var sut = CreateSut();
+            var dto = new ServiceDto
+            {
+                Name = "PreservedTypeService",
+                PreserveServiceState = true,
+                PreservedStartupType = (int)preservedStartupType,
+            };
+
+            InstallServiceOptions captured = null;
+            _serviceConfigurationValidatorMock.Setup(v => v.ValidateAsync(dto, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+            _serviceManagerMock.Setup(m => m.InstallServiceAsync(It.IsAny<InstallServiceOptions>(), It.IsAny<CancellationToken>()))
+                .Callback<InstallServiceOptions, CancellationToken>((o, _) => captured = o)
+                .ReturnsAsync(OperationResult.Success());
+
+            // Act
+            var result = await sut.InstallServiceAsync(dto, cancellationToken: CancellationToken.None);
+
+            // Assert
+            Assert.True(result);
+            Assert.NotNull(captured);
+            Assert.True(captured.PreserveServiceState);
+            Assert.Equal(ServiceStartType.Automatic, captured.PreservedStartupType);
+        }
+
+        [Theory]
         [InlineData(0)]
         [InlineData(-5)]
         public async Task InstallService_RotationSizeNotPositive_MapsRotationSizeInBytesToZero(int rotationSize)
@@ -668,6 +704,8 @@ namespace Servy.UnitTests.Services
             Assert.Equal(string.Empty, captured.Description);
             Assert.Equal(Core.Config.AppConfig.ToBytes(Core.Config.AppConfig.DefaultRotationSizeMB), captured.RotationSizeInBytes);
             Assert.Equal(Core.Config.AppConfig.DefaultStartupType, captured.StartType);
+            Assert.Equal(Core.Config.AppConfig.DefaultPreserveServiceState, captured.PreserveServiceState);
+            Assert.Equal(Core.Config.AppConfig.DefaultPreservedStartupType, captured.PreservedStartupType);
             Assert.Equal(Core.Config.AppConfig.DefaultProcessPriority, captured.ProcessPriority);
             Assert.Equal(Core.Config.AppConfig.DefaultEnableConsoleUI, captured.EnableConsoleUI);
             Assert.Equal(Core.Config.AppConfig.DefaultEnableSizeRotation, captured.EnableSizeRotation);
@@ -1002,7 +1040,7 @@ namespace Servy.UnitTests.Services
             var sut = CreateSut();
             var serviceName = "FailingStateService";
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
-            _serviceManagerMock.Setup(m => m.StopServiceAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            _serviceManagerMock.Setup(m => m.StopServicePreservingStateAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(OperationResult.Failure("Service is deadlocked. Control failed."));
 
             // Act - StopService leaves checkDisabled as false
@@ -1023,7 +1061,7 @@ namespace Servy.UnitTests.Services
             var sut = CreateSut();
             var serviceName = "SilentControlFailureService";
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
-            _serviceManagerMock.Setup(m => m.StopServiceAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            _serviceManagerMock.Setup(m => m.StopServicePreservingStateAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(CreateBlankFailureOperationResult(blankMessage));
 
             // Act
@@ -1041,7 +1079,7 @@ namespace Servy.UnitTests.Services
             var sut = CreateSut();
             var serviceName = "ProtectedControlService";
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
-            _serviceManagerMock.Setup(m => m.StartServiceAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            _serviceManagerMock.Setup(m => m.StartServicePreservingStateAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new UnauthorizedAccessException());
 
             // Act
@@ -1059,7 +1097,7 @@ namespace Servy.UnitTests.Services
             var sut = CreateSut();
             var serviceName = "ExceptionControlService";
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
-            _serviceManagerMock.Setup(m => m.StartServiceAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            _serviceManagerMock.Setup(m => m.StartServicePreservingStateAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new InvalidOperationException("RPC Server Unavailable"));
 
             // Act
@@ -1085,7 +1123,7 @@ namespace Servy.UnitTests.Services
             var serviceName = "StartableService";
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
             _serviceManagerMock.Setup(m => m.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(ServiceStartType.Automatic);
-            _serviceManagerMock.Setup(m => m.StartServiceAsync(serviceName, true, It.IsAny<CancellationToken>()))
+            _serviceManagerMock.Setup(m => m.StartServicePreservingStateAsync(serviceName, true, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(OperationResult.Success());
 
             // Act
@@ -1095,11 +1133,11 @@ namespace Servy.UnitTests.Services
             Assert.True(result);
             _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(string.Format(Strings.Msg_ServiceStarted, serviceName), UiAppConfig.Caption), Times.Once);
             // The constructor defaults every verb to Success, so only a Verify can tell which verb, flag and token the SUT forwarded.
-            _serviceManagerMock.Verify(m => m.StartServiceAsync(serviceName, true, cts.Token), Times.Once);
+            _serviceManagerMock.Verify(m => m.StartServicePreservingStateAsync(serviceName, true, cts.Token), Times.Once);
             _serviceManagerMock.Verify(m => m.IsServiceInstalled(serviceName, cts.Token), Times.Once);
             _serviceManagerMock.Verify(m => m.GetServiceStartupType(serviceName, cts.Token), Times.Once);
-            _serviceManagerMock.Verify(m => m.StopServiceAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
-            _serviceManagerMock.Verify(m => m.RestartServiceAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+            _serviceManagerMock.Verify(m => m.StopServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+            _serviceManagerMock.Verify(m => m.RestartServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
             _cursorServiceMock.Verify(c => c.SetWaitCursor(), Times.Once);
             _cursorServiceMock.Verify(c => c.ResetCursor(), Times.Once);
 
@@ -1113,7 +1151,7 @@ namespace Servy.UnitTests.Services
             var sut = CreateSut();
             var serviceName = "StoppableService";
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
-            _serviceManagerMock.Setup(m => m.StopServiceAsync(serviceName, true, It.IsAny<CancellationToken>()))
+            _serviceManagerMock.Setup(m => m.StopServicePreservingStateAsync(serviceName, true, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(OperationResult.Success());
 
             // Act
@@ -1125,9 +1163,9 @@ namespace Servy.UnitTests.Services
             _cursorServiceMock.Verify(c => c.SetWaitCursor(), Times.Once);
             _cursorServiceMock.Verify(c => c.ResetCursor(), Times.Once);
             // The constructor defaults every verb to Success, so only a Verify can tell which verb, flag and token the SUT forwarded.
-            _serviceManagerMock.Verify(m => m.StopServiceAsync(serviceName, true, CancellationToken.None), Times.Once);
-            _serviceManagerMock.Verify(m => m.StartServiceAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
-            _serviceManagerMock.Verify(m => m.RestartServiceAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+            _serviceManagerMock.Verify(m => m.StopServicePreservingStateAsync(serviceName, true, CancellationToken.None), Times.Once);
+            _serviceManagerMock.Verify(m => m.StartServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+            _serviceManagerMock.Verify(m => m.RestartServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -1140,7 +1178,7 @@ namespace Servy.UnitTests.Services
             var serviceName = "DisabledButRunningService";
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
             _serviceManagerMock.Setup(m => m.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(ServiceStartType.Disabled);
-            _serviceManagerMock.Setup(m => m.StopServiceAsync(serviceName, true, It.IsAny<CancellationToken>()))
+            _serviceManagerMock.Setup(m => m.StopServicePreservingStateAsync(serviceName, true, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(OperationResult.Success());
 
             // Act
@@ -1691,7 +1729,7 @@ namespace Servy.UnitTests.Services
             var serviceName = "HealthyService";
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
             _serviceManagerMock.Setup(m => m.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(ServiceStartType.Automatic);
-            _serviceManagerMock.Setup(m => m.RestartServiceAsync(serviceName, true, It.IsAny<CancellationToken>()))
+            _serviceManagerMock.Setup(m => m.RestartServicePreservingStateAsync(serviceName, true, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(OperationResult.Success());
 
             // Act
@@ -1701,9 +1739,9 @@ namespace Servy.UnitTests.Services
             Assert.True(result);
             _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(string.Format(Strings.Msg_ServiceRestarted, serviceName), UiAppConfig.Caption), Times.Once);
             // The constructor defaults every verb to Success, so only a Verify can tell which verb, flag and token the SUT forwarded.
-            _serviceManagerMock.Verify(m => m.RestartServiceAsync(serviceName, true, CancellationToken.None), Times.Once);
-            _serviceManagerMock.Verify(m => m.StartServiceAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
-            _serviceManagerMock.Verify(m => m.StopServiceAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+            _serviceManagerMock.Verify(m => m.RestartServicePreservingStateAsync(serviceName, true, CancellationToken.None), Times.Once);
+            _serviceManagerMock.Verify(m => m.StartServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+            _serviceManagerMock.Verify(m => m.StopServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -1721,7 +1759,7 @@ namespace Servy.UnitTests.Services
             // Assert
             Assert.False(result);
             _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(Resources.Strings.Msg_ServiceDisabledError, UiAppConfig.Caption), Times.Once);
-            _serviceManagerMock.Verify(m => m.RestartServiceAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+            _serviceManagerMock.Verify(m => m.RestartServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         #endregion
@@ -2238,7 +2276,7 @@ namespace Servy.UnitTests.Services
             var serviceName = "CancelledStartService";
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
             _serviceManagerMock.Setup(m => m.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(ServiceStartType.Automatic);
-            _serviceManagerMock.Setup(m => m.StartServiceAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            _serviceManagerMock.Setup(m => m.StartServicePreservingStateAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new OperationCanceledException());
 
             // Act & Assert

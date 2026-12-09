@@ -162,6 +162,8 @@ namespace Servy.Services
                     StartupDirectory = dto.StartupDirectory,
                     RealArgs = dto.Parameters,
                     StartType = (ServiceStartType)(dto.StartupType ?? (int)AppConfig.DefaultStartupType),
+                    PreserveServiceState = dto.PreserveServiceState ?? AppConfig.DefaultPreserveServiceState,
+                    PreservedStartupType = ServiceDtoHelper.NormalizePreservedStartupType(dto.PreservedStartupType),
                     ProcessPriority = (ProcessPriority)(dto.Priority ?? (int)AppConfig.DefaultProcessPriority),
                     CpuAffinity = dto.CpuAffinity,
                     EnableConsoleUI = dto.EnableConsoleUI ?? AppConfig.DefaultEnableConsoleUI,
@@ -270,28 +272,43 @@ namespace Servy.Services
                 cancellationToken: cancellationToken);
 
         /// <inheritdoc />
+        /// <remarks>
+        /// The start goes through <see cref="IServiceManager.StartServicePreservingStateAsync"/>, so a service that preserves
+        /// its state across system reboots gets its preserved automatic startup type (#8384). For any other service it is the
+        /// plain start.
+        /// </remarks>
         public Task<bool> StartServiceAsync(string serviceName, CancellationToken cancellationToken = default) =>
             ExecuteServiceCommandAsync(
                 serviceName,
-                (name) => _serviceManager.StartServiceAsync(name, logSuccessfulStart: true, cancellationToken: cancellationToken),
+                (name) => _serviceManager.StartServicePreservingStateAsync(name, logSuccessfulStart: true, cancellationToken: cancellationToken),
                 string.Format(Core.Resources.Strings.Msg_ServiceStarted, serviceName),
                 checkDisabled: true,
                 cancellationToken: cancellationToken);
 
         /// <inheritdoc />
+        /// <remarks>
+        /// The stop goes through <see cref="IServiceManager.StopServicePreservingStateAsync"/>, so a service that preserves
+        /// its state across system reboots is set to Manual once it has stopped (#8384). For any other service it is the plain
+        /// stop.
+        /// </remarks>
         public Task<bool> StopServiceAsync(string serviceName, CancellationToken cancellationToken = default) =>
             ExecuteServiceCommandAsync(
                 serviceName,
-                (name) => _serviceManager.StopServiceAsync(name, logSuccessfulStop: true, cancellationToken: cancellationToken),
+                (name) => _serviceManager.StopServicePreservingStateAsync(name, logSuccessfulStop: true, cancellationToken: cancellationToken),
                 string.Format(Core.Resources.Strings.Msg_ServiceStopped, serviceName),
                 checkDisabled: false,
                 cancellationToken: cancellationToken);
 
         /// <inheritdoc />
+        /// <remarks>
+        /// The restart goes through <see cref="IServiceManager.RestartServicePreservingStateAsync"/>, so a service that
+        /// preserves its state across system reboots ends up running with its preserved automatic startup type (#8384). For
+        /// any other service it is the plain restart.
+        /// </remarks>
         public Task<bool> RestartServiceAsync(string serviceName, CancellationToken cancellationToken = default) =>
             ExecuteServiceCommandAsync(
                 serviceName,
-                (name) => _serviceManager.RestartServiceAsync(name, logSuccessfulRestart: true, cancellationToken: cancellationToken),
+                (name) => _serviceManager.RestartServicePreservingStateAsync(name, logSuccessfulRestart: true, cancellationToken: cancellationToken),
                 string.Format(Core.Resources.Strings.Msg_ServiceRestarted, serviceName),
                 checkDisabled: true,
                 cancellationToken: cancellationToken);

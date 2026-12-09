@@ -45,6 +45,20 @@ namespace Servy.Models
         public ServiceStartType StartupType { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the service's Windows Startup Type follows its explicit Start, Restart and
+        /// Stop actions through Servy, so it comes back after a reboot in the state it was last left in (#8384).
+        /// Default is <see cref="AppConfig.DefaultPreserveServiceState"/>.
+        /// </summary>
+        public bool PreserveServiceState { get; set; }
+
+        /// <summary>
+        /// Gets or sets the automatic startup type (<see cref="ServiceStartType.Automatic"/> or
+        /// <see cref="ServiceStartType.AutomaticDelayedStart"/>) a Start or Restart through Servy applies while
+        /// <see cref="PreserveServiceState"/> is on. Default is <see cref="AppConfig.DefaultPreservedStartupType"/>.
+        /// </summary>
+        public ServiceStartType PreservedStartupType { get; set; }
+
+        /// <summary>
         /// Gets or sets the process priority for the service's executable.
         /// </summary>
         public ProcessPriority Priority { get; set; }

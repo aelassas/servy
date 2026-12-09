@@ -168,6 +168,12 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   <data name="StartupType_Disabled" xml:space="preserve">
     <value>無効</value>
   </data>
+  <data name="Label_PreserveServiceState" xml:space="preserve">
+    <value>システムの再起動後もサービスの状態を保持する</value>
+  </data>
+  <data name="Label_PreservedStartupType" xml:space="preserve">
+    <value>サービスの開始時に適用するスタートアップの種類</value>
+  </data>
 
   <!-- Process Priority ComboBox Items -->
   <data name="Label_ProcessPriority" xml:space="preserve">
@@ -293,6 +299,18 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
   <data name="Info_RecoveryAction" xml:space="preserve">
     <value>サービスが NT AUTHORITY\LocalService、NT AUTHORITY\NetworkService、IIS アプリケーション プール ID (IIS APPPOOL\...)、または必要な特権を持たないユーザー アカウントで実行されている場合、サービスの再起動とコンピューターの再起動の操作は使用できません。</value>
+  </data>
+  <data name="Tooltip_PreserveServiceStateHelp" xml:space="preserve">
+    <value>サービスの状態の保持に関するヘルプ</value>
+  </data>
+  <data name="Info_PreserveServiceState" xml:space="preserve">
+    <value>[システムの再起動後もサービスの状態を保持する] がオンの場合、Servy はこのサービスのスタートアップの種類を最後に操作した状態に合わせて保つため、再起動後もサービスは同じ状態に戻ります。
+
+ここで選択した自動スタートアップ モード (自動 または 自動 (遅延開始)) は、サービスを開始するたびに適用されます。開始と再起動では、サービスを開始する前にこのモードを設定し、開始に失敗した場合はスタートアップの種類を手動に戻します。停止では、サービスが停止した後にスタートアップの種類を手動に設定します。
+
+スタートアップの種類を更新するのは、Servy から実行した開始、再起動、停止の操作だけです。services.msc や sc.exe によるサービスの開始や停止、またはクラッシュでは変更されません。
+
+このオプションはこのサービスにのみ適用されます。依存するサービスは変更されません。また、スタートアップの種類が自動の別のサービスがこのサービスに依存している場合、Windows は起動時にこのサービスを開始できます。</value>
   </data>
 
   <data name="Label_RecoveryOnCleanExit" xml:space="preserve">
@@ -624,6 +642,15 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
   <data name="Automation_ComboBoxStartupType_HelpText" xml:space="preserve">
     <value>サービスのスタートアップの種類を選択します。</value>
+  </data>
+  <data name="Automation_CheckBoxPreserveServiceState_HelpText" xml:space="preserve">
+    <value>オンにすると、Servy から実行した開始、再起動、停止の操作に合わせてサービスのスタートアップの種類が更新され、再起動後もサービスが最後の状態に戻ります。</value>
+  </data>
+  <data name="Automation_ComboBoxPreservedStartupType_HelpText" xml:space="preserve">
+    <value>Servy からサービスを開始するたびに適用する自動スタートアップの種類を選択します。</value>
+  </data>
+  <data name="Automation_ButtonPreserveServiceStateHelp_HelpText" xml:space="preserve">
+    <value>システムの再起動後もサービスの状態を保持する機能のヘルプ情報を表示します。</value>
   </data>
   <data name="Automation_ComboBoxProcessPriority_HelpText" xml:space="preserve">
     <value>プロセスの優先度レベルを選択します。</value>

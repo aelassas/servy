@@ -168,6 +168,12 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   <data name="StartupType_Disabled" xml:space="preserve">
     <value>사용 안 함</value>
   </data>
+  <data name="Label_PreserveServiceState" xml:space="preserve">
+    <value>시스템 다시 시작 후에도 서비스 상태 유지</value>
+  </data>
+  <data name="Label_PreservedStartupType" xml:space="preserve">
+    <value>서비스 시작 시 적용할 시작 유형</value>
+  </data>
 
   <!-- Process Priority ComboBox Items -->
   <data name="Label_ProcessPriority" xml:space="preserve">
@@ -293,6 +299,18 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
   <data name="Info_RecoveryAction" xml:space="preserve">
     <value>서비스가 NT AUTHORITY\LocalService, NT AUTHORITY\NetworkService, IIS 애플리케이션 풀 ID(IIS APPPOOL\...) 또는 필요한 권한이 없는 사용자 계정으로 실행되는 경우 서비스 다시 시작 및 컴퓨터 다시 시작 작업을 사용할 수 없습니다.</value>
+  </data>
+  <data name="Tooltip_PreserveServiceStateHelp" xml:space="preserve">
+    <value>서비스 상태 유지 도움말</value>
+  </data>
+  <data name="Info_PreserveServiceState" xml:space="preserve">
+    <value>"시스템 다시 시작 후에도 서비스 상태 유지"를 선택하면 Servy가 이 서비스의 시작 유형을 마지막으로 둔 상태에 맞춰 유지하므로, 다시 시작한 후에도 서비스가 같은 상태로 돌아옵니다.
+
+여기에서 선택한 자동 시작 모드(자동 또는 자동(지연된 시작))는 서비스가 시작될 때마다 적용됩니다. 시작 및 다시 시작은 서비스를 시작하기 전에 이 모드를 설정하고, 시작에 실패하면 시작 유형을 수동으로 되돌립니다. 중지는 서비스가 중지된 후 시작 유형을 수동으로 설정합니다.
+
+Servy를 통해 실행한 시작, 다시 시작, 중지 작업만 시작 유형을 변경합니다. services.msc 또는 sc.exe를 통한 서비스 시작이나 중지, 또는 충돌은 시작 유형을 변경하지 않습니다.
+
+이 옵션은 이 서비스에만 적용됩니다. 종속 서비스는 변경되지 않으며, 시작 유형이 자동인 다른 서비스가 이 서비스에 종속되어 있으면 Windows는 부팅 시 이 서비스를 계속 시작할 수 있습니다.</value>
   </data>
 
   <data name="Label_RecoveryOnCleanExit" xml:space="preserve">
@@ -624,6 +642,15 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
   <data name="Automation_ComboBoxStartupType_HelpText" xml:space="preserve">
     <value>서비스 시작 유형을 선택합니다.</value>
+  </data>
+  <data name="Automation_CheckBoxPreserveServiceState_HelpText" xml:space="preserve">
+    <value>Servy를 통한 시작, 다시 시작, 중지 작업에 맞춰 서비스 시작 유형을 유지하여 다시 시작한 후에도 서비스가 마지막 상태로 돌아오게 하려면 선택합니다.</value>
+  </data>
+  <data name="Automation_ComboBoxPreservedStartupType_HelpText" xml:space="preserve">
+    <value>Servy를 통해 서비스를 시작할 때마다 적용할 자동 시작 유형을 선택합니다.</value>
+  </data>
+  <data name="Automation_ButtonPreserveServiceStateHelp_HelpText" xml:space="preserve">
+    <value>시스템 다시 시작 후 서비스 상태 유지에 대한 도움말 정보를 표시합니다.</value>
   </data>
   <data name="Automation_ComboBoxProcessPriority_HelpText" xml:space="preserve">
     <value>프로세스 우선 순위 수준을 선택합니다.</value>

@@ -168,6 +168,12 @@ Copyright © {2} Akram El Assas. Tutti i diritti riservati.</value>
   <data name="StartupType_Disabled" xml:space="preserve">
     <value>Disabilitato</value>
   </data>
+  <data name="Label_PreserveServiceState" xml:space="preserve">
+    <value>Mantieni lo stato del servizio dopo i riavvii del sistema</value>
+  </data>
+  <data name="Label_PreservedStartupType" xml:space="preserve">
+    <value>Tipo di avvio applicato all'avvio del servizio</value>
+  </data>
 
   <!-- Process Priority ComboBox Items -->
   <data name="Label_ProcessPriority" xml:space="preserve">
@@ -293,6 +299,18 @@ Copyright © {2} Akram El Assas. Tutti i diritti riservati.</value>
   </data>
   <data name="Info_RecoveryAction" xml:space="preserve">
     <value>Le azioni di riavvio del servizio e di riavvio del computer non sono disponibili se il servizio viene eseguito come NT AUTHORITY\LocalService, NT AUTHORITY\NetworkService, un'identità di pool di applicazioni IIS (IIS APPPOOL\...) o un account utente senza i privilegi necessari.</value>
+  </data>
+  <data name="Tooltip_PreserveServiceStateHelp" xml:space="preserve">
+    <value>Guida al mantenimento dello stato del servizio</value>
+  </data>
+  <data name="Info_PreserveServiceState" xml:space="preserve">
+    <value>Quando "Mantieni lo stato del servizio dopo i riavvii del sistema" è selezionato, Servy mantiene il tipo di avvio di questo servizio allineato allo stato in cui è stato lasciato l'ultima volta, così che dopo un riavvio il servizio torni nello stesso stato.
+
+La modalità di avvio automatico selezionata qui (Automatico o Automatico (avvio ritardato)) viene applicata ogni volta che il servizio viene avviato: Avvia e Riavvia la impostano prima di avviare il servizio e reimpostano il tipo di avvio su Manuale se l'avvio non riesce. Arresta imposta il tipo di avvio su Manuale una volta che il servizio si è arrestato.
+
+Solo le azioni Avvia, Riavvia e Arresta eseguite tramite Servy aggiornano il tipo di avvio. L'avvio o l'arresto del servizio tramite services.msc o sc.exe, o un arresto anomalo, lo lasciano invariato.
+
+Questa opzione si applica solo a questo servizio. I servizi dipendenti non vengono modificati e Windows può comunque avviare questo servizio all'avvio del sistema se un altro servizio impostato su Automatico dipende da esso.</value>
   </data>
 
   <data name="Label_RecoveryOnCleanExit" xml:space="preserve">
@@ -624,6 +642,15 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   </data>
   <data name="Automation_ComboBoxStartupType_HelpText" xml:space="preserve">
     <value>Selezionare il tipo di avvio del servizio.</value>
+  </data>
+  <data name="Automation_CheckBoxPreserveServiceState_HelpText" xml:space="preserve">
+    <value>Selezionare per allineare il tipo di avvio del servizio alle azioni Avvia, Riavvia e Arresta eseguite tramite Servy, così che dopo un riavvio il servizio torni nello stato in cui è stato lasciato.</value>
+  </data>
+  <data name="Automation_ComboBoxPreservedStartupType_HelpText" xml:space="preserve">
+    <value>Selezionare il tipo di avvio automatico applicato ogni volta che il servizio viene avviato tramite Servy.</value>
+  </data>
+  <data name="Automation_ButtonPreserveServiceStateHelp_HelpText" xml:space="preserve">
+    <value>Mostra la guida per il mantenimento dello stato del servizio dopo i riavvii del sistema.</value>
   </data>
   <data name="Automation_ComboBoxProcessPriority_HelpText" xml:space="preserve">
     <value>Selezionare il livello di priorità del processo.</value>

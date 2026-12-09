@@ -168,6 +168,12 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   <data name="StartupType_Disabled" xml:space="preserve">
     <value>Disabled</value>
   </data>
+  <data name="Label_PreserveServiceState" xml:space="preserve">
+    <value>Preserve service state across system reboots</value>
+  </data>
+  <data name="Label_PreservedStartupType" xml:space="preserve">
+    <value>Startup type applied when the service is started</value>
+  </data>
 
   <!-- Process Priority ComboBox Items -->
   <data name="Label_ProcessPriority" xml:space="preserve">
@@ -293,6 +299,18 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
   <data name="Info_RecoveryAction" xml:space="preserve">
     <value>Restart service and restart computer actions are not available if the service runs under NT AUTHORITY\LocalService, NT AUTHORITY\NetworkService, an IIS AppPool identity (IIS APPPOOL\...), or a user account without the required privileges.</value>
+  </data>
+  <data name="Tooltip_PreserveServiceStateHelp" xml:space="preserve">
+    <value>Preserve Service State Help</value>
+  </data>
+  <data name="Info_PreserveServiceState" xml:space="preserve">
+    <value>When "Preserve service state across system reboots" is checked, Servy keeps the Startup Type of this service in step with how you last left it, so the service comes back after a reboot in the same state.
+
+The automatic startup mode selected here (Automatic or Automatic (delayed start)) is applied whenever the service is started: Start and Restart set it before the service is started, and set the Startup Type back to Manual if the start fails. Stop sets the Startup Type to Manual once the service has stopped.
+
+Only Start, Restart and Stop actions initiated through Servy update the Startup Type. Starting or stopping the service through services.msc or sc.exe, or a crash, leaves it unchanged.
+
+This option applies only to this service. Its dependent services are not changed, and Windows can still start this service at boot if another service set to Automatic depends on it.</value>
   </data>
 
   <data name="Label_RecoveryOnCleanExit" xml:space="preserve">
@@ -624,6 +642,15 @@ If the service is disabled and marked for deletion, the installation will fail u
   </data>
   <data name="Automation_ComboBoxStartupType_HelpText" xml:space="preserve">
     <value>Select the service startup type.</value>
+  </data>
+  <data name="Automation_CheckBoxPreserveServiceState_HelpText" xml:space="preserve">
+    <value>Check to keep the service's startup type in step with its Start, Restart and Stop actions through Servy, so the service comes back after a reboot in the state it was left in.</value>
+  </data>
+  <data name="Automation_ComboBoxPreservedStartupType_HelpText" xml:space="preserve">
+    <value>Select the automatic startup type applied whenever the service is started through Servy.</value>
+  </data>
+  <data name="Automation_ButtonPreserveServiceStateHelp_HelpText" xml:space="preserve">
+    <value>Show help information for preserving the service state across system reboots.</value>
   </data>
   <data name="Automation_ComboBoxProcessPriority_HelpText" xml:space="preserve">
     <value>Select the process priority level.</value>

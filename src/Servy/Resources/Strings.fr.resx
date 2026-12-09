@@ -168,6 +168,12 @@ Copyright © {2} Akram El Assas. Tous droits réservés.</value>
   <data name="StartupType_Disabled" xml:space="preserve">
     <value>Désactivé</value>
   </data>
+  <data name="Label_PreserveServiceState" xml:space="preserve">
+    <value>Conserver l'état du service après les redémarrages du système</value>
+  </data>
+  <data name="Label_PreservedStartupType" xml:space="preserve">
+    <value>Type de démarrage appliqué au démarrage du service</value>
+  </data>
 
   <!-- Process Priority ComboBox Items -->
   <data name="Label_ProcessPriority" xml:space="preserve">
@@ -293,6 +299,18 @@ Copyright © {2} Akram El Assas. Tous droits réservés.</value>
   </data>
   <data name="Info_RecoveryAction" xml:space="preserve">
     <value>Les actions Redémarrer le service et Redémarrer l'ordinateur ne sont pas disponibles si le service s'exécute sous NT AUTHORITY\LocalService, NT AUTHORITY\NetworkService, une identité de pool d'applications IIS (IIS APPPOOL\...) ou un compte d'utilisateur qui ne dispose pas des privilèges requis.</value>
+  </data>
+  <data name="Tooltip_PreserveServiceStateHelp" xml:space="preserve">
+    <value>Aide sur la conservation de l'état du service</value>
+  </data>
+  <data name="Info_PreserveServiceState" xml:space="preserve">
+    <value>Lorsque « Conserver l'état du service après les redémarrages du système » est coché, Servy aligne le type de démarrage de ce service sur l'état dans lequel vous l'avez laissé en dernier, afin que le service revienne dans le même état après un redémarrage.
+
+Le mode de démarrage automatique sélectionné ici (Automatique ou Automatique (début différé)) est appliqué chaque fois que le service est démarré : Démarrer et Redémarrer l'appliquent avant de démarrer le service, et remettent le type de démarrage sur Manuel si le démarrage échoue. Arrêter met le type de démarrage sur Manuel une fois le service arrêté.
+
+Seules les actions Démarrer, Redémarrer et Arrêter lancées depuis Servy modifient le type de démarrage. Démarrer ou arrêter le service avec services.msc ou sc.exe, ou un plantage, le laisse inchangé.
+
+Cette option s'applique uniquement à ce service. Ses services dépendants ne sont pas modifiés, et Windows peut toujours démarrer ce service au démarrage du système si un autre service configuré en Automatique en dépend.</value>
   </data>
 
   <data name="Label_RecoveryOnCleanExit" xml:space="preserve">
@@ -624,6 +642,15 @@ Si le service est désactivé et marqué pour suppression, l'installation échou
   </data>
   <data name="Automation_ComboBoxStartupType_HelpText" xml:space="preserve">
     <value>Sélectionnez le type de démarrage du service.</value>
+  </data>
+  <data name="Automation_CheckBoxPreserveServiceState_HelpText" xml:space="preserve">
+    <value>Cochez pour que le type de démarrage du service suive ses actions Démarrer, Redémarrer et Arrêter depuis Servy, afin que le service revienne après un redémarrage dans l'état où il a été laissé.</value>
+  </data>
+  <data name="Automation_ComboBoxPreservedStartupType_HelpText" xml:space="preserve">
+    <value>Sélectionnez le type de démarrage automatique appliqué chaque fois que le service est démarré depuis Servy.</value>
+  </data>
+  <data name="Automation_ButtonPreserveServiceStateHelp_HelpText" xml:space="preserve">
+    <value>Afficher l'aide sur la conservation de l'état du service après les redémarrages du système.</value>
   </data>
   <data name="Automation_ComboBoxProcessPriority_HelpText" xml:space="preserve">
     <value>Sélectionnez le niveau de priorité du processus.</value>

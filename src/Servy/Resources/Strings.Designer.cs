@@ -358,6 +358,15 @@ namespace Servy.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Show help information for preserving the service state across system reboots..
+        /// </summary>
+        public static string Automation_ButtonPreserveServiceStateHelp_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_ButtonPreserveServiceStateHelp_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Show help information for recovery actions..
         /// </summary>
         public static string Automation_ButtonRecoveryActionHelp_HelpText {
@@ -475,6 +484,15 @@ namespace Servy.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Check to keep the service&apos;s startup type in step with its Start, Restart and Stop actions through Servy, so the service comes back after a reboot in the state it was left in..
+        /// </summary>
+        public static string Automation_CheckBoxPreserveServiceState_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_CheckBoxPreserveServiceState_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Check to log pre-stop process failures as errors..
         /// </summary>
         public static string Automation_CheckBoxPreStopLogAsError_HelpText {
@@ -507,6 +525,15 @@ namespace Servy.Resources {
         public static string Automation_ComboBoxDateRotationType_HelpText {
             get {
                 return ResourceManager.GetString("Automation_ComboBoxDateRotationType_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select the automatic startup type applied whenever the service is started through Servy..
+        /// </summary>
+        public static string Automation_ComboBoxPreservedStartupType_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_ComboBoxPreservedStartupType_HelpText", resourceCulture);
             }
         }
         
@@ -1780,6 +1807,17 @@ namespace Servy.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to When &quot;Preserve service state across system reboots&quot; is checked, Servy keeps the Startup Type of this service in step with how you last left it, so the service comes back after a reboot in the same state.
+        ///
+        ///The automatic startup mode selected here (Automatic or Automatic (delayed start)) is applied whenever the service is started: Start and Restart set it before the service is started, and set the Startup Type back to Manual if the start fails. Stop sets the Startup Type to Manual once the service has stopped [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string Info_PreserveServiceState {
+            get {
+                return ResourceManager.GetString("Info_PreserveServiceState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Configure an optional script or executable to run before the main service stops. Use it for graceful shutdown tasks such as notifying external systems or draining resources. The pre-stop process runs synchronously and extends the service stop timeout while running, unless the timeout is set to 0..
         /// </summary>
         public static string Info_PreStop {
@@ -2145,6 +2183,24 @@ namespace Servy.Resources {
         public static string Label_PreLaunchTimeoutSeconds {
             get {
                 return ResourceManager.GetString("Label_PreLaunchTimeoutSeconds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Startup type applied when the service is started.
+        /// </summary>
+        public static string Label_PreservedStartupType {
+            get {
+                return ResourceManager.GetString("Label_PreservedStartupType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preserve service state across system reboots.
+        /// </summary>
+        public static string Label_PreserveServiceState {
+            get {
+                return ResourceManager.GetString("Label_PreserveServiceState", resourceCulture);
             }
         }
         
@@ -2797,6 +2853,15 @@ namespace Servy.Resources {
         public static string Text_About {
             get {
                 return ResourceManager.GetString("Text_About", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preserve Service State Help.
+        /// </summary>
+        public static string Tooltip_PreserveServiceStateHelp {
+            get {
+                return ResourceManager.GetString("Tooltip_PreserveServiceStateHelp", resourceCulture);
             }
         }
         

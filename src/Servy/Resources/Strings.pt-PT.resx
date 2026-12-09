@@ -168,6 +168,12 @@ Copyright © {2} Akram El Assas. Todos os direitos reservados.</value>
   <data name="StartupType_Disabled" xml:space="preserve">
     <value>Desativado</value>
   </data>
+  <data name="Label_PreserveServiceState" xml:space="preserve">
+    <value>Preservar o estado do serviço entre reinícios do sistema</value>
+  </data>
+  <data name="Label_PreservedStartupType" xml:space="preserve">
+    <value>Tipo de arranque aplicado ao iniciar o serviço</value>
+  </data>
 
   <!-- Process Priority ComboBox Items -->
   <data name="Label_ProcessPriority" xml:space="preserve">
@@ -293,6 +299,18 @@ Copyright © {2} Akram El Assas. Todos os direitos reservados.</value>
   </data>
   <data name="Info_RecoveryAction" xml:space="preserve">
     <value>As ações de reiniciar o serviço e reiniciar o computador não estão disponíveis se o serviço for executado como NT AUTHORITY\LocalService, NT AUTHORITY\NetworkService, uma identidade de AppPool do IIS (IIS APPPOOL\...) ou uma conta de utilizador sem os privilégios necessários.</value>
+  </data>
+  <data name="Tooltip_PreserveServiceStateHelp" xml:space="preserve">
+    <value>Ajuda sobre a preservação do estado do serviço</value>
+  </data>
+  <data name="Info_PreserveServiceState" xml:space="preserve">
+    <value>Quando "Preservar o estado do serviço entre reinícios do sistema" está selecionado, o Servy mantém o tipo de arranque deste serviço de acordo com o estado em que o deixou pela última vez, para que o serviço volte no mesmo estado após um reinício.
+
+O modo de arranque automático selecionado aqui (Automático ou Automático (Início Atrasado)) é aplicado sempre que o serviço é iniciado: Iniciar e Reiniciar definem-no antes de iniciar o serviço e repõem o tipo de arranque em Manual se o início falhar. Parar define o tipo de arranque como Manual depois de o serviço ter parado.
+
+Apenas as ações Iniciar, Reiniciar e Parar executadas através do Servy atualizam o tipo de arranque. Iniciar ou parar o serviço através do services.msc ou do sc.exe, ou uma falha, deixa-o inalterado.
+
+Esta opção aplica-se apenas a este serviço. Os serviços dependentes não são alterados, e o Windows pode continuar a iniciar este serviço no arranque do sistema se outro serviço definido como Automático depender dele.</value>
   </data>
 
   <data name="Label_RecoveryOnCleanExit" xml:space="preserve">
@@ -624,6 +642,15 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
   </data>
   <data name="Automation_ComboBoxStartupType_HelpText" xml:space="preserve">
     <value>Selecione o tipo de arranque do serviço.</value>
+  </data>
+  <data name="Automation_CheckBoxPreserveServiceState_HelpText" xml:space="preserve">
+    <value>Selecione para manter o tipo de arranque do serviço de acordo com as ações Iniciar, Reiniciar e Parar executadas através do Servy, para que o serviço volte após um reinício no estado em que foi deixado.</value>
+  </data>
+  <data name="Automation_ComboBoxPreservedStartupType_HelpText" xml:space="preserve">
+    <value>Selecione o tipo de arranque automático aplicado sempre que o serviço é iniciado através do Servy.</value>
+  </data>
+  <data name="Automation_ButtonPreserveServiceStateHelp_HelpText" xml:space="preserve">
+    <value>Mostrar informações de ajuda sobre a preservação do estado do serviço entre reinícios do sistema.</value>
   </data>
   <data name="Automation_ComboBoxProcessPriority_HelpText" xml:space="preserve">
     <value>Selecione o nível de prioridade do processo.</value>

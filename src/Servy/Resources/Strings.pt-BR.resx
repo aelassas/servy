@@ -168,6 +168,12 @@ Copyright © {2} Akram El Assas. Todos os direitos reservados.</value>
   <data name="StartupType_Disabled" xml:space="preserve">
     <value>Desativado</value>
   </data>
+  <data name="Label_PreserveServiceState" xml:space="preserve">
+    <value>Preservar o estado do serviço entre reinicializações do sistema</value>
+  </data>
+  <data name="Label_PreservedStartupType" xml:space="preserve">
+    <value>Tipo de inicialização aplicado ao iniciar o serviço</value>
+  </data>
 
   <!-- Process Priority ComboBox Items -->
   <data name="Label_ProcessPriority" xml:space="preserve">
@@ -293,6 +299,18 @@ Copyright © {2} Akram El Assas. Todos os direitos reservados.</value>
   </data>
   <data name="Info_RecoveryAction" xml:space="preserve">
     <value>As ações de reiniciar o serviço e reiniciar o computador não estão disponíveis se o serviço for executado como NT AUTHORITY\LocalService, NT AUTHORITY\NetworkService, uma identidade de pool de aplicativos do IIS (IIS APPPOOL\...) ou uma conta de usuário sem os privilégios necessários.</value>
+  </data>
+  <data name="Tooltip_PreserveServiceStateHelp" xml:space="preserve">
+    <value>Ajuda da Preservação do Estado do Serviço</value>
+  </data>
+  <data name="Info_PreserveServiceState" xml:space="preserve">
+    <value>Quando "Preservar o estado do serviço entre reinicializações do sistema" está marcado, o Servy mantém o tipo de inicialização deste serviço de acordo com o estado em que você o deixou por último, para que o serviço volte no mesmo estado após uma reinicialização.
+
+O modo de inicialização automática selecionado aqui (Automático ou Automático (Atraso na Inicialização)) é aplicado sempre que o serviço é iniciado: Iniciar e Reiniciar o definem antes de iniciar o serviço e retornam o tipo de inicialização para Manual se a inicialização falhar. Parar define o tipo de inicialização como Manual depois que o serviço é parado.
+
+Somente as ações Iniciar, Reiniciar e Parar executadas pelo Servy atualizam o tipo de inicialização. Iniciar ou parar o serviço pelo services.msc ou sc.exe, ou uma falha, o mantém inalterado.
+
+Esta opção se aplica somente a este serviço. Os serviços dependentes não são alterados, e o Windows ainda pode iniciar este serviço na inicialização do sistema se outro serviço definido como Automático depender dele.</value>
   </data>
 
   <data name="Label_RecoveryOnCleanExit" xml:space="preserve">
@@ -624,6 +642,15 @@ Se o serviço estiver desativado e marcado para exclusão, a instalação falhar
   </data>
   <data name="Automation_ComboBoxStartupType_HelpText" xml:space="preserve">
     <value>Selecione o tipo de inicialização do serviço.</value>
+  </data>
+  <data name="Automation_CheckBoxPreserveServiceState_HelpText" xml:space="preserve">
+    <value>Marque para manter o tipo de inicialização do serviço de acordo com as ações Iniciar, Reiniciar e Parar executadas pelo Servy, para que o serviço volte após uma reinicialização no estado em que foi deixado.</value>
+  </data>
+  <data name="Automation_ComboBoxPreservedStartupType_HelpText" xml:space="preserve">
+    <value>Selecione o tipo de inicialização automática aplicado sempre que o serviço é iniciado pelo Servy.</value>
+  </data>
+  <data name="Automation_ButtonPreserveServiceStateHelp_HelpText" xml:space="preserve">
+    <value>Mostrar informações de ajuda sobre a preservação do estado do serviço entre reinicializações do sistema.</value>
   </data>
   <data name="Automation_ComboBoxProcessPriority_HelpText" xml:space="preserve">
     <value>Selecione o nível de prioridade do processo.</value>

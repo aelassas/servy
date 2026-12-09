@@ -152,6 +152,29 @@ namespace Servy.ViewModels
         }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the service's Windows Startup Type follows its explicit Start, Restart and
+        /// Stop actions through Servy, so it comes back after a reboot in the state it was last left in (#8384).
+        /// While it is on, <see cref="SelectedStartupType"/> is not used: Start and Restart apply
+        /// <see cref="SelectedPreservedStartupType"/>, and Stop sets the startup type to Manual.
+        /// </summary>
+        public bool PreserveServiceState
+        {
+            get => _config.PreserveServiceState;
+            set => Set(() => _config.PreserveServiceState, v => _config.PreserveServiceState = v, value);
+        }
+
+        /// <summary>
+        /// Gets or sets the automatic startup type (<see cref="ServiceStartType.Automatic"/> or
+        /// <see cref="ServiceStartType.AutomaticDelayedStart"/>) that a Start or Restart through Servy applies while
+        /// <see cref="PreserveServiceState"/> is on (#8384).
+        /// </summary>
+        public ServiceStartType SelectedPreservedStartupType
+        {
+            get => _config.PreservedStartupType;
+            set => Set(() => _config.PreservedStartupType, v => _config.PreservedStartupType = v, value);
+        }
+
+        /// <summary>
         /// Gets or sets the process priority selected for the service process.
         /// </summary>
         public ProcessPriority SelectedProcessPriority
@@ -187,6 +210,16 @@ namespace Servy.ViewModels
             new EnumDisplayItem<ServiceStartType> { Value = ServiceStartType.AutomaticDelayedStart, DisplayName = Strings.StartupType_AutomaticDelayedStart },
             new EnumDisplayItem<ServiceStartType> { Value = ServiceStartType.Manual, DisplayName = Strings.StartupType_Manual },
             new EnumDisplayItem<ServiceStartType> { Value = ServiceStartType.Disabled, DisplayName = Strings.StartupType_Disabled },
+        };
+
+        /// <summary>
+        /// Gets the automatic startup types a service that preserves its state across system reboots can apply when it is
+        /// started (#8384), wrapped in the centralized generic display adapter.
+        /// </summary>
+        public List<EnumDisplayItem<ServiceStartType>> PreservedStartupTypes { get; } = new List<EnumDisplayItem<ServiceStartType>>
+        {
+            new EnumDisplayItem<ServiceStartType> { Value = ServiceStartType.Automatic, DisplayName = Strings.StartupType_Automatic },
+            new EnumDisplayItem<ServiceStartType> { Value = ServiceStartType.AutomaticDelayedStart, DisplayName = Strings.StartupType_AutomaticDelayedStart },
         };
 
         /// <summary>
@@ -938,6 +971,11 @@ namespace Servy.ViewModels
         /// </summary>
         public IAsyncCommand ShowRecoveryActionHelpCommand { get; }
 
+        /// <summary>
+        /// Command to show help for preserving the service state across system reboots.
+        /// </summary>
+        public IAsyncCommand ShowPreserveServiceStateHelpCommand { get; }
+
         #endregion
 
         #region Constructors
@@ -1013,6 +1051,7 @@ namespace Servy.ViewModels
             SetLanguageCommand = new AsyncCommand(SetLanguageAsync, name: nameof(SetLanguageCommand));
 
             ShowRecoveryActionHelpCommand = new AsyncCommand(ShowRecoveryActionHelpAsync, name: nameof(ShowRecoveryActionHelpCommand));
+            ShowPreserveServiceStateHelpCommand = new AsyncCommand(ShowPreserveServiceStateHelpAsync, name: nameof(ShowPreserveServiceStateHelpCommand));
 
             ClearFormCommand = new AsyncCommand(ClearFormAsync, _ => !IsBusy, name: nameof(ClearFormCommand));
 
@@ -1065,6 +1104,8 @@ namespace Servy.ViewModels
             StartupDirectory = string.Empty;
             Parameters = string.Empty;
             SelectedStartupType = DefaultStartupType;
+            PreserveServiceState = DefaultPreserveServiceState;
+            SelectedPreservedStartupType = DefaultPreservedStartupType;
             SelectedProcessPriority = DefaultProcessPriority;
             CpuAffinity = string.Empty;
             EnableConsoleUI = DefaultEnableConsoleUI;
@@ -1440,6 +1481,16 @@ namespace Servy.ViewModels
             await _messageBoxService.ShowInfoAsync(Strings.Info_RecoveryAction, UiAppConfig.Caption);
         }
 
+        /// <summary>
+        /// Displays a message box with information about preserving the service state across system reboots.
+        /// </summary>
+        /// <param name="parameter">The command parameter (unused).</param>
+        /// <returns>A task representing the asynchronous operation.</returns>
+        private async Task ShowPreserveServiceStateHelpAsync(object parameter)
+        {
+            await _messageBoxService.ShowInfoAsync(Strings.Info_PreserveServiceState, UiAppConfig.Caption);
+        }
+
         #endregion
 
         #region Public Methods
@@ -1502,6 +1553,9 @@ namespace Servy.ViewModels
             SelectedStartupType = dto.StartupType is int st && st != (int)ServiceStartType.Unknown && Enum.IsDefined(typeof(ServiceStartType), (ServiceStartType)st)
                 ? (ServiceStartType)st
                 : DefaultStartupType;
+
+            PreserveServiceState = hydrated.PreserveServiceState.Value;
+            SelectedPreservedStartupType = (ServiceStartType)hydrated.PreservedStartupType.Value;
 
             SelectedProcessPriority = dto.Priority is int prio && Enum.IsDefined(typeof(ProcessPriority), (ProcessPriority)prio)
                 ? (ProcessPriority)prio
@@ -1625,7 +1679,10 @@ namespace Servy.ViewModels
                 ExecutablePath = ExecutablePath,
                 StartupDirectory = StartupDirectory,
                 Parameters = Parameters,
-                StartupType = (int)SelectedStartupType,
+                // With PreserveServiceState on, Servy.db keeps the configured automatic variant as the startup type (#8384)
+                StartupType = PreserveServiceState ? (int)SelectedPreservedStartupType : (int)SelectedStartupType,
+                PreserveServiceState = PreserveServiceState,
+                PreservedStartupType = (int)SelectedPreservedStartupType,
                 Priority = (int)SelectedProcessPriority,
                 CpuAffinity = CpuAffinity,
 
