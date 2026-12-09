@@ -1852,6 +1852,34 @@ namespace Servy.UnitTests.Services
             _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(Strings.Msg_UnexpectedError, UiAppConfig.Caption), Times.Never);
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task StartOrRestart_DisabledService_RepositoryReadCanceled_PropagatesInsteadOfShowingDisabledError(bool restart)
+        {
+            // Arrange
+            // A cancelled repository read inside the Disabled pre-check must propagate, not be swallowed into the "keep the check" warning path.
+            var sut = CreateSut();
+            var serviceName = "CancelledPreCheckService";
+            _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
+            _serviceManagerMock.Setup(m => m.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(ServiceStartType.Disabled);
+            _serviceRepositoryMock
+                .Setup(r => r.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new OperationCanceledException());
+
+            // Act
+            Func<Task> act = () => restart
+                ? sut.RestartServiceAsync(serviceName, CancellationToken.None)
+                : sut.StartServiceAsync(serviceName, CancellationToken.None);
+
+            // Assert
+            await Assert.ThrowsAsync<OperationCanceledException>(act);
+            _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(Resources.Strings.Msg_ServiceDisabledError, UiAppConfig.Caption), Times.Never);
+            _serviceManagerMock.Verify(m => m.StartServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+            _serviceManagerMock.Verify(m => m.RestartServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+            _cursorServiceMock.Verify(c => c.ResetCursor(), Times.Once);
+        }
+
         #endregion
 
         #region ExportJsonConfig Branch and Catch Block Tests
