@@ -763,6 +763,24 @@ namespace Servy.CLI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Preserve Service State.
+        /// </summary>
+        public static string Msg_Show_Label_PreserveServiceState {
+            get {
+                return ResourceManager.GetString("Msg_Show_Label_PreserveServiceState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preserved Startup Type.
+        /// </summary>
+        public static string Msg_Show_Label_PreservedStartupType {
+            get {
+                return ResourceManager.GetString("Msg_Show_Label_PreservedStartupType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Priority.
         /// </summary>
         public static string Msg_Show_Label_Priority {

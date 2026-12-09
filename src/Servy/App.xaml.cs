@@ -196,7 +196,8 @@ namespace Servy
                         new JsonServiceValidator(serviceValidationRules),
                         this,
                         new CursorService(),
-                        processHelper
+                        processHelper,
+                        ServiceRepository!
                     );
 
                     // 4. Initialize Main ViewModel

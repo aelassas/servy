@@ -72,6 +72,8 @@ namespace Servy.CLI.UnitTests.Commands
             StartupDirectory = @"C:\apps",
             Parameters = "--flag",
             StartupType = (int)ServiceStartType.AutomaticDelayedStart,
+            PreserveServiceState = AppConfig.DefaultPreserveServiceState,
+            PreservedStartupType = (int)AppConfig.DefaultPreservedStartupType,
             Priority = (int)ProcessPriority.Normal,
 
             // No username was supplied, so an install stores this as true and leaves UserAccount null.
@@ -325,6 +327,35 @@ namespace Servy.CLI.UnitTests.Commands
             Assert.Equal(nameof(ServiceStartType.AutomaticDelayedStart), RowValue(result.Message, CliStrings.Msg_Show_Label_StartupType));
             Assert.Equal(nameof(ProcessPriority.Normal), RowValue(result.Message, CliStrings.Msg_Show_Label_Priority));
             Assert.Equal(nameof(RecoveryAction.RestartService), SectionRowValue(result.Message, CliStrings.Msg_Show_Group_Recovery, CliStrings.Msg_Show_Label_Recovery));
+        }
+
+        [Fact]
+        public async Task ExecuteAsync_ServicePreservesItsState_RendersBothSettingsAfterTheStartupType()
+        {
+            // Arrange
+            // The two settings of #8384: whether Start, Restart and Stop through Servy keep the startup type in step with
+            // the live status, and which automatic type a Start or Restart applies.
+            var dto = MinimalDto();
+            dto.PreserveServiceState = true;
+            dto.PreservedStartupType = (int)ServiceStartType.AutomaticDelayedStart;
+            GivenService(dto);
+            GivenStatus(ServiceControllerStatus.Running);
+            var opts = new ShowServiceOptions { ServiceName = ServiceName };
+
+            // Act
+            var result = await _command.ExecuteAsync(opts, TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.Equal(CliStrings.Msg_Show_Yes, RowValue(result.Message, CliStrings.Msg_Show_Label_PreserveServiceState));
+            Assert.Equal(nameof(ServiceStartType.AutomaticDelayedStart), RowValue(result.Message, CliStrings.Msg_Show_Label_PreservedStartupType));
+
+            // Both rows sit in the leading block, directly under Startup Type and in this order.
+            var lines = (result.Message ?? string.Empty).Split('\n').Select(l => l.TrimEnd('\r')).ToList();
+            var index = lines.FindIndex(l => l.StartsWith(CliStrings.Msg_Show_Label_PreserveServiceState + " ", StringComparison.Ordinal));
+            Assert.True(index > 0, "The Preserve Service State row is missing or indented under a section heading.");
+            Assert.StartsWith(CliStrings.Msg_Show_Label_StartupType + " ", lines[index - 1], StringComparison.Ordinal);
+            Assert.StartsWith(CliStrings.Msg_Show_Label_PreservedStartupType + " ", lines[index + 1], StringComparison.Ordinal);
         }
 
         [Fact]
@@ -727,6 +758,8 @@ namespace Servy.CLI.UnitTests.Commands
                 @"Display Name                    : Telegraf Agent",
                 @"Description                     : Metrics collection agent",
                 @"Startup Type                    : AutomaticDelayedStart",
+                @"Preserve Service State          : No",
+                @"Preserved Startup Type          : Automatic",
                 @"Priority                        : Normal",
                 @"Executable                      : C:\Program Files\telegraf\telegraf.exe",
                 @"Startup Dir                     : C:\Program Files\telegraf",

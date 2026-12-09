@@ -1,6 +1,8 @@
 using Moq;
 using Servy.CLI.Commands;
 using Servy.CLI.Models;
+using Servy.Core.Data;
+using Servy.Core.DTOs;
 using Servy.Core.Resources;
 using Servy.Core.Services;
 using CliStrings = Servy.CLI.Resources.Strings;
@@ -22,6 +24,12 @@ namespace Servy.CLI.UnitTests.Commands
         protected readonly Mock<IServiceManager> MockServiceManager;
 
         /// <summary>
+        /// Gets the mock service repository, which the start and restart commands read for the stored
+        /// <see cref="ServiceDto.PreserveServiceState"/> (#8384). Unconfigured, it stores no service.
+        /// </summary>
+        protected readonly Mock<IServiceRepository> MockServiceRepository;
+
+        /// <summary>
         /// Gets the command instance under test.
         /// </summary>
         protected readonly TCommand Command;
@@ -34,6 +42,7 @@ namespace Servy.CLI.UnitTests.Commands
         {
             BaseCommand.BypassElevationCheck = true;
             MockServiceManager = new Mock<IServiceManager>();
+            MockServiceRepository = new Mock<IServiceRepository>();
             Command = CreateCommandInstance();
         }
 
@@ -326,6 +335,76 @@ namespace Servy.CLI.UnitTests.Commands
             var options = CreateValidOptions(serviceName);
             MockServiceManager.Setup(sm => sm.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
             MockServiceManager.Setup(sm => sm.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(Core.Enums.ServiceStartType.Disabled);
+
+            // Act
+            var result = await ExecuteCommandAsync(Command, options);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(CliStrings.Msg_ServiceDisabledError, result.Message);
+        }
+
+        /// <summary>
+        /// Runs the scenario of a Disabled service whose stored record has <see cref="ServiceDto.PreserveServiceState"/> on
+        /// (#8384): the Disabled pre-check is skipped, because the command applies the preserved automatic startup type
+        /// before the service is started, so the operation runs and succeeds.
+        /// </summary>
+        protected async Task AssertDisabledServiceThatPreservesItsStateIsNotRefusedAsync()
+        {
+            // Arrange
+            const string serviceName = "PreservedDisabledService";
+            var options = CreateValidOptions(serviceName);
+            SetupServiceManagerSuccess(MockServiceManager, serviceName);
+            MockServiceManager.Setup(sm => sm.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(Core.Enums.ServiceStartType.Disabled);
+            MockServiceRepository
+                .Setup(r => r.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = serviceName, PreserveServiceState = true });
+
+            // Act
+            var result = await ExecuteCommandAsync(Command, options);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.Equal(ExpectedSuccessMessage(serviceName), result.Message);
+        }
+
+        /// <summary>
+        /// Runs the scenario of a Disabled service whose stored record has <see cref="ServiceDto.PreserveServiceState"/>
+        /// off: the Disabled pre-check still refuses it with <see cref="CliStrings.Msg_ServiceDisabledError"/>.
+        /// </summary>
+        protected async Task AssertDisabledServiceWithTheOptionOffIsRefusedAsync()
+        {
+            // Arrange
+            const string serviceName = "PlainDisabledService";
+            var options = CreateValidOptions(serviceName);
+            SetupServiceManagerSuccess(MockServiceManager, serviceName);
+            MockServiceManager.Setup(sm => sm.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(Core.Enums.ServiceStartType.Disabled);
+            MockServiceRepository
+                .Setup(r => r.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = serviceName, PreserveServiceState = false });
+
+            // Act
+            var result = await ExecuteCommandAsync(Command, options);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(CliStrings.Msg_ServiceDisabledError, result.Message);
+        }
+
+        /// <summary>
+        /// Runs the scenario of a Disabled service whose stored record cannot be read: the Disabled pre-check is kept and
+        /// refuses it with <see cref="CliStrings.Msg_ServiceDisabledError"/>, rather than failing on the read.
+        /// </summary>
+        protected async Task AssertDisabledServiceWhoseRecordCannotBeReadIsRefusedAsync()
+        {
+            // Arrange
+            const string serviceName = "UnreadableDisabledService";
+            var options = CreateValidOptions(serviceName);
+            SetupServiceManagerSuccess(MockServiceManager, serviceName);
+            MockServiceManager.Setup(sm => sm.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(Core.Enums.ServiceStartType.Disabled);
+            MockServiceRepository
+                .Setup(r => r.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new InvalidOperationException("database is locked"));
 
             // Act
             var result = await ExecuteCommandAsync(Command, options);

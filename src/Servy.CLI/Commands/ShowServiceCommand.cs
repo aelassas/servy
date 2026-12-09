@@ -175,6 +175,8 @@ namespace Servy.CLI.Commands
             core.Always(Strings.Msg_Show_Label_DisplayName, dto.DisplayName);
             core.Always(Strings.Msg_Show_Label_Description, dto.Description);
             core.Always(Strings.Msg_Show_Label_StartupType, FormatEnum(typeof(ServiceStartType), dto.StartupType));
+            core.IfSet(Strings.Msg_Show_Label_PreserveServiceState, FormatBoolean(dto.PreserveServiceState));
+            core.IfSet(Strings.Msg_Show_Label_PreservedStartupType, FormatEnum(typeof(ServiceStartType), dto.PreservedStartupType));
             core.Always(Strings.Msg_Show_Label_Priority, FormatEnum(typeof(ProcessPriority), dto.Priority));
             core.IfSet(Strings.Msg_Show_Label_CpuAffinity, dto.CpuAffinity);
             core.Always(Strings.Msg_Show_Label_Executable, dto.ExecutablePath);
