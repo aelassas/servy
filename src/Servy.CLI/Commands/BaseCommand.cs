@@ -2,7 +2,6 @@ using Servy.CLI.Helpers;
 using Servy.CLI.Models;
 using Servy.CLI.Resources;
 using Servy.Core.Common;
-using Servy.Core.Data;
 using Servy.Core.DTOs;
 using Servy.Core.Enums;
 using Servy.Core.Logging;
@@ -27,55 +26,25 @@ namespace Servy.CLI.Commands
         /// <remarks>
         /// A service whose stored record has <see cref="ServiceDto.PreserveServiceState"/> on passes the check even when it is
         /// 'Disabled': its Start and Restart apply the preserved automatic startup type before the service is started (#8384).
-        /// The stored record is read only for a 'Disabled' service. A service that is not stored, or whose record cannot be
-        /// read, keeps the check.
+        /// The stored record is read only for a 'Disabled' service, through <see cref="IServiceManager.PreservesServiceStateAsync"/>.
+        /// A service that is not stored, or whose record cannot be read, keeps the check.
         /// </remarks>
-        /// <param name="serviceManager">The <see cref="IServiceManager"/> instance used to query current service startup configuration.</param>
-        /// <param name="serviceRepository">The <see cref="IServiceRepository"/> used to read whether the stored service preserves its state across system reboots.</param>
+        /// <param name="serviceManager">The <see cref="IServiceManager"/> instance used to query current service startup configuration and whether the stored service preserves its state across system reboots.</param>
         /// <param name="serviceName">The unique name of the service to inspect.</param>
         /// <returns>
         /// A delegate that, when executed, returns a failed <see cref="CommandResult"/> if the service is disabled and does not
         /// preserve its state across system reboots; otherwise, returns <c>null</c> to signal the check passed.
         /// </returns>
-        protected Func<CancellationToken, Task<CommandResult?>> NotDisabledPreCheck(IServiceManager serviceManager, IServiceRepository serviceRepository, string? serviceName) =>
+        protected Func<CancellationToken, Task<CommandResult?>> NotDisabledPreCheck(IServiceManager serviceManager, string? serviceName) =>
             async token =>
             {
                 var startupType = serviceManager.GetServiceStartupType(serviceName, cancellationToken: token);
                 if (startupType != ServiceStartType.Disabled) return null;
 
-                return await PreservesServiceStateAsync(serviceRepository, serviceName, token)
+                return await serviceManager.PreservesServiceStateAsync(serviceName, token)
                     ? null
                     : CommandResult.Fail(Strings.Msg_ServiceDisabledError);
             };
-
-        /// <summary>
-        /// Reads whether the stored service has <see cref="ServiceDto.PreserveServiceState"/> on (#8384).
-        /// </summary>
-        /// <param name="serviceRepository">The repository holding the stored service.</param>
-        /// <param name="serviceName">The name of the service to look up.</param>
-        /// <param name="cancellationToken">A token that cancels the repository read.</param>
-        /// <returns>
-        /// <c>true</c> when the stored service has the option on; <c>false</c> when it is off, when the service is not stored,
-        /// or when the record cannot be read (logged as a warning).
-        /// </returns>
-        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
-        private static async Task<bool> PreservesServiceStateAsync(IServiceRepository serviceRepository, string? serviceName, CancellationToken cancellationToken)
-        {
-            try
-            {
-                var service = await serviceRepository.GetByNameAsync(serviceName, decrypt: false, cancellationToken);
-                return service?.PreserveServiceState == true;
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                Logger.Warn($"Could not read whether service '{serviceName}' preserves its state across reboots; keeping the Disabled check.", ex);
-                return false;
-            }
-        }
 
         /// <summary>
         /// Resolves the invariant status token of a service: the SCM value, then

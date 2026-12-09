@@ -172,9 +172,9 @@ namespace Servy.CLI
                     var installValidator = new ServiceInstallValidator(serviceValidationRules);
 
                     var installCommand = new InstallServiceCommand(serviceManager, installValidator);
-                    var startCommand = new StartServiceCommand(serviceManager, serviceRepository);
+                    var startCommand = new StartServiceCommand(serviceManager);
                     var stopCommand = new StopServiceCommand(serviceManager);
-                    var restartCommand = new RestartServiceCommand(serviceManager, serviceRepository);
+                    var restartCommand = new RestartServiceCommand(serviceManager);
                     var uninstallCommand = new UninstallServiceCommand(serviceManager);
                     var serviceStatusCommand = new ServiceStatusCommand(serviceManager);
                     var exportCommand = new ExportServiceCommand(serviceRepository);

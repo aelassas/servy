@@ -107,6 +107,15 @@ namespace Servy.UI.Design
             => Task.FromResult(OperationResult.Success());
 
         /// <summary>
+        /// Returns <c>false</c>: there is no stored service at design time.
+        /// </summary>
+        /// <param name="serviceName">The name of the service; ignored.</param>
+        /// <param name="cancellationToken">Ignored.</param>
+        /// <returns>A completed task whose result is <c>false</c>.</returns>
+        public Task<bool> PreservesServiceStateAsync(string? serviceName, CancellationToken cancellationToken = default)
+            => Task.FromResult(false);
+
+        /// <summary>
         /// Returns null to agree with <see cref="IsServiceInstalled"/> and <see cref="GetAllServices"/>:
         /// a non-null status is the real implementation's signal that the service is present, so
         /// returning one here would preview a state the SCM cannot be in.

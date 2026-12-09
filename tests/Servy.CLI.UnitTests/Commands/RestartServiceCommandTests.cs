@@ -3,7 +3,6 @@ using Servy.CLI.Commands;
 using Servy.CLI.Options;
 using Servy.CLI.Resources;
 using Servy.Core.Common;
-using Servy.Core.Data;
 using Servy.Core.Services;
 
 namespace Servy.CLI.UnitTests.Commands
@@ -11,9 +10,9 @@ namespace Servy.CLI.UnitTests.Commands
     [Collection(ElevationTestCollection.Name)]
     public class RestartServiceCommandTests : ServiceCommandTestsBase<RestartServiceCommand, RestartServiceOptions>
     {
-        protected override RestartServiceCommand CreateCommandInstance() => new RestartServiceCommand(MockServiceManager.Object, MockServiceRepository.Object);
+        protected override RestartServiceCommand CreateCommandInstance() => new RestartServiceCommand(MockServiceManager.Object);
 
-        protected override RestartServiceCommand CreateCommandInstanceWithManager(IServiceManager? serviceManager) => new RestartServiceCommand(serviceManager!, MockServiceRepository.Object);
+        protected override RestartServiceCommand CreateCommandInstanceWithManager(IServiceManager? serviceManager) => new RestartServiceCommand(serviceManager!);
         protected override RestartServiceOptions CreateValidOptions(string serviceName) => new RestartServiceOptions { ServiceName = serviceName };
 
         protected override RestartServiceOptions CreateEmptyOptions(string? serviceName) => new RestartServiceOptions { ServiceName = serviceName };
@@ -60,20 +59,7 @@ namespace Servy.CLI.UnitTests.Commands
         public Task Execute_DisabledServiceWithPreserveServiceStateOff_ReturnsServiceDisabledError() => AssertDisabledServiceWithTheOptionOffIsRefusedAsync();
 
         [Fact]
-        public Task Execute_DisabledServiceWhoseRecordCannotBeRead_ReturnsServiceDisabledError() => AssertDisabledServiceWhoseRecordCannotBeReadIsRefusedAsync();
-
-        [Fact]
         public Task Execute_DisabledServiceWhoseRecordReadIsCancelled_ReturnsCancelledResult() => AssertDisabledServiceWhoseRecordReadIsCancelledReportsCancellationAsync();
-
-        [Fact]
-        public void Constructor_NullServiceRepository_ThrowsArgumentNullException()
-        {
-            // Arrange
-            IServiceRepository? nullRepository = null;
-
-            // Act & Assert
-            Assert.Throws<ArgumentNullException>("serviceRepository", () => new RestartServiceCommand(MockServiceManager.Object, nullRepository!));
-        }
 
         [Fact]
         public async Task Execute_ValidOptions_AsksTheManagerToLogTheSuccessfulRestart()

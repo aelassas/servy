@@ -1405,6 +1405,25 @@ namespace Servy.Core.Services
                 cancellationToken);
         }
 
+        /// <inheritdoc />
+        public async Task<bool> PreservesServiceStateAsync(string? serviceName, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var service = await _serviceRepository.GetByNameAsync(serviceName, decrypt: false, cancellationToken);
+                return service?.PreserveServiceState == true;
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Could not read whether service '{serviceName}' preserves its state across reboots; keeping the Disabled check.", ex);
+                return false;
+            }
+        }
+
         /// <summary>
         /// Reads whether the stored service preserves its state across reboots (#8384), and which automatic startup type it
         /// applies when it is started.

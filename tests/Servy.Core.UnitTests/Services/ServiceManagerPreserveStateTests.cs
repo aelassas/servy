@@ -389,6 +389,85 @@ namespace Servy.Core.UnitTests.Services
 
         #endregion
 
+        #region PreservesServiceStateAsync
+
+        [Fact]
+        public async Task PreservesServiceState_OptionOn_ReturnsTrueAndReadsTheRecordWithoutDecrypting()
+        {
+            // Arrange
+            ArrangeStoredService(true);
+
+            // Act
+            var preserves = await _serviceManager.PreservesServiceStateAsync(ServiceName, TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.True(preserves);
+            // The record is read without decrypting the stored password, with the caller's token (#8384, #8392).
+            _serviceRepository.Verify(x => x.GetByNameAsync(ServiceName, false, TestContext.Current.CancellationToken), Times.Once);
+            _serviceRepository.Verify(x => x.GetByNameAsync(It.IsAny<string?>(), true, It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(null)]
+        public async Task PreservesServiceState_OptionOffOrUnset_ReturnsFalse(bool? preserve)
+        {
+            // Arrange
+            ArrangeStoredService(preserve);
+
+            // Act
+            var preserves = await _serviceManager.PreservesServiceStateAsync(ServiceName, TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.False(preserves);
+        }
+
+        [Fact]
+        public async Task PreservesServiceState_ServiceNotStored_ReturnsFalse()
+        {
+            // Arrange
+            _serviceRepository.Setup(x => x.GetByNameAsync(ServiceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((ServiceDto?)null);
+
+            // Act
+            var preserves = await _serviceManager.PreservesServiceStateAsync(ServiceName, TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.False(preserves);
+        }
+
+        [Fact]
+        public async Task PreservesServiceState_RecordCannotBeRead_ReturnsFalseInsteadOfThrowing()
+        {
+            // Arrange
+            // A repository that cannot be read keeps the Disabled pre-check of the front ends rather than failing them on the read.
+            _serviceRepository.Setup(x => x.GetByNameAsync(ServiceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new InvalidOperationException("database is locked"));
+
+            // Act
+            var preserves = await _serviceManager.PreservesServiceStateAsync(ServiceName, TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.False(preserves);
+        }
+
+        [Fact]
+        public async Task PreservesServiceState_ReadCancelled_PropagatesOperationCanceledException()
+        {
+            // Arrange
+            // A cancelled read must propagate, not be swallowed into the "keep the check" warning path (#8390, #8391).
+            _serviceRepository.Setup(x => x.GetByNameAsync(ServiceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new OperationCanceledException());
+
+            // Act
+            Func<Task> act = () => _serviceManager.PreservesServiceStateAsync(ServiceName, TestContext.Current.CancellationToken);
+
+            // Assert
+            await Assert.ThrowsAsync<OperationCanceledException>(act);
+        }
+
+        #endregion
+
         #region Install and update
 
         /// <summary>

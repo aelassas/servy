@@ -1,7 +1,6 @@
 using Moq;
 using Servy.Config;
 using Servy.Core.Common;
-using Servy.Core.Data;
 using Servy.Core.DTOs;
 using Servy.Core.Enums;
 using Servy.Core.Helpers;
@@ -32,7 +31,6 @@ namespace Servy.UnitTests.Services
         private readonly Mock<ICursorService> _cursorServiceMock;
         private readonly Mock<Func<ServiceDto?>> _modelToServiceDtoMock;
         private readonly Mock<IProcessHelper> _processHelperMock;
-        private readonly Mock<IServiceRepository> _serviceRepositoryMock;
 
         public ServiceCommandsTests()
         {
@@ -46,7 +44,6 @@ namespace Servy.UnitTests.Services
             _cursorServiceMock = new Mock<ICursorService>();
             _modelToServiceDtoMock = new Mock<Func<ServiceDto?>>();
             _processHelperMock = new Mock<IProcessHelper>();
-            _serviceRepositoryMock = new Mock<IServiceRepository>();
 
             // Default service presence check to false so InstallService tests proceed by default
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(It.IsAny<string>(), It.IsAny<CancellationToken>()))
@@ -84,8 +81,7 @@ namespace Servy.UnitTests.Services
                 jsonServiceValidator: _jsonServiceValidatorMock.Object,
                 appConfig: _appConfigMock.Object,
                 cursorService: _cursorServiceMock.Object,
-                processHelper: _processHelperMock.Object,
-                serviceRepository: _serviceRepositoryMock.Object
+                processHelper: _processHelperMock.Object
             );
         }
 
@@ -133,7 +129,6 @@ namespace Servy.UnitTests.Services
         [InlineData("appConfig")]
         [InlineData("cursorService")]
         [InlineData("processHelper")]
-        [InlineData("serviceRepository")]
         public void Constructor_NullDependency_ThrowsArgumentNullExceptionNamingThatParameter(string paramName)
         {
             // Arrange
@@ -150,7 +145,6 @@ namespace Servy.UnitTests.Services
             IAppConfiguration appConfig = _appConfigMock.Object;
             ICursorService cursorService = _cursorServiceMock.Object;
             IProcessHelper processHelper = _processHelperMock.Object;
-            IServiceRepository serviceRepository = _serviceRepositoryMock.Object;
 
             switch (paramName)
             {
@@ -165,7 +159,6 @@ namespace Servy.UnitTests.Services
                 case "appConfig": appConfig = null!; break;
                 case "cursorService": cursorService = null!; break;
                 case "processHelper": processHelper = null!; break;
-                case "serviceRepository": serviceRepository = null!; break;
                 default: throw new InvalidOperationException($"Unknown constructor parameter '{paramName}'.");
             }
 
@@ -181,8 +174,7 @@ namespace Servy.UnitTests.Services
                 jsonServiceValidator,
                 appConfig,
                 cursorService,
-                processHelper,
-                serviceRepository));
+                processHelper));
 
             Assert.Equal(paramName, ex.ParamName);
         }
@@ -1140,7 +1132,7 @@ namespace Servy.UnitTests.Services
             _serviceManagerMock.Verify(m => m.IsServiceInstalled(serviceName, TestContext.Current.CancellationToken), Times.Once);
             _serviceManagerMock.Verify(m => m.GetServiceStartupType(serviceName, TestContext.Current.CancellationToken), Times.Once);
             // The stored record is read only for a Disabled service (#8384).
-            _serviceRepositoryMock.Verify(r => r.GetByNameAsync(It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+            _serviceManagerMock.Verify(m => m.PreservesServiceStateAsync(It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
             _serviceManagerMock.Verify(m => m.StopServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
             _serviceManagerMock.Verify(m => m.RestartServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
             _cursorServiceMock.Verify(c => c.SetWaitCursor(), Times.Once);
@@ -1733,7 +1725,7 @@ namespace Servy.UnitTests.Services
             _serviceManagerMock.Verify(m => m.StartServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
             _serviceManagerMock.Verify(m => m.StopServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
             // The stored record is read only for a Disabled service (#8384).
-            _serviceRepositoryMock.Verify(r => r.GetByNameAsync(It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+            _serviceManagerMock.Verify(m => m.PreservesServiceStateAsync(It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -1766,9 +1758,9 @@ namespace Servy.UnitTests.Services
             var serviceName = "PreservedDisabledService";
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
             _serviceManagerMock.Setup(m => m.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(ServiceStartType.Disabled);
-            _serviceRepositoryMock
-                .Setup(r => r.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new ServiceDto { Name = serviceName, PreserveServiceState = true });
+            _serviceManagerMock
+                .Setup(m => m.PreservesServiceStateAsync(serviceName, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
 
             // Act
             var result = restart
@@ -1778,8 +1770,8 @@ namespace Servy.UnitTests.Services
             // Assert
             Assert.True(result);
             _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(Resources.Strings.Msg_ServiceDisabledError, UiAppConfig.Caption), Times.Never);
-            // The record is read without decrypting the stored password (#8384).
-            _serviceRepositoryMock.Verify(r => r.GetByNameAsync(serviceName, false, TestContext.Current.CancellationToken), Times.Once);
+            // The Disabled pre-check asks the service manager, with the caller's token (#8394).
+            _serviceManagerMock.Verify(m => m.PreservesServiceStateAsync(serviceName, TestContext.Current.CancellationToken), Times.Once);
             if (restart)
                 _serviceManagerMock.Verify(m => m.RestartServicePreservingStateAsync(serviceName, true, TestContext.Current.CancellationToken), Times.Once);
             else
@@ -1796,9 +1788,9 @@ namespace Servy.UnitTests.Services
             var serviceName = "PlainDisabledService";
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
             _serviceManagerMock.Setup(m => m.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(ServiceStartType.Disabled);
-            _serviceRepositoryMock
-                .Setup(r => r.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new ServiceDto { Name = serviceName, PreserveServiceState = false });
+            _serviceManagerMock
+                .Setup(m => m.PreservesServiceStateAsync(serviceName, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(false);
 
             // Act
             var result = restart
@@ -1815,32 +1807,6 @@ namespace Servy.UnitTests.Services
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
-        public async Task StartOrRestart_DisabledServiceWhoseRecordCannotBeRead_AbortsWithDisabledError(bool restart)
-        {
-            // Arrange
-            // A repository that cannot be read keeps the Disabled pre-check rather than failing the command on the read.
-            var sut = CreateSut();
-            var serviceName = "UnreadableDisabledService";
-            _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
-            _serviceManagerMock.Setup(m => m.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(ServiceStartType.Disabled);
-            _serviceRepositoryMock
-                .Setup(r => r.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-                .ThrowsAsync(new InvalidOperationException("database is locked"));
-
-            // Act
-            var result = restart
-                ? await sut.RestartServiceAsync(serviceName, TestContext.Current.CancellationToken)
-                : await sut.StartServiceAsync(serviceName, TestContext.Current.CancellationToken);
-
-            // Assert
-            Assert.False(result);
-            _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(Resources.Strings.Msg_ServiceDisabledError, UiAppConfig.Caption), Times.Once);
-            _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(Strings.Msg_UnexpectedError, UiAppConfig.Caption), Times.Never);
-        }
-
-        [Theory]
-        [InlineData(true)]
-        [InlineData(false)]
         public async Task StartOrRestart_DisabledService_RepositoryReadCanceled_PropagatesInsteadOfShowingDisabledError(bool restart)
         {
             // Arrange
@@ -1849,8 +1815,8 @@ namespace Servy.UnitTests.Services
             var serviceName = "CancelledPreCheckService";
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
             _serviceManagerMock.Setup(m => m.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(ServiceStartType.Disabled);
-            _serviceRepositoryMock
-                .Setup(r => r.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            _serviceManagerMock
+                .Setup(m => m.PreservesServiceStateAsync(serviceName, It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new OperationCanceledException());
 
             // Act
@@ -2196,8 +2162,7 @@ namespace Servy.UnitTests.Services
                 jsonServiceValidator: new JsonServiceValidator(rules),
                 appConfig: _appConfigMock.Object,
                 cursorService: _cursorServiceMock.Object,
-                processHelper: _processHelperMock.Object,
-                serviceRepository: _serviceRepositoryMock.Object
+                processHelper: _processHelperMock.Object
             );
 
             try
