@@ -1071,6 +1071,8 @@ namespace Servy.Manager.ViewModels
         /// startup type has drifted from the service control manager's, it writes the current values into
         /// <paramref name="serviceDto"/> in place and returns that same instance as the DTO to write back, unless the
         /// native details could not be read (<see cref="ServiceInfo.DetailsUnavailable"/>), in which case nothing is written back.
+        /// The stored startup type of a service with <see cref="ServiceDto.PreserveServiceState"/> on is never synced from the
+        /// service control manager: it keeps the configured automatic variant (#8384).
         /// </summary>
         private (ServiceUpdateInfo UpdateInfo, ServiceDto UpdatedDto) GetServiceUpdateInfo(
             Service service,
@@ -1160,15 +1162,20 @@ namespace Servy.Manager.ViewModels
                     var dbDesc = serviceDto.Description ?? string.Empty;
                     var currDesc = currentDescription ?? string.Empty;
 
+                    // A service that preserves its state across system reboots keeps its configured automatic variant in
+                    // Servy.db while the SCM holds the live Manual/Automatic type, so its stored startup type is never synced
+                    // from the SCM (#8384)
+                    bool preservesState = serviceDto.PreserveServiceState == true;
+
                     bool descDrifted = !string.Equals(dbDesc, currDesc, StringComparison.Ordinal);
-                    bool startupDrifted = currentStartupType.HasValue && serviceDto.StartupType != (int)currentStartupType.Value;
+                    bool startupDrifted = !preservesState && currentStartupType.HasValue && serviceDto.StartupType != (int)currentStartupType.Value;
 
                     // A placeholder description and an unrefined start type are not the SCM's values:
                     // show them on the row, but never store them.
                     if (!scmDetailsUnavailable && (descDrifted || startupDrifted))
                     {
                         serviceDto.Description = currentDescription;
-                        if (currentStartupType.HasValue)
+                        if (!preservesState && currentStartupType.HasValue)
                         {
                             serviceDto.StartupType = (int)currentStartupType.Value;
                         }

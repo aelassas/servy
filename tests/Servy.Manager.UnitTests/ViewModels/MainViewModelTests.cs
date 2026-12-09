@@ -1097,6 +1097,140 @@ namespace Servy.Manager.UnitTests.ViewModels
             }, createApp: true);
         }
 
+        /// <summary>
+        /// The refresh tick syncs a drifted startup type from the SCM into Servy.db only for a service whose
+        /// PreserveServiceState is off. With the option on, Servy.db keeps the configured automatic variant while the SCM
+        /// holds the live Manual type, so nothing is written back (#8384).
+        /// </summary>
+        /// <param name="preserveServiceState">The stored PreserveServiceState of the service.</param>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task RefreshAllServicesAsync_StartupTypeDrift_WrittenBackOnlyWhenPreserveServiceStateIsOff(bool preserveServiceState)
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange: the description matches, only the startup type differs (SCM Manual, Servy.db Automatic)
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_processKillerMock.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var service = new Service
+                    {
+                        Name = "PreservedService",
+                        Status = ServiceStatus.Stopped,
+                        Pid = null
+                    };
+
+                    var collection = TestReflection.GetField<BulkObservableCollection<ServiceRowViewModel>>(vm, "_services");
+                    collection.Add(new ServiceRowViewModel(service, _serviceCommandsMock.Object, _cursorServiceMock.Object));
+
+                    _serviceManagerMock
+                        .Setup(m => m.GetAllServices(It.IsAny<CancellationToken>()))
+                        .Returns(new List<ServiceInfo>
+                        {
+                            new ServiceInfo
+                            {
+                                Name = "PreservedService",
+                                Status = ServiceStatus.Stopped,
+                                Description = "same",
+                                StartupType = ServiceStartType.Manual,
+                            }
+                        });
+
+                    _serviceRepositoryMock
+                        .Setup(r => r.GetAllAsync(It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                        .ReturnsAsync(new List<ServiceDto>
+                        {
+                            new ServiceDto
+                            {
+                                Name = "PreservedService",
+                                Description = "same",
+                                StartupType = (int)ServiceStartType.Automatic,
+                                PreserveServiceState = preserveServiceState,
+                            }
+                        });
+
+                    // Act
+                    var task = TestReflection.InvokeNonPublic(vm, "RefreshAllServicesAsync", CancellationToken.None) as Task;
+                    Assert.NotNull(task);
+                    await task;
+
+                    // Assert
+                    _serviceRepositoryMock.Verify(r => r.UpdateDescriptionAndStartupTypeAsync(
+                        "PreservedService", "same", (int)ServiceStartType.Manual, It.IsAny<CancellationToken>()),
+                        preserveServiceState ? Times.Never() : Times.Once());
+                    _serviceRepositoryMock.Verify(r => r.UpdateDescriptionAndStartupTypeAsync(
+                        It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()),
+                        preserveServiceState ? Times.Never() : Times.Once());
+                }
+            }, createApp: true);
+        }
+
+        /// <summary>
+        /// When the description of a service with PreserveServiceState on drifts, the refresh tick writes the new
+        /// description back with the stored automatic startup type, never the live Manual type the SCM reports (#8384).
+        /// </summary>
+        [Fact]
+        public async Task RefreshAllServicesAsync_PreserveServiceStateOnAndDescriptionDrift_KeepsStoredStartupType()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange: both the description and the startup type differ (SCM Manual, Servy.db AutomaticDelayedStart)
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_processKillerMock.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var service = new Service
+                    {
+                        Name = "PreservedService",
+                        Status = ServiceStatus.Stopped,
+                        Pid = null
+                    };
+
+                    var collection = TestReflection.GetField<BulkObservableCollection<ServiceRowViewModel>>(vm, "_services");
+                    collection.Add(new ServiceRowViewModel(service, _serviceCommandsMock.Object, _cursorServiceMock.Object));
+
+                    _serviceManagerMock
+                        .Setup(m => m.GetAllServices(It.IsAny<CancellationToken>()))
+                        .Returns(new List<ServiceInfo>
+                        {
+                            new ServiceInfo
+                            {
+                                Name = "PreservedService",
+                                Status = ServiceStatus.Stopped,
+                                Description = "from the SCM",
+                                StartupType = ServiceStartType.Manual,
+                            }
+                        });
+
+                    _serviceRepositoryMock
+                        .Setup(r => r.GetAllAsync(It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                        .ReturnsAsync(new List<ServiceDto>
+                        {
+                            new ServiceDto
+                            {
+                                Name = "PreservedService",
+                                Description = "stale",
+                                StartupType = (int)ServiceStartType.AutomaticDelayedStart,
+                                PreserveServiceState = true,
+                            }
+                        });
+
+                    // Act
+                    var task = TestReflection.InvokeNonPublic(vm, "RefreshAllServicesAsync", CancellationToken.None) as Task;
+                    Assert.NotNull(task);
+                    await task;
+
+                    // Assert
+                    _serviceRepositoryMock.Verify(r => r.UpdateDescriptionAndStartupTypeAsync(
+                        "PreservedService", "from the SCM", (int)ServiceStartType.AutomaticDelayedStart, It.IsAny<CancellationToken>()), Times.Once);
+                    _serviceRepositoryMock.Verify(r => r.UpdateDescriptionAndStartupTypeAsync(
+                        It.IsAny<string>(), It.IsAny<string>(), (int)ServiceStartType.Manual, It.IsAny<CancellationToken>()), Times.Never);
+                }
+            }, createApp: true);
+        }
+
         [Fact]
         public async Task RefreshAllServicesAsync_StoredDescriptionCarriesDecryptionFailureMarker_WritesNothing()
         {
