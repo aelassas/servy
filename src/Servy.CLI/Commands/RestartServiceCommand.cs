@@ -30,6 +30,11 @@ namespace Servy.CLI.Commands
         /// <summary>
         /// Executes the restart of the service with the specified options.
         /// </summary>
+        /// <remarks>
+        /// The restart goes through <see cref="IServiceManager.RestartServicePreservingStateAsync"/>, so a service that
+        /// preserves its state across system reboots gets its preserved automatic startup type in the start phase (#8384).
+        /// For any other service it is the plain restart.
+        /// </remarks>
         /// <param name="opts">Restart service options.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>A <see cref="CommandResult"/> indicating success or failure.</returns>
@@ -44,7 +49,7 @@ namespace Servy.CLI.Commands
                 suggestion: suggestion,
                 serviceName: opts.ServiceName,
                 serviceManager: _serviceManager,
-                operation: (token) => _serviceManager.RestartServiceAsync(opts.ServiceName, cancellationToken: token),
+                operation: (token) => _serviceManager.RestartServicePreservingStateAsync(opts.ServiceName, cancellationToken: token),
                 successMessageFormatter: (name) => string.Format(Strings.Msg_RestartSuccess, name),
                 preCheck: NotDisabledPreCheck(_serviceManager, opts.ServiceName),
                 cancellationToken: cancellationToken);

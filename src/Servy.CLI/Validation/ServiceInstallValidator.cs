@@ -83,6 +83,7 @@ namespace Servy.CLI.Validation
             // By passing 'internalError' by ref to a static method,
             // the analyzer MUST assume it could be modified.
             var startupType = MapEnum<ServiceStartType>(opts.ServiceStartType, nameof(opts.ServiceStartType), ref internalError);
+            var preservedStartupType = MapPreservedStartupType(opts.PreservedStartupType, ref internalError);
             var priority = MapEnum<ProcessPriority>(opts.ProcessPriority, nameof(opts.ProcessPriority), ref internalError);
             var rotationSize = MapInt(opts.RotationSize, nameof(opts.RotationSize), ref internalError);
             var dateRotationType = MapEnum<DateRotationType>(opts.DateRotationType, nameof(opts.DateRotationType), ref internalError);
@@ -114,6 +115,8 @@ namespace Servy.CLI.Validation
                 StartupDirectory = opts.StartupDirectory,
                 Parameters = opts.ProcessParameters,
                 StartupType = startupType,
+                PreserveServiceState = opts.PreserveServiceState,
+                PreservedStartupType = preservedStartupType,
                 Priority = priority,
                 CpuAffinity = opts.CpuAffinity,
                 StdoutPath = opts.StdoutPath,
@@ -227,6 +230,34 @@ namespace Servy.CLI.Validation
 
             error = string.Format(Strings.Msg_InvalidEnumValue,
                 GetOptionName(propertyName), val, optionsList);
+            return null;
+        }
+
+        /// <summary>
+        /// Attempts to parse the <c>--preservedStartupType</c> value, which accepts only the two automatic startup types,
+        /// <see cref="ServiceStartType.Automatic"/> and <see cref="ServiceStartType.AutomaticDelayedStart"/> (#8384).
+        /// </summary>
+        /// <param name="val">The string value to parse.</param>
+        /// <param name="error">A reference to an error string. If an error already exists, the method returns early. If the value is not one of the two automatic startup types, this reference is updated with a formatted error message listing them.</param>
+        /// <returns>The integer representation of the startup type if it is an automatic one; otherwise, <see langword="null"/>.</returns>
+        private static int? MapPreservedStartupType(string val, ref string error)
+        {
+            if (error != null || string.IsNullOrWhiteSpace(val)) return null;
+
+            // MapEnum does the parsing (names in any case, defined values only); Manual, Disabled and Unknown are then refused,
+            // and the message lists only the two values this option accepts.
+            string parseError = null;
+            var startupType = MapEnum<ServiceStartType>(val, nameof(InstallServiceOptions.PreservedStartupType), ref parseError);
+
+            if (parseError == null
+                && (startupType == (int)ServiceStartType.Automatic || startupType == (int)ServiceStartType.AutomaticDelayedStart))
+            {
+                return startupType;
+            }
+
+            error = string.Format(Strings.Msg_InvalidEnumValue,
+                GetOptionName(nameof(InstallServiceOptions.PreservedStartupType)), val,
+                string.Join(", ", nameof(ServiceStartType.Automatic), nameof(ServiceStartType.AutomaticDelayedStart)));
             return null;
         }
 

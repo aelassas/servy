@@ -70,6 +70,34 @@ namespace Servy.CLI.UnitTests.Validation
             _rulesMock.Verify(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
         }
 
+        [Theory]
+        [InlineData("Manual")]
+        [InlineData("Disabled")]
+        [InlineData("disabled")]
+        [InlineData("Unknown")]
+        [InlineData("3")]
+        [InlineData("Sometimes")]
+        public void Validate_PreservedStartupTypeNotAnAutomaticType_ReturnsEarlyMappingFailureResult(string preservedStartupType)
+        {
+            // Arrange
+            // --preservedStartupType accepts only the two automatic startup types (#8384). Manual, Disabled and Unknown are
+            // valid ServiceStartType names ("3" is Manual's value), so a plain enum parse would accept them; the message lists
+            // only the two values the option takes.
+            var opts = CreateValidOptions();
+            opts.PreserveServiceState = true;
+            opts.PreservedStartupType = preservedStartupType;
+
+            var expectedError = string.Format(Strings.Msg_InvalidEnumValue, "--preservedStartupType", preservedStartupType, "Automatic, AutomaticDelayedStart");
+
+            // Act
+            var result = _validator.Validate(opts);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(expectedError, result.Message);
+            _rulesMock.Verify(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
+        }
+
         [Fact]
         public void Validate_InvalidIntegerFormat_ReturnsEarlyMappingFailureResult()
         {
@@ -307,6 +335,8 @@ namespace Servy.CLI.UnitTests.Validation
                 StartupDirectory = @"C:\App\start",
                 ProcessParameters = "--run",
                 ServiceStartType = "Manual",
+                PreserveServiceState = true,
+                PreservedStartupType = "AutomaticDelayedStart",
                 ProcessPriority = "High",
                 CpuAffinity = "0-1",
                 StdoutPath = @"C:\Logs\out.log",
@@ -378,6 +408,8 @@ namespace Servy.CLI.UnitTests.Validation
             Assert.Equal(@"C:\App\start", mapped.StartupDirectory);
             Assert.Equal("--run", mapped.Parameters);
             Assert.Equal((int)ServiceStartType.Manual, mapped.StartupType);
+            Assert.True(mapped.PreserveServiceState);
+            Assert.Equal((int)ServiceStartType.AutomaticDelayedStart, mapped.PreservedStartupType);
             Assert.Equal((int)ProcessPriority.High, mapped.Priority);
             Assert.Equal("0-1", mapped.CpuAffinity);
             Assert.Equal(@"C:\Logs\out.log", mapped.StdoutPath);
@@ -449,6 +481,7 @@ namespace Servy.CLI.UnitTests.Validation
                 (nameof(ServiceDto.EnableDebugLogs), o => o.EnableDebugLogs = true, d => d.EnableDebugLogs),
                 (nameof(ServiceDto.PreStopLogAsError), o => o.PreStopLogAsError = true, d => d.PreStopLogAsError),
                 (nameof(ServiceDto.AllowOverriddenRuntimeVars), o => o.AllowOverriddenRuntimeVars = true, d => d.AllowOverriddenRuntimeVars),
+                (nameof(ServiceDto.PreserveServiceState), o => o.PreserveServiceState = true, d => d.PreserveServiceState),
             };
 
             ServiceDto dto = null;
@@ -472,6 +505,54 @@ namespace Servy.CLI.UnitTests.Validation
                 var lit = flags.Where(f => f.Get(dto) == true).Select(f => f.Name).ToArray();
                 Assert.Equal(new[] { flag.Name }, lit);
             }
+        }
+
+        [Theory]
+        [InlineData("Automatic", ServiceStartType.Automatic)]
+        [InlineData("AutomaticDelayedStart", ServiceStartType.AutomaticDelayedStart)]
+        [InlineData("automaticdelayedstart", ServiceStartType.AutomaticDelayedStart)]
+        public void Validate_PreservedStartupTypeAutomaticVariant_IsMappedWithTheOptionOntoTheDto(string preservedStartupType, ServiceStartType expected)
+        {
+            // Arrange
+            // The two automatic startup types are accepted in any case (#8384) and reach the DTO with the option flag.
+            var opts = CreateValidOptions();
+            opts.PreserveServiceState = true;
+            opts.PreservedStartupType = preservedStartupType;
+
+            _rulesMock.Setup(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>())).Returns(new ValidationResult { });
+
+            // Act
+            var result = _validator.Validate(opts);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            _rulesMock.Verify(r => r.Validate(It.Is<ServiceDto>(dto => dto.PreserveServiceState == true && dto.PreservedStartupType == (int)expected),
+                null,    // wrapperExePath - the CLI supplies none, so no ValidatePath check is added
+                null,    // confirmPassword - the CLI deliberately opts out of the confirm-password check
+                false),  // importMode - must stay false or credential validation is skipped
+                Times.Once);
+        }
+
+        [Fact]
+        public void Validate_PreserveServiceStateOptionsOmitted_MapsTheOptionOffWithNoPreservedType()
+        {
+            // Arrange
+            // Without the two options (#8384) the DTO carries the option off and no preserved type, so the install keeps its
+            // defaults.
+            var opts = CreateValidOptions();
+
+            _rulesMock.Setup(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>())).Returns(new ValidationResult { });
+
+            // Act
+            var result = _validator.Validate(opts);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            _rulesMock.Verify(r => r.Validate(It.Is<ServiceDto>(dto => dto.PreserveServiceState == false && dto.PreservedStartupType == null),
+                null,    // wrapperExePath - the CLI supplies none, so no ValidatePath check is added
+                null,    // confirmPassword - the CLI deliberately opts out of the confirm-password check
+                false),  // importMode - must stay false or credential validation is skipped
+                Times.Once);
         }
 
         #endregion

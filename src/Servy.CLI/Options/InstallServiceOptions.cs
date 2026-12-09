@@ -76,6 +76,33 @@ namespace Servy.CLI.Options
         public string ServiceStartType { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the service preserves its state across system reboots (#8384).
+        /// </summary>
+        /// <remarks>
+        /// <para>Default is <see cref="AppConfig.DefaultPreserveServiceState"/> (<c>false</c>).</para>
+        /// <para>
+        /// When <c>true</c>, the Windows startup type follows the explicit Start, Restart and Stop actions run through Servy:
+        /// a start or restart applies <see cref="PreservedStartupType"/>, and a stop sets Manual once the service has stopped.
+        /// A new service is installed with the Manual startup type, and <see cref="ServiceStartType"/> is not used.
+        /// </para>
+        /// </remarks>
+        [Option("preserveServiceState", HelpText = "Preserve the service state across system reboots. When enabled, starting or restarting the service through Servy sets its startup type to the one given by --preservedStartupType, and stopping it through Servy sets it to Manual, so after a reboot the service runs only if it was running before. A new service is installed with the Manual startup type, and --startupType is not used. Starts and stops from services.msc or sc.exe, crashes and OS shutdowns leave the startup type unchanged. Default is false.")]
+        public bool PreserveServiceState { get; set; }
+
+        /// <summary>
+        /// Gets or sets the automatic startup type applied when the service is started or restarted through Servy while
+        /// <see cref="PreserveServiceState"/> is enabled (#8384).
+        /// Possible values:
+        /// <list type="bullet">
+        /// <item><description>Automatic - Service starts automatically during system startup.</description></item>
+        /// <item><description>AutomaticDelayedStart - Service starts automatically with a short delay after system startup.</description></item>
+        /// </list>
+        /// Optional. Defaults to <see cref="AppConfig.DefaultPreservedStartupType"/> (Automatic).
+        /// </summary>
+        [Option("preservedStartupType", HelpText = "The automatic startup type applied when the service is started or restarted through Servy while --preserveServiceState is enabled. Options: Automatic, AutomaticDelayedStart. Defaults to Automatic.")]
+        public string PreservedStartupType { get; set; }
+
+        /// <summary>
         /// Gets or sets the process priority for the service.
         /// Possible values:
         /// <list type="bullet">
