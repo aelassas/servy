@@ -65,6 +65,9 @@ namespace Servy.CLI.UnitTests.Commands
         public Task Execute_DisabledServiceWhoseRecordCannotBeRead_ReturnsServiceDisabledError() => AssertDisabledServiceWhoseRecordCannotBeReadIsRefusedAsync();
 
         [Fact]
+        public Task Execute_DisabledServiceWhoseRecordReadIsCancelled_ReturnsCancelledResult() => AssertDisabledServiceWhoseRecordReadIsCancelledReportsCancellationAsync();
+
+        [Fact]
         public void Constructor_NullServiceRepository_ThrowsArgumentNullException()
         {
             // Arrange
