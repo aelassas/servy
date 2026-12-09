@@ -877,6 +877,37 @@ namespace Servy.Core.IntegrationTests.Security
         }
 
         [Fact]
+        public void RevokeIfUnused_AccountStillRunsAnotherService_RemovedServiceFolderCannotBeListed_IsReportedAsFailed()
+        {
+            Assert.SkipUnless(_isElevated, NotElevatedSkipReason);
+
+            // Arrange: the account runs both services and svc-one is removed, but its log folder refuses List Folder
+            // to Administrators, so the walk can rewrite the folder's own ACL yet cannot enumerate its content
+            CreateVault();
+            _sut.Harden(TargetAccount, new[] { ServiceName, OtherServiceName }, CancellationToken.None);
+            var removedFolder = Path.Combine(_vault, ServiceLogsFolder);
+            SetListingDenied(removedFolder, true);
+
+            try
+            {
+                // Act
+                var result = _sut.RevokeIfUnused(TargetAccount, ServiceName, new List<ServiceDto> { new ServiceDto { Name = OtherServiceName, UserAccount = TargetAccount } }, CancellationToken.None);
+
+                // Assert: the folder is named as failed, so the outcome is Failed rather than InUse, and the remaining
+                //         service's folder is untouched
+                Assert.Equal(ExePermissionsHardeningStatus.Failed, result.Status);
+                Assert.Equal(new[] { ServiceLogsFolder }, result.Failed);
+                Assert.Contains("another service still runs under it", result.Reason);
+                AssertWritableFolder(Path.Combine(_vault, OtherServiceLogsFolder));
+            }
+            finally
+            {
+                // The Deny would also stop the temporary directory from being cleaned up
+                SetListingDenied(removedFolder, false);
+            }
+        }
+
+        [Fact]
         public void RevokeIfUnused_FolderCannotBeListed_IsReportedAsFailedAndTheRestIsStillRevoked()
         {
             Assert.SkipUnless(_isElevated, NotElevatedSkipReason);
