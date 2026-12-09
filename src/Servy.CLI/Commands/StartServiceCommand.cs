@@ -1,6 +1,7 @@
 using Servy.CLI.Models;
 using Servy.CLI.Options;
 using Servy.CLI.Resources;
+using Servy.Core.Data;
 using Servy.Core.Services;
 using System;
 using System.Threading;
@@ -14,17 +15,20 @@ namespace Servy.CLI.Commands
     public class StartServiceCommand : BaseCommand
     {
         private readonly IServiceManager _serviceManager;
+        private readonly IServiceRepository _serviceRepository;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="StartServiceCommand"/> class.
         /// </summary>
         /// <param name="serviceManager">Service manager to perform service operations.</param>
+        /// <param name="serviceRepository">Service repository, read to skip the Disabled pre-check for a service that preserves its state across system reboots.</param>
         /// <exception cref="ArgumentNullException">
-        /// Thrown when <paramref name="serviceManager"/> is <c>null</c>.
+        /// Thrown when <paramref name="serviceManager"/> or <paramref name="serviceRepository"/> is <c>null</c>.
         /// </exception>
-        public StartServiceCommand(IServiceManager serviceManager)
+        public StartServiceCommand(IServiceManager serviceManager, IServiceRepository serviceRepository)
         {
             _serviceManager = serviceManager ?? throw new ArgumentNullException(nameof(serviceManager));
+            _serviceRepository = serviceRepository ?? throw new ArgumentNullException(nameof(serviceRepository));
         }
 
         /// <summary>
@@ -51,7 +55,7 @@ namespace Servy.CLI.Commands
                 serviceManager: _serviceManager,
                 operation: (token) => _serviceManager.StartServicePreservingStateAsync(opts.ServiceName, cancellationToken: token),
                 successMessageFormatter: (name) => string.Format(Strings.Msg_StartSuccess, name),
-                preCheck: NotDisabledPreCheck(_serviceManager, opts.ServiceName),
+                preCheck: NotDisabledPreCheck(_serviceManager, _serviceRepository, opts.ServiceName),
                 cancellationToken: cancellationToken);
         }
     }

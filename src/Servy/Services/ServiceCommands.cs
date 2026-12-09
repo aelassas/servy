@@ -1,5 +1,6 @@
 using Servy.Config;
 using Servy.Core.Common;
+using Servy.Core.Data;
 using Servy.Core.DTOs;
 using Servy.Core.Enums;
 using Servy.Core.Helpers;
@@ -44,6 +45,7 @@ namespace Servy.Services
         private readonly IAppConfiguration _appConfig;
         private readonly ICursorService _cursorService;
         private readonly IProcessHelper _processHelper;
+        private readonly IServiceRepository _serviceRepository;
 
         #endregion
 
@@ -63,6 +65,7 @@ namespace Servy.Services
         /// <param name="appConfig">Application configuration.</param>
         /// <param name="cursorService">Cursor service for managing cursor state during operations.</param>
         /// <param name="processHelper">The process helper used to start processes.</param>
+        /// <param name="serviceRepository">The service repository, read to skip the 'Disabled' pre-check of Start and Restart for a service that preserves its state across system reboots.</param>
         /// <exception cref="ArgumentNullException">Thrown when any required dependency is <c>null</c>.</exception>
         public ServiceCommands(
             Func<ServiceDto> modelToServiceDto,
@@ -75,7 +78,8 @@ namespace Servy.Services
             IJsonServiceValidator jsonServiceValidator,
             IAppConfiguration appConfig,
             ICursorService cursorService,
-            IProcessHelper processHelper
+            IProcessHelper processHelper,
+            IServiceRepository serviceRepository
             )
         {
             _modelToServiceDto = modelToServiceDto ?? throw new ArgumentNullException(nameof(modelToServiceDto));
@@ -89,6 +93,7 @@ namespace Servy.Services
             _appConfig = appConfig ?? throw new ArgumentNullException(nameof(appConfig));
             _cursorService = cursorService ?? throw new ArgumentNullException(nameof(cursorService));
             _processHelper = processHelper ?? throw new ArgumentNullException(nameof(processHelper));
+            _serviceRepository = serviceRepository ?? throw new ArgumentNullException(nameof(serviceRepository));
         }
 
         #endregion
@@ -460,7 +465,9 @@ namespace Servy.Services
         /// <param name="successMessage">The localized message string to display in a success dialog
         /// if the operation completes successfully.</param>
         /// <param name="checkDisabled">If <c>true</c>, the method will verify that the service is not
-        /// in a 'Disabled' state before attempting the operation.</param>
+        /// in a 'Disabled' state before attempting the operation. A service that preserves its state across system reboots
+        /// skips this check: its Start and Restart apply the preserved automatic startup type before the service is started
+        /// (#8384). A service that is not stored, or whose record cannot be read, keeps the check.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests during asynchronous operations.</param>
         /// <returns>
         /// A task that represents the asynchronous operation. The task result is <c>true</c>
@@ -488,7 +495,9 @@ namespace Servy.Services
                     return false;
                 }
 
-                if (checkDisabled && _serviceManager.GetServiceStartupType(serviceName, cancellationToken) == ServiceStartType.Disabled)
+                if (checkDisabled
+                    && _serviceManager.GetServiceStartupType(serviceName, cancellationToken) == ServiceStartType.Disabled
+                    && !await PreservesServiceStateAsync(serviceName, cancellationToken))
                 {
                     await _messageBoxService.ShowErrorAsync(Strings.Msg_ServiceDisabledError, Caption);
                     return false;
@@ -528,6 +537,34 @@ namespace Servy.Services
             finally
             {
                 _cursorService.ResetCursor();
+            }
+        }
+
+        /// <summary>
+        /// Reads whether the stored service has <see cref="ServiceDto.PreserveServiceState"/> on (#8384).
+        /// </summary>
+        /// <param name="serviceName">The name of the service to look up.</param>
+        /// <param name="cancellationToken">A token that cancels the repository read.</param>
+        /// <returns>
+        /// <c>true</c> when the stored service has the option on; <c>false</c> when it is off, when the service is not stored,
+        /// or when the record cannot be read (logged as a warning).
+        /// </returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
+        private async Task<bool> PreservesServiceStateAsync(string serviceName, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var service = await _serviceRepository.GetByNameAsync(serviceName, decrypt: false, cancellationToken);
+                return service?.PreserveServiceState == true;
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Could not read whether service '{serviceName}' preserves its state across reboots; keeping the Disabled check.", ex);
+                return false;
             }
         }
 

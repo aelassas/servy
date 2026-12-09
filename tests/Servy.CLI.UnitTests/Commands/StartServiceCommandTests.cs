@@ -3,7 +3,9 @@ using Servy.CLI.Commands;
 using Servy.CLI.Options;
 using Servy.CLI.Resources;
 using Servy.Core.Common;
+using Servy.Core.Data;
 using Servy.Core.Services;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
@@ -13,9 +15,9 @@ namespace Servy.CLI.UnitTests.Commands
     [Collection(ElevationTestCollection.Name)]
     public class StartServiceCommandTests : ServiceCommandTestsBase<StartServiceCommand, StartServiceOptions>
     {
-        protected override StartServiceCommand CreateCommandInstance() => new StartServiceCommand(MockServiceManager.Object);
+        protected override StartServiceCommand CreateCommandInstance() => new StartServiceCommand(MockServiceManager.Object, MockServiceRepository.Object);
 
-        protected override StartServiceCommand CreateCommandInstanceWithManager(IServiceManager serviceManager) => new StartServiceCommand(serviceManager);
+        protected override StartServiceCommand CreateCommandInstanceWithManager(IServiceManager serviceManager) => new StartServiceCommand(serviceManager, MockServiceRepository.Object);
 
         protected override StartServiceOptions CreateValidOptions(string serviceName) => new StartServiceOptions { ServiceName = serviceName };
 
@@ -52,6 +54,25 @@ namespace Servy.CLI.UnitTests.Commands
 
         [Fact]
         public Task Execute_ServiceIsDisabled_ReturnsServiceDisabledError() => AssertDisabledStartupTypeIsRefusedAsync();
+
+        [Fact]
+        public Task Execute_DisabledServiceThatPreservesItsState_SkipsTheDisabledPreCheck() => AssertDisabledServiceThatPreservesItsStateIsNotRefusedAsync();
+
+        [Fact]
+        public Task Execute_DisabledServiceWithPreserveServiceStateOff_ReturnsServiceDisabledError() => AssertDisabledServiceWithTheOptionOffIsRefusedAsync();
+
+        [Fact]
+        public Task Execute_DisabledServiceWhoseRecordCannotBeRead_ReturnsServiceDisabledError() => AssertDisabledServiceWhoseRecordCannotBeReadIsRefusedAsync();
+
+        [Fact]
+        public void Constructor_NullServiceRepository_ThrowsArgumentNullException()
+        {
+            // Arrange
+            IServiceRepository nullRepository = null;
+
+            // Act & Assert
+            Assert.Throws<ArgumentNullException>("serviceRepository", () => new StartServiceCommand(MockServiceManager.Object, nullRepository));
+        }
 
         [Fact]
         public async Task Execute_ValidOptions_AsksTheManagerToLogTheSuccessfulStart()

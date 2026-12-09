@@ -245,6 +245,12 @@
   <data name="Msg_Show_Label_StartupType" xml:space="preserve">
     <value>Startup Type</value>
   </data>
+  <data name="Msg_Show_Label_PreserveServiceState" xml:space="preserve">
+    <value>Preserve Service State</value>
+  </data>
+  <data name="Msg_Show_Label_PreservedStartupType" xml:space="preserve">
+    <value>Preserved Startup Type</value>
+  </data>
   <data name="Msg_Show_Label_Priority" xml:space="preserve">
     <value>Priority</value>
   </data>
