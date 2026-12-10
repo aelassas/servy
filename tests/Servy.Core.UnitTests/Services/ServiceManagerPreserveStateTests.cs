@@ -677,6 +677,29 @@ namespace Servy.Core.UnitTests.Services
             Assert.Equal(expected, _calls);
         }
 
+        [Fact]
+        public async Task Install_OptionOnExistingService_StatusCannotBeRead_LeavesTheStartupTypeUnchanged()
+        {
+            // Arrange: an existing service whose controller cannot report a status, so GetServiceStatus returns null
+            ServiceManagerInstallArrange.ServiceAlreadyExists(_windowsServiceApi, _handles, ServiceName);
+            ArrangeChangeServiceConfig(succeeds: true);
+            _serviceRepository.Setup(x => x.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync((ServiceDto?)null);
+            _controller.Setup(c => c.Status).Throws(new InvalidOperationException($"Service {ServiceName} was not found on computer '.'."));
+            OperationResult? result = null;
+
+            // Act
+            var log = await LogCapture.RunAsync(async () =>
+            {
+                result = await _serviceManager.InstallServiceAsync(CreatePreservingOptions(ServiceStartType.AutomaticDelayedStart), TestContext.Current.CancellationToken);
+            });
+
+            // Assert: the SCM keeps its startup type and delayed flag, and the unknown-state line is logged
+            Assert.NotNull(result);
+            Assert.True(result!.IsSuccess, result.ErrorMessage);
+            Assert.Equal(new[] { "config:NoChange" }, _calls);
+            Assert.Contains($"Service '{ServiceName}' is in an unknown state; its startup type is left unchanged (PreserveServiceState).", log);
+        }
+
         #endregion
     }
 }
