@@ -1248,7 +1248,7 @@ namespace Servy.Manager.UnitTests.Services
             _serviceManagerMock.Setup(m => m.GetServiceStartupType(service.Name, It.IsAny<CancellationToken>())).Returns(ServiceStartType.Disabled);
 
             // Act
-            var result = await sut.StartServiceAsync(service, showMessageBox: true, cancellationToken: CancellationToken.None);
+            var result = await sut.StartServiceAsync(service, showMessageBox: true, cancellationToken: TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(result);
@@ -1273,7 +1273,7 @@ namespace Servy.Manager.UnitTests.Services
             _serviceManagerMock.Setup(m => m.GetServiceStartupType(service.Name, It.IsAny<CancellationToken>())).Returns(ServiceStartType.Disabled);
 
             // Act
-            var result = await sut.RestartServiceAsync(service, showMessageBox: true, cancellationToken: CancellationToken.None);
+            var result = await sut.RestartServiceAsync(service, showMessageBox: true, cancellationToken: TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(result);
@@ -1299,9 +1299,9 @@ namespace Servy.Manager.UnitTests.Services
             // and Stop never runs it (checkDisabled: false).
 
             // Act
-            var started = await sut.StartServiceAsync(service, showMessageBox: false, cancellationToken: CancellationToken.None);
-            var stopped = await sut.StopServiceAsync(service, showMessageBox: false, cancellationToken: CancellationToken.None);
-            var restarted = await sut.RestartServiceAsync(service, showMessageBox: false, cancellationToken: CancellationToken.None);
+            var started = await sut.StartServiceAsync(service, showMessageBox: false, cancellationToken: TestContext.Current.CancellationToken);
+            var stopped = await sut.StopServiceAsync(service, showMessageBox: false, cancellationToken: TestContext.Current.CancellationToken);
+            var restarted = await sut.RestartServiceAsync(service, showMessageBox: false, cancellationToken: TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(started);
