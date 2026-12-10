@@ -660,7 +660,9 @@ begin
 end;
 
 // Secures the service data directory before anything is installed (#7526). Returns an empty string on success,
-// otherwise the reason setup must stop: setup fails closed rather than install into a vault it could not secure.
+// otherwise the reason setup must stop: when the directory cannot be created, owned or locked down, setup fails
+// closed rather than install into a vault it could not secure. A directory that is a reparse point is the one
+// exception: it is left unchanged, a warning is shown, and an empty string lets the installation continue.
 function SecureDataDirectory(): String;
 var
   DataDir, Params: string;
