@@ -525,6 +525,10 @@ namespace Servy.Core.Logging
             /// <summary>
             /// Replaces nested or structural bracket symbols with parenthetical characters to guarantee string tokenization integrity.
             /// </summary>
+            /// <param name="segment">The prefix segment to sanitize.</param>
+            /// <returns>
+            /// <paramref name="segment"/> with every '[' replaced by '(' and every ']' by ')', trimmed of leading and trailing white space.
+            /// </returns>
             internal static string SanitizePrefixSegment(string segment)
             {
                 return segment.Replace('[', '(').Replace(']', ')').Trim();
