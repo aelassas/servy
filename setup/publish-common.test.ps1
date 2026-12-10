@@ -269,6 +269,9 @@ try {
         exit 1
     }
     Write-Host "  [OK] Copy-CommonArtifacts copies all five CLI artifacts and the payload, and refuses a missing one." -ForegroundColor Gray
+    # --- (continued) Copy-CommonArtifacts catches a leaked file even under a bracketed path ---
+    # Act 2 and the Assert below belong to the leak-check test above, whose Arrange and Act 1
+    # precede the module-file block; they reuse its $mockCliDir and $pkgLeakDest.
     # Act 2: Bypass filtering in Copy-TaskSchdArtifacts to verify the leak check catches leaks in bracketed paths
     $origCopyFn = (Get-Item Function:\Copy-TaskSchdArtifacts).ScriptBlock
     $leakCaught = $null
