@@ -1302,7 +1302,8 @@ namespace Servy.Manager.UnitTests.Services
             var service = new Service { Name = "BulkPreserved" };
             _serviceRepositoryMock.Setup(r => r.GetByNameAsync(service.Name, true, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new ServiceDto { Name = service.Name, PreserveServiceState = true });
-            _serviceManagerMock.Setup(m => m.GetServiceStartupType(service.Name, It.IsAny<CancellationToken>())).Returns(ServiceStartType.Manual);
+            // No startup type is arranged: with PreserveServiceState on, Start and Restart skip the Disabled pre-check,
+            // and Stop never runs it (checkDisabled: false).
 
             // Act
             var started = await sut.StartServiceAsync(service, showMessageBox: false, cancellationToken: CancellationToken.None);
