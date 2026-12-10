@@ -23,7 +23,7 @@ $TestLogPath = Join-Path $ScriptDir "test_output.log"
 $MaxLogSize = 10240 # Force rotation quickly at a tiny 10 KB threshold
 $DirRoot = Join-Path $ScriptDir "test_logdir_[1]" # Phase 4 creates it; the brackets are wildcard characters
 
-# All six phases write their artifacts into $ScriptDir, so removing them is the suite's own
+# All seven phases write their artifacts into $ScriptDir, so removing them is the suite's own
 # responsibility on every exit path, not only before the next run starts.
 function Remove-TestArtifacts {
     if (Test-Path -LiteralPath $TestLogPath) { Remove-Item -LiteralPath $TestLogPath -Force -ErrorAction SilentlyContinue }
@@ -455,6 +455,183 @@ try {
     }
 
     Write-Host "PASS: An abandoned mutex is recovered with one warning and the entry is written, and a failed write is reported without reaching the caller." -ForegroundColor Green
+    Write-Host "====================================================" -ForegroundColor Cyan
+
+    # --- PHASE 7: UNTRUSTED MUTEX OWNER VERIFICATION (#8409) ---
+    Write-Host "`nTesting log mutexes created first by an untrusted account..." -ForegroundColor Cyan
+
+    # The owner lookup reads a Windows ACL, so these cases replace it with a standard user's SID, the owner a
+    # squatter's mutex carries; the real lookup and New-ServyLogMutex are restored when the phase ends.
+    $SquatSid       = 'S-1-5-21-1004336348-1177238915-682003330-1001'
+    $realOwnerSid   = ${function:Get-ServyLogMutexOwnerSid}
+    $realNewMutex   = ${function:New-ServyLogMutex}
+    $SquatLog       = Join-Path $ScriptDir "test_prune_squat.log"
+    $SquatLocalLog  = Join-Path $ScriptDir "test_prune_squatlocal.log"
+    $SquatRetryLog  = Join-Path $ScriptDir "test_prune_squatretry.log"
+    $squatNames = @{}
+    foreach ($squatPath in @($SquatLog, $SquatLocalLog, $SquatRetryLog)) {
+        $squatSha = [System.Security.Cryptography.SHA256]::Create()
+        try {
+            $squatBytes = $squatSha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes([System.IO.Path]::GetFullPath($squatPath).ToLowerInvariant()))
+        } finally {
+            $squatSha.Dispose()
+        }
+        $squatNames[$squatPath] = "ServyLog_" + [System.BitConverter]::ToString($squatBytes).Replace('-', '')
+    }
+    function Get-ServyLogMutexOwnerSid { param($Mutex) return $SquatSid }
+    try {
+        # Arrange: another process creates this log's Global\ mutex first and holds it; the log already has
+        # an entry and a 1-byte limit, so a write that rotated would leave a test_prune_squat_*.log segment
+        [System.IO.File]::WriteAllText($SquatLog, "SQUAT-EXISTING`n")
+        $squatter = Start-Job -ArgumentList $squatNames[$SquatLog] -ScriptBlock {
+            param([string]$Name)
+            try { $m = New-Object System.Threading.Mutex($false, "Global\$Name") }
+            catch [System.UnauthorizedAccessException] { $m = New-Object System.Threading.Mutex($false, "Local\$Name") }
+            [void]$m.WaitOne()
+            "HELD"
+            Start-Sleep -Seconds 60
+            $m.ReleaseMutex()
+            $m.Dispose()
+        }
+        try {
+            $held = $false
+            for ($i = 0; $i -lt 150 -and -not $held; $i++) {
+                if (@(Receive-Job $squatter -Keep) -contains "HELD") { $held = $true } else { Start-Sleep -Milliseconds 200 }
+            }
+            if (-not $held) {
+                Write-Host "FAIL: The helper job never acquired the log mutex, so the squatted mutex could not be arranged." -ForegroundColor Red
+                Write-Host "====================================================" -ForegroundColor Cyan
+                exit 1
+            }
+
+            # Act: one write while the squatter holds the mutex
+            $squatWarnings = @()
+            $squatWatch = [System.Diagnostics.Stopwatch]::StartNew()
+            Write-ServyLog -FilePath $SquatLog -Message "SQUAT-GLOBAL-PROBE" -MaxSizeBytes 1 -MaxBackupFiles 0 -WarningVariable +squatWarnings -WarningAction SilentlyContinue
+            $squatWatch.Stop()
+        }
+        finally {
+            $squatter | Stop-Job
+            $squatter | Remove-Job -Force
+        }
+
+        # Assert: one warning naming the squatter's SID, and the caller was not held for the 10 s wait
+        $squatText = @($squatWarnings | ForEach-Object { "$_" })
+        if ($squatText.Count -ne 1 -or $squatText[0] -notmatch [regex]::Escape("owned by $SquatSid") -or $squatWatch.Elapsed.TotalSeconds -gt 5) {
+            Write-Host ("FAIL: [SquatGlobalCase] A squatted Global\ mutex should give one warning naming {0} without the 10s wait; got [{1}] after {2:N1}s." -f $SquatSid, ($squatText -join '; '), $squatWatch.Elapsed.TotalSeconds) -ForegroundColor Red
+            Write-Host "====================================================" -ForegroundColor Cyan
+            exit 1
+        }
+
+        # Assert: the entry was appended without the lock, and rotation was skipped
+        $squatLines = @(Get-Content -LiteralPath $SquatLog)
+        $squatRotated = @(Get-ChildItem -LiteralPath $ScriptDir -Filter "test_prune_squat_*.log")
+        if ($squatLines.Count -ne 2 -or $squatLines[0] -ne 'SQUAT-EXISTING' -or $squatLines[1] -notmatch 'SQUAT-GLOBAL-PROBE$' -or $squatRotated.Count -ne 0) {
+            Write-Host "FAIL: [SquatGlobalCase] Expected the probe appended to the unrotated log, got [$($squatLines -join ' | ')] and segments [$($squatRotated.Name -join ', ')]." -ForegroundColor Red
+            Write-Host "====================================================" -ForegroundColor Cyan
+            exit 1
+        }
+
+        Write-Host "PASS: A Global\ mutex owned by an untrusted SID is not waited on; the entry is written, unrotated, with one warning naming the owner." -ForegroundColor Green
+
+        # Arrange: the Global\ name is refused, so the Local\ fallback opens a mutex the suite created first
+        function New-ServyLogMutex {
+            param([string]$Name)
+            if ($Name -like 'Global\*') { throw [System.UnauthorizedAccessException]::new("Access to the mutex '$Name' is denied.") }
+            return & $realNewMutex -Name $Name
+        }
+        $localKeeper = New-Object System.Threading.Mutex($false, "Local\$($squatNames[$SquatLocalLog])")
+        try {
+            # Act: one write that falls back to the squatted Local\ mutex
+            $localWarnings = @()
+            Write-ServyLog -FilePath $SquatLocalLog -Message "SQUAT-LOCAL-PROBE" -WarningVariable +localWarnings -WarningAction SilentlyContinue
+        }
+        finally {
+            $localKeeper.Dispose()
+            ${function:New-ServyLogMutex} = $realNewMutex
+        }
+
+        # Assert: the fallback mutex gets the same owner check, and the entry is written
+        $localText = @($localWarnings | ForEach-Object { "$_" })
+        $localLines = @(if (Test-Path -LiteralPath $SquatLocalLog) { Get-Content -LiteralPath $SquatLocalLog })
+        if ($localText.Count -ne 1 -or $localText[0] -notmatch [regex]::Escape("owned by $SquatSid") -or $localLines.Count -ne 1 -or $localLines[0] -notmatch 'SQUAT-LOCAL-PROBE$') {
+            Write-Host "FAIL: [SquatLocalCase] A squatted Local\ fallback mutex should give one warning naming $SquatSid and write the entry; got warnings [$($localText -join '; ')] and lines [$($localLines -join ' | ')]." -ForegroundColor Red
+            Write-Host "====================================================" -ForegroundColor Cyan
+            exit 1
+        }
+
+        Write-Host "PASS: The Local\ fallback mutex gets the same owner check." -ForegroundColor Green
+
+        # Arrange: a squatted mutex, and another writer holding the log open with FileShare.None until the
+        # first retry pause, which this Start-Sleep stand-in uses to let go of the file
+        $retryKeeper = New-Object System.Threading.Mutex($false, "Global\$($squatNames[$SquatRetryLog])")
+        $script:RetryHeldStream = New-Object System.IO.FileStream($SquatRetryLog, [System.IO.FileMode]::OpenOrCreate, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
+        $script:RetryPauses = 0
+        function Start-Sleep {
+            param([int]$Milliseconds)
+            $script:RetryPauses++
+            if ($null -ne $script:RetryHeldStream) {
+                $script:RetryHeldStream.Dispose()
+                $script:RetryHeldStream = $null
+            }
+        }
+        try {
+            # Act: one unlocked write that meets the held file
+            $retryWarnings = @()
+            Write-ServyLog -FilePath $SquatRetryLog -Message "SQUAT-RETRY-PROBE" -WarningVariable +retryWarnings -WarningAction SilentlyContinue
+        }
+        finally {
+            Remove-Item -LiteralPath Function:\Start-Sleep
+            if ($null -ne $script:RetryHeldStream) { $script:RetryHeldStream.Dispose() }
+            $retryKeeper.Dispose()
+        }
+
+        # Assert: the open was retried after one pause and the entry was written, with only the owner warning
+        $retryText = @($retryWarnings | ForEach-Object { "$_" })
+        $retryLines = @(if (Test-Path -LiteralPath $SquatRetryLog) { Get-Content -LiteralPath $SquatRetryLog })
+        if ($script:RetryPauses -ne 1 -or $retryText.Count -ne 1 -or $retryText[0] -notmatch [regex]::Escape("owned by $SquatSid") -or $retryLines.Count -ne 1 -or $retryLines[0] -notmatch 'SQUAT-RETRY-PROBE$') {
+            Write-Host "FAIL: [SquatRetryCase] An unlocked write that meets a held file should retry once and write the entry; got $($script:RetryPauses) pause(s), warnings [$($retryText -join '; ')] and lines [$($retryLines -join ' | ')]." -ForegroundColor Red
+            Write-Host "====================================================" -ForegroundColor Cyan
+            exit 1
+        }
+
+        Write-Host "PASS: Without the lock, a sharing violation on the log is retried and the entry is written." -ForegroundColor Green
+
+        # Arrange: a mutex the suite created first, whose owner cannot be read, as when its creator withholds
+        # READ_CONTROL from the DACL
+        $SquatUnreadableLog = Join-Path $ScriptDir "test_prune_squatunreadable.log"
+        $unreadableSha = [System.Security.Cryptography.SHA256]::Create()
+        try {
+            $unreadableBytes = $unreadableSha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes([System.IO.Path]::GetFullPath($SquatUnreadableLog).ToLowerInvariant()))
+        } finally {
+            $unreadableSha.Dispose()
+        }
+        $unreadableName = "ServyLog_" + [System.BitConverter]::ToString($unreadableBytes).Replace('-', '')
+        function Get-ServyLogMutexOwnerSid { param($Mutex) throw [System.UnauthorizedAccessException]::new("Attempted to perform an unauthorized operation.") }
+        $unreadableKeeper = New-Object System.Threading.Mutex($false, "Global\$unreadableName")
+        try {
+            # Act: one write that cannot read the owner of the existing mutex
+            $unreadableWarnings = @()
+            Write-ServyLog -FilePath $SquatUnreadableLog -Message "SQUAT-UNREADABLE-PROBE" -WarningVariable +unreadableWarnings -WarningAction SilentlyContinue
+        }
+        finally {
+            $unreadableKeeper.Dispose()
+        }
+
+        # Assert: an unreadable owner is treated as untrusted - one warning, and the entry is written
+        $unreadableText = @($unreadableWarnings | ForEach-Object { "$_" })
+        $unreadableLines = @(if (Test-Path -LiteralPath $SquatUnreadableLog) { Get-Content -LiteralPath $SquatUnreadableLog })
+        if ($unreadableText.Count -ne 1 -or $unreadableText[0] -notmatch 'owned by an unreadable owner' -or $unreadableLines.Count -ne 1 -or $unreadableLines[0] -notmatch 'SQUAT-UNREADABLE-PROBE$') {
+            Write-Host "FAIL: [SquatUnreadableCase] A mutex whose owner cannot be read should give one 'unreadable owner' warning and write the entry; got warnings [$($unreadableText -join '; ')] and lines [$($unreadableLines -join ' | ')]." -ForegroundColor Red
+            Write-Host "====================================================" -ForegroundColor Cyan
+            exit 1
+        }
+
+        Write-Host "PASS: A mutex whose owner cannot be read is treated as untrusted and the entry is written." -ForegroundColor Green
+    }
+    finally {
+        ${function:Get-ServyLogMutexOwnerSid} = $realOwnerSid
+    }
     Write-Host "====================================================" -ForegroundColor Cyan
 
 }
