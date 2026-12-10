@@ -234,6 +234,41 @@ try {
     # Act 1: Normal Copy-CommonArtifacts run in a bracketed path succeeds cleanly
     Copy-CommonArtifacts -ScriptDir $bracketRoot -CliDir $mockCliDir -DestFolder $pkgCleanDest
 
+    # --- Copy-CommonArtifacts copies the module files and refuses a missing one --------
+    # Act 1 above only proves the clean run does not throw. These checks pin what it
+    # copies (the payload and all five CLI artifacts) and its missing-artifact guard.
+
+    # Arrange
+    $cliArtifactNames = @("Servy.psm1", "Servy.psd1", "servy-module-examples.ps1", "Servy-Dump.ps1", "Servy-Restore.ps1")
+    $partialCliDir = Join-Path $bracketRoot "cli-partial"
+    $pkgPartialDest = Join-Path $bracketRoot "pkg-partial"
+    [void][System.IO.Directory]::CreateDirectory($partialCliDir)
+    [void][System.IO.Directory]::CreateDirectory($pkgPartialDest)
+    foreach ($art in ($cliArtifactNames | Where-Object { $_ -ne "Servy-Restore.ps1" })) {
+        [System.IO.File]::WriteAllText((Join-Path $partialCliDir $art), "stub")
+    }
+    $missingCaught = $null
+
+    # Act
+    $missingCopied = @($cliArtifactNames | Where-Object { -not (Test-Path -LiteralPath (Join-Path $pkgCleanDest $_)) })
+    $payloadCopied = Test-Path -LiteralPath (Join-Path (Join-Path $pkgCleanDest "taskschd") $payloadName)
+    try { Copy-CommonArtifacts -ScriptDir $bracketRoot -CliDir $partialCliDir -DestFolder $pkgPartialDest }
+    catch { $missingCaught = $_ }
+
+    # Assert
+    if ($missingCopied.Count -ne 0) {
+        Write-Host "FAIL: Copy-CommonArtifacts did not copy: $($missingCopied -join ', ')." -ForegroundColor Red
+        exit 1
+    }
+    if (-not $payloadCopied) {
+        Write-Host "FAIL: Copy-CommonArtifacts did not copy the Task Scheduler payload '$payloadName'." -ForegroundColor Red
+        exit 1
+    }
+    if ($null -eq $missingCaught -or $missingCaught.Exception.Message -notlike "*Required CLI artifact missing*Servy-Restore.ps1*") {
+        Write-Host "FAIL: Copy-CommonArtifacts should refuse a missing CLI artifact, got '$missingCaught'." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "  [OK] Copy-CommonArtifacts copies all five CLI artifacts and the payload, and refuses a missing one." -ForegroundColor Gray
     # Act 2: Bypass filtering in Copy-TaskSchdArtifacts to verify the leak check catches leaks in bracketed paths
     $origCopyFn = (Get-Item Function:\Copy-TaskSchdArtifacts).ScriptBlock
     $leakCaught = $null
