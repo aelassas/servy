@@ -8,8 +8,9 @@ namespace Servy.CLI.Options
     /// database and optional registration with the Windows Service Control Manager.
     /// </summary>
     /// <remarks>
-    /// This command requires administrative privileges to perform service installation
-    /// and ensures that imported configuration files are validated against
+    /// This command requires administrative privileges for every import, with or without
+    /// <c>--install</c>: the elevation check runs before the configuration file is read.
+    /// It ensures that imported configuration files are validated against
     /// path-security policies and schema constraints.
     /// </remarks>
     [Verb("import", HelpText = "Import a Windows service configuration into the Servy database and optionally install the service.")]
