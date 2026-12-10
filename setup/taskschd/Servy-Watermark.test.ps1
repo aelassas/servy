@@ -385,6 +385,12 @@ try {
         Write-Host "FAIL: Get-EventsToProcess did not record the three skipped events in ServyWatermarkErrors.log." -ForegroundColor Red
         exit 1
     }
+    # Assert: the skip entry names the skipped range, oldest ([Svc1]) to newest skipped ([Svc3])
+    $expectedRange = "(created $($base.AddMinutes(-19).ToString('o')) to $($base.AddMinutes(-17).ToString('o')))"
+    if (-not (Get-Content -LiteralPath $capLogFile -Raw).Contains($expectedRange)) {
+        Write-Host "FAIL: the skip entry does not name the skipped range $expectedRange (oldest [Svc1] to newest skipped [Svc3])." -ForegroundColor Red
+        exit 1
+    }
     if ((($explicitCap | ForEach-Object { $_.Message }) -join '|') -ne "[Svc12] Error 12|[Svc13] Error 13") {
         Write-Host "FAIL: Get-EventsToProcess -MaxEventsPerRun 2 did not return only the newest two events." -ForegroundColor Red
         exit 1
