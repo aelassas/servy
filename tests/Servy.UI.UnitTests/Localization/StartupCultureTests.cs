@@ -603,7 +603,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("en-US")]
         [InlineData("ru-RU")]
         [InlineData("zh-TW")]
-        public void Apply_SystemOnANonSimplifiedChineseDisplayLanguage_LeavesTheCultureAlone(string systemCulture)
+        public void Apply_SystemOnAnUntranslatedDisplayLanguage_LeavesTheCultureAlone(string systemCulture)
         {
             // Arrange
             var applied = new List<CultureInfo>();
