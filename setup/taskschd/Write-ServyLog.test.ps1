@@ -628,6 +628,48 @@ try {
         }
 
         Write-Host "PASS: A mutex whose owner cannot be read is treated as untrusted and the entry is written." -ForegroundColor Green
+
+        # Arrange: a mutex the suite created first, owned by each SID Write-ServyLog trusts; the log already has
+        # an entry and a 1-byte limit, so a write that took the lock rotates it into one segment
+        $trustedOwners = @('S-1-5-18', 'S-1-5-32-544')
+        if ($IsWindows -or $PSVersionTable.PSEdition -eq 'Desktop') {
+            $trustedOwners += [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+        }
+        foreach ($trustedSid in $trustedOwners) {
+            $TrustedLog = Join-Path $ScriptDir "test_prune_trusted.log"
+            $trustedSha = [System.Security.Cryptography.SHA256]::Create()
+            try {
+                $trustedBytes = $trustedSha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes([System.IO.Path]::GetFullPath($TrustedLog).ToLowerInvariant()))
+            } finally {
+                $trustedSha.Dispose()
+            }
+            $trustedName = "ServyLog_" + [System.BitConverter]::ToString($trustedBytes).Replace('-', '')
+            [System.IO.File]::WriteAllText($TrustedLog, "TRUSTED-EXISTING`n")
+            Set-Item -Path Function:\Get-ServyLogMutexOwnerSid -Value ([scriptblock]::Create("param(`$Mutex) return '$trustedSid'"))
+            $trustedKeeper = New-Object System.Threading.Mutex($false, "Global\$trustedName")
+            try {
+                # Act: one write that finds the existing mutex owned by a trusted SID
+                $trustedWarnings = @()
+                Write-ServyLog -FilePath $TrustedLog -Message "TRUSTED-PROBE" -MaxSizeBytes 1 -MaxBackupFiles 1 -WarningVariable +trustedWarnings -WarningAction SilentlyContinue
+            }
+            finally {
+                $trustedKeeper.Dispose()
+            }
+
+            # Assert: no warning, and the write took the lock - rotation ran, so the active log holds only the probe
+            $trustedText = @($trustedWarnings | ForEach-Object { "$_" })
+            $trustedLines = @(Get-Content -LiteralPath $TrustedLog)
+            $trustedRotated = @(Get-ChildItem -LiteralPath $ScriptDir -Filter "test_prune_trusted_*.log")
+            if ($trustedText.Count -ne 0 -or $trustedLines.Count -ne 1 -or $trustedLines[0] -notmatch 'TRUSTED-PROBE$' -or $trustedRotated.Count -ne 1) {
+                Write-Host "FAIL: [TrustedOwnerCase] A mutex owned by $trustedSid should be waited on and the log rotated; got warnings [$($trustedText -join '; ')], lines [$($trustedLines -join ' | ')] and segments [$($trustedRotated.Name -join ', ')]." -ForegroundColor Red
+                Write-Host "====================================================" -ForegroundColor Cyan
+                exit 1
+            }
+            Remove-Item -LiteralPath $TrustedLog -Force
+            $trustedRotated | Remove-Item -Force
+        }
+
+        Write-Host "PASS: A mutex owned by Local System, Administrators or the current user is waited on and the log is rotated." -ForegroundColor Green
     }
     finally {
         ${function:Get-ServyLogMutexOwnerSid} = $realOwnerSid
