@@ -13,6 +13,9 @@
     and owner transfer to Builtin Administrators.
     Also tests that Install-ServyService forwards -PreserveServiceState and
     -PreservedStartupType to servy-cli (#8384).
+    Also tests that Invoke-ServyCli returns non-ASCII output (European diacritics,
+    the copyright sign, Chinese, Japanese and Korean text) intact from a stand-in
+    CLI that writes UTF-8 when redirected, as servy-cli does (#8415).
 
 .NOTES
     Compatible with PowerShell 2.0 and later.
@@ -390,6 +393,158 @@ finally {
     Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
     Remove-Variable -Name ServyTestInstallArgs -Scope Global -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $installTestExe) { Remove-Item -LiteralPath $installTestExe -Force -ErrorAction SilentlyContinue }
+}
+
+Write-Host ""
+
+# --- 8. Invoke-ServyCli Non-ASCII Output (#8415) ---
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host " Running Invoke-ServyCli Non-ASCII Output Tests     " -ForegroundColor Cyan
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host ""
+
+function Assert-NonAsciiOutput {
+    param (
+        [bool]$Condition,
+        [string]$Description,
+        [string]$Actual
+    )
+
+    $script:TotalTests++
+    if ($Condition) {
+        $script:PassedTests++
+        Write-Host "  [PASS] $Description" -ForegroundColor Green
+    }
+    else {
+        $script:FailedTests++
+        $codePoints = @()
+        if ($null -ne $Actual) {
+            foreach ($ch in $Actual.ToCharArray()) { $codePoints += ('{0:X4}' -f [int]$ch) }
+        }
+        Write-Host "  [FAIL] $Description" -ForegroundColor Red
+        Write-Host "         Returned code points: $($codePoints -join ' ')" -ForegroundColor Yellow
+    }
+}
+
+# European diacritics, the copyright sign, and Chinese, Japanese and Korean text
+$nonAsciiText = "Serviceä ServiceÄ © 中文 日本語 한국어"
+
+# 4095 ASCII bytes put the first byte of the 3-byte UTF-8 '中' at the end of Invoke-ServyCli's
+# 4096-byte read buffer, so the character is split across two reads.
+$splitText = ('a' * 4095) + "中文 日本語 한국어"
+
+$standInDir = Join-Path ([System.IO.Path]::GetTempPath()) ("servy_8415_" + [System.IO.Path]::GetRandomFileName())
+$originalCliPath = $null
+$originalCliFound = $null
+
+try {
+    # Arrange
+    # A stand-in for servy-cli.exe that writes UTF-8 (no BOM) the same way servy-cli does when its
+    # output is redirected: Console.SetOut/SetError over the standard streams, with AutoFlush.
+    $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+    if (-not (Test-Path -LiteralPath $csc)) {
+        $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe'
+    }
+    if (-not (Test-Path -LiteralPath $csc)) {
+        throw "The .NET Framework C# compiler was not found under '$env:WINDIR\Microsoft.NET'."
+    }
+
+    [void][System.IO.Directory]::CreateDirectory($standInDir)
+    $standInSource = Join-Path $standInDir "StandInCli.cs"
+    $standInExe = Join-Path $standInDir "StandInCli.exe"
+    $standInCode = @'
+using System;
+using System.IO;
+using System.Text;
+
+static class StandInCli
+{
+    static int Main(string[] args)
+    {
+        if (Console.IsOutputRedirected)
+        {
+            StreamWriter output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false));
+            output.AutoFlush = true;
+            Console.SetOut(output);
+        }
+
+        if (Console.IsErrorRedirected)
+        {
+            StreamWriter error = new StreamWriter(Console.OpenStandardError(), new UTF8Encoding(false));
+            error.AutoFlush = true;
+            Console.SetError(error);
+        }
+
+        string text = "Serviceä ServiceÄ © 中文 日本語 한국어";
+        string mode = args.Length > 0 ? args[0] : "";
+
+        if (mode == "split")
+        {
+            Console.WriteLine(new string('a', 4095) + "中文 日本語 한국어");
+            return 0;
+        }
+
+        if (mode == "stderr")
+        {
+            Console.Error.WriteLine(text);
+            return 1;
+        }
+
+        Console.WriteLine(text);
+        return 0;
+    }
+}
+'@
+    [System.IO.File]::WriteAllText($standInSource, $standInCode, (New-Object System.Text.UTF8Encoding($true)))
+    $cscOutput = & $csc /nologo /target:exe "/out:$standInExe" $standInSource 2>&1
+    if (-not (Test-Path -LiteralPath $standInExe)) {
+        throw "csc.exe could not compile the stand-in CLI: $($cscOutput -join ' ')"
+    }
+
+    $servyModule = Get-Module Servy
+    $originalCliPath = & $servyModule { $script:ServyCliPath }
+    $originalCliFound = & $servyModule { $script:ServyCliFound }
+    & $servyModule { param($path) $script:ServyCliPath = $path; $script:ServyCliFound = $true } $standInExe
+
+    # Act
+    $plainLines = @(& $servyModule { Invoke-ServyCli -Command 'plain' -ErrorContext 'Non-ASCII test' })
+
+    # Assert
+    Assert-NonAsciiOutput -Condition ($plainLines.Count -eq 1 -and $plainLines[0] -ceq $nonAsciiText) `
+        -Description "stdout keeps European diacritics, the copyright sign and Chinese, Japanese and Korean text intact" -Actual ($plainLines -join "`n")
+
+    # Act
+    $splitLines = @(& $servyModule { Invoke-ServyCli -Command 'split' -ErrorContext 'Non-ASCII test' })
+
+    # Assert
+    Assert-NonAsciiOutput -Condition ($splitLines.Count -eq 1 -and $splitLines[0] -ceq $splitText) `
+        -Description "stdout keeps a multi-byte character split across the 4096-byte read buffer intact" -Actual ($splitLines -join "`n")
+
+    # Act
+    $stderrMessage = $null
+    try {
+        & $servyModule { $WarningPreference = 'SilentlyContinue'; Invoke-ServyCli -Command 'stderr' -ErrorContext 'Non-ASCII test' } | Out-Null
+    }
+    catch {
+        $stderrMessage = $_.Exception.Message
+    }
+
+    # Assert
+    $expectedStderrMessage = "Non-ASCII test: Servy CLI exited with code 1. Details: $nonAsciiText"
+    Assert-NonAsciiOutput -Condition ($stderrMessage -ceq $expectedStderrMessage) `
+        -Description "stderr keeps European diacritics, the copyright sign and Chinese, Japanese and Korean text intact" -Actual $stderrMessage
+}
+catch {
+    $script:TotalTests++
+    $script:FailedTests++
+    Write-Host "  [FAIL] Invoke-ServyCli non-ASCII output tests threw an exception: $_" -ForegroundColor Red
+}
+finally {
+    $servyModule = Get-Module Servy
+    if ($null -ne $servyModule) {
+        & $servyModule { param($path, $found) $script:ServyCliPath = $path; $script:ServyCliFound = $found } $originalCliPath $originalCliFound
+    }
+    if (Test-Path -LiteralPath $standInDir) { Remove-Item -LiteralPath $standInDir -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
 Write-Host ""
