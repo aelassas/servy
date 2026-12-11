@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-10T17:33:11Z
+> Generated on: 2026-12-11T07:35:09Z
 
 ---
 
@@ -6250,7 +6250,7 @@ If your application can be started from the command line, Servy can run it as a 
 
 If it cannot, Servy will not hide the problem. It will surface it clearly through logs and exit codes.
 
-* **Environment Variables:** If your application relies on specific environment variables (like `JAVA_HOME`), ensure they are defined for the service with `--envVars` or set as System variables, as services run under the SYSTEM account by default.
+* **Environment Variables:** If your application relies on specific environment variables, ensure they are defined for the service with `--envVars` or set as System variables, as services run under the SYSTEM account by default. Runtime variables such as `JAVA_HOME` or `JAVA_OPTS` are protected: `--envVars` ignores them unless the service also has `--allowOverriddenRuntimeVars` (see [Overriding Tier 2 Runtime Variables](https://github.com/aelassas/servy/wiki/Environment-Variables#overriding-tier-2-runtime-variables)).
 * **Logging:** Use the Servy Desktop App (or `--stdout`, `--stderr` and the rotation options of `servy-cli install`) to capture `stdout`/`stderr` and configure log rotation, and the Console tab of Servy Manager to follow the output live. See [Logging & Log Rotation](https://github.com/aelassas/servy/wiki/Logging-&-Log-Rotation).
 * **Permissions:** Ensure the service account has NTFS **Modify** permissions for the application's startup directory. Servy gives it the access it needs under `%ProgramData%\Servy` automatically when the service is installed (v10.2+). See [Executable Permission Hardening](https://github.com/aelassas/servy/wiki/Security#executable-permission-hardening).
 
