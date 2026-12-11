@@ -460,8 +460,9 @@ try {
     # --- PHASE 7: UNTRUSTED MUTEX OWNER VERIFICATION (#8409) ---
     Write-Host "`nTesting log mutexes created first by an untrusted account..." -ForegroundColor Cyan
 
-    # The owner lookup reads a Windows ACL, so these cases replace it with a standard user's SID, the owner a
-    # squatter's mutex carries; the real lookup and New-ServyLogMutex are restored when the phase ends.
+    # The owner lookup reads a Windows ACL, so these cases replace it: with a standard user's SID, the owner a
+    # squatter's mutex carries, then with a throw and with each trusted SID. The real lookup is restored when the
+    # phase ends; the real New-ServyLogMutex as soon as the Local\ fallback case is done.
     $SquatSid       = 'S-1-5-21-1004336348-1177238915-682003330-1001'
     $realOwnerSid   = ${function:Get-ServyLogMutexOwnerSid}
     $realNewMutex   = ${function:New-ServyLogMutex}
