@@ -14,8 +14,10 @@ namespace Servy.UI.Localization
     /// (<c>Servy.exe.config</c>, <c>Servy.Manager.exe.config</c>), and keeps the two in sync.
     /// </summary>
     /// <remarks>
-    /// Only the UI culture is switched, which is what resource lookups follow. The culture used to format
-    /// numbers and dates stays the one Windows gave the process.
+    /// Only the UI culture is switched, which is what resource lookups follow. <see cref="CultureInfo.CurrentCulture"/>
+    /// stays the one Windows gave the process; the numbers and duration units the user interfaces format on
+    /// purpose in the display language (<see cref="Helpers.Helper.FormatNumber"/>, <see cref="Helpers.Helper.FormatDuration"/>
+    /// and <see cref="Helpers.UiProcessHelper"/>) follow the UI culture instead.
     /// </remarks>
     public static class StartupCulture
     {
@@ -110,8 +112,8 @@ namespace Servy.UI.Localization
         }
 
         /// <summary>
-        /// Switches the UI culture of the calling thread and of the threads started later. The culture used to
-        /// format numbers and dates is left alone.
+        /// Switches the UI culture of the calling thread and of the threads started later.
+        /// <see cref="CultureInfo.CurrentCulture"/> is left alone.
         /// </summary>
         /// <param name="culture">The UI culture to apply.</param>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="culture"/> is <see langword="null"/>.</exception>
