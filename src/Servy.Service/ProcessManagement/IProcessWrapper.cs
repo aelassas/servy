@@ -97,6 +97,7 @@ namespace Servy.Service.ProcessManagement
         /// A task that resolves to <c>true</c> if the process is still running after
         /// the timeout period; otherwise, <c>false</c>.
         /// </returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled before the timeout elapses.</exception>
         /// <remarks>
         /// This method polls the process state at the interval configured by
         /// <see cref="AppConfig.WaitForExitOrTimeoutDelayMs"/> (default 500 ms) until the timeout is reached.
