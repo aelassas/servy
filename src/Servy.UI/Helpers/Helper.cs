@@ -123,10 +123,11 @@ namespace Servy.UI.Helpers
         /// <param name="oneFormat">Template for one item (e.g. "Loaded 1 service in {1}").</param>
         /// <param name="manyFormat">Template for multiple items (e.g. "Loaded {0} services in {1}").</param>
         /// <returns>
-        /// A string such as:
-        /// <c>No services in 500ms</c>,
-        /// <c>1 service in 2s</c>,
-        /// <c>1,234 logs in 1m 20s</c>.
+        /// The matching template filled with the formatted count and duration; with the Manager's
+        /// English footer templates, a string such as:
+        /// <c>No services loaded in 500ms</c>,
+        /// <c>Loaded 1 service in 2s</c>,
+        /// <c>Found 1,234 logs in 1m 20s</c>.
         /// </returns>
         public static string GetRowsInfo(
             int count,
