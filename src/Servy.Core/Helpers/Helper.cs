@@ -496,7 +496,7 @@ namespace Servy.Core.Helpers
                             if (retries <= 0)
                             {
                                 throw NativeMethodsHelpers.WithEnglishLogMessage(
-                                    new AggregateException(string.Format(Strings.Msg_ReplaceHardenedFileFailed, path, uex.Message, moveEx.Message), uex, moveEx),
+                                    new AggregateException(string.Format(Strings.Msg_ReplaceHardenedFileFailedShort, path), uex, moveEx),
                                     nameof(Strings.Msg_ReplaceHardenedFileFailed), path, uex.Message, moveEx.Message);
                             }
 
@@ -631,7 +631,7 @@ namespace Servy.Core.Helpers
                             if (retries <= 0)
                             {
                                 throw NativeMethodsHelpers.WithEnglishLogMessage(
-                                    new AggregateException(string.Format(Strings.Msg_ReplaceHardenedFileFailed, path, uex.Message, moveEx.Message), uex, moveEx),
+                                    new AggregateException(string.Format(Strings.Msg_ReplaceHardenedFileFailedShort, path), uex, moveEx),
                                     nameof(Strings.Msg_ReplaceHardenedFileFailed), path, uex.Message, moveEx.Message);
                             }
 

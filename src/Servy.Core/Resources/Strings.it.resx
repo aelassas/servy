@@ -585,6 +585,9 @@
   <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
     <value>Impossibile sostituire il file protetto '{0}'. Lo spostamento diretto non è riuscito ({1}) e lo spostamento alternativo non è riuscito ({2}).</value>
   </data>
+  <data name="Msg_ReplaceHardenedFileFailedShort" xml:space="preserve">
+    <value>Impossibile sostituire il file protetto '{0}'.</value>
+  </data>
   <data name="Msg_DatabaseSchemaTooNew" xml:space="preserve">
     <value>Il database di Servy è alla versione dello schema {0}, ma questa build supporta al massimo la versione {1}. È stato creato da una versione più recente di Servy. Aggiornare Servy oppure ripristinare un backup del database eseguito prima dell'aggiornamento.</value>
   </data>

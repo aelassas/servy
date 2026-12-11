@@ -1055,6 +1055,15 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Failed to replace hardened file &apos;{0}&apos;..
+        /// </summary>
+        public static string Msg_ReplaceHardenedFileFailedShort {
+            get {
+                return ResourceManager.GetString("Msg_ReplaceHardenedFileFailedShort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Failed to restart service &apos;{0}&apos;: {1}.
         /// </summary>
         public static string Msg_RestartServiceFailed {

@@ -1264,8 +1264,11 @@ namespace Servy.Core.UnitTests.Helpers
                 // Assert
                 // Every pass took the fallback, and the last one threw instead of retrying again.
                 Assert.Equal(AppConfig.WriteFileAtomicMaxRetries + 1, moveAttempts);
-                Assert.StartsWith(
-                    string.Format(Strings.Msg_ReplaceHardenedFileFailed, targetPath, ex.InnerExceptions[0].Message, ex.InnerExceptions[1].Message),
+                // The display message names each cause once: the short resource, then the two causes AggregateException appends
+                Assert.Equal(
+                    string.Format(Strings.Msg_ReplaceHardenedFileFailedShort, targetPath)
+                        + " (" + ex.InnerExceptions[0].Message + ")"
+                        + " (" + ex.InnerExceptions[1].Message + ")",
                     ex.Message);
 
                 // The log reads the English text, whatever the display language
@@ -1808,8 +1811,11 @@ namespace Servy.Core.UnitTests.Helpers
 
                 // Assert
                 Assert.Equal(AppConfig.WriteFileAtomicMaxRetries + 1, moveAttempts);
-                Assert.StartsWith(
-                    string.Format(Strings.Msg_ReplaceHardenedFileFailed, targetPath, ex.InnerExceptions[0].Message, ex.InnerExceptions[1].Message),
+                // The display message names each cause once: the short resource, then the two causes AggregateException appends
+                Assert.Equal(
+                    string.Format(Strings.Msg_ReplaceHardenedFileFailedShort, targetPath)
+                        + " (" + ex.InnerExceptions[0].Message + ")"
+                        + " (" + ex.InnerExceptions[1].Message + ")",
                     ex.Message);
 
                 // The log reads the English text, whatever the display language

@@ -585,6 +585,9 @@
   <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
     <value>Falha ao substituir o ficheiro protegido '{0}'. A movimentação direta falhou ({1}) e a movimentação alternativa falhou ({2}).</value>
   </data>
+  <data name="Msg_ReplaceHardenedFileFailedShort" xml:space="preserve">
+    <value>Falha ao substituir o ficheiro protegido '{0}'.</value>
+  </data>
   <data name="Msg_DatabaseSchemaTooNew" xml:space="preserve">
     <value>A base de dados do Servy está na versão de esquema {0}, mas esta compilação suporta no máximo a versão {1}. Foi criada por uma versão mais recente do Servy. Atualize o Servy ou restaure uma cópia de segurança da base de dados efetuada antes da atualização.</value>
   </data>
