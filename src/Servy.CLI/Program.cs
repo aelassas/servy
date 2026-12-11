@@ -1,5 +1,6 @@
 using CommandLine;
 using Servy.CLI.Commands;
+using Servy.CLI.Helpers;
 using Servy.CLI.Models;
 using Servy.CLI.Options;
 using Servy.CLI.Resources;
@@ -18,6 +19,7 @@ using System;
 using System.Configuration;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using static Servy.CLI.Helpers.Helper;
@@ -63,7 +65,20 @@ namespace Servy.CLI
         /// </summary>
         /// <param name="args">An array of command-line arguments.</param>
         /// <returns>Returns 0 on success; non-zero on error.</returns>
-        public static Task<int> Main(string[] args) => RunAsync(args, new CliRuntime());
+        /// <remarks>
+        /// When servy-cli.exe is the process, redirected standard output and standard error are written as UTF-8
+        /// without a BOM (see <see cref="RedirectedOutputEncoding"/>, #8415). A host that loads this assembly and calls
+        /// <see cref="Main"/> itself, such as a test runner, keeps the console writers it has set.
+        /// </remarks>
+        public static Task<int> Main(string[] args)
+        {
+            if (Assembly.GetEntryAssembly() == typeof(Program).Assembly)
+            {
+                RedirectedOutputEncoding.UseUtf8WhenRedirected(new ConsoleEnvironment(), Console.OpenStandardOutput, Console.OpenStandardError);
+            }
+
+            return RunAsync(args, new CliRuntime());
+        }
 
         /// <summary>
         /// Parses command-line arguments, invokes the appropriate command handlers,
