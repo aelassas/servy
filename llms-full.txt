@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-11T09:35:13Z
+> Generated on: 2026-12-11T14:35:00Z
 
 ---
 
@@ -1001,7 +1001,7 @@ The language is shared with the Servy Desktop App: a change made here, from the 
 
 **Follow system language** uses the Windows display language of the signed-in user: a French, German, Spanish, Italian, Simplified Chinese, Japanese or Korean display language gives that language, whatever its region (`fr-FR`, `fr-CA`, `de-DE`, `de-AT`, `de-CH`, `es-ES`, `es-MX`, `es-419`, `ja-JP`, `it-IT`, `it-CH`, `ko-KR`, ...). A Portuguese display language gives Brazilian Portuguese for `pt-BR` and the neutral `pt`, and European Portuguese for `pt-PT` and every other region (`pt-AO`, `pt-MZ`, ...). Any other display language gives English.
 
-The choice is stored in the `Language` setting (`system`, `en`, `zh-CN`, `fr`, `de`, `es`, `ja`, `it`, `pt-PT`, `pt-BR` or `ko`) of `appsettings.manager.json` (`Servy.Manager.exe.config` for the .NET Framework 4.8 build), see [Manager App Settings](Advanced-Configuration#manager-app-settings). Changing the language does not change how numbers and dates are formatted: they keep following the Windows regional format.
+The choice is stored in the `Language` setting (`system`, `en`, `zh-CN`, `fr`, `de`, `es`, `ja`, `it`, `pt-PT`, `pt-BR` or `ko`) of `appsettings.manager.json` (`Servy.Manager.exe.config` for the .NET Framework 4.8 build), see [Manager App Settings](Advanced-Configuration#manager-app-settings). Changing the language also changes how the CPU and RAM usage and the row count and duration in the status bar are written, for example `1,5 MB` and `1.234` in German. Dates keep following the Windows regional format.
 
 ## Availability
 
