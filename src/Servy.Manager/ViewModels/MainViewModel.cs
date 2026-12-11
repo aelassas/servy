@@ -943,7 +943,7 @@ namespace Servy.Manager.ViewModels
                 var allServicesDict = BuildUniqueNameDictionary(allServicesList, s => s.Name);
 
                 // 3. Fetch all Repository DTOs in bulk. The tick reads only Pid, StartupType, Description, DisplayName,
-                // RunAsLocalSystem and UserAccount, none of them encrypted, so it does not decrypt: a record whose sensitive fields cannot be decrypted is then returned
+                // RunAsLocalSystem, UserAccount and PreserveServiceState, none of them encrypted, so it does not decrypt: a record whose sensitive fields cannot be decrypted is then returned
                 // as stored rather than degraded, and no password is decrypted for nothing (#7328, #6486).
                 var allDtosList = await _serviceRepository.GetAllAsync(decrypt: false, token);
                 var allDtosDict = BuildUniqueNameDictionary(allDtosList, d => d.Name);
