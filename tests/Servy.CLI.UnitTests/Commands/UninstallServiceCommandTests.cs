@@ -146,6 +146,25 @@ namespace Servy.CLI.UnitTests.Commands
                 Times.Once);
         }
 
+        [Fact]
+        public async Task Execute_ServiceIsDisabled_IsNotRefused()
+        {
+            // Arrange
+            // Unlike start and restart, this verb passes no NotDisabledPreCheck, so a Disabled service must still be uninstalled.
+            // Without a Disabled arrangement the loose mock reports an unknown startup type and adding the pre-check stays green.
+            const string serviceName = "DisabledUninstallService";
+            SetupServiceManagerSuccess(MockServiceManager, serviceName);
+            MockServiceManager.Setup(sm => sm.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(Core.Enums.ServiceStartType.Disabled);
+
+            // Act
+            var result = await ExecuteCommandAsync(Command, CreateValidOptions(serviceName));
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.Equal(ExpectedSuccessMessage(serviceName), result.Message);
+            MockServiceManager.Verify(sm => sm.UninstallServiceAsync(serviceName, It.IsAny<CancellationToken>()), Times.Once);
+        }
+
         /// <summary>
         /// Covers the post-success sync catch in <see cref="BaseCommand"/> that closed #3165: when the
         /// operation succeeds but the post-success callback throws, the command still reports success

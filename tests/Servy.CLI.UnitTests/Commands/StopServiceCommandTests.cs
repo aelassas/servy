@@ -93,5 +93,26 @@ namespace Servy.CLI.UnitTests.Commands
                 sm => sm.StopServiceAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()),
                 Times.Never);
         }
+
+        [Fact]
+        public async Task Execute_ServiceIsDisabled_IsNotRefused()
+        {
+            // Arrange
+            // Unlike start and restart, this verb passes no NotDisabledPreCheck, so a Disabled service must still be handled.
+            // Without a Disabled arrangement the loose mock reports an unknown startup type and adding the pre-check stays green.
+            const string serviceName = "DisabledStopService";
+            SetupServiceManagerSuccess(MockServiceManager, serviceName);
+            MockServiceManager.Setup(sm => sm.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(Core.Enums.ServiceStartType.Disabled);
+
+            // Act
+            var result = await ExecuteCommandAsync(Command, CreateValidOptions(serviceName));
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.Equal(ExpectedSuccessMessage(serviceName), result.Message);
+            MockServiceManager.Verify(
+                sm => sm.StopServicePreservingStateAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
     }
 }
