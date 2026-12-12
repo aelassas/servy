@@ -51,7 +51,7 @@ namespace Servy.Core.UnitTests.NamedPipes
         [Fact]
         public void DefaultConstructor_DoesNotThrow()
         {
-            // Act & Assert
+            // Arrange, Act & Assert
             var ex = Record.Exception(() => new NamedPipesService());
             Assert.Null(ex);
         }
