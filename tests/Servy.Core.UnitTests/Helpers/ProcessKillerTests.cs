@@ -28,7 +28,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("    ")]
         public void KillProcessTreeAndParents_InvalidInput_ReturnsFalse(string? name)
         {
-            // Act
+            // Arrange & Act
             var result = _processKiller.KillProcessTreeAndParents(name!);
 
             // Assert
@@ -63,7 +63,7 @@ namespace Servy.Core.UnitTests.Helpers
         [MemberData(nameof(AllCriticalProcessNames))]
         public void KillProcessTreeAndParents_ProtectedProcessName_ReturnsFalse(string protectedName)
         {
-            // Act
+            // Arrange & Act
             // Every entry must be refused with and without the .exe suffix the guard normalizes away,
             // whether or not the process happens to be running on this host.
             var result = _processKiller.KillProcessTreeAndParents(protectedName, killParents: true);
@@ -85,7 +85,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData(-999)]
         public void KillProcessTreeAndParents_InvalidPid_ReturnsFalse(int invalidPid)
         {
-            // Act
+            // Arrange & Act
             var result = _processKiller.KillProcessTreeAndParents(invalidPid, killParents: true);
 
             // Assert
@@ -95,7 +95,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void KillProcessTreeAndParents_ProcessNotFound_ReturnsTrue()
         {
-            // Act
+            // Arrange & Act
             var result = _processKiller.KillProcessTreeAndParents("NonExistentProcess_Unique_999");
 
             // Assert
