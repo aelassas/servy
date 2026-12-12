@@ -162,7 +162,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
         }
 
         [Fact]
-        public void Initialize_AlreadyAtVersion12_DoesNotRunTheMigrationAgain()
+        public void Initialize_AlreadyAtLatestVersion_DoesNotRunTheHeartbeatUrlMigrationAgain()
         {
             using (var conn = CreateConnection())
             {
@@ -174,6 +174,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
                 SQLiteDbInitializer.Initialize(conn, legacyRecoveryFolderPath: null, new UnusableSecureData());
 
                 // Assert
+                Assert.Equal(SQLiteDbInitializer.LatestSchemaVersion, ReadVersion(conn));
                 // Rows written after the migration go through ServiceRepository, which encrypts them itself.
                 Assert.Equal(PlainUrl, ReadHeartbeatUrl(conn, "late"));
             }
