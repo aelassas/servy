@@ -215,7 +215,7 @@ namespace Servy.Core.UnitTests.Services
         [InlineData(" servy ")]
         public async Task InstallService_TheHostServiceName_IsRefusedWithoutTouchingTheScm(string name)
         {
-            // Act
+            // Arrange & Act
             var (result, log) = await LogCapture.RunAsync(() => CreateManager(_pipes.Object).InstallServiceAsync(CreateOptions(null, serviceName: name), CancellationToken.None));
 
             // Assert
