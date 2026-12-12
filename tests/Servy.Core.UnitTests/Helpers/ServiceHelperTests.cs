@@ -1658,7 +1658,7 @@ namespace Servy.Core.UnitTests.Helpers
                     int preLaunchRetryAttempts,
                     int expectedTimeout)
         {
-            // Act
+            // Arrange & Act
             int actualTimeout = ServiceHelper.CalculateStartTimeout(
                 configuredTimeout,
                 preLaunchTimeoutSeconds,
