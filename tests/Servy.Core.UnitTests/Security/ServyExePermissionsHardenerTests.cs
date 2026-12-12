@@ -45,7 +45,7 @@ namespace Servy.Core.UnitTests.Security
         [InlineData("   ")]
         public void Constructor_BlankVaultDirectory_Throws(string? vaultDirectory)
         {
-            // Act
+            // Arrange & Act
             var ex = Record.Exception(() => new ServyExePermissionsHardener(vaultDirectory!));
 
             // Assert
@@ -56,7 +56,7 @@ namespace Servy.Core.UnitTests.Security
         [Fact]
         public void Constructor_Default_HardensTheProgramDataVault()
         {
-            // Act
+            // Arrange & Act
             var sut = new ServyExePermissionsHardener();
 
             // Assert
@@ -67,7 +67,7 @@ namespace Servy.Core.UnitTests.Security
         [Fact]
         public void Constructor_Default_GrantsTheDebugBuildOutputFolder()
         {
-            // Act
+            // Arrange & Act
             var sut = new ServyExePermissionsHardener();
 
             // Assert: Debug builds run the wrappers and the restarter from the build output folder (#8374)
@@ -87,7 +87,7 @@ namespace Servy.Core.UnitTests.Security
         [InlineData(@"DOMAIN\gMSA$", true)]
         public void IsHardeningCandidate_EveryAccountButLocalSystem(string? account, bool expected)
         {
-            // Act
+            // Arrange & Act
             var actual = ServyExePermissionsHardener.IsHardeningCandidate(account);
 
             // Assert
@@ -120,7 +120,7 @@ namespace Servy.Core.UnitTests.Security
         [Fact]
         public void GetServiceAccounts_NullServices_ReturnsEmpty()
         {
-            // Act
+            // Arrange & Act
             var accounts = ServyExePermissionsHardener.GetServiceAccounts(null!);
 
             // Assert
@@ -505,7 +505,7 @@ namespace Servy.Core.UnitTests.Security
         [Fact]
         public void GetWritableFolders_IsTheLogFolderOfEachService()
         {
-            // Act
+            // Arrange & Act
             var folders = ServyExePermissionsHardener.GetWritableFolders(new[] { "svc-one", "SVC-ONE", "  ", null!, "My:Svc" });
 
             // Assert: one folder per distinct service; logs\services\ itself, the database, the keys, the administrative
@@ -516,7 +516,7 @@ namespace Servy.Core.UnitTests.Security
         [Fact]
         public void GetWritableFolders_NoService_IsEmpty()
         {
-            // Act
+            // Arrange & Act
             var folders = ServyExePermissionsHardener.GetWritableFolders(null!);
 
             // Assert
@@ -559,7 +559,7 @@ namespace Servy.Core.UnitTests.Security
         [Fact]
         public void GetClosedFolders_AreTheDatabaseTheKeysTheLogsAndTheLegacyRecoveryFolder()
         {
-            // Act
+            // Arrange & Act
             var folders = ServyExePermissionsHardener.GetClosedFolders();
 
             // Assert
@@ -569,7 +569,7 @@ namespace Servy.Core.UnitTests.Security
         [Fact]
         public void GetWritableFolderFileRights_ServiceLogs_AreReadWriteDelete()
         {
-            // Act
+            // Arrange & Act
             var rights = ServyExePermissionsHardener.GetWritableFolderFileRights();
 
             // Assert: the logger rotates its files, so Delete is needed here
@@ -1567,7 +1567,7 @@ namespace Servy.Core.UnitTests.Security
         [InlineData(ExePermissionsHardeningStatus.InvalidAccount, false)]
         public void ReportRevokeResult_OnlyAnOutcomeThatLeftTheGrantsInPlaceUnwantedIsAFailure(ExePermissionsHardeningStatus status, bool expected)
         {
-            // Act
+            // Arrange & Act
             var reported = ServyExePermissionsHardener.ReportRevokeResult(new ExePermissionsHardeningResult("svc").Complete(status, "reason"));
 
             // Assert
