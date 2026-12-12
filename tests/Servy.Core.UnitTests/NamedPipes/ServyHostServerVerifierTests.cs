@@ -79,7 +79,7 @@ namespace Servy.Core.UnitTests.NamedPipes
         [InlineData(-1)]
         public void Verify_ServerProcessUnknown_RefusesWithoutAskingTheScm(int serverProcessId)
         {
-            // Act & Assert
+            // Arrange, Act & Assert
             Assert.Throws<UnauthorizedAccessException>(() => Create(serverProcessId).Verify(_pipe));
             _api.Verify(a => a.GetServiceProcessId(It.IsAny<string>()), Times.Never);
         }
