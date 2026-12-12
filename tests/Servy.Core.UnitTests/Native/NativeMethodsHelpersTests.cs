@@ -120,7 +120,7 @@ namespace Servy.Core.UnitTests.Native
         [InlineData("IIS APPPOOL\\DefaultAppPool")]
         public void ValidateCredentials_BuiltInOrVirtualAccount_WithoutPassword_Succeeds(string account)
         {
-            // Act & Assert - Should not throw
+            // Arrange, Act & Assert - Should not throw
             var ex = Record.Exception(() => NativeMethodsHelpers.ValidateCredentials(account, null));
             Assert.Null(ex);
         }
