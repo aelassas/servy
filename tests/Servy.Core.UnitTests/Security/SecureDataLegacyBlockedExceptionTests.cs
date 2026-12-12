@@ -9,7 +9,7 @@ namespace Servy.Core.UnitTests.Security
         [Fact]
         public void Constructor_MessageOnly_SetsMessage()
         {
-            // Act
+            // Arrange & Act
             var ex = new SecureDataLegacyBlockedException("v1 payload refused by policy");
 
             // Assert
