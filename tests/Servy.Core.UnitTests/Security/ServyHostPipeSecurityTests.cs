@@ -27,7 +27,7 @@ namespace Servy.Core.UnitTests.Security
         [Fact]
         public void Create_NoGrantee_IsProtectedAndOnlyLetsSystemAndAdministratorsIn()
         {
-            // Act
+            // Arrange & Act
             var security = ServyHostPipeSecurity.Create((IEnumerable<SecurityIdentifier>?)null);
 
             // Assert
@@ -45,7 +45,7 @@ namespace Servy.Core.UnitTests.Security
         [Fact]
         public void Create_ServiceAccount_GetsReadWriteButCannotCreateAnInstanceOrChangeTheAcl()
         {
-            // Act
+            // Arrange & Act
             var security = ServyHostPipeSecurity.Create(new[] { LocalService });
 
             // Assert
@@ -61,7 +61,7 @@ namespace Servy.Core.UnitTests.Security
         [Fact]
         public void Create_PrivilegedOrBroadGrantees_AreNotAddedAgain()
         {
-            // Act
+            // Arrange & Act
             var security = ServyHostPipeSecurity.Create(new[] { LocalSystem, Administrators, Everyone, Users, NetworkService, null! });
 
             // Assert: only NetworkService gets a client grant
@@ -126,7 +126,7 @@ namespace Servy.Core.UnitTests.Security
         [Fact]
         public void ResolveGrantees_UnresolvableAndBroadAccounts_AreLoggedAndSkipped()
         {
-            // Act
+            // Arrange & Act
             var (grantees, log) = LogCapture.Run(() => ServyHostPipeSecurity.ResolveGrantees(
                 new[] { "ghost", "Everyone", "dup-a", "dup-b" },
                 a => a == "ghost" ? null : a == "Everyone" ? Everyone : LocalService));
@@ -177,7 +177,7 @@ namespace Servy.Core.UnitTests.Security
         [MemberData(nameof(BuiltInServiceAccountSpellings))]
         public void AccountSidResolver_EveryBuiltInServiceAccountSpelling_ResolvesToItsWellKnownSid(string account, string expectedSid)
         {
-            // Act
+            // Arrange & Act
             var sid = AccountSidResolver.Resolve(account);
 
             // Assert
