@@ -20,7 +20,7 @@ namespace Servy.Core.UnitTests.Logging
         [InlineData("   ")]
         public void GetFolderName_BlankServiceName_Throws(string serviceName)
         {
-            // Act
+            // Arrange & Act
             var ex = Record.Exception(() => ServiceLogPaths.GetFolderName(serviceName));
 
             // Assert
@@ -37,7 +37,7 @@ namespace Servy.Core.UnitTests.Logging
         [InlineData("COM10")]
         public void GetFolderName_SafeName_IsKeptAsItIs(string serviceName)
         {
-            // Act
+            // Arrange & Act
             var folder = ServiceLogPaths.GetFolderName(serviceName);
 
             // Assert
@@ -60,7 +60,7 @@ namespace Servy.Core.UnitTests.Logging
         [InlineData("a~b", "a%7Eb")]
         public void GetFolderName_CharacterAFolderNameCannotHold_IsPercentEncoded(string serviceName, string expected)
         {
-            // Act
+            // Arrange & Act
             var folder = ServiceLogPaths.GetFolderName(serviceName);
 
             // Assert
@@ -76,7 +76,7 @@ namespace Servy.Core.UnitTests.Logging
         [InlineData("a. b", "a. b")]
         public void GetFolderName_DotOrSpaceWindowsWouldStrip_IsEncoded(string serviceName, string expected)
         {
-            // Act
+            // Arrange & Act
             var folder = ServiceLogPaths.GetFolderName(serviceName);
 
             // Assert
@@ -102,7 +102,7 @@ namespace Servy.Core.UnitTests.Logging
         [InlineData("conout$.log", "%43onout$.log")]
         public void GetFolderName_ReservedDeviceName_HasItsFirstCharacterEncoded(string serviceName, string expected)
         {
-            // Act
+            // Arrange & Act
             var folder = ServiceLogPaths.GetFolderName(serviceName);
 
             // Assert
@@ -268,7 +268,7 @@ namespace Servy.Core.UnitTests.Logging
         [Fact]
         public void GetFolderPath_IsTheServiceFolderUnderTheServiceLogsFolder()
         {
-            // Act
+            // Arrange & Act
             var path = ServiceLogPaths.GetFolderPath("My:Service");
 
             // Assert
@@ -278,7 +278,7 @@ namespace Servy.Core.UnitTests.Logging
         [Fact]
         public void GetRelativeFolderPath_IsRelativeToTheVault()
         {
-            // Act
+            // Arrange & Act
             var path = ServiceLogPaths.GetRelativeFolderPath("MyService");
 
             // Assert
