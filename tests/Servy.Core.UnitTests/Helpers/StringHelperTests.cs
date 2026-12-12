@@ -23,7 +23,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("VAR1=value1\r\nVAR2=value2\nVAR3=value3\rVAR4=value4", "VAR1=value1;VAR2=value2;VAR3=value3;VAR4=value4")]
         public void NormalizeString_ReplacesLineBreaksWithSemicolons(string input, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = StringHelper.NormalizeString(input);
 
             // Assert
@@ -37,7 +37,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("PATH=C:\\foo\\", "PATH=C:\\foo\\\\")] // End of string boundary check
         public void NormalizeString_ShouldDoubleTrailingBackslashes_WhenLineEndsWithBackslash(string input, string expected)
         {
-            // Act
+            // Arrange & Act
             string result = StringHelper.NormalizeString(input);
 
             // Assert
@@ -51,7 +51,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("KEY=C:\\Foo\\\\", "KEY=C:\\Foo\\\\")]                      // Trailing even run (2) at EOF is left alone
         public void NormalizeString_ValidatesExplicitLineBreakParity(string input, string expected)
         {
-            // Act
+            // Arrange & Act
             string result = StringHelper.NormalizeString(input);
 
             // Assert
@@ -118,7 +118,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void Escape_NullInput_ReturnsEmptyString()
         {
-            // Act
+            // Arrange & Act
             var result = StringHelper.Escape(null);
 
             // Assert
