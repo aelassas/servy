@@ -54,7 +54,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void ReservedDeviceNames_ContainsExpectedCount()
         {
-            // Assert
+            // Arrange, Act & Assert
             // 4 base (CON, PRN, AUX, NUL) + 2 handles (CONIN$, CONOUT$) + 12 COM (1-9, ¹, ², ³) + 12 LPT (1-9, ¹, ², ³) = 30
             Assert.Equal(30, ReservedNames.ReservedDeviceNames.Count);
         }
@@ -62,7 +62,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void ReservedDeviceNames_IsCaseInsensitive()
         {
-            // Assert
+            // Arrange, Act & Assert
             Assert.Contains("con", ReservedNames.ReservedDeviceNames);
             Assert.Contains("CON", ReservedNames.ReservedDeviceNames);
             Assert.Contains("cOm1", ReservedNames.ReservedDeviceNames);
@@ -79,7 +79,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("   ")]
         public void IsReservedDeviceName_NullOrWhitespace_ReturnsFalse(string? segment)
         {
-            // Act
+            // Arrange & Act
             bool result = ReservedNames.IsReservedDeviceName(segment);
 
             // Assert
@@ -122,7 +122,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("LPT³")]
         public void IsReservedDeviceName_ValidReservedNames_ReturnsTrue(string segment)
         {
-            // Act
+            // Arrange & Act
             bool result = ReservedNames.IsReservedDeviceName(segment);
 
             // Assert
@@ -142,7 +142,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("lpt¹")]
         public void IsReservedDeviceName_CaseInsensitiveInputs_ReturnsTrue(string segment)
         {
-            // Act
+            // Arrange & Act
             bool result = ReservedNames.IsReservedDeviceName(segment);
 
             // Assert
@@ -164,7 +164,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("LPT¹..  \t")]
         public void IsReservedDeviceName_TrailingPeriodsSpacesOrTabs_StripsAndReturnsTrue(string segment)
         {
-            // Act
+            // Arrange & Act
             bool result = ReservedNames.IsReservedDeviceName(segment);
 
             // Assert
@@ -191,7 +191,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("AppConfig.json")]
         public void IsReservedDeviceName_UnreservedNames_ReturnsFalse(string segment)
         {
-            // Act
+            // Arrange & Act
             bool result = ReservedNames.IsReservedDeviceName(segment);
 
             // Assert
