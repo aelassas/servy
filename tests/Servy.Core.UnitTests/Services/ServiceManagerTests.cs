@@ -661,6 +661,10 @@ namespace Servy.Core.UnitTests.Services
             Assert.Equal("post-stop-exe-path.exe", dto.PostStopExecutablePath);
             Assert.Equal("post-stop-startup-directory", dto.PostStopStartupDirectory);
             Assert.Equal("post-stop-args-value", dto.PostStopParameters);
+
+            // Assert - the preserve-service-state pair (#8384): off and the automatic default unless the options say otherwise
+            Assert.False(dto.PreserveServiceState);
+            Assert.Equal((int)ServiceStartType.Automatic, dto.PreservedStartupType);
         }
 
         [Theory]
