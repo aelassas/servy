@@ -1,5 +1,6 @@
 using Servy.Core.Config;
 using Servy.Core.DTOs;
+using Servy.Core.Enums;
 using Servy.Core.Security;
 using Servy.Core.Services;
 using Servy.Core.UnitTests.Helpers;
@@ -74,6 +75,27 @@ namespace Servy.Core.UnitTests.Services
             Assert.Null(actual.UserAccount);
             Assert.Null(actual.Password);
             Assert.Equal(AppConfig.DefaultRunAsLocalSystem, actual.RunAsLocalSystem);
+        }
+
+        [Fact]
+        public void Deserialize_PreserveServiceStateOff_KeepsStartupTypeAndPreservedStartupType()
+        {
+            // Arrange: with the option off, HydrateDefaults rebuilds neither value from the other,
+            // and neither value equals its AppConfig default (Automatic)
+            var expected = ServiceDtoFactory.CreateFull("Xml");
+            expected.PreserveServiceState = false;
+            expected.StartupType = (int)ServiceStartType.Manual;
+            expected.PreservedStartupType = (int)ServiceStartType.AutomaticDelayedStart;
+            var xml = _serializer.Serialize(expected);
+
+            // Act
+            var actual = _serializer.Deserialize(xml);
+
+            // Assert
+            Assert.NotNull(actual);
+            Assert.False(actual.PreserveServiceState);
+            Assert.Equal((int)ServiceStartType.Manual, actual.StartupType);
+            Assert.Equal((int)ServiceStartType.AutomaticDelayedStart, actual.PreservedStartupType);
         }
 
         [Fact]
