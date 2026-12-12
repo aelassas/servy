@@ -431,7 +431,7 @@ namespace Servy.Core.Helpers
         public static int ResolvePreStopTimeout(ServiceDto? service) =>
             string.IsNullOrEmpty(service?.PreStopExecutablePath)
                 ? 0
-                : (service?.PreStopTimeoutSeconds ?? AppConfig.DefaultPreStopTimeoutSeconds);
+                : (service.PreStopTimeoutSeconds ?? AppConfig.DefaultPreStopTimeoutSeconds);
 
         /// <summary>
         /// Resolves the pre-launch timeout in seconds for the specified service.
@@ -444,7 +444,7 @@ namespace Servy.Core.Helpers
         public static int ResolvePreLaunchTimeout(ServiceDto? service) =>
             string.IsNullOrEmpty(service?.PreLaunchExecutablePath)
                 ? 0
-                : (service?.PreLaunchTimeoutSeconds ?? AppConfig.DefaultPreLaunchTimeoutSeconds);
+                : (service.PreLaunchTimeoutSeconds ?? AppConfig.DefaultPreLaunchTimeoutSeconds);
 
         #endregion
 
