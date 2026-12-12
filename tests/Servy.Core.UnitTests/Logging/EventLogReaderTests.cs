@@ -21,7 +21,7 @@ namespace Servy.Core.UnitTests.Logging
         [InlineData(255, EventLogLevel.Information)]
         public void ParseLevel_AllBranches_ReturnExpectedStronglyTypedEnum(byte rawLevel, EventLogLevel expected)
         {
-            // Act
+            // Arrange & Act
             var result = EventLogReader.ParseLevel(rawLevel);
 
             // Assert
@@ -35,7 +35,7 @@ namespace Servy.Core.UnitTests.Logging
         [Fact]
         public void SafeToOffset_WhenNull_ReturnsDateTimeOffsetMinValue()
         {
-            // Act
+            // Arrange & Act
             var result = EventLogReader.SafeToOffset(null);
 
             // Assert
