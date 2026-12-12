@@ -16,7 +16,7 @@ namespace Servy.Manager.UnitTests.Utils
         [Fact]
         public void Parse_ValidList_ReturnsEveryEntryInOrder()
         {
-            // Act
+            // Arrange & Act
             var widths = ColumnWidths.Parse("Name=180,Startup Type=95.5, Log On As = 240 ");
 
             // Assert
@@ -29,7 +29,7 @@ namespace Servy.Manager.UnitTests.Utils
         [InlineData("   ")]
         public void Parse_NullOrBlank_ReturnsNoEntries(string? value)
         {
-            // Act
+            // Arrange & Act
             var widths = ColumnWidths.Parse(value);
 
             // Assert
@@ -49,7 +49,7 @@ namespace Servy.Manager.UnitTests.Utils
         [InlineData("Name=10000.01")]
         public void Parse_DamagedEntry_IsSkippedAndTheOthersAreKept(string damaged)
         {
-            // Act
+            // Arrange & Act
             var widths = ColumnWidths.Parse("Status=90," + damaged + ",PID=60");
 
             // Assert
@@ -59,7 +59,7 @@ namespace Servy.Manager.UnitTests.Utils
         [Fact]
         public void Parse_WidthAtTheMaximum_IsKept()
         {
-            // Act
+            // Arrange & Act
             var widths = ColumnWidths.Parse("Name=10000");
 
             // Assert
@@ -69,7 +69,7 @@ namespace Servy.Manager.UnitTests.Utils
         [Fact]
         public void Parse_SameHeaderTwice_KeepsTheLastWidthWithoutRegardToCase()
         {
-            // Act
+            // Arrange & Act
             var widths = ColumnWidths.Parse("Name=100,Status=90,NAME=250");
 
             // Assert
@@ -79,7 +79,7 @@ namespace Servy.Manager.UnitTests.Utils
         [Fact]
         public void Parse_HeaderContainingTheWidthSeparator_SplitsOnTheLastOne()
         {
-            // Act
+            // Arrange & Act
             var widths = ColumnWidths.Parse("A=B=120");
 
             // Assert
@@ -120,7 +120,7 @@ namespace Servy.Manager.UnitTests.Utils
         [Fact]
         public void Merge_MeasuredColumns_AreWrittenInOrderWithInvariantNumbersRoundedToTwoDecimals()
         {
-            // Act
+            // Arrange & Act
             var text = ColumnWidths.Merge(null, new[] { Entry("Name", 180), Entry("Status", 95.456), Entry("PID", 60.5) });
 
             // Assert
@@ -143,7 +143,7 @@ namespace Servy.Manager.UnitTests.Utils
         [Fact]
         public void Merge_MeasuredColumn_ReplacesItsPreviousWidthWithoutRegardToCase()
         {
-            // Act
+            // Arrange & Act
             var text = ColumnWidths.Merge("NAME=100", new[] { Entry("Name", 180) });
 
             // Assert
@@ -162,7 +162,7 @@ namespace Servy.Manager.UnitTests.Utils
         [InlineData("Name", 10000.01)]
         public void Merge_MeasuredEntryThatCannotBeWrittenBack_IsSkipped(string header, double width)
         {
-            // Act
+            // Arrange & Act
             var text = ColumnWidths.Merge(null, new[] { Entry("Status", 90), Entry(header, width) });
 
             // Assert
@@ -172,7 +172,7 @@ namespace Servy.Manager.UnitTests.Utils
         [Fact]
         public void Merge_SameHeaderMeasuredTwice_KeepsTheFirst()
         {
-            // Act
+            // Arrange & Act
             var text = ColumnWidths.Merge(null, new[] { Entry("Name", 180), Entry("name", 250) });
 
             // Assert
@@ -182,7 +182,7 @@ namespace Servy.Manager.UnitTests.Utils
         [Fact]
         public void Merge_NothingMeasuredAndNothingPrevious_ReturnsAnEmptyString()
         {
-            // Act
+            // Arrange & Act
             var text = ColumnWidths.Merge(null, Array.Empty<KeyValuePair<string, double>>());
 
             // Assert
@@ -227,7 +227,7 @@ namespace Servy.Manager.UnitTests.Utils
         [Fact]
         public void TryGetWidth_NullList_ReturnsFalse()
         {
-            // Act
+            // Arrange & Act
             var found = ColumnWidths.TryGetWidth(null!, "Name", out var width);
 
             // Assert
@@ -238,7 +238,7 @@ namespace Servy.Manager.UnitTests.Utils
         [Fact]
         public void Merge_NullMeasuredList_KeepsThePreviousWidths()
         {
-            // Act
+            // Arrange & Act
             var text = ColumnWidths.Merge("Name=100", null!);
 
             // Assert
@@ -248,7 +248,7 @@ namespace Servy.Manager.UnitTests.Utils
         [Fact]
         public void Merge_NullHeader_SkipsThatEntryAndKeepsTheRest()
         {
-            // Act
+            // Arrange & Act
             var text = ColumnWidths.Merge(null, new[] { Entry(null!, 120), Entry("Status", 90) });
 
             // Assert
