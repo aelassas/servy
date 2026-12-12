@@ -70,7 +70,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("C:relative\\path.log", false)]   // Drive-relative path (fails absolute constraint)
         public void IsValidPath_VariousInputs_ReturnsExpected(string? path, bool expected)
         {
-            // Act
+            // Arrange & Act
             var result = Helper.IsValidPath(path!);
 
             // Assert
@@ -107,7 +107,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData(null, false)]                      // Null
         public void IsAbsolute_ShouldCorrectlyIdentifyPathTypes(string? input, bool expected)
         {
-            // Act
+            // Arrange & Act
             bool result = Helper.IsAbsolute(input);
 
             // Assert
@@ -122,7 +122,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("    ")]
         public void EnsureDirectoryExists_NullOrEmpty_DoesNotThrow(string? path)
         {
-            // Act & Assert
+            // Arrange, Act & Assert
             var exception = Record.Exception(() => Helper.EnsureDirectoryExists(path));
             Assert.Null(exception);
         }
@@ -192,7 +192,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("abc\0def", @"""abc\0def""")] // contains a null character -> replaced with literal "\0"
         public void Quote_ShouldEscapeCorrectly(string? input, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = Helper.Quote(input);
 
             // Assert
@@ -212,7 +212,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("abc\0def", @"abc\0def")] // contains a null character -> replaced with literal "\0"
         public void EscapeArgs_ShouldEscapeCorrectly(string? input, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = Helper.EscapeArgs(input);
 
             // Assert
@@ -232,7 +232,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("abc\0def", @"abc\0def")]           // Contains null char -> replaced with literal "\0"
         public void EscapeBackslashes_ShouldEscapeCorrectly(string? input, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = Helper.EscapeBackslashes(input);
 
             // Assert
@@ -415,7 +415,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("    ")]
         public void IsServiceNameValid_NullOrWhitespace_ReturnsValidationError(string? input)
         {
-            // Act
+            // Arrange & Act
             var (isValid, error) = Helper.IsServiceNameValid(input);
 
             // Assert
@@ -431,7 +431,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("  MyService")] // Multiple leading spaces
         public void IsServiceNameValid_UntrimmedLeadingWhitespace_ReturnsTrimError(string input)
         {
-            // Act
+            // Arrange & Act
             var (isValid, error) = Helper.IsServiceNameValid(input);
 
             // Assert
@@ -447,7 +447,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("MyService  ")] // Multiple trailing spaces
         public void IsServiceNameValid_UntrimmedTrailingWhitespace_ReturnsTrimError(string input)
         {
-            // Act
+            // Arrange & Act
             var (isValid, error) = Helper.IsServiceNameValid(input);
 
             // Assert
@@ -506,7 +506,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("My;Service")]
         public void IsServiceNameValid_ForbiddenCharacters_ReturnsInvalidCharError(string input)
         {
-            // Act
+            // Arrange & Act
             var (isValid, error) = Helper.IsServiceNameValid(input);
 
             // Assert
@@ -525,7 +525,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("My\u2028Service")] // Unicode Line Separator (Category Zl)
         public void IsServiceNameValid_ControlCharacters_ReturnsInvalidCharError(string input)
         {
-            // Act
+            // Arrange & Act
             var (isValid, error) = Helper.IsServiceNameValid(input);
 
             // Assert
@@ -548,7 +548,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("데이터베이스")]
         public void IsServiceNameValid_ValidInput_ReturnsSuccess(string input)
         {
-            // Act
+            // Arrange & Act
             var (isValid, error) = Helper.IsServiceNameValid(input);
 
             // Assert
@@ -569,7 +569,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData(".")]
         public void IsServiceNameValid_LeadingOrTrailingDots_ReturnsFailure(string input)
         {
-            // Act
+            // Arrange & Act
             var (isValid, error) = Helper.IsServiceNameValid(input);
 
             // Assert
@@ -589,7 +589,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("com3.internal.service")]
         public void IsServiceNameValid_ReservedDeviceNamesInSegments_ReturnsFailure(string input)
         {
-            // Act
+            // Arrange & Act
             var (isValid, error) = Helper.IsServiceNameValid(input);
 
             // Assert
@@ -606,7 +606,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData(".....")]
         public void IsServiceNameValid_PureDotStrings_ReturnsFailure(string input)
         {
-            // Act
+            // Arrange & Act
             var (isValid, error) = Helper.IsServiceNameValid(input);
 
             // Assert
@@ -624,7 +624,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("Lpt99.Service")]
         public void IsServiceNameValid_EmbeddedSubstringMatch_ReturnsSuccess(string input)
         {
-            // Act
+            // Arrange & Act
             var (isValid, error) = Helper.IsServiceNameValid(input);
 
             // Assert
@@ -638,7 +638,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("    ")]
         public void NormalizePath_NullOrWhiteSpace_ReturnsNull(string? input)
         {
-            // Act
+            // Arrange & Act
             var result = Helper.NormalizePath(input);
 
             // Assert
