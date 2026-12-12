@@ -20,7 +20,7 @@ namespace Servy.Core.UnitTests.Services
         [InlineData("    ")]
         public void Deserialize_NullOrWhitespace_ReturnsNull(string? input)
         {
-            // Act
+            // Arrange & Act
             var result = _serializer.Deserialize(input);
 
             // Assert
@@ -30,7 +30,7 @@ namespace Servy.Core.UnitTests.Services
         [Fact]
         public void Deserialize_JsonNullLiteral_ReturnsNull()
         {
-            // Act
+            // Arrange & Act
             // "null" is a valid JSON string that deserializes to a null object
             var result = _serializer.Deserialize("null");
 
