@@ -99,7 +99,7 @@ namespace Servy.Manager.UnitTests.Utils
         [InlineData(null)]
         public void FromHeader_HeaderThatIsNoColumnResource_ReturnsItUnchanged(string? header)
         {
-            // Act
+            // Arrange & Act
             var id = ColumnIds.FromHeader(header, Strings.ResourceManager, Chinese);
 
             // Assert
@@ -109,7 +109,7 @@ namespace Servy.Manager.UnitTests.Utils
         [Fact]
         public void For_NullColumn_ReturnsNull()
         {
-            // Act
+            // Arrange & Act
             var id = ColumnIds.For(null);
 
             // Assert
