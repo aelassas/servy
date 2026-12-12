@@ -38,7 +38,7 @@ namespace Servy.Core.UnitTests.Security
         [InlineData("My app " + DecryptionFailureMarker.LegacyBlocked + DecryptionFailureMarker.OriginalDescriptionSeparator + "text")]
         public void IsPresent_DescriptionWithoutLeadingMarker_ReturnsFalse(string description)
         {
-            // Act
+            // Arrange & Act
             var result = DecryptionFailureMarker.IsPresent(description);
 
             // Assert
@@ -48,7 +48,7 @@ namespace Servy.Core.UnitTests.Security
         [Fact]
         public void IsPresent_NullDescription_ReturnsFalse()
         {
-            // Act
+            // Arrange & Act
             var result = DecryptionFailureMarker.IsPresent(null);
 
             // Assert
@@ -58,7 +58,7 @@ namespace Servy.Core.UnitTests.Security
         [Fact]
         public void IsPresent_EmptyDescription_ReturnsFalse()
         {
-            // Act
+            // Arrange & Act
             var result = DecryptionFailureMarker.IsPresent(string.Empty);
 
             // Assert
@@ -117,7 +117,7 @@ namespace Servy.Core.UnitTests.Security
         [InlineData("")]
         public void Strip_DescriptionWithoutLeadingMarker_ReturnsItUnchanged(string description)
         {
-            // Act
+            // Arrange & Act
             var result = DecryptionFailureMarker.Strip(description);
 
             // Assert
@@ -127,7 +127,7 @@ namespace Servy.Core.UnitTests.Security
         [Fact]
         public void HasDecryptionFailure_NullService_ReturnsFalse()
         {
-            // Act
+            // Arrange & Act
             var result = DecryptionFailureMarker.HasDecryptionFailure(null);
 
             // Assert
