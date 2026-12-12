@@ -413,18 +413,18 @@ namespace Servy.Manager.UnitTests.Utils
                 var grid = CreateGrid();
 
                 // Act & Assert
-                Assert.Throws<ArgumentNullException>(() => DataGridColumnWidths.CaptureDefaults(null!));
-                Assert.Throws<ArgumentNullException>(() => DataGridColumnWidths.Apply(null!, "Name=250"));
-                Assert.Throws<ArgumentNullException>(() => DataGridColumnWidths.Capture(null!, null));
-                Assert.Throws<ArgumentNullException>(() => DataGridColumnWidths.Reset(null!, DataGridColumnWidths.CaptureDefaults(grid)));
-                Assert.Throws<ArgumentNullException>(() => DataGridColumnWidths.Reset(grid, null!));
-                Assert.Throws<ArgumentNullException>(() => DataGridColumnWidths.AddWidthChangedHandler(null!, (s, e) => { }));
-                Assert.Throws<ArgumentNullException>(() => DataGridColumnWidths.AddWidthChangedHandler(grid, null!));
-                Assert.Throws<ArgumentNullException>(() => DataGridColumnWidths.RemoveWidthChangedHandler(null!, (s, e) => { }));
-                Assert.Throws<ArgumentNullException>(() => DataGridColumnWidths.RemoveWidthChangedHandler(grid, null!));
-                Assert.Throws<ArgumentNullException>(() => DataGridColumnWidths.AddAutoFitHandler(null!, (s, e) => { }));
-                Assert.Throws<ArgumentNullException>(() => DataGridColumnWidths.AddAutoFitHandler(grid, null!));
-                Assert.Throws<ArgumentNullException>(() => DataGridColumnWidths.RemoveAutoFitHandler(null!));
+                Assert.Throws<ArgumentNullException>("grid", () => DataGridColumnWidths.CaptureDefaults(null!));
+                Assert.Throws<ArgumentNullException>("grid", () => DataGridColumnWidths.Apply(null!, "Name=250"));
+                Assert.Throws<ArgumentNullException>("grid", () => DataGridColumnWidths.Capture(null!, null));
+                Assert.Throws<ArgumentNullException>("grid", () => DataGridColumnWidths.Reset(null!, DataGridColumnWidths.CaptureDefaults(grid)));
+                Assert.Throws<ArgumentNullException>("defaults", () => DataGridColumnWidths.Reset(grid, null!));
+                Assert.Throws<ArgumentNullException>("grid", () => DataGridColumnWidths.AddWidthChangedHandler(null!, (s, e) => { }));
+                Assert.Throws<ArgumentNullException>("handler", () => DataGridColumnWidths.AddWidthChangedHandler(grid, null!));
+                Assert.Throws<ArgumentNullException>("grid", () => DataGridColumnWidths.RemoveWidthChangedHandler(null!, (s, e) => { }));
+                Assert.Throws<ArgumentNullException>("handler", () => DataGridColumnWidths.RemoveWidthChangedHandler(grid, null!));
+                Assert.Throws<ArgumentNullException>("grid", () => DataGridColumnWidths.AddAutoFitHandler(null!, (s, e) => { }));
+                Assert.Throws<ArgumentNullException>("handler", () => DataGridColumnWidths.AddAutoFitHandler(grid, null!));
+                Assert.Throws<ArgumentNullException>("grid", () => DataGridColumnWidths.RemoveAutoFitHandler(null!));
             });
         }
     }
