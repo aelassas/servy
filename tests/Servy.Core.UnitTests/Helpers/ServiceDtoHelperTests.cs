@@ -314,10 +314,11 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData(true, (int)ServiceStartType.Manual, (int)ServiceStartType.AutomaticDelayedStart, (int)ServiceStartType.AutomaticDelayedStart, (int)ServiceStartType.AutomaticDelayedStart)]
         [InlineData(true, (int)ServiceStartType.Manual, 99, (int)ServiceStartType.Automatic, (int)ServiceStartType.Automatic)]
         [InlineData(false, (int)ServiceStartType.Manual, (int)ServiceStartType.Disabled, (int)ServiceStartType.Automatic, (int)ServiceStartType.Manual)]
+        [InlineData(false, (int)ServiceStartType.AutomaticDelayedStart, null, (int)ServiceStartType.Automatic, (int)ServiceStartType.AutomaticDelayedStart)]
         public void HydrateDefaults_PreserveServiceState_NormalizesThePreservedStartupTypeToAnAutomaticVariant(
             bool preserve, int startupType, int? preservedStartupType, int expectedPreserved, int expectedStartupType)
         {
-            // Arrange: Manual or Disabled imported with the option on (#8384)
+            // Arrange: a startup type and an optional preserved type, with the option on or off (#8384)
             var dto = new ServiceDto { Name = "S", PreserveServiceState = preserve, StartupType = startupType, PreservedStartupType = preservedStartupType };
 
             // Act
