@@ -74,9 +74,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("62-63", unchecked((long)0xC000000000000000UL), 64)]   // range ending on bit 63
         public void ParseAffinity_HighestValidCoreIndex_IsAccepted(string input, long expectedMask, int maxAllowedCores)
         {
-            // Arrange
-
-            // Act
+            // Arrange & Act
             IntPtr result = AffinityHelper.ParseAffinity(input, maxAllowedCores);
 
             // Assert - the bound is exclusive: maxAllowedCores - 1 is the last index a host has, so a
