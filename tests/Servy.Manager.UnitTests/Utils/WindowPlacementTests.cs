@@ -12,7 +12,7 @@ namespace Servy.Manager.UnitTests.Utils
         [Fact]
         public void TryParse_NormalPlacement_ReadsEveryField()
         {
-            // Act
+            // Arrange & Act
             var parsed = WindowPlacement.TryParse("120.5,-80,1200,700.25,Normal", out var placement);
 
             // Assert
@@ -31,7 +31,7 @@ namespace Servy.Manager.UnitTests.Utils
         [InlineData(" 10 , 20 , 1000 , 600 , Maximized ")]
         public void TryParse_MaximizedState_IsReadWithoutRegardToCaseOrSpacing(string value)
         {
-            // Act
+            // Arrange & Act
             var parsed = WindowPlacement.TryParse(value, out var placement);
 
             // Assert
@@ -51,7 +51,7 @@ namespace Servy.Manager.UnitTests.Utils
         [InlineData(" 10 , 20 , 1000 , 600 , Normal ")]
         public void TryParse_NormalState_IsReadWithoutRegardToCaseOrSpacing(string value)
         {
-            // Act
+            // Arrange & Act
             var parsed = WindowPlacement.TryParse(value, out var placement);
 
             // Assert
@@ -84,7 +84,7 @@ namespace Servy.Manager.UnitTests.Utils
         [InlineData("10,20,1000,600,")]
         public void TryParse_UnusableValue_ReturnsFalseAndNoPlacement(string value)
         {
-            // Act
+            // Arrange & Act
             var parsed = WindowPlacement.TryParse(value, out var placement);
 
             // Assert
@@ -99,7 +99,7 @@ namespace Servy.Manager.UnitTests.Utils
             // rejected by its field count before any number is parsed (the culture itself is pinned by
             // SerializeAndTryParse_UnderADecimalCommaCulture_KeepTheInvariantForm).
 
-            // Act
+            // Arrange & Act
             var parsed = WindowPlacement.TryParse("10,5,20,1000,600,Normal", out var placement);
 
             // Assert
