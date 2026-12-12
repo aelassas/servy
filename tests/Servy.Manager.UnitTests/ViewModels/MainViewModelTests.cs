@@ -244,6 +244,60 @@ namespace Servy.Manager.UnitTests.ViewModels
         }
 
         [Fact]
+        public void ServiceCommands_Setter_StoresTheValue()
+        {
+            // Arrange
+            Helper.RunOnSTA(() =>
+            {
+                var vm = CreateViewModel();
+                var newCommands = new Mock<IServiceCommands>().Object;
+
+                // Act
+                vm.ServiceCommands = newCommands;
+
+                // Assert
+                Assert.Same(newCommands, vm.ServiceCommands);
+            }, createApp: true);
+        }
+
+        [Fact]
+        public void ServiceCommands_Setter_RaisesPropertyChanged()
+        {
+            // Arrange
+            Helper.RunOnSTA(() =>
+            {
+                var vm = CreateViewModel();
+                var newCommands = new Mock<IServiceCommands>().Object;
+                var raised = new List<string?>();
+                vm.PropertyChanged += (s, e) => raised.Add(e.PropertyName);
+
+                // Act
+                vm.ServiceCommands = newCommands;
+
+                // Assert
+                Assert.Contains(nameof(MainViewModel.ServiceCommands), raised);
+            }, createApp: true);
+        }
+
+        [Fact]
+        public void ServiceCommands_Setter_Null_ThrowsArgumentNullException()
+        {
+            // Arrange
+            Helper.RunOnSTA(() =>
+            {
+                var vm = CreateViewModel();
+                var original = vm.ServiceCommands;
+
+                // Act
+                var ex = Assert.Throws<ArgumentNullException>(() => vm.ServiceCommands = null!);
+
+                // Assert
+                Assert.Equal("value", ex.ParamName);
+                Assert.Same(original, vm.ServiceCommands);
+            }, createApp: true);
+        }
+
+        [Fact]
         public void AppConfig_PropertyChanged_UpdatesConfiguratorEnabled()
         {
             // Arrange
