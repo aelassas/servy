@@ -40,7 +40,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("%_UNDER_SCORE_123%")]
         public void EnvVarRegex_ValidPlaceholders_MatchesExpectedVariables(string input)
         {
-            // Act
+            // Arrange & Act
             var matches = ProcessHelper.EnvVarRegex.MatchValues(input).ToList();
 
             // Assert
@@ -72,7 +72,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("NO_PERCENTS_HERE")]    // Plain string
         public void EnvVarRegex_InvalidOrMalformedPlaceholders_DoesNotMatch(string input)
         {
-            // Act
+            // Arrange & Act
             var matches = ProcessHelper.EnvVarRegex.MatchValues(input).ToList();
 
             // Assert
@@ -166,7 +166,7 @@ namespace Servy.Service.UnitTests.Helpers
         [Fact]
         public void ExpandAndAudit_HandlesEmptyInputGracefully()
         {
-            // Act - should not throw or log for test inputs
+            // Arrange & Act - should not throw or log for test inputs
             ProcessHelper.ExpandAndAudit(new List<EnvironmentVariable>(), false, "", _mockLogger.Object);
 
             // Assert
