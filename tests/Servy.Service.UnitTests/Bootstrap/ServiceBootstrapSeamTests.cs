@@ -226,7 +226,7 @@ namespace Servy.Service.UnitTests.Bootstrap
         [MemberData(nameof(CommandLinesWithoutAService))]
         public void GetLogDirectory_NoServiceName_IsTheServiceLogsFolder(string[] args)
         {
-            // Act
+            // Arrange & Act
             var directory = Service.GetLogDirectory(args);
 
             // Assert
@@ -236,7 +236,7 @@ namespace Servy.Service.UnitTests.Bootstrap
         [Fact]
         public void GetLogDirectory_NoCommandLine_IsTheServiceLogsFolder()
         {
-            // Act
+            // Arrange & Act
             var directory = Service.GetLogDirectory(null);
 
             // Assert
@@ -246,7 +246,7 @@ namespace Servy.Service.UnitTests.Bootstrap
         [Fact]
         public void GetLogDirectory_ServiceName_IsThatServiceFolder()
         {
-            // Act
+            // Arrange & Act
             var directory = Service.GetLogDirectory(new[] { "Servy.Service.exe", "MyService", "ignored" });
 
             // Assert
