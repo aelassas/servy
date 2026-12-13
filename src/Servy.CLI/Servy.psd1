@@ -1,6 +1,7 @@
 ﻿@{
     # Script module or binary module file associated with this manifest.
-    RootModule        = 'Servy.psm1'
+    # Use ModuleToProcess instead of RootModule for PowerShell 2.0 compatibility.
+    ModuleToProcess   = 'Servy.psm1'
 
     # Version number of this module.
     ModuleVersion     = '11.2.0'
