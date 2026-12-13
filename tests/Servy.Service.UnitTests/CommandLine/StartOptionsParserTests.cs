@@ -333,6 +333,7 @@ namespace Servy.Service.UnitTests.CommandLine
             nameof(ServiceDto.EnableSizeRotation),
             nameof(ServiceDto.EnableDateRotation),
             nameof(ServiceDto.PreStopLogAsError),
+            nameof(ServiceDto.PreserveServiceState),
         };
 
         public static IEnumerable<object[]> BooleanMappings => BooleanFlags.Select(f => new object[] { f });
@@ -340,6 +341,7 @@ namespace Servy.Service.UnitTests.CommandLine
         [Theory]
         [InlineData(true, (int)ServiceStartType.AutomaticDelayedStart, ServiceStartType.AutomaticDelayedStart)]
         [InlineData(true, (int)ServiceStartType.Manual, ServiceStartType.Automatic)]
+        [InlineData(false, (int)ServiceStartType.AutomaticDelayedStart, ServiceStartType.AutomaticDelayedStart)]
         [InlineData(null, null, ServiceStartType.Automatic)]
         public void Parse_PreserveServiceState_MapsTheOptionAndTheNormalizedPreservedType(bool? preserve, int? preservedStartupType, ServiceStartType expected)
         {
