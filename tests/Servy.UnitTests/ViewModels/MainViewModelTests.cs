@@ -1248,7 +1248,7 @@ namespace Servy.UnitTests.ViewModels
             nameof(ServiceDto.EnableConsoleUI), nameof(ServiceDto.EnableSizeRotation), nameof(ServiceDto.EnableDateRotation),
             nameof(ServiceDto.UseLocalTimeForRotation), nameof(ServiceDto.EnableHealthMonitoring), nameof(ServiceDto.RecoveryOnCleanExit),
             nameof(ServiceDto.EnableHeartbeatUrlFlags), nameof(ServiceDto.PreLaunchIgnoreFailure), nameof(ServiceDto.EnableDebugLogs),
-            nameof(ServiceDto.PreStopLogAsError), nameof(ServiceDto.AllowOverriddenRuntimeVars)
+            nameof(ServiceDto.PreStopLogAsError), nameof(ServiceDto.AllowOverriddenRuntimeVars), nameof(ServiceDto.PreserveServiceState)
         };
 
         public static IEnumerable<object[]> BoolFlagNames => BoolFlags.Select(flag => new object[] { flag });
@@ -1266,7 +1266,7 @@ namespace Servy.UnitTests.ViewModels
             // Act
             _viewModel.BindServiceDtoToModel(dto);
 
-            // Assert - the DTO and view model properties share their names for all eleven flags
+            // Assert - the DTO and view model properties share their names for all twelve flags
             foreach (var name in BoolFlags)
                 Assert.Equal(name == flag, (bool)typeof(MainViewModel).GetProperty(name).GetValue(_viewModel));
         }
@@ -1447,7 +1447,7 @@ namespace Servy.UnitTests.ViewModels
             // Act
             var dto = _viewModel.ModelToServiceDto();
 
-            // Assert - the DTO and view model properties share their names for all eleven flags
+            // Assert - the DTO and view model properties share their names for all twelve flags
             foreach (var name in BoolFlags)
                 Assert.Equal(name == flag, (bool)typeof(ServiceDto).GetProperty(name).GetValue(dto));
         }
