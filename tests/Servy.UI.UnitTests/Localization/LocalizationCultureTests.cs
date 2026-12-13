@@ -59,7 +59,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("Korean", AppLanguage.Korean)]
         public void TryParse_SupportedName_ReturnsTrueAndTheLanguage(string value, AppLanguage expected)
         {
-            // Act
+            // Arrange & Act
             var parsed = LocalizationCulture.TryParse(value, out var language);
 
             // Assert
@@ -88,7 +88,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("end")]
         public void TryParse_UnsupportedName_ReturnsFalseAndSystem(string value)
         {
-            // Act
+            // Arrange & Act
             var parsed = LocalizationCulture.TryParse(value, out var language);
 
             // Assert
@@ -102,7 +102,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData(null, AppLanguage.System)]
         public void ParseOrSystem_AnyName_FallsBackToSystemForAnUnsupportedOne(string value, AppLanguage expected)
         {
-            // Act
+            // Arrange & Act
             var language = LocalizationCulture.ParseOrSystem(value);
 
             // Assert
@@ -123,7 +123,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData(AppLanguage.Korean, "ko")]
         public void Serialize_EveryLanguage_WritesTheNameTryParseReadsBack(AppLanguage language, string expected)
         {
-            // Act
+            // Arrange & Act
             var name = LocalizationCulture.Serialize(language);
 
             // Assert
@@ -135,7 +135,7 @@ namespace Servy.UI.UnitTests.Localization
         [Fact]
         public void Resolve_English_ReturnsTheEnglishCultureWhateverTheSystemLanguageIs()
         {
-            // Act
+            // Arrange & Act
             var culture = LocalizationCulture.Resolve(AppLanguage.English, CultureInfo.GetCultureInfo("zh-CN"));
 
             // Assert
@@ -146,7 +146,7 @@ namespace Servy.UI.UnitTests.Localization
         [Fact]
         public void Resolve_ChineseSimplified_ReturnsZhCnWhateverTheSystemLanguageIs()
         {
-            // Act
+            // Arrange & Act
             var culture = LocalizationCulture.Resolve(AppLanguage.ChineseSimplified, CultureInfo.GetCultureInfo("fr-FR"));
 
             // Assert
@@ -163,7 +163,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData(AppLanguage.Korean, "ko")]
         public void Resolve_TranslatedLanguage_ReturnsItsNeutralCultureWhateverTheSystemLanguageIs(AppLanguage language, string expected)
         {
-            // Act
+            // Arrange & Act
             var culture = LocalizationCulture.Resolve(language, CultureInfo.GetCultureInfo("zh-CN"));
 
             // Assert
@@ -193,7 +193,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("ko-KR", "ko")]
         public void Resolve_SystemOnATranslatedDisplayLanguage_ReturnsTheNeutralCultureOfThatLanguage(string systemCulture, string expected)
         {
-            // Act
+            // Arrange & Act
             var culture = LocalizationCulture.Resolve(AppLanguage.System, CultureInfo.GetCultureInfo(systemCulture));
 
             // Assert
@@ -206,7 +206,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData(AppLanguage.PortugueseBrazil, "pt-BR")]
         public void Resolve_Portuguese_ReturnsItsRegionalCultureWhateverTheSystemLanguageIs(AppLanguage language, string expected)
         {
-            // Act
+            // Arrange & Act
             var culture = LocalizationCulture.Resolve(language, CultureInfo.GetCultureInfo("ja-JP"));
 
             // Assert
@@ -222,7 +222,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("pt", "pt-BR")]
         public void Resolve_SystemOnAPortugueseDisplayLanguage_ReturnsBrazilianForBrazilAndNeutralPtAndEuropeanForTheOtherRegions(string systemCulture, string expected)
         {
-            // Act
+            // Arrange & Act
             var culture = LocalizationCulture.Resolve(AppLanguage.System, CultureInfo.GetCultureInfo(systemCulture));
 
             // Assert
@@ -236,7 +236,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("zh-Hans")]
         public void Resolve_SystemOnASimplifiedChineseDisplayLanguage_ReturnsZhCn(string systemCulture)
         {
-            // Act
+            // Arrange & Act
             var culture = LocalizationCulture.Resolve(AppLanguage.System, CultureInfo.GetCultureInfo(systemCulture));
 
             // Assert
@@ -254,7 +254,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("zh-Hant")]
         public void Resolve_SystemOnAnyOtherDisplayLanguage_LeavesTheCultureAlone(string systemCulture)
         {
-            // Act
+            // Arrange & Act
             var culture = LocalizationCulture.Resolve(AppLanguage.System, CultureInfo.GetCultureInfo(systemCulture));
 
             // Assert
@@ -264,7 +264,7 @@ namespace Servy.UI.UnitTests.Localization
         [Fact]
         public void Resolve_SystemWithoutASystemCulture_LeavesTheCultureAlone()
         {
-            // Act
+            // Arrange & Act
             var culture = LocalizationCulture.Resolve(AppLanguage.System, null);
 
             // Assert
@@ -289,7 +289,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData(null, false)]
         public void IsSimplifiedChineseName_CultureName_TellsSimplifiedFromTraditionalAndOtherLanguages(string name, bool expected)
         {
-            // Act
+            // Arrange & Act
             var simplified = LocalizationCulture.IsSimplifiedChineseName(name);
 
             // Assert
