@@ -360,6 +360,38 @@ try {
     Write-Host "  [OK] Get-ServyLastErrors returns no events on NoMatchingEventsFound and rethrows other query failures." -ForegroundColor Gray
 
     # ----------------------------------------------------
+    # Test 7e: Get-ServyLastErrors falls back to its local log file when the event log write fails
+    # ----------------------------------------------------
+    # Arrange: a Get-WinEvent stub that fails with a genuine query error, and a Write-EventLog stub that fails
+    # the way the cmdlet does when the 'Servy' source is not registered. The fallback file sits beside the
+    # script, so any copy left by an earlier run is removed first.
+    $global:WatermarkTestWinEventErrorId = 'AccessDenied'
+    function Write-EventLog {
+        param($LogName, $Source, $EventId, $EntryType, $Message)
+        throw "The source 'Servy' is not registered."
+    }
+    $fallbackQueryLog = Join-Path $scriptDir "Get-ServyLastErrors.log"
+    if (Test-Path -LiteralPath $fallbackQueryLog) { Remove-Item -LiteralPath $fallbackQueryLog -Force }
+
+    # Act
+    $fallbackError = $null
+    try { $null = Get-ServyLastErrors -LastProcessed $base.AddMinutes(-10) } catch { $fallbackError = $_ }
+    $fallbackLogged = (Test-Path -LiteralPath $fallbackQueryLog) -and ((Get-Content -LiteralPath $fallbackQueryLog -Raw) -match 'Failed to query Windows event log')
+    if (Test-Path -LiteralPath $fallbackQueryLog) { Remove-Item -LiteralPath $fallbackQueryLog -Force }
+    Remove-Item -Path Function:\Write-EventLog
+
+    # Assert: the query failure is written to Get-ServyLastErrors.log and still rethrown to the caller
+    if (-not $fallbackLogged) {
+        Write-Host "FAIL: Get-ServyLastErrors did not write the query failure to $fallbackQueryLog when Write-EventLog failed." -ForegroundColor Red
+        exit 1
+    }
+    if ($null -eq $fallbackError -or "$fallbackError" -notmatch 'Failed to query Windows event log') {
+        Write-Host "FAIL: Get-ServyLastErrors did not rethrow the query failure after the file fallback (got '$fallbackError')." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "  [OK] Get-ServyLastErrors logs a query failure to its local file when the event log is unavailable." -ForegroundColor Gray
+
+    # ----------------------------------------------------
     # Test 8: Get-EventsToProcess per-run cap (#7539)
     # ----------------------------------------------------
     # Arrange: thirteen genuine events, three over the default cap of 10, served newest first by the
