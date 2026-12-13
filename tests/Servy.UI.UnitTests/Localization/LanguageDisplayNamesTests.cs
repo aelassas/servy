@@ -10,7 +10,7 @@ namespace Servy.UI.UnitTests.Localization
         [Fact]
         public void For_EveryLanguage_ReturnsItsOwnResourceString()
         {
-            // Act
+            // Arrange & Act
             var system = LanguageDisplayNames.For(AppLanguage.System);
             var english = LanguageDisplayNames.For(AppLanguage.English);
             var chinese = LanguageDisplayNames.For(AppLanguage.ChineseSimplified);
