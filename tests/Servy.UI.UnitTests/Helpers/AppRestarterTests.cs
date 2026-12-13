@@ -28,7 +28,7 @@ namespace Servy.UI.UnitTests.Helpers
         [Fact]
         public void BuildStartInfo_ArgumentsWithLanguageOption_DropsTheOptionAndQuotesTheRest()
         {
-            // Act
+            // Arrange & Act
             var psi = AppRestarter.BuildStartInfo(ExePath, new[] { "--lang", "en", "false", "My Service", "--force-sr" });
 
             // Assert
@@ -40,7 +40,7 @@ namespace Servy.UI.UnitTests.Helpers
         [Fact]
         public void BuildStartInfo_OnlyTheLanguageOption_PassesNoArguments()
         {
-            // Act
+            // Arrange & Act
             var psi = AppRestarter.BuildStartInfo(ExePath, new[] { "--lang=zh-CN" });
 
             // Assert
@@ -50,7 +50,7 @@ namespace Servy.UI.UnitTests.Helpers
         [Fact]
         public void BuildStartInfo_NoArguments_PassesNoArguments()
         {
-            // Act
+            // Arrange & Act
             var psi = AppRestarter.BuildStartInfo(ExePath, new string[0]);
 
             // Assert
@@ -60,7 +60,7 @@ namespace Servy.UI.UnitTests.Helpers
         [Fact]
         public void BuildStartInfo_NullArguments_PassesNoArguments()
         {
-            // Act
+            // Arrange & Act
             var psi = AppRestarter.BuildStartInfo(ExePath, null);
 
             // Assert
@@ -111,7 +111,7 @@ namespace Servy.UI.UnitTests.Helpers
         [Fact]
         public void StartNewInstance_StartThrows_ReturnsFalseInsteadOfThrowing()
         {
-            // Act
+            // Arrange & Act
             var result = AppRestarter.StartNewInstance(ExePath, null, psi => throw new InvalidOperationException("The executable could not be started."));
 
             // Assert
@@ -135,7 +135,7 @@ namespace Servy.UI.UnitTests.Helpers
         [Fact]
         public void StartNewInstance_StartThrows_LogsTheReason()
         {
-            // Act
+            // Arrange & Act
             var captured = LogCapture.Run(() => AppRestarter.StartNewInstance(
                 ExePath, null, psi => throw new InvalidOperationException("The executable could not be started.")));
 
@@ -147,7 +147,7 @@ namespace Servy.UI.UnitTests.Helpers
         [Fact]
         public void StartNewInstance_ExecutablePathUnknown_LogsThatThePathIsUnknown()
         {
-            // Act
+            // Arrange & Act
             var captured = LogCapture.Run(() => AppRestarter.StartNewInstance(null, null, psi => null));
 
             // Assert
@@ -158,7 +158,7 @@ namespace Servy.UI.UnitTests.Helpers
         [Fact]
         public void StartNewInstance_NullStart_ThrowsArgumentNullException()
         {
-            // Act
+            // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() => AppRestarter.StartNewInstance(ExePath, null, null!));
 
             // Assert
@@ -185,7 +185,7 @@ namespace Servy.UI.UnitTests.Helpers
         [Fact]
         public void GetExecutablePath_CurrentProcess_ReturnsARootedPathOfAnExistingFile()
         {
-            // Act
+            // Arrange & Act
             var path = AppRestarter.GetExecutablePath();
 
             // Assert
