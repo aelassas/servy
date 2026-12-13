@@ -34,8 +34,9 @@ namespace Servy.Service.UnitTests
                 .Callback<ProcessStartInfo, IServyLogger>((psi, _) => seenPsi = psi)
                 .Returns(mockProcess.Object);
 
-            // Act
             var environmentVariables = new List<EnvironmentVariable> { new EnvironmentVariable { Name = "SERVY_TEST_SCOPE", Value = "main" } };
+
+            // Act
             service.InvokeStartProcess("C:\\myapp.exe", "--arg", "C:\\workdir", environmentVariables, false, TestContext.Current.CancellationToken);
 
             // Assert
@@ -922,9 +923,11 @@ namespace Servy.Service.UnitTests
 
         /// <summary>
         /// Serves the pre-stop descendant scan from a supplied delegate. The real scan walks the live
-        /// process table, so with the mocked process wrappers these tests use it matches nothing and
-        /// always ends in its own catch, leaving the found arm, the empty arm and the per-child
-        /// disposal unexecuted.
+        /// process table, so with the mocked process wrappers these tests use it either rejects an unset
+        /// lineage (PID 0, <see cref="DateTime.MinValue"/>) and ends in its own catch, or finds no verified
+        /// descendant of a configured one and takes the empty arm. Either way the found arm and the
+        /// per-child disposal are never executed, and which of the other two arms runs is decided by the
+        /// mock's setup rather than chosen by the test.
         /// </summary>
         private sealed class ScanningService : TestableService
         {
