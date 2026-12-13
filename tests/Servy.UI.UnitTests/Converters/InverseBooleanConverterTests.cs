@@ -20,7 +20,7 @@ namespace Servy.UI.UnitTests.Converters
         [InlineData(false, true)]
         public void Convert_BoolValue_ReturnsInvertedValue(bool input, bool expected)
         {
-            // Act
+            // Arrange & Act
             var result = _converter.Convert(input, typeof(bool), null!, CultureInfo.InvariantCulture);
 
             // Assert
@@ -33,7 +33,7 @@ namespace Servy.UI.UnitTests.Converters
         [InlineData(123)]
         public void Convert_NonBool_ReturnsDoNothing(object? input)
         {
-            // Act
+            // Arrange & Act
             var result = _converter.Convert(input!, typeof(bool), null!, CultureInfo.InvariantCulture);
 
             // Assert
@@ -49,7 +49,7 @@ namespace Servy.UI.UnitTests.Converters
         [InlineData(false, true)]
         public void ConvertBack_Bool_ReturnsInvertedValue(bool input, bool expected)
         {
-            // Act
+            // Arrange & Act
             var result = _converter.ConvertBack(input, typeof(bool), null!, CultureInfo.InvariantCulture);
 
             // Assert
@@ -62,7 +62,7 @@ namespace Servy.UI.UnitTests.Converters
         [InlineData(123)]
         public void ConvertBack_NonBool_ReturnsDoNothing(object? input)
         {
-            // Act
+            // Arrange & Act
             var result = _converter.ConvertBack(input!, typeof(bool), null!, CultureInfo.InvariantCulture);
 
             // Assert
