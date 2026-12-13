@@ -95,7 +95,7 @@ namespace Servy.UI.UnitTests.Localization
         [Fact]
         public async Task ChangeAsync_SameLanguage_AsksNothingWritesNothingAndDoesNotRestart()
         {
-            // Act
+            // Arrange & Act
             var selected = await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.English, AppLanguage.English, _messageBox.Object, Caption, Restart);
 
             // Assert
@@ -111,7 +111,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData(2)]
         public async Task ChangeAsync_ParameterIsNotALanguage_KeepsTheCurrentLanguage(object? parameter)
         {
-            // Act
+            // Arrange & Act
             var selected = await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.English, parameter, _messageBox.Object, Caption, Restart);
 
             // Assert
@@ -244,7 +244,7 @@ namespace Servy.UI.UnitTests.Localization
         [Fact]
         public async Task ChangeAsync_NullMessageBoxServiceOrRestart_ThrowsArgumentNullException()
         {
-            // Act
+            // Arrange & Act
             var noMessageBox = await Assert.ThrowsAsync<ArgumentNullException>(
                 () => LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.English, null!, Caption, Restart));
             var noRestart = await Assert.ThrowsAsync<ArgumentNullException>(
