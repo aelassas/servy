@@ -14,7 +14,7 @@ namespace Servy.UnitTests.Config
             // Arrange
             var config = new DesignTimeAppConfig();
 
-            // Assert
+            // Act & Assert
             Assert.True(config.IsManagerAppAvailable);
             Assert.Equal(AppConfig.DefaultManagerAppPublishPath, config.ManagerAppPublishPath);
             Assert.False(config.ForceSoftwareRendering);
