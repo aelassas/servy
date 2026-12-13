@@ -995,7 +995,7 @@ namespace Servy.Manager.UnitTests.Services
         [InlineData("json", @"DOMAIN\svc_gmsa$")]
         public async Task ImportConfigAsync_FileNamesPasswordlessAccount_UpsertsTheAccount(string format, string account)
         {
-            // Act
+            // Arrange & Act
             var upserted = await ImportWithRealValidatorsAsync(format, account);
 
             // Assert
@@ -1010,7 +1010,7 @@ namespace Servy.Manager.UnitTests.Services
         [InlineData("json")]
         public async Task ImportConfigAsync_FileNamesAccountThatNeedsAPassword_UpsertsTheLocalSystemBaseline(string format)
         {
-            // Act
+            // Arrange & Act
             var upserted = await ImportWithRealValidatorsAsync(format, @"DOMAIN\User");
 
             // Assert
