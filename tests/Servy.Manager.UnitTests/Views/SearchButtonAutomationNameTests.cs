@@ -7,7 +7,9 @@ namespace Servy.Manager.UnitTests.Views
 {
     /// <summary>
     /// Tests that every Servy Manager Search button whose caption binds <c>SearchButtonText</c> gives UI Automation
-    /// the same bound text, so a screen reader announces "Searching..." while a search runs (issue #8241).
+    /// the same bound text, so a screen reader announces "Searching..." while a search runs (issue #8241), and that
+    /// it has a <c>MinWidth</c> and horizontal <c>Padding</c> instead of a fixed <c>Width</c>, so a longer translated
+    /// caption widens the button instead of being clipped (issue #8240).
     /// </summary>
     public class SearchButtonAutomationNameTests
     {
