@@ -14,7 +14,7 @@ namespace Servy.Manager.UnitTests.Config
             // Arrange
             IAppConfiguration config = new DesignTimeAppConfig();
 
-            // Assert - UI visibility and state
+            // Act & Assert - UI visibility and state
             Assert.True(config.IsDesktopAppAvailable);
             Assert.False(config.ForceSoftwareRendering);
 
