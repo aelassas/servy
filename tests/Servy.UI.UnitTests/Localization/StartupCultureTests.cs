@@ -44,7 +44,7 @@ namespace Servy.UI.UnitTests.Localization
         [Fact]
         public void ReadLanguage_MissingFile_ReturnsSystem()
         {
-            // Act
+            // Arrange & Act
             var language = StartupCulture.ReadLanguage(_configPath);
 
             // Assert
@@ -79,7 +79,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("   ")]
         public void ReadLanguage_NullOrBlankPath_ReturnsSystem(string? path)
         {
-            // Act
+            // Arrange & Act
             var language = StartupCulture.ReadLanguage(path!);
 
             // Assert
@@ -127,7 +127,7 @@ namespace Servy.UI.UnitTests.Localization
         [Fact]
         public void WriteLanguage_MissingFile_CreatesAUtf8FileWithoutBomHoldingOnlyTheLanguage()
         {
-            // Act
+            // Arrange & Act
             StartupCulture.WriteLanguage(_configPath, AppLanguage.System);
 
             // Assert
@@ -161,7 +161,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("   ")]
         public void WriteLanguage_NullOrBlankPath_ThrowsArgumentException(string? path)
         {
-            // Act
+            // Arrange & Act
             var ex = Assert.Throws<ArgumentException>(() => StartupCulture.WriteLanguage(path!, AppLanguage.English));
 
             // Assert
@@ -207,7 +207,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("   ")]
         public void GetSettingsFiles_NullOrBlankPath_ReturnsNoFile(string? path)
         {
-            // Act
+            // Arrange & Act
             var files = StartupCulture.GetSettingsFiles(path!);
 
             // Assert
@@ -339,7 +339,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData(new[] { "--lang=" }, "")]
         public void TryGetLanguageArg_OptionPresent_ReturnsItsValue(string[] args, string expected)
         {
-            // Act
+            // Arrange & Act
             var found = StartupCulture.TryGetLanguageArg(args, out var value);
 
             // Assert
@@ -350,7 +350,7 @@ namespace Servy.UI.UnitTests.Localization
         [Fact]
         public void TryGetLanguageArg_OptionIsTheLastArgument_ReturnsTrueWithoutAValue()
         {
-            // Act
+            // Arrange & Act
             var found = StartupCulture.TryGetLanguageArg(new[] { "MyService", "--lang" }, out var value);
 
             // Assert
@@ -361,7 +361,7 @@ namespace Servy.UI.UnitTests.Localization
         [Fact]
         public void TryGetLanguageArg_OptionAbsentOrNoArguments_ReturnsFalse()
         {
-            // Act
+            // Arrange & Act
             var absent = StartupCulture.TryGetLanguageArg(new[] { "--force-sr", "MyService", "--language", "en" }, out var absentValue);
             var none = StartupCulture.TryGetLanguageArg(null, out var noneValue);
 
@@ -380,7 +380,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData(new[] { "--force-sr", "MyService" }, new[] { "--force-sr", "MyService" })]
         public void StripLanguageArg_Arguments_RemovesTheOptionAndItsValueAndKeepsTheOrder(string[] args, string[] expected)
         {
-            // Act
+            // Arrange & Act
             var remaining = StartupCulture.StripLanguageArg(args);
 
             // Assert
@@ -390,7 +390,7 @@ namespace Servy.UI.UnitTests.Localization
         [Fact]
         public void StripLanguageArg_NoArguments_ReturnsAnEmptyList()
         {
-            // Act
+            // Arrange & Act
             var remaining = StartupCulture.StripLanguageArg(null);
 
             // Assert
@@ -701,7 +701,7 @@ namespace Servy.UI.UnitTests.Localization
         [Fact]
         public void Apply_NullApplyCulture_ThrowsArgumentNullException()
         {
-            // Act
+            // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() => StartupCulture.Apply(_configPath, null, Culture("en-US"), null!));
 
             // Assert
@@ -753,7 +753,7 @@ namespace Servy.UI.UnitTests.Localization
         [Fact]
         public void ApplyUiCulture_NullCulture_ThrowsArgumentNullException()
         {
-            // Act
+            // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() => StartupCulture.ApplyUiCulture(null!));
 
             // Assert
