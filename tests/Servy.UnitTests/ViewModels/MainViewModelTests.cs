@@ -63,7 +63,7 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public void Constructor_NullDialogService_ThrowsArgumentNullExceptionWithParamName()
         {
-            // Act
+            // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() =>
                 new MainViewModel(null, _serviceCommandsMock.Object, _messageBoxService.Object, _serviceRepository.Object, _helpService.Object, _appConfigMock.Object));
 
@@ -74,7 +74,7 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public void Constructor_NullServiceCommands_ThrowsArgumentNullExceptionWithParamName()
         {
-            // Act
+            // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() =>
                 new MainViewModel(_dialogServiceMock.Object, null, _messageBoxService.Object, _serviceRepository.Object, _helpService.Object, _appConfigMock.Object));
 
@@ -85,7 +85,7 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public void Constructor_NullMessageBoxService_ThrowsArgumentNullExceptionWithParamName()
         {
-            // Act
+            // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() =>
                 new MainViewModel(_dialogServiceMock.Object, _serviceCommandsMock.Object, null, _serviceRepository.Object, _helpService.Object, _appConfigMock.Object));
 
@@ -96,7 +96,7 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public void Constructor_NullServiceRepository_ThrowsArgumentNullExceptionWithParamName()
         {
-            // Act
+            // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() =>
                 new MainViewModel(_dialogServiceMock.Object, _serviceCommandsMock.Object, _messageBoxService.Object, null, _helpService.Object, _appConfigMock.Object));
 
@@ -107,7 +107,7 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public void Constructor_NullHelpService_ThrowsArgumentNullExceptionWithParamName()
         {
-            // Act
+            // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() =>
                 new MainViewModel(_dialogServiceMock.Object, _serviceCommandsMock.Object, _messageBoxService.Object, _serviceRepository.Object, null, _appConfigMock.Object));
 
@@ -118,7 +118,7 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public void Constructor_NullAppConfig_ThrowsArgumentNullExceptionWithParamName()
         {
-            // Act
+            // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() =>
                 new MainViewModel(_dialogServiceMock.Object, _serviceCommandsMock.Object, _messageBoxService.Object, _serviceRepository.Object, _helpService.Object, null));
 
@@ -133,7 +133,7 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public void DesignTimeConstructor_UsesDesignTimeStubs()
         {
-            // Act
+            // Arrange & Act
             using (var designTimeViewModel = new MainViewModel())
             {
                 // Assert
@@ -472,7 +472,7 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public async Task ManagerCommand_Calls_OpenManager()
         {
-            // Act
+            // Arrange & Act
             await _viewModel.ManagerCommand.ExecuteAsync(null);
 
             // Assert
@@ -770,7 +770,7 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public async Task ImportXmlCommand_Calls_ImportXmlConfig()
         {
-            // Act
+            // Arrange & Act
             await _viewModel.ImportXmlCommand.ExecuteAsync(null);
 
             // Assert
@@ -780,7 +780,7 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public async Task ImportJsonCommand_Calls_ImportJsonConfig()
         {
-            // Act
+            // Arrange & Act
             await _viewModel.ImportJsonCommand.ExecuteAsync(null);
 
             // Assert
@@ -794,7 +794,7 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public async Task OpenDocumentation_Calls_HelpService_With_Caption()
         {
-            // Act
+            // Arrange & Act
             await _viewModel.OpenDocumentationCommand.ExecuteAsync(null);
 
             // Assert
@@ -804,7 +804,7 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public async Task CheckUpdatesAsync_Calls_HelpService_With_Caption()
         {
-            // Act
+            // Arrange & Act
             await _viewModel.CheckUpdatesCommand.ExecuteAsync(null);
 
             // Assert
@@ -814,7 +814,7 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public async Task OpenAboutDialog_Calls_HelpService_With_FormattedText_And_Caption()
         {
-            // Act
+            // Arrange & Act
             await _viewModel.OpenAboutDialogCommand.ExecuteAsync(null);
 
             // Assert
@@ -846,7 +846,7 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public async Task ShowRecoveryActionHelpAsync_Calls_MessageBoxService()
         {
-            // Act
+            // Arrange & Act
             await _viewModel.ShowRecoveryActionHelpCommand.ExecuteAsync(null);
 
             // Assert
