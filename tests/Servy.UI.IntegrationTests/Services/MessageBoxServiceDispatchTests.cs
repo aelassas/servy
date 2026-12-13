@@ -22,7 +22,7 @@ namespace Servy.UI.IntegrationTests.Services
         [Fact]
         public void Constructor_NullDispatcher_ThrowsArgumentNullException()
         {
-            // Act
+            // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() => new MessageBoxService(null));
 
             // Assert
