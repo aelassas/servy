@@ -2081,7 +2081,7 @@ namespace Servy.UnitTests.Services
         [InlineData("json", @"DOMAIN\svc_gmsa$")]
         public async Task ImportConfigAsync_FileNamesPasswordlessAccount_BindsTheAccount(string format, string account)
         {
-            // Act
+            // Arrange & Act
             var bound = await ImportWithRealValidatorsAsync(format, account);
 
             // Assert
@@ -2096,7 +2096,7 @@ namespace Servy.UnitTests.Services
         [InlineData("json")]
         public async Task ImportConfigAsync_FileNamesAccountThatNeedsAPassword_BindsTheLocalSystemBaseline(string format)
         {
-            // Act
+            // Arrange & Act
             var bound = await ImportWithRealValidatorsAsync(format, @"DOMAIN\User");
 
             // Assert
