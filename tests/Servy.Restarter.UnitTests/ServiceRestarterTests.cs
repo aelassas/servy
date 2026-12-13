@@ -1633,8 +1633,54 @@ namespace Servy.Restarter.UnitTests
             // Each wait gets what is left of the one budget, never the full timeout again.
             Assert.True(waits[0].Budget > TimeSpan.Zero);
             Assert.True(waits[0].Budget < timeout);
-            Assert.True(waits[1].Budget < waits[0].Budget,
-                "The start wait was handed at least as much time as the stop wait, so the elapsed time was not subtracted from the one budget.");
+
+            // The Running wait is sliced to AppConfig.ServiceRestarterPollIntervalMs, so waits[1] says nothing about
+            // the budget handed to it: RestartService_StartWaitSlices_StayWithinTheRemainingBudget pins that.
+        }
+
+        [Fact]
+        public void RestartService_StartWaitSlices_StayWithinTheRemainingBudget()
+        {
+            // Arrange
+            var timeout = TestTimeouts.ServiceRestarterRestartTimeout;
+            var burn = TestTimeouts.ServiceRestarterMidLoopExpiryBurn;
+            var currentStatus = ServiceControllerStatus.Running;
+            var runningSlices = new List<TimeSpan>();
+
+            _mockController.Setup(c => c.Status).Returns(() => currentStatus);
+
+            // The Stop command and the stop wait each use up one burn of the budget.
+            _mockController.Setup(c => c.Stop()).Callback(() =>
+            {
+                Thread.Sleep(burn);
+                currentStatus = ServiceControllerStatus.Stopped;
+            });
+            _mockController.Setup(c => c.WaitForStatus(ServiceControllerStatus.Stopped, It.IsAny<TimeSpan>()))
+                .Callback(() => Thread.Sleep(burn));
+
+            // Start is accepted, but the service stays StartPending, so every Running slice runs out.
+            _mockController.Setup(c => c.Start()).Callback(() => currentStatus = ServiceControllerStatus.StartPending);
+            _mockController.Setup(c => c.WaitForStatus(ServiceControllerStatus.Running, It.IsAny<TimeSpan>()))
+                .Callback<ServiceControllerStatus, TimeSpan>((_, slice) =>
+                {
+                    runningSlices.Add(slice);
+                    Thread.Sleep(slice);
+                    throw new System.ServiceProcess.TimeoutException();
+                });
+
+            // Act
+            var ex = Record.Exception(() => _restarter.RestartService("MyService", timeout));
+
+            // Assert
+            Assert.IsType<System.TimeoutException>(ex);
+            Assert.NotEmpty(runningSlices);
+            var spent = TimeSpan.FromTicks(runningSlices.Sum(s => s.Ticks));
+
+            // Two burns were spent before Start, so the slices add up to about timeout - 2 * burn.
+            // Handing the start wait the full timeout makes them add up to about timeout, so the
+            // threshold sits one burn below it (half the gap each way).
+            Assert.True(spent < timeout - burn,
+                $"The Running slices added up to {spent}, so the start wait was not limited to the budget left after the stop phase.");
         }
 
         [Fact]
@@ -1739,9 +1785,72 @@ namespace Servy.Restarter.UnitTests
             Assert.Equal(ServiceControllerStatus.Running, waits[0].Target);
             Assert.True(hasSlept, "The recovery loop body was never reached.");
 
-            // Two burns were spent before the recovery wait (the primary Start and the loop); see the Stop variant.
-            Assert.True(waits[0].Budget < timeout - TimeSpan.FromTicks(burn.Ticks * 3 / 2),
-                "The recovery loop waited with a budget that does not account for the time already spent.");
+            // The Running wait is sliced to AppConfig.ServiceRestarterPollIntervalMs, so waits[0] says nothing about
+            // the budget handed to it: HandleTransitionalError_StartRecovery_WaitSlices_StayWithinTheRemainingBudget pins that.
+        }
+
+        [Fact]
+        public void HandleTransitionalError_StartRecovery_WaitSlices_StayWithinTheRemainingBudget()
+        {
+            // Arrange
+            var timeout = TestTimeouts.ServiceRestarterRestartTimeout;
+            var burn = TestTimeouts.ServiceRestarterMidLoopExpiryBurn;
+            var startCallCount = 0;
+            var currentStatus = ServiceControllerStatus.Stopped;
+            var runningSlices = new List<TimeSpan>();
+
+            // Stopped until the recovery loop's own Start is accepted, then StartPending for good.
+            _mockController.Setup(c => c.Status).Returns(() => currentStatus);
+
+            // The primary Start burns part of the budget and then fails transitionally, which routes
+            // execution into the recovery loop; the loop's own Start is accepted.
+            _mockController.Setup(c => c.Start()).Callback(() =>
+            {
+                startCallCount++;
+                if (startCallCount == 1)
+                {
+                    Thread.Sleep(burn);
+                    throw new Win32Exception(Errors.ERROR_SERVICE_CANNOT_ACCEPT_CTRL);
+                }
+                currentStatus = ServiceControllerStatus.StartPending;
+            });
+
+            // The recovery loop burns more of the budget before it waits, once.
+            var hasSlept = false;
+            _mockController.Setup(c => c.Refresh()).Callback(() =>
+            {
+                if (startCallCount > 0 && !hasSlept)
+                {
+                    hasSlept = true;
+                    Thread.Sleep(burn);
+                }
+            });
+
+            // The service never reaches Running, so every Running slice runs out.
+            _mockController.Setup(c => c.WaitForStatus(ServiceControllerStatus.Running, It.IsAny<TimeSpan>()))
+                .Callback<ServiceControllerStatus, TimeSpan>((_, slice) =>
+                {
+                    runningSlices.Add(slice);
+                    Thread.Sleep(slice);
+                    throw new System.ServiceProcess.TimeoutException();
+                });
+
+            // Act
+            var ex = Record.Exception(() => _restarter.RestartService("MyService", timeout));
+
+            // Assert
+            Assert.IsType<System.TimeoutException>(ex);
+            Assert.Equal(2, startCallCount);
+            Assert.True(hasSlept, "The recovery loop body was never reached.");
+            Assert.NotEmpty(runningSlices);
+            var spent = TimeSpan.FromTicks(runningSlices.Sum(s => s.Ticks));
+
+            // Two burns were spent before the recovery wait (the primary Start and the loop), so the slices
+            // add up to about timeout - 2 * burn. Handing the recovery wait the budget it was entered with
+            // (without the loop's own burn) makes them add up to about timeout - burn, so the threshold sits
+            // between the two (half a burn of margin each way).
+            Assert.True(spent < timeout - TimeSpan.FromTicks(burn.Ticks * 3 / 2),
+                $"The Running slices added up to {spent}, so the recovery wait was not limited to the budget left after the time already spent.");
         }
 
         #endregion
