@@ -40,7 +40,7 @@ namespace Servy.Service.UnitTests.CommandLine
         [Fact]
         public void Parse_NullArguments_ThrowsArgumentException()
         {
-            // Act & Assert
+            // Arrange, Act & Assert
             var ex = Assert.Throws<ArgumentException>(() =>
                 StartOptionsParser.Parse(_mockNamedPipesService.Object, _mockProcessHelper.Object, null));
 
@@ -50,7 +50,7 @@ namespace Servy.Service.UnitTests.CommandLine
         [Fact]
         public void Parse_EmptyArgumentsArray_ThrowsArgumentException()
         {
-            // Act & Assert
+            // Arrange, Act & Assert
             var ex = Assert.Throws<ArgumentException>(() =>
                 StartOptionsParser.Parse(_mockNamedPipesService.Object, _mockProcessHelper.Object, new string[0]));
 
@@ -579,7 +579,7 @@ namespace Servy.Service.UnitTests.CommandLine
         [InlineData(ProcessPriority.RealTime, ProcessPriorityClass.RealTime)]
         public void MapPriority_ValidEnumStates_ReturnCorrectSystemClass(ProcessPriority input, ProcessPriorityClass expected)
         {
-            // Act
+            // Arrange & Act
             var result = StartOptionsParser.MapPriority(input);
 
             // Assert
