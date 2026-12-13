@@ -358,7 +358,7 @@ namespace Servy.Service.UnitTests.Helpers
         [Fact]
         public void ParseOptions_EmptyArgs_ThrowsArgumentExceptionFromParser()
         {
-            // Act & Assert
+            // Arrange, Act & Assert
             Assert.Throws<ArgumentException>(() => _helper.ParseOptions(_mockNamedPipesService.Object, new string[0]));
         }
 
@@ -1169,7 +1169,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("    ")]
         public void MaskRawArguments_NullOrWhitespace_ReturnsOriginalValue(string input)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskRawArguments(input);
 
             // Assert
@@ -1196,7 +1196,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("myapp.exe --password_hash secret_value", "myapp.exe --password_hash ********")]
         public void MaskRawArguments_WithCompositeUnderscoreSuffix_SuccessfullyMasksSecret(string input, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskRawArguments(input);
 
             // Assert
@@ -1208,7 +1208,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("MY_PASSWORD_HASH=hunter2", "MY_PASSWORD_HASH=********")]
         public void MaskRawArguments_WithPrefixAndSuffixModifiers_PreservesKeyContextAndMasksValue(string input, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskRawArguments(input);
 
             // Assert
@@ -1225,7 +1225,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("myapp.exe --apikey KKK", "myapp.exe --apikey ********")]
         public void MaskRawArguments_PrefixWithoutSeparator_SuccessfullyMasksSecret(string input, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskRawArguments(input);
 
             // Assert
@@ -1241,7 +1241,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("SECRETARY2=john", "SECRETARY2=john")]
         public void MaskRawArguments_ShortKeyFalsePositiveGuards_PreservesNonSensitiveInput(string input, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskRawArguments(input);
 
             // Assert
@@ -1265,7 +1265,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("myapp.exe --api_keys_file secret.json", "myapp.exe --api_keys_file ********")]
         public void MaskRawArguments_PluralKeywords_SuccessfullyMasksSecrets(string input, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskRawArguments(input);
 
             // Assert
@@ -1280,7 +1280,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("TOKEN2=bearer_123", "TOKEN2=********")]
         public void MaskRawArguments_KeywordFollowedByDigits_SuccessfullyMasksSecrets(string input, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskRawArguments(input);
 
             // Assert
@@ -1293,7 +1293,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("DATABASE_PASSWORD=secret", "DATABASE_PASSWORD=********")]
         public void MaskRawArguments_BranchA_ExplicitSeparators_MasksCorrectly(string input, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskRawArguments(input);
 
             // Assert
@@ -1305,7 +1305,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("CONNSTR my server address password", "CONNSTR ********")]
         public void MaskRawArguments_BranchB_SpaceSeparators_MasksCorrectly(string input, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskRawArguments(input);
 
             // Assert
@@ -1317,7 +1317,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("PASSWORD='secret value with spaces'", "PASSWORD=********")]
         public void MaskRawArguments_WithQuotedValues_MasksWholeQuotedString(string input, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskRawArguments(input);
 
             // Assert
@@ -1350,7 +1350,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("PASSWORD=my secret /verbose", "PASSWORD=******** /verbose")]
         public void MaskRawArguments_QuotedValuesAndFlagStops_MaskOnlyTheValue(string input, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskRawArguments(input);
 
             // Assert
@@ -1377,7 +1377,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("API_KEY my-secret-token extra_arg1 extra_arg2", "API_KEY ********")]
         public void MaskRawArguments_UnquotedMultiWordWithTrailingPositionalArgs_RedactsEntireValueWithoutLeakingFirstToken(string input, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskRawArguments(input);
 
             // Assert
@@ -1394,7 +1394,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("    ")]
         public void MaskUrl_NullOrWhitespaceInput_ShouldReturnEmptyString(string inputUrl)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskUrl(inputUrl);
 
             // Assert
@@ -1406,7 +1406,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("/relative/path/only")]
         public void MaskUrl_NonAbsoluteInput_ShouldReturnInvalidUrlString(string inputUrl)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskUrl(inputUrl);
 
             // Assert
@@ -1419,7 +1419,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("https://api.test.org/abcdef", "https://api.test.org/abcde... [MASKED]")] // "/abcdef" length is 7 -> first 5 characters after the slash are kept
         public void MaskUrl_WhenLocalPathLengthIsGreaterThanSix_ShouldPreserveHostAndFivePathCharacters(string inputUrl, string expectedUrl)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskUrl(inputUrl);
 
             // Assert
@@ -1434,7 +1434,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("https://api.switch.io/abcde", "https://api.switch.io/... [MASKED]")] // LocalPath is '/abcde' (Length = 6)
         public void MaskUrl_WhenLocalPathLengthIsSixOrLess_ShouldMaskPathCompletelyAfterHost(string inputUrl, string expectedUrl)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskUrl(inputUrl);
 
             // Assert
@@ -1447,7 +1447,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("https://token-string@api.test.org/abcdef", "https://api.test.org/abcde... [MASKED]")]
         public void MaskUrl_WithEmbeddedUserInfoCredentials_ShouldStripCredentialsEntirely(string inputUrl, string expectedUrl)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskUrl(inputUrl);
 
             // Assert
@@ -1460,7 +1460,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("https://api.test.org/abcde?key=12345", "https://api.test.org/... [MASKED]")] // Path '/abcde' is length 6, query stripped
         public void MaskUrl_WithQueryStringParameters_ShouldStripQueryParametersEntirely(string inputUrl, string expectedUrl)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceHelper.MaskUrl(inputUrl);
 
             // Assert
