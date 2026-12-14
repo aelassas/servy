@@ -308,12 +308,21 @@ namespace Servy.UI.Localization
         /// Tells whether <paramref name="cultureName"/> is the neutral culture <paramref name="code"/> or one of its
         /// regional cultures, such as <c>fr-CA</c> or <c>es-419</c> for <c>fr</c> and <c>es</c>.
         /// </summary>
+        /// <param name="cultureName">The culture name to test; surrounding white space is ignored.</param>
+        /// <param name="code">The neutral culture name of the language, such as <c>fr</c>.</param>
+        /// <returns><see langword="true"/> when <paramref name="cultureName"/> is <paramref name="code"/> or starts with <paramref name="code"/> and a hyphen, ignoring case.</returns>
         private static bool IsCultureOfLanguage(string cultureName, string code)
         {
             var name = cultureName.Trim();
             return Is(name, code) || name.StartsWith(code + "-", StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Compares two culture or language names, ignoring case.
+        /// </summary>
+        /// <param name="value">The name to test.</param>
+        /// <param name="expected">The name it must equal.</param>
+        /// <returns><see langword="true"/> when the names are equal under <see cref="StringComparison.OrdinalIgnoreCase"/>.</returns>
         private static bool Is(string value, string expected)
         {
             return string.Equals(value, expected, StringComparison.OrdinalIgnoreCase);
