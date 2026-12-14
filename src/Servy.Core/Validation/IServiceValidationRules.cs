@@ -25,7 +25,8 @@ namespace Servy.Core.Validation
         /// <param name="importMode">
         /// When <c>true</c>, skips the credential-validation stage entirely (used by XML/JSON imports,
         /// whose identity is settled by <see cref="Servy.Core.Helpers.ServiceDtoHelper.ApplyDefaultsAndResetIdentity"/>, not here:
-        /// the password is cleared, a passwordless account is kept and any other account is reset to LocalSystem).
+        /// the password is cleared, a passwordless account is kept, and so is a local account that can log on with a blank
+        /// password on this machine; any other account is reset to LocalSystem).
         /// </param>
         /// <returns>
         /// A <see cref="ValidationResult"/> containing a collection of errors (blocking issues).
