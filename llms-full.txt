@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-12T11:36:14Z
+> Generated on: 2026-12-14T11:05:36Z
 
 ---
 
@@ -48,7 +48,7 @@ Servy covers the basics of running an executable as a service, plus the operatio
 | **Limited visibility into running services** | Servy Manager shows CPU and RAM usage graphs, live console output, the status of service dependencies, and searchable logs. |
 | **Setup and cleanup around startup and shutdown** | Runs pre-launch, post-launch, pre-stop, and post-stop programs, with configurable retries, timeouts, and failure handling. |
 | **Process and environment settings** | Supports a working directory, startup parameters, environment variables with expansion, process priority, CPU affinity, and service dependencies. |
-| **Service accounts and permissions** | Runs services as Local System, a local or domain user, or a Group Managed Service Account (gMSA). |
+| **Service accounts and permissions** | Runs services under local, domain, virtual, or Managed Service Accounts (sMSA, gMSA, dMSA). |
 | **Deployment and management** | Provides a desktop app, a CLI (`servy-cli`), a PowerShell module, and service import and export. It supports current Windows versions as well as Windows 7 SP1 and Windows Server 2008 R2 through the .NET Framework 4.8 build. |
 
 ## Features
@@ -57,7 +57,7 @@ Servy covers the basics of running an executable as a service, plus the operatio
 
 * Set the name, display name, description, startup type, process priority, CPU affinity, working directory, parameters, environment variables with expansion, and dependencies of each service.
 * Use environment variables in parameters, process paths, and startup directories.
-* Run services as Local System, a local or domain account, or a group managed service account (gMSA).
+- Run services under local, domain, virtual, or Managed Service Accounts (sMSA, gMSA, dMSA).
 * Run pre-launch, post-launch, pre-stop, and post-stop hooks, with retries, timeouts, and failure handling.
 
 **Reliability**
