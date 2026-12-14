@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Data.Common;
 using System.Data.SQLite;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 
@@ -62,6 +63,8 @@ namespace Servy.Infrastructure.Data
         /// installed service was skipped by the security checks or could not be read. The folder is deleted even when
         /// it still holds a counter file that belongs to no installed service, which is not imported. So on a machine
         /// with a legacy <c>recovery\</c> folder this call can change the file system as well as the database.
+        /// Before it migrates an existing file-backed database, it also writes a single-file backup of it next to the
+        /// database (#8440).
         /// </remarks>
         /// <param name="connection">An open database connection to execute commands on.</param>
         /// <exception cref="InvalidOperationException">
@@ -87,7 +90,8 @@ namespace Servy.Infrastructure.Data
         /// Like <see cref="Initialize(DbConnection)"/>, the start that migrates the database to version 10 also imports the
         /// restart attempts counter files of <see cref="AppConfig.RecoveryFolderPath"/> and deletes that folder, unless
         /// a counter file of an installed service was skipped by the security checks or could not be read, so this call
-        /// can change the file system as well as the database.
+        /// can change the file system as well as the database. Before it migrates an existing file-backed database, it
+        /// also writes a single-file backup of it next to the database (#8440).
         /// </remarks>
         /// <param name="connection">An open database connection to execute commands on.</param>
         /// <param name="secureData">
@@ -127,7 +131,41 @@ namespace Servy.Infrastructure.Data
         /// newer Servy, and it is left as it was found.
         /// </exception>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="connection"/> is <see langword="null"/>.</exception>
+        /// <remarks>
+        /// Before it migrates an existing file-backed database, it writes a single-file backup of it next to the database,
+        /// named after the current UTC time; see
+        /// <see cref="Initialize(DbConnection, string, ISecureData, DateTime)"/>.
+        /// </remarks>
         internal static void Initialize(DbConnection connection, string legacyRecoveryFolderPath, ISecureData secureData = null)
+            => Initialize(connection, legacyRecoveryFolderPath, secureData, DateTime.UtcNow);
+
+        /// <summary>
+        /// Analyzes the current database state, backs up an existing file-backed database that needs a migration, applies
+        /// the necessary migrations, imports the restart attempts counters of the legacy recovery folder, and ensures all
+        /// schema requirements match the current application version.
+        /// </summary>
+        /// <remarks>
+        /// This overload is the test seam for the pre-migration backup (#8440): it takes the time the backup file is named
+        /// after, so a test can predict that name. The other overloads forward to it unchanged with
+        /// <see cref="DateTime.UtcNow"/>. The backup is written by <see cref="BackUpBeforeMigration"/> before any write
+        /// to the database, and a failure to write it aborts the initialization with the database left as it was found.
+        /// </remarks>
+        /// <param name="connection">An open database connection to execute commands on.</param>
+        /// <param name="legacyRecoveryFolderPath">
+        /// The legacy folder whose per-service counter files are imported into <c>RestartAttempts</c> by the start that
+        /// migrates the database to version 10; <see langword="null"/> imports nothing.
+        /// </param>
+        /// <param name="secureData">
+        /// Encrypts the heartbeat URLs the version 12 migration finds in clear text; <see langword="null"/> makes that
+        /// migration throw, rolling every migration of this start back, when there is one to encrypt.
+        /// </param>
+        /// <param name="backupTimestampUtc">The UTC time the pre-migration backup file is named after.</param>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when the database is at a schema version above <see cref="LatestSchemaVersion"/>: it was written by a
+        /// newer Servy, and it is left as it was found.
+        /// </exception>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="connection"/> is <see langword="null"/>.</exception>
+        internal static void Initialize(DbConnection connection, string legacyRecoveryFolderPath, ISecureData secureData, DateTime backupTimestampUtc)
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
 
@@ -173,6 +211,11 @@ namespace Servy.Infrastructure.Data
                     Logger.Warn($"Legacy whitespace-padding anomaly scan failed to execute against the active {SqlConstants.ServicesTableName} table; zombie rows may go undetected this boot.", ex);
                 }
             }
+
+            // Back up an existing file-backed database before anything writes to it (#8440): the committed
+            // migrations below cannot be undone, and a newer schema is refused by older Servy releases.
+            // A failure throws here, before the live database is modified.
+            BackUpBeforeMigration(connection, backupTimestampUtc);
 
             // Disable foreign keys temporarily for the duration of the migration process.
             // SQLite requires this to be set OUTSIDE of an active transaction for table-rebuilds (v4) to work.
@@ -457,6 +500,76 @@ namespace Servy.Infrastructure.Data
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Writes a single-file backup of an existing file-backed database that this start is about to migrate, using
+        /// SQLite's online backup API, next to the database as <c>&lt;database file name&gt;.v&lt;version&gt;_&lt;yyyyMMddHHmmss&gt;.bak</c>.
+        /// </summary>
+        /// <remarks>
+        /// Nothing is written for a connection that is not a <see cref="SQLiteConnection"/>, for an in-memory or temporary
+        /// database (no file name), for a new database (version 0 without a services table), or for a database that needs
+        /// no migration (version <see cref="LatestSchemaVersion"/> or above). The schema version is read without writing,
+        /// so the backup holds the database exactly as this start found it, including the pages still in its <c>-wal</c>
+        /// file. The backup is switched to the <c>DELETE</c> journal mode before it is closed, so it is one self-contained
+        /// file with no <c>-wal</c> or <c>-shm</c> file. It is written in the database's own folder, so it inherits that
+        /// folder's permissions.
+        /// </remarks>
+        /// <param name="connection">The open database connection, before any migration write.</param>
+        /// <param name="timestampUtc">The UTC time the backup file is named after.</param>
+        /// <exception cref="Exception">
+        /// Any failure to write the backup is logged and rethrown unchanged after the partial backup file is deleted, so
+        /// the initialization stops before it modifies the database.
+        /// </exception>
+        private static void BackUpBeforeMigration(DbConnection connection, DateTime timestampUtc)
+        {
+            if (!(connection is SQLiteConnection sqliteConnection))
+                return;
+
+            // An in-memory or temporary database has no file name.
+            string databasePath = sqliteConnection.FileName;
+            if (string.IsNullOrEmpty(databasePath))
+                return;
+
+            int currentVersion = TableExists(connection, "SchemaInfo", transaction: null)
+                ? connection.QueryFirstOrDefault<int>("SELECT Version FROM SchemaInfo WHERE Id = 1;")
+                : 0;
+
+            bool needsMigration = currentVersion == 0
+                ? TableExists(connection, SqlConstants.ServicesTableName, transaction: null)
+                : currentVersion < LatestSchemaVersion;
+            if (!needsMigration)
+                return;
+
+            string backupPath = string.Format(CultureInfo.InvariantCulture, "{0}.v{1}_{2:yyyyMMddHHmmss}.bak", databasePath, currentVersion, timestampUtc);
+
+            try
+            {
+                using (var destination = new SQLiteConnection(new SQLiteConnectionStringBuilder { DataSource = backupPath }.ConnectionString))
+                {
+                    destination.Open();
+                    sqliteConnection.BackupDatabase(destination, "main", "main", -1, null, 0);
+
+                    // The copied header keeps the source's WAL mode; a single self-contained file needs a rollback journal.
+                    destination.Execute("PRAGMA journal_mode=DELETE;");
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"CRITICAL: Failed to back up the database to '{backupPath}' before migrating it from schema version {currentVersion}. No migration was applied.", ex);
+                try
+                {
+                    if (File.Exists(backupPath))
+                        File.Delete(backupPath);
+                }
+                catch (Exception deleteEx)
+                {
+                    Logger.Warn($"Failed to delete the incomplete database backup '{backupPath}'.", deleteEx);
+                }
+                throw;
+            }
+
+            Logger.Info($"Backed up the database to '{backupPath}' before migrating it from schema version {currentVersion} to {LatestSchemaVersion}.");
         }
 
         /// <summary>

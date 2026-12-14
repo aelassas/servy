@@ -135,6 +135,7 @@
     <Compile Include="DatabaseTestCollection.cs" />
     <Compile Include="Data\DapperExecutorIntegrationTests.cs" />
     <Compile Include="Data\ServiceRepositoryIntegrationTests.cs" />
+    <Compile Include="Data\SQLiteDbInitializerBackupIntegrationTests.cs" />
     <Compile Include="Data\SQLiteDbInitializerIntegrationTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
