@@ -656,6 +656,13 @@ namespace Servy.UI.Bootstrapping
             }
         }
 
+        /// <summary>
+        /// Reports whether the target application executable exists, by queuing <paramref name="updateAvailabilityCallback"/>
+        /// on the UI thread without waiting for it.
+        /// </summary>
+        /// <param name="targetAppPublishPath">The path to the target application executable.</param>
+        /// <param name="updateAvailabilityCallback">The callback that receives <see langword="true"/> when the file exists.</param>
+        /// <param name="app">The active WPF application instance, whose dispatcher runs the callback.</param>
         private void UpdateAvailabilityState(string targetAppPublishPath, Action<bool> updateAvailabilityCallback, Application app)
         {
             // Dispatch to UI thread to safely update data-bound properties from the watcher's background thread
