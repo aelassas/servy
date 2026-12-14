@@ -27,7 +27,7 @@ using System.Threading.Tasks;
 namespace Servy.Manager.Services
 {
     /// <summary>
-    ///  Concrete implementation of <see cref="IServiceCommands"/> that provides service management commands such as install, uninstall, start, stop, and restart.
+    /// Concrete implementation of <see cref="IServiceCommands"/> that provides service management commands such as install, uninstall, start, stop, and restart.
     /// </summary>
     public class ServiceCommands : IServiceCommands
     {
