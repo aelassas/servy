@@ -121,7 +121,7 @@
               CanUserResizeRows="False"
               IsReadOnly="True"
               EnableRowVirtualization="True"
-              EnableColumnVirtualization="True"
+              EnableColumnVirtualization="False"
               VirtualizingStackPanel.IsVirtualizing="True"
               VirtualizingStackPanel.VirtualizationMode="Recycling"
               VirtualizingPanel.IsVirtualizingWhenGrouping="True"
