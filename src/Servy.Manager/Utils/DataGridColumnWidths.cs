@@ -18,7 +18,7 @@ namespace Servy.Manager.Utils
     /// with the default layout, so the grid still fills the window after a restore. An auto-sized column is
     /// captured only once its width is absolute (the user dragged it, or a persisted width was applied), so a
     /// column the user never resized keeps sizing itself to its content. A column the user auto-fits by
-    /// double-clicking the edge of its header is given its fitted width as an absolute width, see
+    /// double-clicking the edge of its header is given its fitted width, plus one device pixel, as an absolute width, see
     /// <see cref="AddAutoFitHandler(DataGrid, EventHandler)"/>, so it is captured like a dragged column. A star-sized
     /// column the user double-clicks the same way gets its star width back instead, so it is never persisted.
     /// </remarks>
@@ -254,8 +254,8 @@ namespace Servy.Manager.Utils
         }
 
         /// <summary>
-        /// Gives an auto-fitted column its current width as an absolute width and calls <paramref name="handler"/>,
-        /// or gives a recorded star-sized column its star width back.
+        /// Gives an auto-fitted column its current width plus one device pixel as an absolute width and calls
+        /// <paramref name="handler"/>, or gives a recorded star-sized column its star width back.
         /// </summary>
         /// <param name="column">The column the user auto-fitted.</param>
         /// <param name="handler">The handler to call when the width was made absolute. The sender is <paramref name="column"/>.</param>
@@ -264,11 +264,18 @@ namespace Servy.Manager.Utils
         /// with their star width. Such a column gets that width back, so it fills the remaining width again and is
         /// not persisted; <paramref name="handler"/> is not called for it.
         /// </param>
+        /// <param name="pixelsPerDip">The number of device pixels per device-independent unit of the grid, see <see cref="DpiScale.PixelsPerDip"/>.</param>
+        /// <remarks>
+        /// With layout rounding, the grid rounds the fitted width of a cell to the nearest device pixel, so the fitted width can
+        /// be up to half a device pixel narrower than the content. While the column is auto-sized its cells still show their
+        /// whole text, but once the width is absolute a cell that trims its text measures it against that narrower width and
+        /// shows an ellipsis again. The extra device pixel covers that rounding.
+        /// </remarks>
         /// <returns>
         /// <see langword="true"/> when the width was made absolute; <see langword="false"/> when the column is in
         /// <paramref name="starColumns"/>, is not persisted or its width is not <see cref="DataGridLengthUnitType.Auto"/>.
         /// </returns>
-        internal static bool PinAutoFittedWidth(DataGridColumn column, EventHandler handler, IReadOnlyDictionary<DataGridColumn, DataGridLength> starColumns)
+        internal static bool PinAutoFittedWidth(DataGridColumn column, EventHandler handler, IReadOnlyDictionary<DataGridColumn, DataGridLength> starColumns, double pixelsPerDip)
         {
             if (starColumns.TryGetValue(column, out var starWidth))
             {
@@ -281,7 +288,7 @@ namespace Servy.Manager.Utils
                 return false;
             }
 
-            column.Width = new DataGridLength(column.ActualWidth);
+            column.Width = new DataGridLength(column.ActualWidth + 1 / pixelsPerDip);
             handler(column, EventArgs.Empty);
             return true;
         }
@@ -323,7 +330,7 @@ namespace Servy.Manager.Utils
             var column = GetColumnToFit(grid, header.Column, gripper.Name == LeftHeaderGripperName);
             if (column != null)
             {
-                grid.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => PinAutoFittedWidth(column, handler, starColumns)));
+                grid.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => PinAutoFittedWidth(column, handler, starColumns, VisualTreeHelper.GetDpi(grid).PixelsPerDip)));
             }
         }
 
