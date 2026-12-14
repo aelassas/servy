@@ -12,6 +12,11 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - '**.md'
+      - '**.iss'
+      - '.gitignore'
+      - '.gitattributes'      
   workflow_dispatch:
     inputs:
       upload_coverage:

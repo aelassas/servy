@@ -11,6 +11,11 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - '**.md'
+      - '**.iss'
+      - '.gitignore'
+      - '.gitattributes'      
   workflow_dispatch:
 
 concurrency:
@@ -28,7 +33,7 @@ env:
   TEST_DIR: "./tests"
   # Directories and file extensions to exclude from cloc analysis
   CLOC_EXCLUDE_DIRS: "bin,obj,data"
-  CLOC_EXCLUDE_EXTS: "Designer.cs,g.cs,resx,manifest,json,xml,xaml,ps1,psm1,csproj,md"
+  CLOC_EXCLUDE_EXTS: "Designer.cs,g.cs,resx,manifest,json,xml,xaml,ps1,psm1,csproj,md,iss"
 
 jobs:
   loc_job:
