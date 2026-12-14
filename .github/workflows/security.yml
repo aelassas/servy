@@ -12,18 +12,8 @@ name: security
 on:
   push:
     branches: [ "main" ]
-    paths-ignore:
-      - '**.md'
-      - '**.iss'
-      - '.gitignore'
-      - '.gitattributes'    
   pull_request:
     branches: [ "main" ]
-    paths-ignore:
-      - '**.md'
-      - '**.iss'
-      - '.gitignore'
-      - '.gitattributes'    
   schedule:
     - cron: '30 4 * * 1' # Runs every Monday at 04:30 UTC
   workflow_dispatch:
