@@ -153,11 +153,10 @@ namespace Servy.Core.Helpers
             // with one (LimitBlankPasswordUse = 0) and a blank-password logon for it succeeds.
             dto.Password = null;
 
-            var account = dto.UserAccount?.Trim();
+            var account = dto.UserAccount;
             if (ServiceAccounts.IsPasswordlessAccount(account))
             {
                 dto.RunAsLocalSystem = false;
-                dto.UserAccount = account;
 
                 Logger.Info($"Import: Service configuration applied for '{dto.Name}'. The passwordless account '{account}' " +
                             "named in the imported manifest is kept.");
@@ -167,7 +166,6 @@ namespace Servy.Core.Helpers
             if (ServiceAccounts.IsBlankPasswordLocalAccount(account))
             {
                 dto.RunAsLocalSystem = false;
-                dto.UserAccount = account;
 
                 Logger.Info($"Import: Service configuration applied for '{dto.Name}'. The local account '{account}' named in the " +
                             "imported manifest has a blank password and LimitBlankPasswordUse is 0 on this machine, so it is kept.");
