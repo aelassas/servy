@@ -69,18 +69,23 @@ namespace Servy.Infrastructure.Data
         /// <inheritdoc />
         public virtual async Task<int> UpsertAsync(ServiceDto service, bool preserveExistingRuntimeState, bool preserveExistingCredentials, CancellationToken cancellationToken = default)
         {
-            EnsureStoredRowDecryptable(service, await GetByNameAsync(service?.Name, decrypt: false, cancellationToken));
+            // Read the stored row once, without decrypting it, so the row proven decryptable is the row copied into
+            // the write: the encrypted clone needs the stored password as ciphertext, or it would be written in clear text.
+            var stored = await GetByNameAsync(service?.Name, decrypt: false, cancellationToken);
+            EnsureStoredRowDecryptable(service, stored);
             var encryptedService = CreateEncryptedClone(service!);
 
             // The PreserveServiceState column is NOT NULL (#8384): an explicit NULL would fail the insert, where an
             // absent value means the default
             encryptedService.PreserveServiceState = encryptedService.PreserveServiceState ?? AppConfig.DefaultPreserveServiceState;
 
-            await PatchRuntimeStateAsync(
-                incoming: encryptedService,
-                preserveExistingRuntimeState: preserveExistingRuntimeState,
-                preserveExistingCredentials: preserveExistingCredentials,
-                cancellationToken: cancellationToken);
+            if (stored != null && (preserveExistingRuntimeState || preserveExistingCredentials))
+                ApplyRuntimeState(
+                    incoming: encryptedService,
+                    existing: stored,
+                    preserveExistingRuntimeState: preserveExistingRuntimeState,
+                    preserveExistingCredentials: preserveExistingCredentials
+                    );
 
             var sql = $@"
                 INSERT INTO {SqlConstants.ServicesTableName} ({SqlConstants.InsertColumns})
@@ -436,35 +441,6 @@ namespace Servy.Infrastructure.Data
                 cancellationToken.ThrowIfCancellationRequested();
                 SafeDecrypt(dto);
             }
-        }
-
-        /// <summary>
-        /// Reads the stored row of the same service and copies its runtime state, its credentials, or both into the
-        /// incoming DTO, as the two flags ask. This ensures that a write over a running service does not clobber
-        /// its PID or active log paths, which would break Manager tracking, and that an import does not erase the
-        /// stored account.
-        /// </summary>
-        /// <param name="incoming">The encrypted clone <see cref="UpsertAsync"/> is about to write; it is modified in place.</param>
-        /// <param name="preserveExistingRuntimeState">Required flag to preserve runtime state (PID, ActiveStdoutPath, ActiveStderrPath, PreviousStopTimeout, RestartAttempts and its timestamp).</param>
-        /// <param name="preserveExistingCredentials">Required flag to preserve existing credentials (RunAsLocalSystem, UserAccount, Password).</param>
-        /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
-        private async Task PatchRuntimeStateAsync(ServiceDto incoming, bool preserveExistingRuntimeState, bool preserveExistingCredentials, CancellationToken cancellationToken)
-        {
-            if (!preserveExistingRuntimeState && !preserveExistingCredentials) return;
-
-            if (string.IsNullOrWhiteSpace(incoming.Name)) return;
-
-            // Fetch the stored row without decrypting it: incoming is already the encrypted clone, so the password
-            // copied into it must still be ciphertext, or it would be written to the database in clear text.
-            var existing = await GetByNameAsync(incoming.Name, decrypt: false, cancellationToken: cancellationToken);
-
-            if (existing != null)
-                ApplyRuntimeState(
-                    incoming: incoming,
-                    existing: existing,
-                    preserveExistingRuntimeState: preserveExistingRuntimeState,
-                    preserveExistingCredentials: preserveExistingCredentials
-                    );
         }
 
         /// <summary>
