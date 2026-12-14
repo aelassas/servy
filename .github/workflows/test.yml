@@ -10,6 +10,11 @@ on:
   push:
     branches:
       - net48
+    paths-ignore:
+      - '**.md'
+      - '**.iss'
+      - '.gitignore'
+      - '.gitattributes'      
   workflow_dispatch:
     inputs:
       upload_coverage:
