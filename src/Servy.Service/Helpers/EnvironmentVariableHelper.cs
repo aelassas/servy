@@ -430,7 +430,7 @@ namespace Servy.Service.Helpers
         {
             if (string.IsNullOrEmpty(value) || value.IndexOf('%') < 0) return value;
 
-            // Matches %varName% where varName does not contain percent signs or control characters, or falls back to bare '%'
+            // Matches %varName% where varName contains no percent sign, carriage return or line feed, or falls back to bare '%'
             return Regex.Replace(value, @"%([^%\r\n]+)%|%", m =>
             {
                 if (m.Value == "%") return PercentEscapeToken;
