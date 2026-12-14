@@ -5,7 +5,7 @@
 
 ## Servy
 
-Servy lets you run any app as a native Windows service with full control over the working directory, startup type, process priority, CPU affinity, logging, health checks, environment variables with expansion, dependencies, pre-launch and post-launch hooks, pre-stop and post-stop hooks, and parameters. Services can run as Local System, a local or domain account, or a Group Managed Service Account (gMSA).
+Servy lets you run any app as a native Windows service with full control over the working directory, startup type, process priority, CPU affinity, logging, health checks, environment variables with expansion, dependencies, pre-launch and post-launch hooks, pre-stop and post-stop hooks, and parameters. Services can run under local, domain, virtual, sMSA, gMSA, or dMSA accounts.
 
 Servy keeps your apps running with advanced recovery options. Health checks and automatic recovery are optional and run only when enabled and configured. When they are, Servy monitors each process with health checks and heartbeat pings to services such as healthchecks.io, and restarts it according to a configurable recovery policy when it crashes or stops. It can send failure alerts through Windows notifications, email, and webhook-based channels. It also stops processes cleanly with `Ctrl+C` or a close-window signal, forwards the stop request to child processes, and terminates the whole process tree so that no orphaned processes remain.
 
