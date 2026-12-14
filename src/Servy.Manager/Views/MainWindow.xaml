@@ -467,7 +467,6 @@
                                TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis"
                                HorizontalAlignment="Left"
-                               MaxWidth="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType=DataGridCell}}"
                                AutomationProperties.Name="{Binding Name}"
                                AutomationProperties.HelpText="{x:Static resx:Strings.Automation_NameColumnCell_HelpText}" />
                   </DataTemplate>
@@ -496,7 +495,6 @@
                                TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis"
                                HorizontalAlignment="Left"
-                               MaxWidth="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType=DataGridCell}}"
                                AutomationProperties.Name="{Binding DisplayName}"
                                AutomationProperties.HelpText="{x:Static resx:Strings.Automation_DisplayNameColumnCell_HelpText}" />
                   </DataTemplate>
@@ -594,7 +592,6 @@
                                TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis"
                                HorizontalAlignment="Left"
-                               MaxWidth="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType=DataGridCell}}"
                                AutomationProperties.Name="{Binding LogOnAs}"
                                AutomationProperties.HelpText="{x:Static resx:Strings.Automation_LogOnAsColumnCell_HelpText}" />
                   </DataTemplate>
