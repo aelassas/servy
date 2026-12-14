@@ -185,7 +185,7 @@ namespace Servy.Infrastructure.UnitTests.Data
                 Password = "UpsertEncryptedOrigPassword"
             };
 
-            // Setup lookup by name for PatchRuntimeStateAsync
+            // Setup the stored-row lookup by name that UpsertAsync preserves from
             _mockDapper.Setup(d => d.QuerySingleOrDefaultAsync<ServiceDto>(
                 It.Is<string>(sql => sql.Contains("WHERE Name = @Name")),
                 It.IsAny<object>(),
@@ -897,9 +897,9 @@ namespace Servy.Infrastructure.UnitTests.Data
 
                 // Assert
                 // An exact token, not It.IsAny: a hand-over that passes default matches none of these.
-                // Six row lookups: two in the upsert (the stored row it checks, then the one it preserves from),
+                // Five row lookups: one in the upsert (the stored row it both checks and preserves from),
                 // the by-name read, the counter read and one per export.
-                _mockDapper.Verify(d => d.QuerySingleOrDefaultAsync<ServiceDto>(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), token), Times.Exactly(6));
+                _mockDapper.Verify(d => d.QuerySingleOrDefaultAsync<ServiceDto>(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), token), Times.Exactly(5));
                 _mockDapper.Verify(d => d.QuerySingleOrDefaultAsync<ServiceConsoleStateDto>(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), token), Times.Once);
                 _mockDapper.Verify(d => d.ExecuteScalarAsync<int>(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), token), Times.Once);
 
@@ -1548,7 +1548,7 @@ namespace Servy.Infrastructure.UnitTests.Data
         }
 
         [Fact]
-        public async Task PatchRuntimeStateAsync_ExistingNotNull_ExecutesApplyRuntimeState()
+        public async Task UpsertAsync_StoredRowFound_ExecutesApplyRuntimeState()
         {
             // Arrange
             var repo = CreateRepository();
@@ -1564,6 +1564,40 @@ namespace Servy.Infrastructure.UnitTests.Data
 
             // Assert
             _mockDapper.Verify(d => d.ExecuteScalarAsync<int>(It.IsAny<string>(), It.Is<ServiceDto>(s => s.Pid == 9999 && s.ActiveStdoutPath == "db.log"), It.IsAny<IDbTransaction>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task UpsertAsync_WithPreserveFlags_ReadsStoredRowOnceAndPreservesFromTheCheckedRow()
+        {
+            // Arrange
+            // A second lookup would see a row changed in between: its values must never reach the write.
+            var repo = CreateRepository();
+            var incoming = new ServiceDto { Name = "TargetService", Pid = 0 };
+            var checkedRow = new ServiceDto { Name = "TargetService", Pid = 1111, ActiveStdoutPath = "checked.log", RunAsLocalSystem = false, UserAccount = "Domain\\CheckedUser", Password = "CheckedCipher" };
+            var laterRow = new ServiceDto { Name = "TargetService", Pid = 2222, ActiveStdoutPath = "later.log", RunAsLocalSystem = false, UserAccount = "Domain\\LaterUser", Password = "LaterCipher" };
+
+            _mockDapper.SetupSequence(d => d.QuerySingleOrDefaultAsync<ServiceDto>(
+                It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(checkedRow)
+                .ReturnsAsync(laterRow);
+
+            ServiceDto capturedDto = null;
+            _mockDapper.Setup(d => d.ExecuteScalarAsync<int>(
+                It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), It.IsAny<CancellationToken>()))
+                .Callback<string, object, IDbTransaction, CancellationToken>((sql, param, _, token) => capturedDto = param as ServiceDto)
+                .ReturnsAsync(1);
+
+            // Act
+            await repo.UpsertAsync(incoming, preserveExistingRuntimeState: true, preserveExistingCredentials: true, CancellationToken.None);
+
+            // Assert
+            _mockDapper.Verify(d => d.QuerySingleOrDefaultAsync<ServiceDto>(
+                It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), It.IsAny<CancellationToken>()), Times.Once);
+            Assert.NotNull(capturedDto);
+            Assert.Equal(1111, capturedDto.Pid);
+            Assert.Equal("checked.log", capturedDto.ActiveStdoutPath);
+            Assert.Equal("Domain\\CheckedUser", capturedDto.UserAccount);
+            Assert.Equal("CheckedCipher", capturedDto.Password);
         }
 
         [Theory]
