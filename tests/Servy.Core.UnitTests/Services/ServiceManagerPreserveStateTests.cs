@@ -693,11 +693,12 @@ namespace Servy.Core.UnitTests.Services
                 result = await _serviceManager.InstallServiceAsync(CreatePreservingOptions(ServiceStartType.AutomaticDelayedStart), TestContext.Current.CancellationToken);
             });
 
-            // Assert: the SCM keeps its startup type and delayed flag, and the unknown-state line is logged
+            // Assert: the SCM keeps its startup type and delayed flag, and the unknown-state line is logged, followed by a line that claims no operation in progress (#8432)
             Assert.NotNull(result);
             Assert.True(result!.IsSuccess, result.ErrorMessage);
             Assert.Equal(new[] { "config:NoChange" }, _calls);
             Assert.Contains($"Service '{ServiceName}' is in an unknown state; its startup type is left unchanged (PreserveServiceState).", log);
+            Assert.Contains($"Startup type of existing service '{ServiceName}' left unchanged: its live status is neither Running nor Stopped (PreserveServiceState).", log);
         }
 
         #endregion

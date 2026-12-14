@@ -695,7 +695,7 @@ namespace Servy.Core.Services
                                     }
                                     else if (success)
                                     {
-                                        Logger.Info($"Startup type of existing service '{options.ServiceName}' left unchanged while a start, stop or pause is in progress (PreserveServiceState).");
+                                        Logger.Info($"Startup type of existing service '{options.ServiceName}' left unchanged: its live status is neither Running nor Stopped (PreserveServiceState).");
                                     }
                                     else
                                     {
