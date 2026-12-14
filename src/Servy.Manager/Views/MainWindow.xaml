@@ -256,7 +256,7 @@
                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
                     VirtualizingStackPanel.ScrollUnit="Pixel"
                     EnableRowVirtualization="True"
-                    EnableColumnVirtualization="True"
+                    EnableColumnVirtualization="False"
                     AutoGenerateColumns="False"
                     CanUserAddRows="False"
                     CanUserDeleteRows="False"
