@@ -14,16 +14,32 @@ on:
     paths-ignore:
       - '**.md'
       - '**.iss'
+      - 'LICENSE.txt'
       - '.gitignore'
-      - '.gitattributes'      
+      - '.gitattributes'
+      - '.github/azure-pipelines.yml'
+      - 'codecov.yml'
+      - '.github/workflows/publish.yml'
+      - '.github/workflows/sbom.yml'
+      - '.github/workflows/sonar.yml'
+      - 'setup/**'
+      - '*.ps1'
   pull_request:
     branches:
       - net48
     paths-ignore:
       - '**.md'
       - '**.iss'
+      - 'LICENSE.txt'
       - '.gitignore'
-      - '.gitattributes'      
+      - '.gitattributes'
+      - '.github/azure-pipelines.yml'
+      - 'codecov.yml'
+      - '.github/workflows/publish.yml'
+      - '.github/workflows/sbom.yml'
+      - '.github/workflows/sonar.yml'
+      - 'setup/**'
+      - '*.ps1'
   workflow_dispatch:
 
 permissions:

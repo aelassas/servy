@@ -14,8 +14,16 @@ on:
     paths-ignore:
       - '**.md'
       - '**.iss'
+      - 'LICENSE.txt'
       - '.gitignore'
-      - '.gitattributes'      
+      - '.gitattributes'
+      - '.github/azure-pipelines.yml'
+      - 'codecov.yml'
+      - '.github/workflows/build.yml'
+      - '.github/workflows/publish.yml'
+      - '.github/workflows/sbom.yml'
+      - '.github/workflows/test-project.yml'
+      - '.github/workflows/test.yml'
   # pull_request:
   #   types: [opened, synchronize, reopened]
   workflow_dispatch:
