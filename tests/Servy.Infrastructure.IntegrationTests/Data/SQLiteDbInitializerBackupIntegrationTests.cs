@@ -189,5 +189,52 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             // Assert: the folder that blocked the backup was left alone
             Assert.True(Directory.Exists(blockedBackupPath));
         }
+
+        [Fact]
+        public void Initialize_FileDatabaseWrittenByANewerServy_ThrowsAndWritesNoBackup()
+        {
+            // Arrange
+            using (var conn = OpenWalConnection(DatabasePath))
+            {
+                SQLiteDbInitializer.Initialize(conn, legacyRecoveryFolderPath: null, secureData: null, BackupTimestampUtc);
+                conn.Execute($"UPDATE SchemaInfo SET Version = {SQLiteDbInitializer.LatestSchemaVersion + 1} WHERE Id = 1;");
+
+                // Act
+                var ex = Record.Exception(() => SQLiteDbInitializer.Initialize(conn, legacyRecoveryFolderPath: null, secureData: null, BackupTimestampUtc));
+
+                // Assert: the newer database is refused, not migrated
+                Assert.IsType<InvalidOperationException>(ex);
+            }
+
+            // Assert: nothing to migrate means nothing to back up
+            Assert.Empty(GetBackupFiles());
+        }
+
+        [Fact]
+        public void Initialize_BackupFailsAfterItsFileExists_DeletesThePartialFileLogsAndLeavesTheDatabaseUnmigrated()
+        {
+            // Arrange: a file that is not a SQLite database at the backup's name, so the backup fails after its file exists
+            var backupPath = DatabasePath + ".v12_20260102030405.bak";
+            using (var conn = OpenWalConnection(DatabasePath))
+            {
+                CreateVersion12Database(conn);
+                File.WriteAllBytes(backupPath, Enumerable.Repeat((byte)0x5A, 4096).ToArray());
+
+                // Act
+                Exception? ex = null;
+                var log = LogCapture.Run(() =>
+                {
+                    ex = Record.Exception(() => SQLiteDbInitializer.Initialize(conn, legacyRecoveryFolderPath: null, secureData: null, BackupTimestampUtc));
+                });
+
+                // Assert: the failure surfaced and was logged, and the database is still at version 12
+                Assert.IsType<SQLiteException>(ex);
+                Assert.Contains("CRITICAL: Failed to back up the database", log);
+                Assert.Equal(12, conn.QuerySingle<int>("SELECT Version FROM SchemaInfo WHERE Id = 1;"));
+            }
+
+            // Assert: the partial backup file was removed
+            Assert.False(File.Exists(backupPath));
+        }
     }
 }
