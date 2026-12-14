@@ -2291,7 +2291,8 @@ namespace Servy.Service
 
         /// <summary>
         /// Sets up health monitoring for the child process using a timer.
-        /// Starts the timer if heartbeat interval, max failed checks, and recovery action are valid.
+        /// Starts the timer only when recovery is enabled (<see cref="IsRecoveryEnabled"/>): health monitoring is on,
+        /// the heartbeat interval and max failed checks are positive, and the recovery action is not <see cref="RecoveryAction.None"/>.
         /// </summary>
         /// <param name="options">The start options containing health check configuration.</param>
         private void SetupHealthMonitoring(StartOptions options)
