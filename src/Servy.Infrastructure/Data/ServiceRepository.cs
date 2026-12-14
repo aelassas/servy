@@ -449,8 +449,8 @@ namespace Servy.Infrastructure.Data
         }
 
         /// <summary>
-        /// Copies the stored row's runtime state and, when asked, its credentials into an incoming configuration
-        /// before it is written, so a write that does not carry them does not erase them.
+        /// Copies the stored row's runtime state, its credentials, or both into an incoming configuration, as the two
+        /// flags ask, before it is written, so a write that does not carry them does not erase them.
         /// </summary>
         /// <remarks>
         /// <para>
