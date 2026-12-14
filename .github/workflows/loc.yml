@@ -14,8 +14,10 @@ on:
     paths-ignore:
       - '**.md'
       - '**.iss'
-      - '.gitignore'
-      - '.gitattributes'      
+      # cloc counts only ./src and ./tests: every root-level file and these folders are outside it
+      - '*'
+      - '.github/**'
+      - 'setup/**'
   workflow_dispatch:
 
 concurrency:
