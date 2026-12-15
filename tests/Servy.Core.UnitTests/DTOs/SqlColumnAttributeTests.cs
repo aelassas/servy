@@ -9,7 +9,7 @@ namespace Servy.Core.UnitTests.DTOs
         [Fact]
         public void Constructor_ValidSqlType_SetsSqlType()
         {
-            // Act
+            // Arrange & Act
             var attribute = new SqlColumnAttribute("TEXT NOT NULL");
 
             // Assert
@@ -22,7 +22,7 @@ namespace Servy.Core.UnitTests.DTOs
         [InlineData("   ")]
         public void Constructor_NullEmptyOrWhitespaceSqlType_ThrowsArgumentException(string sqlType)
         {
-            // Act
+            // Arrange & Act
             var ex = Assert.Throws<ArgumentException>(() => new SqlColumnAttribute(sqlType));
 
             // Assert
