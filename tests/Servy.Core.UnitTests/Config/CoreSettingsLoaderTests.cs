@@ -13,7 +13,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void Load_ReturnsTheAppConfigDefaults()
         {
-            // Act
+            // Arrange & Act
             var result = CoreSettingsLoader.Load();
 
             // Assert
@@ -25,7 +25,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void Load_DatabaseAndKeyLiveInTheHardenedVault()
         {
-            // Act
+            // Arrange & Act
             var result = CoreSettingsLoader.Load();
 
             // Assert
@@ -45,7 +45,7 @@ namespace Servy.Core.UnitTests.Config
             // IConfiguration (or any other source) that could relocate the database or the key.
             var methods = typeof(CoreSettingsLoader).GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly);
 
-            // Assert
+            // Act & Assert
             var producers = methods.Where(m => m.ReturnType == typeof(CoreSettingsLoader.CoreSettings)).ToList();
             var load = Assert.Single(producers);
             Assert.Equal(nameof(CoreSettingsLoader.Load), load.Name);
