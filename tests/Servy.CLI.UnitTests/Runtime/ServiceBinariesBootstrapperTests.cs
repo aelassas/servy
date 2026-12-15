@@ -403,7 +403,7 @@ namespace Servy.CLI.UnitTests.Runtime
         [Fact]
         public void Constructor_NullDependency_Throws()
         {
-            // Act
+            // Arrange & Act
             var nullExtractor = Record.Exception(() => new ServiceBinariesBootstrapper(null!, _serviceHelper.Object, _hostInstaller.Object, _repository.Object, _hardener.Object));
             var nullHelper = Record.Exception(() => new ServiceBinariesBootstrapper(_extractor, null!, _hostInstaller.Object, _repository.Object, _hardener.Object));
             var nullHost = Record.Exception(() => new ServiceBinariesBootstrapper(_extractor, _serviceHelper.Object, null!, _repository.Object, _hardener.Object));
