@@ -3,6 +3,8 @@ using Servy.Testing;
 
 namespace Servy.Core.UnitTests.Localization
 {
+    // UseEnglish() changes the process-wide Strings.Culture, so no parallel test may read a Core string meanwhile
+    [Collection(Logging.LoggerCollection.Name)]
     public class ResourceLanguageTests
     {
         private const string English = "An unexpected error occurred.";
