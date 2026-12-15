@@ -935,13 +935,14 @@ namespace Servy.Core.UnitTests.Helpers
             scMock.Setup(x => x.Status).Returns(() => currentStatus);
 
             // When Stop() is called, throw InvalidOperationException (e.g. SCM reports service already stopping/stopped)
-            // and update currentStatus to StopPending so the catch block validates it as a non-fatal state.
+            // and update currentStatus to StopPending; the catch block's own Refresh() then moves it to Stopped.
             scMock.Setup(x => x.Stop()).Callback(() =>
             {
                 currentStatus = ServiceControllerStatus.StopPending;
             }).Throws(new InvalidOperationException("Service is already stopping."));
 
-            // Subsequent Refresh() call in the wait loop transitions status to Stopped
+            // The first Refresh() after Stop() threw is the catch's own: it transitions status to Stopped, so this
+            // test covers the Stopped half of the catch's condition (the next test covers the StopPending half)
             scMock.Setup(x => x.Refresh()).Callback(() =>
             {
                 if (currentStatus == ServiceControllerStatus.StopPending)
