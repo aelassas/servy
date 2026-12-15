@@ -12,7 +12,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void UpdateCheckTimeouts_AreConsistent()
         {
-            // Act & Assert
+            // Arrange, Act & Assert
             // Strictly less, not <=: at equal values the cooperative CancellationTokenSource and the
             // HttpClient transport timeout fire at the same instant and which one wins is
             // scheduler-dependent, which is the generic connection error the remarks on
@@ -24,7 +24,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void SkipSplashArgument_IsAValueBoolTryParseReadsAsFalse()
         {
-            // Act & Assert
+            // Arrange, Act & Assert
             // The consumer (AppBootstrapper.OnStartup) parses the positional argument with
             // bool.TryParse and never reads this constant, so producer and consumer are bound by
             // string value only and nothing but this assertion notices a change to "0" or "no".
@@ -35,7 +35,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void ChildSleepSeconds_OutlastsChildTimeoutSeconds()
         {
-            // Act & Assert
+            // Arrange, Act & Assert
             Assert.True(TestTimeouts.ChildSleepSeconds >= TestTimeouts.ChildTimeoutSeconds,
                 "The spawned leaf process must still be alive when the enumeration budget expires.");
         }
@@ -43,7 +43,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void Version_ShouldNotBeNullOrEmpty()
         {
-            // Act
+            // Arrange & Act
             var version = AppConfig.Version;
 
             // Assert
@@ -53,7 +53,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void ServyServiceUIExe_ShouldBeCorrect()
         {
-            // Act
+            // Arrange & Act
             var exeName = AppConfig.ServyServiceUIExe;
 
             // Assert
@@ -63,7 +63,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void ServyServiceCLIExe_ShouldBeCorrect()
         {
-            // Act
+            // Arrange & Act
             var exeName = AppConfig.ServyServiceCLIExe;
 
             // Assert
@@ -73,7 +73,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void DefaultConnectionString_ShouldContainDbFolderPath()
         {
-            // Act
+            // Arrange & Act
             var connectionString = AppConfig.DefaultConnectionString;
 
             // Assert
@@ -84,7 +84,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void DefaultAESKeyPath_ShouldEndWithAesKeyDat()
         {
-            // Act
+            // Arrange & Act
             var keyPath = AppConfig.DefaultAESKeyPath;
 
             // Assert
@@ -94,7 +94,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void DefaultAESIVPath_ShouldEndWithAesIvDat()
         {
-            // Act
+            // Arrange & Act
             var ivPath = AppConfig.DefaultAESIVPath;
 
             // Assert
@@ -104,7 +104,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void LegacyHandleExeFileNames_NameBothSysinternalsHandleBuilds()
         {
-            // Act & Assert
+            // Arrange, Act & Assert
             // Literal values rather than production constants: these are the names earlier versions extracted to
             // the vault, so a renamed entry would leave that copy behind forever.
             Assert.Equal(new[] { "handle64.exe", "handle64a.exe" }, AppConfig.LegacyHandleExeFileNames);
@@ -113,7 +113,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void GetServyCLIServicePath_ShouldReturnFullPath()
         {
-            // Act
+            // Arrange & Act
             var path = AppConfig.GetServyCLIServicePath();
 
             // Assert
@@ -125,7 +125,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void GetServyUIServicePath_ShouldReturnFullPath()
         {
-            // Act
+            // Arrange & Act
             var path = AppConfig.GetServyUIServicePath();
 
             // Assert
@@ -137,7 +137,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void GetServyRestarterPath_ShouldReturnFullPath()
         {
-            // Act
+            // Arrange & Act
             var path = AppConfig.GetServyRestarterPath();
 
             // Assert
@@ -207,7 +207,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void ProgramDataPath_ShouldBeUnderCommonApplicationData()
         {
-            // Act
+            // Arrange & Act
             var path = AppConfig.ProgramDataPath;
 
             // Assert
@@ -218,7 +218,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void SecurityFolderPath_ShouldBeTheSecuritySubfolder()
         {
-            // Act
+            // Arrange & Act
             var path = AppConfig.SecurityFolderPath;
 
             // Assert
@@ -251,7 +251,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void KeyProviderMigrationFailureEscalationThreshold_LeavesTheTransientWarningBranchReachable()
         {
-            // Act
+            // Arrange & Act
             var threshold = AppConfig.KeyProviderMigrationFailureEscalationThreshold;
 
             // Assert
