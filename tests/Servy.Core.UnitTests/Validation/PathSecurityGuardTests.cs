@@ -74,7 +74,7 @@ namespace Servy.Core.UnitTests.Validation
         [InlineData(@"\\server\share\export.json", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None)]
         public void ValidatePath_UncPath_ReturnsFail(string uncPath, FileMode mode, FileAccess access, FileShare share)
         {
-            // Act
+            // Arrange & Act
             var result = PathSecurityGuard.ValidatePath(uncPath, mode, access, share, out var stream);
 
             // Assert
@@ -95,7 +95,7 @@ namespace Servy.Core.UnitTests.Validation
         [InlineData(@"\\server\share\export.json", FileMode.OpenOrCreate)]
         public void ValidatePathOnly_UncPath_ReturnsFail(string uncPath, FileMode mode)
         {
-            // Act
+            // Arrange & Act
             var result = PathSecurityGuard.ValidatePathOnly(uncPath, mode);
 
             // Assert
@@ -852,7 +852,7 @@ namespace Servy.Core.UnitTests.Validation
         [Fact]
         public void TryGetFinalPathByHandle_NullHandle_ReturnsFalse()
         {
-            // Act
+            // Arrange & Act
             bool resolved = PathSecurityGuard.TryGetFinalPathByHandle(null, out string finalPath);
 
             // Assert
@@ -1014,7 +1014,7 @@ namespace Servy.Core.UnitTests.Validation
         [InlineData("Servy.Manager.exe", "   ")]
         public void IsSafelyContainedWithinAppDirectory_NullOrWhitespace_ReturnsFalse(string targetPath, string baseDir)
         {
-            // Act
+            // Arrange & Act
             bool result = PathSecurityGuard.IsSafelyContainedWithinAppDirectory(targetPath, baseDir);
 
             // Assert
@@ -1163,7 +1163,7 @@ namespace Servy.Core.UnitTests.Validation
         [Fact]
         public void IsSafelyContainedWithinAppDirectory_InvalidPathChars_ReturnsFalse()
         {
-            // Act
+            // Arrange & Act
             bool result = PathSecurityGuard.IsSafelyContainedWithinAppDirectory("Servy.Manager\0.exe", TempDirectory);
 
             // Assert
@@ -1392,7 +1392,7 @@ namespace Servy.Core.UnitTests.Validation
         [InlineData("   ")]
         public void WarnIfDirectoryAclNotHardened_NullOrWhitespace_LogsNothing(string path)
         {
-            // Act
+            // Arrange & Act
             string log = CaptureAclCheckLog(() => PathSecurityGuard.WarnIfDirectoryAclNotHardened(path));
 
             // Assert
