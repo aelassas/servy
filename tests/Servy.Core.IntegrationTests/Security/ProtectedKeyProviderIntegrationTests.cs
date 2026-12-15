@@ -26,7 +26,7 @@ namespace Servy.Core.IntegrationTests.Security
         [InlineData("valid_key_path", "   ")]
         public void Constructor_InvalidPaths_ThrowsArgumentException(string? keyPath, string? ivPath)
         {
-            // Act & Assert
+            // Arrange, Act & Assert
             Assert.Throws<ArgumentException>(() => new ProtectedKeyProvider(keyPath!, ivPath!));
         }
 
