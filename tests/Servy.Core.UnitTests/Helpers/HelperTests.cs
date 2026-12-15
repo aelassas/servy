@@ -293,7 +293,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void GetBuiltWithFramework_AttributeMissing_ReturnsUnknown()
         {
-            // Act
+            // Arrange & Act
             var result = Run(null);
 
             // Assert
@@ -303,7 +303,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void GetBuiltWithFramework_TfmIsNull_ReturnsUnknown()
         {
-            // Act
+            // Arrange & Act
             var result = Run((string?)null);
 
             // Assert
@@ -315,7 +315,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("    ")]
         public void GetBuiltWithFramework_TfmEmptyOrWhitespace_ReturnsUnknown(string tfm)
         {
-            // Act
+            // Arrange & Act
             var result = Run(tfm);
 
             // Assert
@@ -325,7 +325,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void GetBuiltWithFramework_PlatformSuffix_IsRemoved()
         {
-            // Act
+            // Arrange & Act
             var result = Run("net8.0-windows");
 
             // Assert
@@ -335,7 +335,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void GetBuiltWithFramework_PlainNetTfm_IsFormatted()
         {
-            // Act
+            // Arrange & Act
             var result = Run("net8.0");
 
             // Assert
@@ -349,7 +349,7 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("net472", ".NET Framework 4.7.2")]
         public void GetBuiltWithFramework_LegacyMonikers_AreFormatted(string tfm, string expected)
         {
-            // Act
+            // Arrange & Act
             var result = Run(tfm);
 
             // Assert
@@ -359,7 +359,7 @@ namespace Servy.Core.UnitTests.Helpers
         [Fact]
         public void GetBuiltWithFramework_NotNetTfm_ReturnsRawValue()
         {
-            // Act
+            // Arrange & Act
             var result = Run("random");
 
             // Assert
