@@ -24,7 +24,7 @@
     <value>安全警告</value>
   </data>
   <data name="Msg_SqliteVersionWarningMessage" xml:space="preserve">
-    <value>严重安全风险：你的系统正在使用过旧的 SQLite 引擎（{0}）。此版本的应用程序需要 SQLite {1} 或更高版本，以缓解 CVE-2025-6965。</value>
+    <value>严重安全风险：您的系统正在使用过旧的 SQLite 引擎（{0}）。此版本的应用程序需要 SQLite {1} 或更高版本，以缓解 CVE-2025-6965。</value>
   </data>
 
   <!-- Splash screen -->
