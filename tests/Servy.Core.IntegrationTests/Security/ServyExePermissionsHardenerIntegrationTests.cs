@@ -1557,7 +1557,7 @@ namespace Servy.Core.IntegrationTests.Security
         [Fact]
         public void ResolveAccount_UnknownName_ReturnsNull()
         {
-            // Act
+            // Arrange & Act
             var sid = new SeamProbe(_vault).Resolve("definitely-not-an-account-7c1f");
 
             // Assert
@@ -1618,7 +1618,7 @@ namespace Servy.Core.IntegrationTests.Security
         [Fact]
         public void IsAdministratorsMember_LocalService_IsNeverReportedAsAMember()
         {
-            // Act
+            // Arrange & Act
             var member = new SeamProbe(_vault).IsMember(TargetSid);
 
             // Assert
