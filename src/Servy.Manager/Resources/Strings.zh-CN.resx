@@ -1068,7 +1068,7 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
     <value>跟随 Windows 显示语言。</value>
   </data>
   <data name="Automation_LanguageEnglishMenuItem_HelpText" xml:space="preserve">
-    <value>以英文显示 Servy Manager。</value>
+    <value>以英语显示 Servy Manager。</value>
   </data>
   <data name="Automation_LanguageChineseSimplifiedMenuItem_HelpText" xml:space="preserve">
     <value>以简体中文显示 Servy Manager。</value>

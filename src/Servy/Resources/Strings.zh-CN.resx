@@ -1070,7 +1070,7 @@ Servy 可让任意应用程序作为原生 Windows 服务运行，并可完全�
     <value>跟随 Windows 显示语言。</value>
   </data>
   <data name="Automation_LanguageEnglishMenuItem_HelpText" xml:space="preserve">
-    <value>以英文显示 Servy。</value>
+    <value>以英语显示 Servy。</value>
   </data>
   <data name="Automation_LanguageChineseSimplifiedMenuItem_HelpText" xml:space="preserve">
     <value>以简体中文显示 Servy。</value>
