@@ -41,7 +41,7 @@ namespace Servy.Core.UnitTests.Native
                 IsValidHandleInfo = true
             };
 
-            // Assert behavior when VolumeSerialNumber differs independently
+            // Differs from idA in VolumeSerialNumber only
             var idVolumeMismatch = new FileIdentity
             {
                 FileIndex = 12345,
