@@ -134,10 +134,10 @@ namespace Servy.Infrastructure.Data
         /// <remarks>
         /// Before it migrates an existing file-backed database, it writes a single-file backup of it next to the database,
         /// named after the current UTC time; see
-        /// <see cref="Initialize(DbConnection, string, ISecureData, DateTime)"/>.
+        /// <see cref="Initialize(DbConnection, string, ISecureData, DateTime, Action{string})"/>.
         /// </remarks>
         internal static void Initialize(DbConnection connection, string legacyRecoveryFolderPath, ISecureData secureData = null)
-            => Initialize(connection, legacyRecoveryFolderPath, secureData, DateTime.UtcNow);
+            => Initialize(connection, legacyRecoveryFolderPath, secureData, DateTime.UtcNow, backupWritten: null);
 
         /// <summary>
         /// Analyzes the current database state, backs up an existing file-backed database that needs a migration, applies
@@ -146,9 +146,12 @@ namespace Servy.Infrastructure.Data
         /// </summary>
         /// <remarks>
         /// This overload is the test seam for the pre-migration backup (#8440): it takes the time the backup file is named
-        /// after, so a test can predict that name. The other overloads forward to it unchanged with
-        /// <see cref="DateTime.UtcNow"/>. The backup is written by <see cref="BackUpBeforeMigration"/> before any write
-        /// to the database, and a failure to write it aborts the initialization with the database left as it was found.
+        /// after, so a test can predict that name, and a callback that runs once the backup is written. The other overloads
+        /// forward to it unchanged with <see cref="DateTime.UtcNow"/> and no callback. The backup is written by
+        /// <see cref="BackUpBeforeMigration"/> inside the migration transaction, after the write lock is taken and the
+        /// schema version is read under it, so a concurrent start waits for this one to commit and then finds nothing to
+        /// back up or migrate (#8442). A failure to write it rolls the transaction back, so the initialization stops with
+        /// the database left as it was found.
         /// </remarks>
         /// <param name="connection">An open database connection to execute commands on.</param>
         /// <param name="legacyRecoveryFolderPath">
@@ -160,12 +163,17 @@ namespace Servy.Infrastructure.Data
         /// migration throw, rolling every migration of this start back, when there is one to encrypt.
         /// </param>
         /// <param name="backupTimestampUtc">The UTC time the pre-migration backup file is named after.</param>
+        /// <param name="backupWritten">
+        /// Called with the backup file's path once the backup is written and its connections are closed, while this start
+        /// still holds the write lock; an exception it throws is handled as a failure to write the backup.
+        /// <see langword="null"/> calls nothing.
+        /// </param>
         /// <exception cref="InvalidOperationException">
         /// Thrown when the database is at a schema version above <see cref="LatestSchemaVersion"/>: it was written by a
         /// newer Servy, and it is left as it was found.
         /// </exception>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="connection"/> is <see langword="null"/>.</exception>
-        internal static void Initialize(DbConnection connection, string legacyRecoveryFolderPath, ISecureData secureData, DateTime backupTimestampUtc)
+        internal static void Initialize(DbConnection connection, string legacyRecoveryFolderPath, ISecureData secureData, DateTime backupTimestampUtc, Action<string> backupWritten = null)
         {
             if (connection == null) throw new ArgumentNullException(nameof(connection));
 
@@ -212,29 +220,26 @@ namespace Servy.Infrastructure.Data
                 }
             }
 
-            // Back up an existing file-backed database before anything writes to it (#8440): the committed
-            // migrations below cannot be undone, and a newer schema is refused by older Servy releases.
-            // A failure throws here, before the live database is modified.
-            BackUpBeforeMigration(connection, backupTimestampUtc);
-
             // Disable foreign keys temporarily for the duration of the migration process.
             // SQLite requires this to be set OUTSIDE of an active transaction for table-rebuilds (v4) to work.
             connection.Execute("PRAGMA foreign_keys=OFF;");
 
             try
             {
-                // 1. Ensure the version tracking table exists.
-                // The CHECK constraint guarantees only a single row (Id = 1) can ever exist.
-                connection.Execute(@"
-                    CREATE TABLE IF NOT EXISTS SchemaInfo (
-                        Id INTEGER PRIMARY KEY CHECK (Id = 1),
-                        Version INTEGER NOT NULL
-                    );");
-
                 using (var transaction = connection.BeginTransaction(System.Data.IsolationLevel.Serializable))
                 {
                     try
                     {
+                        // 1. Ensure the version tracking table exists.
+                        // The CHECK constraint guarantees only a single row (Id = 1) can ever exist.
+                        // It is created inside the transaction, so a legacy unversioned database whose backup fails is
+                        // rolled back to having no SchemaInfo table, as it was found (#8442).
+                        connection.Execute(@"
+                            CREATE TABLE IF NOT EXISTS SchemaInfo (
+                                Id INTEGER PRIMARY KEY CHECK (Id = 1),
+                                Version INTEGER NOT NULL
+                            );", transaction: transaction);
+
                         // 2. Force an immediate write lock (RESERVED state) to prevent multi-process races.
                         // This behaves exactly like `BEGIN IMMEDIATE` but strictly honors the ADO.NET transaction scope.
                         connection.Execute("INSERT OR IGNORE INTO SchemaInfo (Id, Version) VALUES (1, 0);", transaction: transaction);
@@ -242,6 +247,13 @@ namespace Servy.Infrastructure.Data
 
                         // 3. Get the current database version
                         int currentVersion = GetSchemaVersion(connection, transaction);
+
+                        // 3-bis. Back up an existing file-backed database before any migration writes to it (#8440): the
+                        // committed migrations below cannot be undone, and a newer schema is refused by older Servy
+                        // releases. It runs under the write lock and decides from the version read under it, so a
+                        // concurrent start waits here until this one commits, then finds the latest version and skips
+                        // both the backup and the migration (#8442). A failure throws, and the catch below rolls back.
+                        BackUpBeforeMigration(connection, transaction, currentVersion, backupTimestampUtc, backupWritten);
 
                         // 4. Backward Compatibility: Handle unversioned legacy databases
                         if (currentVersion == 0 && TableExists(connection, SqlConstants.ServicesTableName, transaction))
@@ -509,19 +521,30 @@ namespace Servy.Infrastructure.Data
         /// <remarks>
         /// Nothing is written for a connection that is not a <see cref="SQLiteConnection"/>, for an in-memory or temporary
         /// database (no file name), for a new database (version 0 without a services table), or for a database that needs
-        /// no migration (version <see cref="LatestSchemaVersion"/> or above). The schema version is read without writing,
-        /// so the backup holds the database exactly as this start found it, including the pages still in its <c>-wal</c>
-        /// file. The backup is switched to the <c>DELETE</c> journal mode before it is closed, so it is one self-contained
-        /// file with no <c>-wal</c> or <c>-shm</c> file. It is written in the database's own folder, so it inherits that
-        /// folder's permissions.
+        /// no migration (version <see cref="LatestSchemaVersion"/> or above). It is called inside the migration
+        /// transaction, after the write lock is taken, with the version read under that lock (#8442). SQLite's online
+        /// backup never progresses from the connection that holds the write transaction, so the database is read through
+        /// a second, short-lived connection to the same file, opened with the same connection string. That connection sees
+        /// the database as committed, which is exactly as this start found it, including the pages still in its
+        /// <c>-wal</c> file, and it is closed before this method returns, so its read lock is released before the
+        /// transaction commits. The backup is switched to the <c>DELETE</c> journal mode before it is closed, so it is one
+        /// self-contained file with no <c>-wal</c> or <c>-shm</c> file. It is written in the database's own folder, so it
+        /// inherits that folder's permissions.
         /// </remarks>
-        /// <param name="connection">The open database connection, before any migration write.</param>
+        /// <param name="connection">The open database connection, holding the migration transaction's write lock.</param>
+        /// <param name="transaction">The migration transaction.</param>
+        /// <param name="currentVersion">The schema version read under the write lock.</param>
         /// <param name="timestampUtc">The UTC time the backup file is named after.</param>
+        /// <param name="backupWritten">
+        /// Called with the backup file's path once it is written and both backup connections are closed;
+        /// <see langword="null"/> calls nothing.
+        /// </param>
         /// <exception cref="Exception">
-        /// Any failure to write the backup is logged and rethrown unchanged after the partial backup file is deleted, so
-        /// the initialization stops before it modifies the database.
+        /// Any failure to write the backup, including one thrown by <paramref name="backupWritten"/>, is logged and
+        /// rethrown unchanged, after the backup file is deleted if this call created it, so the caller rolls the
+        /// transaction back before any migration is applied.
         /// </exception>
-        private static void BackUpBeforeMigration(DbConnection connection, DateTime timestampUtc)
+        private static void BackUpBeforeMigration(DbConnection connection, DbTransaction transaction, int currentVersion, DateTime timestampUtc, Action<string> backupWritten)
         {
             if (!(connection is SQLiteConnection sqliteConnection))
                 return;
@@ -531,35 +554,39 @@ namespace Servy.Infrastructure.Data
             if (string.IsNullOrEmpty(databasePath))
                 return;
 
-            int currentVersion = TableExists(connection, "SchemaInfo", transaction: null)
-                ? connection.QueryFirstOrDefault<int>("SELECT Version FROM SchemaInfo WHERE Id = 1;")
-                : 0;
-
             bool needsMigration = currentVersion == 0
-                ? TableExists(connection, SqlConstants.ServicesTableName, transaction: null)
+                ? TableExists(connection, SqlConstants.ServicesTableName, transaction)
                 : currentVersion < LatestSchemaVersion;
             if (!needsMigration)
                 return;
 
             string backupPath = string.Format(CultureInfo.InvariantCulture, "{0}.v{1}_{2:yyyyMMddHHmmss}.bak", databasePath, currentVersion, timestampUtc);
 
+            // A file that is already at this name was not written by this start, so a failure must not delete it (#8442).
+            bool backupFileExisted = File.Exists(backupPath);
+
             try
             {
+                // The source connection is disposed before the migration runs, so its read lock is gone before the commit.
+                using (var source = new SQLiteConnection(sqliteConnection.ConnectionString))
                 using (var destination = new SQLiteConnection(new SQLiteConnectionStringBuilder { DataSource = backupPath }.ConnectionString))
                 {
+                    source.Open();
                     destination.Open();
-                    sqliteConnection.BackupDatabase(destination, "main", "main", -1, null, 0);
+                    source.BackupDatabase(destination, "main", "main", -1, null, 0);
 
                     // The copied header keeps the source's WAL mode; a single self-contained file needs a rollback journal.
                     destination.Execute("PRAGMA journal_mode=DELETE;");
                 }
+
+                backupWritten?.Invoke(backupPath);
             }
             catch (Exception ex)
             {
                 Logger.Error($"CRITICAL: Failed to back up the database to '{backupPath}' before migrating it from schema version {currentVersion}. No migration was applied.", ex);
                 try
                 {
-                    if (File.Exists(backupPath))
+                    if (!backupFileExisted && File.Exists(backupPath))
                         File.Delete(backupPath);
                 }
                 catch (Exception deleteEx)
