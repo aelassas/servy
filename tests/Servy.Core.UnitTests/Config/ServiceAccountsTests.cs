@@ -61,7 +61,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void Constants_HaveExpectedValues()
         {
-            // Assert
+            // Arrange, Act & Assert
             Assert.Equal("LocalSystem", ServiceAccounts.LocalSystem);
             Assert.Equal(@"NT AUTHORITY\LocalService", ServiceAccounts.LocalService);
             Assert.Equal(@"NT AUTHORITY\NetworkService", ServiceAccounts.NetworkService);
@@ -70,7 +70,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void RunnableServiceAccounts_ContainsAllAliasesFromAllThreeSets()
         {
-            // Assert
+            // Arrange, Act & Assert
             Assert.True(ServiceAccounts.RunnableServiceAccounts.IsSupersetOf(ServiceAccounts.LocalSystemAliases));
             Assert.True(ServiceAccounts.RunnableServiceAccounts.IsSupersetOf(ServiceAccounts.LocalServiceAliases));
             Assert.True(ServiceAccounts.RunnableServiceAccounts.IsSupersetOf(ServiceAccounts.NetworkServiceAliases));
@@ -88,7 +88,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void AliasSets_ArePairwiseDisjoint()
         {
-            // Assert
+            // Arrange, Act & Assert
             // RunnableServiceAccounts.Count == the sum of the three source counts only while the sets
             // are pairwise disjoint. Asserting it here names the duplicated alias when it breaks,
             // where the count comparison reported only "Expected 25, Actual 24".
@@ -132,7 +132,7 @@ namespace Servy.Core.UnitTests.Config
         [MemberData(nameof(RunnableAliases))]
         public void IsBuiltInServiceAccount_EveryRunnableAlias_ReturnsTrue(string alias)
         {
-            // Act
+            // Arrange & Act
             bool result = ServiceAccounts.IsBuiltInServiceAccount(alias);
 
             // Assert
@@ -198,7 +198,7 @@ namespace Servy.Core.UnitTests.Config
         [InlineData(@"NT AUTHORITY\Authenticated Users", false)]
         public void IsBuiltInServiceAccount_EvaluatesCorrectly(string account, bool expected)
         {
-            // Act
+            // Arrange & Act
             bool result = ServiceAccounts.IsBuiltInServiceAccount(account);
 
             // Assert
@@ -237,7 +237,7 @@ namespace Servy.Core.UnitTests.Config
         [InlineData("Administrator", true)]
         public void IsEligibleForServiceControlGrant_EvaluatesCorrectly(string account, bool expected)
         {
-            // Act
+            // Arrange & Act
             bool result = ServiceAccounts.IsEligibleForServiceControlGrant(account);
 
             // Assert
@@ -279,7 +279,7 @@ namespace Servy.Core.UnitTests.Config
         [InlineData(@".\Network Service")]
         public void IsEligibleForServiceControlGrant_EverySharedRunnerAlias_ReturnsFalse(string alias)
         {
-            // Act
+            // Arrange & Act
             // Every documented spelling of the two shared runners has to be refused, not just the
             // canonical one: a grant reached through an alias is as shared as one reached directly.
             bool result = ServiceAccounts.IsEligibleForServiceControlGrant(alias);
@@ -311,7 +311,7 @@ namespace Servy.Core.UnitTests.Config
         [InlineData("   ", null, false)]
         public void IsGmsa_EvaluatesCorrectly(string account, string password, bool expected)
         {
-            // Act
+            // Arrange & Act
             bool result = ServiceAccounts.IsGmsa(account, password);
 
             // Assert
@@ -350,7 +350,7 @@ namespace Servy.Core.UnitTests.Config
         [InlineData("   ", false)]
         public void IsPasswordlessAccount_EvaluatesCorrectly(string account, bool expected)
         {
-            // Act
+            // Arrange & Act
             bool result = ServiceAccounts.IsPasswordlessAccount(account);
 
             // Assert
@@ -361,7 +361,7 @@ namespace Servy.Core.UnitTests.Config
         [MemberData(nameof(RunnableAliases))]
         public void IsPasswordlessAccount_EveryRunnableAlias_IsPasswordlessUnlessItIsLocalSystem(string alias)
         {
-            // Act
+            // Arrange & Act
             bool result = ServiceAccounts.IsPasswordlessAccount(alias);
 
             // Assert
@@ -374,7 +374,7 @@ namespace Servy.Core.UnitTests.Config
             // A local account is passwordless only when a blank-password logon proves it
             // (ServiceAccounts.IsBlankPasswordLocalAccount, covered by BlankPasswordLocalAccountTests).
 
-            // Act & Assert
+            // Arrange, Act & Assert
             Assert.False(ServiceAccounts.IsPasswordlessAccount(@".\test_svc_account"));
         }
 
@@ -400,7 +400,7 @@ namespace Servy.Core.UnitTests.Config
         [InlineData("   ", false)]
         public void IsLocalAccount_EvaluatesCorrectly(string account, bool expected)
         {
-            // Act
+            // Arrange & Act
             bool result = ServiceAccounts.IsLocalAccount(account);
 
             // Assert
@@ -410,7 +410,7 @@ namespace Servy.Core.UnitTests.Config
         [Fact]
         public void IsLocalAccount_MachineNameForm_ReturnsTrue()
         {
-            // Act & Assert
+            // Arrange, Act & Assert
             Assert.True(ServiceAccounts.IsLocalAccount(Environment.MachineName + @"\test_svc_account"));
             Assert.True(ServiceAccounts.IsLocalAccount(Environment.MachineName.ToLowerInvariant() + @"\test_svc_account"));
         }
@@ -425,7 +425,7 @@ namespace Servy.Core.UnitTests.Config
         [InlineData(null, false)]
         public void CanBePasswordless_EvaluatesCorrectly(string account, bool expected)
         {
-            // Act
+            // Arrange & Act
             bool result = ServiceAccounts.CanBePasswordless(account);
 
             // Assert
@@ -458,7 +458,7 @@ namespace Servy.Core.UnitTests.Config
         [InlineData("")]                          // nothing to expand
         public void ExpandLocalShorthand_WithoutLeadingShorthand_ReturnsInputUnchanged(string account)
         {
-            // Act
+            // Arrange & Act
             var result = ServiceAccounts.ExpandLocalShorthand(account);
 
             // Assert
