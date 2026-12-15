@@ -7,7 +7,7 @@ namespace Servy.Core.UnitTests.DTOs
         [Fact]
         public void Constructor_ValidLabel_SetsProperties()
         {
-            // Act
+            // Arrange & Act
             var attribute = new ServicePathAttribute("executable path", isFile: false, required: true, errorResourceKey: "Msg_InvalidPath");
 
             // Assert
@@ -23,7 +23,7 @@ namespace Servy.Core.UnitTests.DTOs
         [InlineData("   ")]
         public void Constructor_NullEmptyOrWhitespaceLabel_ThrowsArgumentException(string? label)
         {
-            // Act
+            // Arrange & Act
             var ex = Assert.Throws<ArgumentException>(() => new ServicePathAttribute(label!));
 
             // Assert
