@@ -45,7 +45,7 @@ namespace Servy.Core.UnitTests.Validation
         [Fact]
         public void Validate_NullDto_ReturnsError()
         {
-            // Act
+            // Arrange & Act
             var result = _sut.Validate(null);
 
             // Assert
