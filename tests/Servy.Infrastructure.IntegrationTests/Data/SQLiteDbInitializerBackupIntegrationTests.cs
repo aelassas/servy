@@ -237,7 +237,8 @@ namespace Servy.Infrastructure.IntegrationTests.Data
                 Assert.Equal(12, conn.QuerySingle<int>("SELECT Version FROM SchemaInfo WHERE Id = 1;"));
             }
 
-            // Assert: the partial backup file was removed
+            // Assert: the file at the backup's name was removed. The test wrote it before the backup ran, so this pins
+            // the catch deleting a file this start did not create (#8442); change this assertion with that fix
             Assert.False(File.Exists(backupPath));
         }
     }
