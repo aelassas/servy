@@ -29,7 +29,7 @@ namespace Servy.Core.UnitTests.Helpers
 
         // The theory above only asserts the exception TYPE, and its "key.aes" is relative, so every row using it
         // throws at the aesKeyFilePath absolute-path guard before the iv/rootVaultPath value is ever inspected.
-        // These four give every parameter but the one under test an absolute, non-root path and assert the
+        // The five tests below give every parameter but the one under test an absolute, non-root path and assert the
         // message, so each guard below is genuinely the first one that can fire.
 
         [Fact]
