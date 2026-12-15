@@ -41,7 +41,7 @@ namespace Servy.Core.IntegrationTests.Services
         [Fact]
         public void GetServices_ReturnsEnumerableOfWindowsServiceInfo()
         {
-            // Act
+            // Arrange & Act
             var serviceList = _api.GetServices().ToList();
 
             // Assert
