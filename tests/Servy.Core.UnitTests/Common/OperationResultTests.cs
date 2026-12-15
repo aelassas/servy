@@ -31,7 +31,7 @@ namespace Servy.Core.UnitTests.Common
         [Fact]
         public void Success_ShouldReturnSuccessfulResult()
         {
-            // Act
+            // Arrange & Act
             var result = OperationResult.Success();
 
             // Assert
@@ -44,7 +44,7 @@ namespace Servy.Core.UnitTests.Common
         [InlineData("Access denied")]
         public void Failure_WithValidMessage_ShouldReturnFailedResult(string errorMessage)
         {
-            // Act
+            // Arrange & Act
             var result = OperationResult.Failure(errorMessage);
 
             // Assert
@@ -58,7 +58,7 @@ namespace Servy.Core.UnitTests.Common
         [InlineData("   ")]
         public void Failure_WithInvalidMessage_ShouldThrowArgumentException(string invalidMessage)
         {
-            // Act & Assert
+            // Arrange, Act & Assert
             // Note: Using ! to suppress null warning as we are explicitly testing the runtime guard
             var exception = Assert.Throws<ArgumentException>(() =>
                 OperationResult.Failure(invalidMessage));
