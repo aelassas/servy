@@ -165,7 +165,7 @@ namespace Servy.Core.IntegrationTests.Native
         [Fact]
         public void ProcessSnapshots_CurrentProcess_ReturnsValidNonMojibakeName()
         {
-            // Act
+            // Arrange & Act
             IntPtr hSnapshot = NativeMethods.CreateToolhelp32Snapshot(NativeMethods.TH32CS_SNAPPROCESS, 0);
             Assert.NotEqual(NativeMethods.INVALID_HANDLE_VALUE, hSnapshot);
 
@@ -277,7 +277,7 @@ namespace Servy.Core.IntegrationTests.Native
         [Fact]
         public void OpenProcess_InvalidProcessId_ReturnsInvalidHandle()
         {
-            // Act
+            // Arrange & Act
             using (var handle = NativeMethods.OpenProcess(NativeMethods.ProcessAccess.QueryLimitedInformation, false, TestProcessIds.NeverValid))
             {
                 // Assert
@@ -312,7 +312,7 @@ namespace Servy.Core.IntegrationTests.Native
         [Fact]
         public void LogonUser_InvalidCredentials_ReturnsFalseAndCapturesWin32Error()
         {
-            // Act
+            // Arrange & Act
             bool loggedOn = NativeMethods.LogonUser(
                 "FakeAccountName",
                 "FakeDomain",
@@ -335,7 +335,7 @@ namespace Servy.Core.IntegrationTests.Native
         [Fact]
         public void OpenSCManager_LocalMachineScope_ReturnsValidHandle()
         {
-            // Act
+            // Arrange & Act
             using (var scmHandle = NativeMethods.OpenSCManager(null, null, NativeMethods.SC_MANAGER_CONNECT | NativeMethods.SC_MANAGER_ENUMERATE_SERVICE))
             {
                 // Assert
@@ -369,7 +369,7 @@ namespace Servy.Core.IntegrationTests.Native
         [Fact]
         public void ServiceStructuralProperties_Marshaling_ChecksMemorySizes()
         {
-            // Act
+            // Arrange & Act
             int sizeDescription = Marshal.SizeOf<NativeMethods.SERVICE_DESCRIPTION>();
             int sizeAutoStart = Marshal.SizeOf<NativeMethods.SERVICE_DELAYED_AUTO_START_INFO>();
             int sizePreshutdown = Marshal.SizeOf<NativeMethods.SERVICE_PRE_SHUTDOWN_INFO>();
@@ -456,7 +456,7 @@ namespace Servy.Core.IntegrationTests.Native
         [Fact]
         public void SetConsoleCtrlHandler_NullCallbackReference_SucceedsValidly()
         {
-            // Act
+            // Arrange & Act
             // With a null handler the flag is not add/remove: TRUE makes this process ignore CTRL+C and
             // FALSE restores normal CTRL+C processing, which is what the finally below puts back.
             bool success = NativeMethods.SetConsoleCtrlHandler(IntPtr.Zero, true);
@@ -512,7 +512,7 @@ namespace Servy.Core.IntegrationTests.Native
         [Fact]
         public void LsaFreeMemory_NullPointerPassed_ExecutesSafelyWithoutCrashing()
         {
-            // Act & Assert
+            // Arrange, Act & Assert
             int result = NativeMethods.LsaFreeMemory(IntPtr.Zero);
 
             // LsaFreeMemory returns status codes; verifying zero-pointers are swallowed without memory segmentation faults.
