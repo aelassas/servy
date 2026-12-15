@@ -1055,7 +1055,7 @@ namespace Servy.CLI.UnitTests.Commands
             Assert.Contains(nameof(ServiceStatus.Unknown), result.Message);
 
             // Exact token, not It.IsAny: the list hands the caller's token to the status ladder per row
-            // (ShowServiceCommand.cs 152 -> 371), and a hand-over that passes default matches nothing.
+            // (ShowServiceCommand.cs 152 -> 373), and a hand-over that passes default matches nothing.
             _serviceManager.Verify(sm => sm.GetServiceStatus("alpha", cts.Token), Times.Once);
             _serviceManager.Verify(sm => sm.IsServiceInstalled("alpha", cts.Token), Times.Once);
 
