@@ -1099,4 +1099,28 @@ If the service is disabled and marked for deletion, the installation will fail u
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Display Servy in Korean.</value>
   </data>
+  <data name="Title_PasswordPrompt" xml:space="preserve">
+    <value>Servy - Log On Password</value>
+  </data>
+  <data name="Msg_PasswordPrompt" xml:space="preserve">
+    <value>Enter the password for {0} to save changes.</value>
+  </data>
+  <data name="Msg_PasswordPromptEmpty" xml:space="preserve">
+    <value>Enter the password in both fields.</value>
+  </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Automation_PasswordPromptWindow_HelpText" xml:space="preserve">
+    <value>Enter and confirm the password of the service account to continue the installation.</value>
+  </data>
+  <data name="Automation_PasswordPromptOkButton_HelpText" xml:space="preserve">
+    <value>Accept the password and install the service.</value>
+  </data>
+  <data name="Automation_PasswordPromptCancelButton_HelpText" xml:space="preserve">
+    <value>Close this dialog without installing the service.</value>
+  </data>
 </root>

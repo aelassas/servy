@@ -1099,4 +1099,28 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Servy auf Koreanisch anzeigen.</value>
   </data>
+  <data name="Title_PasswordPrompt" xml:space="preserve">
+    <value>Servy - Anmeldekennwort</value>
+  </data>
+  <data name="Msg_PasswordPrompt" xml:space="preserve">
+    <value>Geben Sie das Kennwort für {0} ein, um die Änderungen zu speichern.</value>
+  </data>
+  <data name="Msg_PasswordPromptEmpty" xml:space="preserve">
+    <value>Geben Sie das Kennwort in beide Felder ein.</value>
+  </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Automation_PasswordPromptWindow_HelpText" xml:space="preserve">
+    <value>Geben Sie das Kennwort des Dienstkontos ein und bestätigen Sie es, um die Installation fortzusetzen.</value>
+  </data>
+  <data name="Automation_PasswordPromptOkButton_HelpText" xml:space="preserve">
+    <value>Das Kennwort übernehmen und den Dienst installieren.</value>
+  </data>
+  <data name="Automation_PasswordPromptCancelButton_HelpText" xml:space="preserve">
+    <value>Dieses Dialogfeld schließen, ohne den Dienst zu installieren.</value>
+  </data>
 </root>

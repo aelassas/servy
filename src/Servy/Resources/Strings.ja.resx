@@ -1099,4 +1099,28 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Servy を韓国語で表示します。</value>
   </data>
+  <data name="Title_PasswordPrompt" xml:space="preserve">
+    <value>Servy - ログオン パスワード</value>
+  </data>
+  <data name="Msg_PasswordPrompt" xml:space="preserve">
+    <value>変更を保存するには、{0} のパスワードを入力してください。</value>
+  </data>
+  <data name="Msg_PasswordPromptEmpty" xml:space="preserve">
+    <value>両方のフィールドにパスワードを入力してください。</value>
+  </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Automation_PasswordPromptWindow_HelpText" xml:space="preserve">
+    <value>インストールを続行するには、サービス アカウントのパスワードを入力して確認します。</value>
+  </data>
+  <data name="Automation_PasswordPromptOkButton_HelpText" xml:space="preserve">
+    <value>パスワードを確定してサービスをインストールします。</value>
+  </data>
+  <data name="Automation_PasswordPromptCancelButton_HelpText" xml:space="preserve">
+    <value>サービスをインストールせずにこのダイアログを閉じます。</value>
+  </data>
 </root>

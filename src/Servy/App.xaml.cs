@@ -206,7 +206,8 @@ namespace Servy
                         messageBoxService,
                         ServiceRepository!,
                         helpService,
-                        this
+                        this,
+                        new PasswordPromptService(uiDispatcher)
                     );
 
                     // 5. Inject dependencies into the View and initialize

@@ -853,6 +853,33 @@ namespace Servy.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Close this dialog without installing the service..
+        /// </summary>
+        public static string Automation_PasswordPromptCancelButton_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_PasswordPromptCancelButton_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accept the password and install the service..
+        /// </summary>
+        public static string Automation_PasswordPromptOkButton_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_PasswordPromptOkButton_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter and confirm the password of the service account to continue the installation..
+        /// </summary>
+        public static string Automation_PasswordPromptWindow_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_PasswordPromptWindow_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Run the service as the built-in Local System account..
         /// </summary>
         public static string Automation_RadioButtonLocalSystem_HelpText {
@@ -1573,11 +1600,29 @@ namespace Servy.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string Button_Cancel {
+            get {
+                return ResourceManager.GetString("Button_Cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Install.
         /// </summary>
         public static string Button_Install {
             get {
                 return ResourceManager.GetString("Button_Install", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OK.
+        /// </summary>
+        public static string Button_OK {
+            get {
+                return ResourceManager.GetString("Button_OK", resourceCulture);
             }
         }
         
@@ -2619,6 +2664,24 @@ namespace Servy.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Enter the password for {0} to save changes..
+        /// </summary>
+        public static string Msg_PasswordPrompt {
+            get {
+                return ResourceManager.GetString("Msg_PasswordPrompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter the password in both fields..
+        /// </summary>
+        public static string Msg_PasswordPromptEmpty {
+            get {
+                return ResourceManager.GetString("Msg_PasswordPromptEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Servy requires administrative privileges to manage system services..
         /// </summary>
         public static string Msg_SecurityWarningMessage {
@@ -2853,6 +2916,15 @@ namespace Servy.Resources {
         public static string Text_About {
             get {
                 return ResourceManager.GetString("Text_About", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Servy - Log On Password.
+        /// </summary>
+        public static string Title_PasswordPrompt {
+            get {
+                return ResourceManager.GetString("Title_PasswordPrompt", resourceCulture);
             }
         }
         

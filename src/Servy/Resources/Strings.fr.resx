@@ -1099,4 +1099,28 @@ Si le service est désactivé et marqué pour suppression, l'installation échou
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Afficher Servy en coréen.</value>
   </data>
+  <data name="Title_PasswordPrompt" xml:space="preserve">
+    <value>Servy - Mot de passe de connexion</value>
+  </data>
+  <data name="Msg_PasswordPrompt" xml:space="preserve">
+    <value>Saisissez le mot de passe de {0} pour enregistrer les modifications.</value>
+  </data>
+  <data name="Msg_PasswordPromptEmpty" xml:space="preserve">
+    <value>Saisissez le mot de passe dans les deux champs.</value>
+  </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Automation_PasswordPromptWindow_HelpText" xml:space="preserve">
+    <value>Saisissez et confirmez le mot de passe du compte de service pour poursuivre l'installation.</value>
+  </data>
+  <data name="Automation_PasswordPromptOkButton_HelpText" xml:space="preserve">
+    <value>Accepter le mot de passe et installer le service.</value>
+  </data>
+  <data name="Automation_PasswordPromptCancelButton_HelpText" xml:space="preserve">
+    <value>Fermer cette boîte de dialogue sans installer le service.</value>
+  </data>
 </root>
