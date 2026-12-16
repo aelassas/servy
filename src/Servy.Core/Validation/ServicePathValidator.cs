@@ -78,6 +78,7 @@ namespace Servy.Core.Validation
         /// The violations whose <see cref="ServicePathViolation.IsMissing"/> is <c>false</c>; an empty list when every
         /// configured path passes. An empty required path is not listed: it is an error even when paths are not checked.
         /// </returns>
+        /// <exception cref="InvalidOperationException">Thrown when a property decorated with <see cref="ServicePathAttribute"/> is not a <see cref="string"/>.</exception>
         public static IReadOnlyList<ServicePathViolation> FindNonExistentPaths<T>(T target, Func<string?, bool, bool> validatePath)
             => FindAllViolations(target, validatePath).Where(v => !v.IsMissing).ToList();
 
