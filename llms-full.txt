@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-16T17:51:24Z
+> Generated on: 2026-12-16T19:42:47Z
 
 ---
 
@@ -1745,7 +1745,7 @@ backup-agent  Backup Agent  Nightly backup job  Manual        Stopped  -
 * `restart`: Restart a Windows service by name.
 * `status`: Get a Windows service status by name.
 * `export`: Export a Servy Windows service configuration to a configuration file.
-* `import`: Import a Windows service configuration into Servy's database and optionally install it.
+* `import`: Import a Windows service configuration into Servy's database and optionally install it. Pass `--skipPathValidation` to import a configuration whose executables or startup directories do not exist on this machine yet; see [Export/Import Services](https://github.com/aelassas/servy/wiki/Export-Import-Services#cli-1).
 * `show`: Show a Servy Windows service configuration in a human-readable form, or list all services when no name is given. Encrypted fields are masked unless `--decrypt` is passed.
 * `--version`: Show CLI version (it's a global flag).
 
@@ -2061,7 +2061,7 @@ Uninstall-ServyService @uninstallParams
 | `Show-ServyService` | `-Name` (string, **required**)<br>`-Decrypt` (switch, optional)<br>`-Quiet` (switch, optional) | **Shows the full configuration of one service in a human-readable form.**<br>Wraps the Servy CLI `show` command. Prints the service name, its live status and process id first, then every stored setting grouped by category (`Account`, `Logs`, `Timeouts`, `Recovery`, `Failure Program`, `Environment`, `Pre-Launch`, `Post-Launch`, `Pre-Stop`, `Post-Stop`, `Other`). Categories with nothing configured are omitted. The fields Servy encrypts at rest - parameters, environment variables and the heartbeat URL - are masked as `********` unless `-Decrypt` is passed, and without it they are not decrypted at all. The stored password stays masked either way and is never printed. Requires an elevated session.<br><br>**Examples:**<br>- `Show-ServyService -Name "MyApp"`<br>- `Show-ServyService -Name "MyApp" -Decrypt` |
 | `Show-ServyServices` | `-Search` (string, optional)<br>`-Quiet` (switch, optional) | **Lists every service stored in the Servy database.**<br>Wraps the Servy CLI `show` command with no service name, printing one line per service with its name, display name, description, startup type, status and process id. Use `-Search` to narrow the list by a keyword matched against the service name or description, the same way the Servy Manager search box does. Requires an elevated session.<br><br>**Examples:**<br>- `Show-ServyServices`<br>- `Show-ServyServices -Search "web"` |
 | `Export-ServyServiceConfig` | `-Name` (string, **required**)<br>`-ConfigFileType` (string, **required**: `xml`, `json`)<br>`-Path` (string, **required**)<br>`-Quiet` (switch, optional) | **Exports the service configuration to a file.**<br>Saves all metadata (paths, timeouts, health checks, etc.) to an external file for backup or template creation.<br><br>**Examples:**<br>- `Export-ServyServiceConfig -Name "MyApp" -ConfigFileType "json" -Path "C:\Backups\MyApp.json"`<br>- `Export-ServyServiceConfig -Name "MyApp" -ConfigFileType "xml" -Path "C:\Backups\MyApp.xml"` |
-| `Import-ServyServiceConfig` | `-ConfigFileType` (string, **required**: `xml`, `json`)<br>`-Path` (string, **required**)<br>`-Install` (switch, optional)<br>`-Quiet` (switch, optional) | **Imports a configuration from a file.**<br>Loads settings from a previously exported file into the Servy database. Use the `-Install` switch to register the service with Windows immediately after import.<br><br>**Examples:**<br>- `Import-ServyServiceConfig -ConfigFileType "json" -Path "C:\Configs\NewApp.json" -Install`<br>- `Import-ServyServiceConfig -ConfigFileType "xml" -Path "C:\Configs\NewApp.xml"` |
+| `Import-ServyServiceConfig` | `-ConfigFileType` (string, **required**: `xml`, `json`)<br>`-Path` (string, **required**)<br>`-Install` (switch, optional)<br>`-SkipPathValidation` (switch, optional)<br>`-Quiet` (switch, optional) | **Imports a configuration from a file.**<br>Loads settings from a previously exported file into the Servy database. Use the `-Install` switch to register the service with Windows immediately after import. Use the `-SkipPathValidation` switch to import a configuration whose executables or startup directories do not exist on this machine yet: the paths are saved as they are and a warning lists them. Install and start still check the paths.<br><br>**Examples:**<br>- `Import-ServyServiceConfig -ConfigFileType "json" -Path "C:\Configs\NewApp.json" -Install`<br>- `Import-ServyServiceConfig -ConfigFileType "xml" -Path "C:\Configs\NewApp.xml"`<br>- `Import-ServyServiceConfig -ConfigFileType "xml" -Path "C:\Configs\NewApp.xml" -SkipPathValidation` |
 | `Get-ServyHelp` | `-Command` (string, optional)<br>`-Quiet` (switch, optional) | **Displays the Servy CLI help manual.**<br>Provides global usage instructions or detailed parameter explanations for a specific command if requested.<br><br>**Examples:**<br>- `Get-ServyHelp`<br>- `Get-ServyHelp -Command "install"` |
 | `Get-ServyVersion` | `-Quiet` (switch, optional) | **Displays the version of the Servy binary.**<br>Outputs the version string of the `servy-cli.exe` file being utilized by the module.<br><br>**Example:**<br>- `Get-ServyVersion -Quiet` |
 | `Set-ServyHardenedFileAcl` | `-Path` (string, **required**)<br>`-IsDirectory` (switch, optional) | **Helper for the Dump and Restore scripts, not a general-purpose cmdlet.**<br>It is exported by the module only because `Servy-Dump.ps1` and `Servy-Restore.ps1` call it to lock down their staging files and folders. Makes `BUILTIN\Administrators` the owner, removes inheritance and all existing ACEs, and grants Full Control only to `BUILTIN\Administrators` and `NT AUTHORITY\SYSTEM`. |
@@ -3690,6 +3690,8 @@ If valid, the configuration is displayed in the UI. If the service is installed,
 
 If the file is rejected, an error dialog names the reason and nothing is written to the database.
 
+If the only problem is that executables or startup directories in the file do not exist on this machine, for example because the configuration was exported on another server and the binaries are not deployed here yet, Servy lists those paths and asks whether to import anyway. Click **Yes** to load the configuration with the paths as they are, so you can check or update them; Servy Manager saves it to the database with the paths as they are. Click **No** to cancel the import. **Install** and **Start** still check the paths, so the service cannot be installed or started until the files exist.
+
 ### CLI
 * Run the following command to import in XML format:
   ```cmd
@@ -3707,8 +3709,14 @@ If the file is rejected, an error dialog names the reason and nothing is written
   ```cmd
   servy-cli import --config="json" --path="C:\MyRegisteredService.json" --install
   ```
+* Run the following command to import an XML whose executables or startup directories do not exist on this machine yet:
+  ```cmd
+  servy-cli import --config="xml" --path="C:\MyRegisteredService.xml" --skipPathValidation
+  ```
 
 If valid, the configuration is saved to the database and the service is installed if `--install` option is supplied.
+
+By default every executable and startup directory in the file must exist. With `--skipPathValidation` they only have to be absolute paths: the configuration is saved with the paths as they are and a warning lists the ones that do not exist on this machine. An empty executable path and a relative path are still rejected. Installing and starting the service still check the paths, so `--install` fails while the executable is missing.
 
 If the file is missing, malformed, blocked by the local-path guard, or contains an invalid field, no service is created and the CLI terminates with an exit code of 1.
 
@@ -3737,7 +3745,14 @@ If the file is missing, malformed, blocked by the local-path guard, or contains 
   Import-ServyServiceConfig -ConfigFileType Json -Path "C:\MyRegisteredService.json" -Install
   ```
 
+* Import service configuration from XML whose executables or startup directories do not exist on this machine yet:
+  ```powershell
+  Import-ServyServiceConfig -ConfigFileType Xml -Path "C:\MyRegisteredService.xml" -SkipPathValidation
+  ```
+
 If the configuration is valid, it is saved to the Servy database and the service is installed if the `-Install` switch is provided.
+
+`-SkipPathValidation` passes `--skipPathValidation` to `servy-cli import`: the configuration is saved with paths that do not exist on this machine, as described in the [CLI](https://github.com/aelassas/servy/wiki/Export-Import-Services#cli-1) section.
 
 If the file is missing, malformed, blocked by the local-path guard, or contains an invalid field, no service is created and the cmdlet throws; wrap the call in `try/catch` as with `Export-ServyServiceConfig`.
 
@@ -5178,6 +5193,9 @@ For the .NET Framework 4.8 build, the scripts can be downloaded directly from th
 
 # Restore service configurations AND install them into Windows SCM without SHA-256 sidecar integrity verification
 .\Servy-Restore.ps1 -DumpArchivePath "C:\Backups\Servy_Dump.zip" -Install -SkipIntegrityCheck
+
+# Restore service configurations on a machine where their executables are not deployed yet
+.\Servy-Restore.ps1 -DumpArchivePath "C:\Backups\Servy_Dump.zip" -SkipPathValidation
 ```
 
 > [!WARNING]
@@ -5210,6 +5228,7 @@ For the .NET Framework 4.8 build, the scripts can be downloaded directly from th
 | `-DumpArchivePath` | `String` | **Yes** | Path specifying the target `.zip` dump archive to restore. |
 | `-Install` | `Switch` | No | Automatically registers each imported service with the Windows Service Control Manager (SCM). The single confirmation prompt the script shows then covers both the import and the installation, unless `-Confirm:$false` is specified.|
 | `-SkipIntegrityCheck` | `Switch` | No | Skips SHA-256 sidecar verification entirely: the archive is restored without an integrity check, whether the `.sha256` sidecar is absent, stale, or mismatching. |
+| `-SkipPathValidation` | `Switch` | No | Imports each configuration even if its executables or startup directories do not exist on this machine, so a dump taken on another server can be restored before the binaries are deployed. The paths are kept as they are and a warning lists the ones that do not exist. Installation still checks them: with `-Install`, a service whose executable is missing fails to install and is listed as failed. Passed to `Import-ServyServiceConfig` (see [Export/Import Services](https://github.com/aelassas/servy/wiki/Export-Import-Services#cli-1)). |
 | `-MaxAllowedEntries` | `Int32` | No | Maximum number of entries permitted in the archive to prevent zip bomb attacks during extraction (defaults to `1000`, range: `1`-`100,000`). |
 | `-MaxUncompressedBytes` | `Int64` | No | Maximum total uncompressed size in bytes permitted during extraction (defaults to `104857600` bytes / 100 MB, range: `1`-`10737418240` bytes / 10 GB). |
 
