@@ -874,7 +874,7 @@ namespace Servy.Manager.Services
         /// When the content is valid except for executables or startup directories that do not exist on this machine,
         /// the user is shown those paths and asked whether to import anyway; on yes the configuration is saved with the
         /// paths as they are. The Domain Check is not repeated then: the path-skipping validation already applied the same
-        /// import-mode rules. Install and Start still check the paths.
+        /// import-mode rules. Only starting the service checks the paths: it can be installed, but it does not start until the files exist.
         /// </remarks>
         private async Task ImportConfigAsync(
             Func<string, string> getFilePath,

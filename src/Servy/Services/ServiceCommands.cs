@@ -639,7 +639,7 @@ namespace Servy.Services
         /// When the content is valid except for executables or startup directories that do not exist on this machine,
         /// the user is shown those paths and asked whether to import anyway; on yes the form is loaded with the paths as
         /// they are. Gate 3 is not repeated then: the path-skipping validation already applied the same import-mode rules.
-        /// Install and Start still check the paths.
+        /// Only starting the service checks the paths: it does not start until the files exist.
         /// </remarks>
         private async Task ImportConfigAsync(
             Func<string, string> getFilePath,

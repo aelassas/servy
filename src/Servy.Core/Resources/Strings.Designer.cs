@@ -569,7 +569,7 @@ namespace Servy.Core.Resources {
         ///
         ///{0}
         ///
-        ///Import the configuration anyway? The paths are kept as they are and can be updated after the import. Install and Start still check them..
+        ///Import the configuration anyway? The paths are kept as they are and can be updated after the import. The service can be installed, but it does not start until they exist..
         /// </summary>
         public static string Msg_ImportPathsNotFoundConfirmation {
             get {

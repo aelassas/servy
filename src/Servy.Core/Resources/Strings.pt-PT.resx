@@ -222,7 +222,7 @@
 
 {0}
 
-Pretende importar a configuração mesmo assim? Os caminhos são mantidos tal como estão e podem ser atualizados após a importação. Instalar e Iniciar continuam a verificar esses caminhos.</value>
+Pretende importar a configuração mesmo assim? Os caminhos são mantidos tal como estão e podem ser atualizados após a importação. O serviço pode ser instalado, mas não será iniciado enquanto esses caminhos não existirem.</value>
   </data>
   <data name="Msg_InvalidServiceDependencyName" xml:space="preserve">
     <value>Nome de serviço inválido '{0}'. Apenas são permitidos letras, dígitos, hífenes, carateres de sublinhado, pontos, espaços e cifrões ($), opcionalmente precedidos de '+' para referenciar um grupo de ordem de carregamento.</value>

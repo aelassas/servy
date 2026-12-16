@@ -222,7 +222,7 @@
 
 {0}
 
-¿Desea importar la configuración de todos modos? Las rutas se conservan tal como están y se pueden actualizar después de la importación. Instalar e Iniciar las siguen comprobando.</value>
+¿Desea importar la configuración de todos modos? Las rutas se conservan tal como están y se pueden actualizar después de la importación. El servicio se puede instalar, pero no se iniciará hasta que existan.</value>
   </data>
   <data name="Msg_InvalidServiceDependencyName" xml:space="preserve">
     <value>Nombre de servicio '{0}' no válido. Solo se permiten letras, dígitos, guiones, guiones bajos, puntos, espacios y signos de dólar ($), opcionalmente precedidos de '+' para hacer referencia a un grupo de orden de carga.</value>

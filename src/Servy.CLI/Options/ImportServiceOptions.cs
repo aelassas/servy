@@ -44,12 +44,12 @@ namespace Servy.CLI.Options
         /// </summary>
         /// <remarks>
         /// When set, the configured path strings are saved as they are and a warning lists the ones that do not exist.
-        /// A required path that is empty, and a path that is not absolute, are still rejected. Install and start still
-        /// check the paths, so <c>--install</c> fails while the executable is missing.
+        /// A required path that is empty, and a path that is not absolute, are still rejected. Only starting the service
+        /// checks the paths: with <c>--install</c> the service is installed, but it does not start until the files exist.
         /// </remarks>
         [Option("skipPathValidation",
             Required = false,
-            HelpText = "Import the configuration even if its executables or startup directories do not exist on this machine, for example before the binaries are deployed on a new server. The paths are saved as they are and a warning lists the ones that do not exist. Install and start still check them. Default is false.")]
+            HelpText = "Import the configuration even if its executables or startup directories do not exist on this machine, for example before the binaries are deployed on a new server. The paths are saved as they are and a warning lists the ones that do not exist. The service can be installed, but it does not start until they exist. Default is false.")]
         public bool SkipPathValidation { get; set; }
     }
 }

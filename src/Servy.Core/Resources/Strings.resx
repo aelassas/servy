@@ -222,7 +222,7 @@
 
 {0}
 
-Import the configuration anyway? The paths are kept as they are and can be updated after the import. Install and Start still check them.</value>
+Import the configuration anyway? The paths are kept as they are and can be updated after the import. The service can be installed, but it does not start until they exist.</value>
   </data>
   <data name="Msg_InvalidServiceDependencyName" xml:space="preserve">
     <value>Invalid service name '{0}'. Only letters, digits, hyphens, underscores, periods, spaces, and dollar signs ($) are allowed, optionally preceded by '+' to reference a load-order group.</value>
