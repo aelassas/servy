@@ -2223,6 +2223,9 @@ namespace Servy.UnitTests.Services
 
         #region ImportConfigAsync Paths That Do Not Exist (#8462)
 
+        // The prompt's own decisions (declined, another rule fails, nothing missing) are tested once, in
+        // Servy.UI.UnitTests NonExistentPathPromptTests; the tests here prove this app passes its own arguments.
+
         private const string NotDeployedExe = @"D:\NotDeployed\app.exe";
         private const string NotDeployedDir = @"D:\NotDeployed";
 
@@ -2300,74 +2303,12 @@ namespace Servy.UnitTests.Services
             _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
         }
 
-        [Fact]
-        public async Task ImportJsonConfig_PathsDoNotExist_UserDeclines_LoadsNothingAndShowsNoError()
-        {
-            // Arrange
-            var content = "{\"Name\":\"MovedService\",\"ExecutablePath\":\"" + NotDeployedExe.Replace(@"\", @"\\") + "\"}";
-
-            // Act
-            var (bound, prompt) = await ImportWherePathsDoNotExistAsync("json", content, confirm: false);
-
-            // Assert
-            Assert.Equal(string.Format(Core.Resources.Strings.Msg_ImportPathsNotFoundConfirmation, "- executable path: " + NotDeployedExe), prompt);
-            Assert.Null(bound);
-            _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
-        }
-
-        [Fact]
-        public async Task ImportXmlConfig_PathsDoNotExistAndAnotherRuleFails_ShowsTheErrorWithoutAsking()
-        {
-            // Arrange: the heartbeat URL is not absolute, so the configuration is invalid whatever the paths
-            var content = "<ServiceDto><Name>MovedService</Name><ExecutablePath>" + NotDeployedExe + "</ExecutablePath>" +
-                          "<HeartbeatUrl>not-a-url</HeartbeatUrl></ServiceDto>";
-
-            // Act
-            var (bound, prompt) = await ImportWherePathsDoNotExistAsync("xml", content, confirm: true);
-
-            // Assert
-            Assert.Null(prompt);
-            Assert.Null(bound);
-            _messageBoxServiceMock.Verify(
-                m => m.ShowErrorAsync(It.Is<string>(s => s.Contains(Core.Resources.Strings.Msg_InvalidHeartbeatUrl)), UiAppConfig.Caption),
-                Times.Once);
-        }
-
-        [Fact]
-        public async Task ImportXmlConfig_StrictFailsButNoConfiguredPathIsMissing_ShowsTheOriginalErrorWithoutAsking()
-        {
-            // Arrange: the path-skipping validation passes and every configured path exists, so nothing is missing
-            bool bindCalled = false;
-            var sut = CreateSut(dto => { bindCalled = true; });
-            _processHelperMock.Setup(p => p.ValidatePath(It.IsAny<string>(), It.IsAny<bool>())).Returns(true);
-
-            using (var tempXmlFile = new TempFile(".xml").Write("<ServiceDto />"))
-            {
-                _dialogServiceMock.Setup(d => d.OpenXml(It.IsAny<string>())).Returns(tempXmlFile.Path);
-
-                string strictError = "Strict validation error";
-                ServiceDto strictDto = null;
-                _xmlServiceValidatorMock.Setup(v => v.TryValidate(It.IsAny<string>(), out strictError, out strictDto)).Returns(false);
-
-                string skipError = null;
-                ServiceDto skipDto = new ServiceDto { Name = "S", ExecutablePath = @"C:\Apps\app.exe", StartupDirectory = @"C:\Apps" };
-                _xmlServiceValidatorMock.Setup(v => v.TryValidate(It.IsAny<string>(), true, out skipError, out skipDto)).Returns(true);
-
-                // Act
-                await sut.ImportXmlConfigAsync(cancellationToken: CancellationToken.None);
-
-                // Assert
-                _xmlServiceValidatorMock.Verify(v => v.TryValidate(It.IsAny<string>(), true, out It.Ref<string>.IsAny, out It.Ref<ServiceDto>.IsAny), Times.Once);
-                _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
-                _messageBoxServiceMock.Verify(m => m.ShowErrorAsync("Strict validation error", UiAppConfig.Caption), Times.Once);
-                _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
-                Assert.False(bindCalled);
-            }
-        }
-
         #endregion
 
         #region InstallServiceAsync Paths That Do Not Exist (#8464)
+
+        // The prompt's own decisions (declined, another rule fails, nothing missing) are tested once, in
+        // Servy.UI.UnitTests NonExistentPathPromptTests; the tests here prove this app passes its own arguments.
 
         [Fact]
         public async Task InstallService_PathsDoNotExist_UserConfirms_InstallsWithThePathsAsTheyAre()
@@ -2403,52 +2344,6 @@ namespace Servy.UnitTests.Services
             _serviceConfigurationValidatorMock.Verify(
                 v => v.ValidateAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()),
                 Times.Never);
-        }
-
-        [Fact]
-        public async Task InstallService_PathsDoNotExist_UserDeclines_DoesNotInstall()
-        {
-            // Arrange
-            var sut = CreateSut();
-            var dto = new ServiceDto { Name = "StagedService", ExecutablePath = NotDeployedExe };
-            _processHelperMock.Setup(p => p.ValidatePath(It.IsAny<string>(), It.IsAny<bool>())).Returns(false);
-            _serviceConfigurationValidatorMock
-                .Setup(v => v.ValidateAsync(dto, _wrapperPath, null, false, true, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(true);
-            _messageBoxServiceMock
-                .Setup(m => m.ShowConfirmAsync(string.Format(Core.Resources.Strings.Msg_InstallPathsNotFoundConfirmation, "- executable path: " + NotDeployedExe), UiAppConfig.Caption))
-                .ReturnsAsync(false);
-
-            // Act
-            var result = await sut.InstallServiceAsync(dto, cancellationToken: CancellationToken.None);
-
-            // Assert
-            Assert.False(result);
-            _messageBoxServiceMock.Verify(
-                m => m.ShowConfirmAsync(string.Format(Core.Resources.Strings.Msg_InstallPathsNotFoundConfirmation, "- executable path: " + NotDeployedExe), UiAppConfig.Caption),
-                Times.Once);
-            _serviceManagerMock.Verify(m => m.InstallServiceAsync(It.IsAny<InstallServiceOptions>(), It.IsAny<CancellationToken>()), Times.Never);
-            _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
-        }
-
-        [Fact]
-        public async Task InstallService_PathsDoNotExistAndAnotherRuleFails_ShowsTheErrorWithoutAsking()
-        {
-            // Arrange: the validator (which shows its own error) rejects the form for a reason other than the paths
-            var sut = CreateSut();
-            var dto = new ServiceDto { Name = "StagedService", ExecutablePath = NotDeployedExe };
-            _processHelperMock.Setup(p => p.ValidatePath(It.IsAny<string>(), It.IsAny<bool>())).Returns(false);
-            _serviceConfigurationValidatorMock
-                .Setup(v => v.ValidateAsync(dto, _wrapperPath, "mismatch", false, true, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(false);
-
-            // Act
-            var result = await sut.InstallServiceAsync(dto, confirmPassword: "mismatch", cancellationToken: CancellationToken.None);
-
-            // Assert
-            Assert.False(result);
-            _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
-            _serviceManagerMock.Verify(m => m.InstallServiceAsync(It.IsAny<InstallServiceOptions>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]

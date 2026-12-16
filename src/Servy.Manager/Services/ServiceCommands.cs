@@ -387,7 +387,11 @@ namespace Servy.Manager.Services
                     // Executables or startup directories that do not exist on this machine (a configuration imported from
                     // another server, a binary not deployed yet) are not an error here: the user is asked whether to install
                     // anyway. Only starting the service checks the paths (Servy.Service).
-                    if (!await ConfirmInstallWithNonExistentPathsAsync(serviceDto, cancellationToken))
+                    // importMode: the saved credentials are not validated again here, as for an import. When every path
+                    // exists nothing is validated or asked, so the install behaves exactly as before.
+                    if (!await NonExistentPathPrompt.ConfirmInstallAsync(
+                            _processHelper, _serviceConfigurationValidator, _messageBoxService, UiAppConfig.Caption, serviceDto,
+                            wrapperExePath: null, confirmPassword: null, importMode: true, validateWhenAllPathsExist: false, cancellationToken))
                     {
                         return false;
                     }
@@ -918,7 +922,8 @@ namespace Servy.Manager.Services
                 if (!validation.IsValid)
                 {
                     // null: missing paths are not the reason, so show the original error; a null DTO: the user declined.
-                    var confirmed = await ConfirmImportWithNonExistentPathsAsync(validateContentSkippingPaths(content), formatName, path);
+                    var confirmed = await NonExistentPathPrompt.ConfirmImportAsync(
+                        _processHelper, _messageBoxService, UiAppConfig.Caption, validateContentSkippingPaths(content), formatName, path);
                     if (confirmed == null)
                         await _messageBoxService.ShowErrorAsync(validation.ErrorMsg, UiAppConfig.Caption);
                     if (confirmed?.Dto == null)
@@ -982,80 +987,6 @@ namespace Servy.Manager.Services
                 Logger.Error($"Failed to import {formatName} config.", ex);
                 await _messageBoxService.ShowErrorAsync(Core.Resources.Strings.Msg_UnexpectedError, UiAppConfig.Caption);
             }
-        }
-
-        /// <summary>
-        /// Decides an import whose strict validation failed: when the path-skipping validation passes and the only problem is
-        /// executables or startup directories that do not exist on this machine, lists them and asks the user whether to import anyway.
-        /// </summary>
-        /// <param name="skipped">The result of the validation that does not check whether configured paths exist.</param>
-        /// <param name="formatName">The format name ("XML" or "JSON"), used in the log.</param>
-        /// <param name="path">The configuration file being imported, used in the log.</param>
-        /// <returns>
-        /// <c>null</c> when missing paths are not the reason the import failed, so the caller shows the original error;
-        /// the validation result when the user chose to import anyway; and a result with a <c>null</c> DTO when the user declined.
-        /// </returns>
-        private async Task<(bool IsValid, string ErrorMsg, ServiceDto Dto)?> ConfirmImportWithNonExistentPathsAsync(
-            (bool IsValid, string ErrorMsg, ServiceDto Dto) skipped,
-            string formatName,
-            string path)
-        {
-            if (!skipped.IsValid || skipped.Dto == null)
-                return null;
-
-            var notFound = ServicePathValidator.FindNonExistentPaths(skipped.Dto, _processHelper.ValidatePath);
-            if (notFound.Count == 0)
-                return null;
-
-            var pathList = ServicePathValidator.FormatPathList(notFound);
-            var message = string.Format(Core.Resources.Strings.Msg_ImportPathsNotFoundConfirmation, pathList);
-            if (!await _messageBoxService.ShowConfirmAsync(message, UiAppConfig.Caption))
-            {
-                Logger.Info($"{formatName} import of '{path}' declined: its paths do not exist on this machine.");
-                return (false, null, null);
-            }
-
-            Logger.Warn($"{formatName} file '{path}' imported with paths that do not exist on this machine:{Environment.NewLine}{pathList}");
-            return skipped;
-        }
-
-        /// <summary>
-        /// Decides an install whose saved configuration has executables or startup directories that do not exist on this machine:
-        /// checks every other rule first, then lists the missing paths and asks the user whether to install anyway.
-        /// </summary>
-        /// <param name="dto">The saved configuration of the service to install.</param>
-        /// <param name="cancellationToken">Cancellation token passed to the validation.</param>
-        /// <returns>
-        /// <c>true</c> when every configured path exists, or when the other rules pass and the user chose to install anyway;
-        /// <c>false</c> when another rule fails (an empty executable path, a path that cannot be resolved; the validator shows
-        /// the error) or the user declined.
-        /// </returns>
-        /// <remarks>
-        /// Stdout and stderr paths are not listed: they are log files created when the service starts, as in the Desktop app.
-        /// When every path exists nothing is validated or asked, so the install behaves exactly as before.
-        /// </remarks>
-        private async Task<bool> ConfirmInstallWithNonExistentPathsAsync(ServiceDto dto, CancellationToken cancellationToken)
-        {
-            var notFound = ServicePathValidator.FindNonExistentPaths(dto, _processHelper.ValidatePath);
-            if (notFound.Count == 0)
-                return true;
-
-            // importMode: the saved credentials are not validated again here, as for an import.
-            if (!await _serviceConfigurationValidator.ValidateAsync(dto, wrapperExePath: null, confirmPassword: null, importMode: true, skipPathExistenceChecks: true, cancellationToken: cancellationToken))
-            {
-                Logger.Warn($"Install of '{dto.Name}' stopped: its configuration is not valid.");
-                return false;
-            }
-
-            var pathList = ServicePathValidator.FormatPathList(notFound);
-            if (!await _messageBoxService.ShowConfirmAsync(string.Format(Core.Resources.Strings.Msg_InstallPathsNotFoundConfirmation, pathList), UiAppConfig.Caption))
-            {
-                Logger.Info($"Install of '{dto.Name}' cancelled: its paths do not exist on this machine.");
-                return false;
-            }
-
-            Logger.Warn($"Installing '{dto.Name}' with paths that do not exist on this machine:{Environment.NewLine}{pathList}");
-            return true;
         }
 
         /// <summary>
