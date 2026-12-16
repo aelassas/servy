@@ -10,6 +10,7 @@ using Servy.Core.Services;
 using Servy.Infrastructure.Data;
 using Servy.Infrastructure.Helpers;
 using Servy.UI.Localization;
+using Servy.UI.Services;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -156,7 +157,7 @@ namespace Servy.UI.Bootstrapping
                 {
                     try
                     {
-                        dispatcher.Invoke(() => MessageBox.Show(
+                        dispatcher.Invoke(() => DialogOwner.ShowMessageBox(
                             Strings.Msg_FatalError_Body,
                             Strings.Msg_FatalError_Title,
                             MessageBoxButton.OK,
@@ -208,7 +209,7 @@ namespace Servy.UI.Bootstrapping
                 if (shouldShowDialog)
                 {
                     // Message box is kept modal to inform the user immediately, but rate-limited via debounce
-                    MessageBox.Show(
+                    DialogOwner.ShowMessageBox(
                         Strings.Msg_UnexpectedError_Body,
                         Strings.Msg_UnexpectedError_Title,
                         MessageBoxButton.OK,
@@ -223,7 +224,7 @@ namespace Servy.UI.Bootstrapping
             // 5. Security Check: Admin Rights
             if (!SecurityHelper.IsAdministrator())
             {
-                MessageBox.Show(_options.SecurityWarningMessage, _options.SecurityWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                DialogOwner.ShowMessageBox(_options.SecurityWarningMessage, _options.SecurityWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
                 app.Shutdown(1);
                 return false; // ABORT STARTUP
             }
@@ -232,7 +233,7 @@ namespace Servy.UI.Bootstrapping
             if (!DatabaseValidator.IsSqliteVersionSafe(out var detectedVersion))
             {
                 string message = string.Format(_options.SqliteVersionWarningMessageFormat!, detectedVersion, AppConfig.MinRequiredSqliteVersion);
-                MessageBox.Show(message, _options.SqliteVersionWarningTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                DialogOwner.ShowMessageBox(message, _options.SqliteVersionWarningTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                 app.Shutdown(1);
                 return false; // ABORT STARTUP
             }
@@ -311,7 +312,7 @@ namespace Servy.UI.Bootstrapping
                     try
                     {
                         // Consolidated Fault Handling UI layer using localized resources consistently
-                        MessageBox.Show(
+                        DialogOwner.ShowMessageBox(
                             string.Format(Strings.Msg_StartupError_Format, ex.Message),
                             caption,
                             MessageBoxButton.OK,
