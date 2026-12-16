@@ -47,6 +47,6 @@ using System.Windows;
 //      Numéro de build
 //      Révision
 //
-[assembly: AssemblyVersion("11.2.0.0")]
-[assembly: AssemblyFileVersion("11.2.0.0")]
+[assembly: AssemblyVersion("11.3.0.0")]
+[assembly: AssemblyFileVersion("11.3.0.0")]
 [assembly: NeutralResourcesLanguage("en", UltimateResourceFallbackLocation.MainAssembly)]

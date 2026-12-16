@@ -34,8 +34,8 @@ using System.Runtime.InteropServices;
 //      Numéro de build
 //      Révision
 //
-[assembly: AssemblyVersion("11.2.0.0")]
-[assembly: AssemblyFileVersion("11.2.0.0")]
+[assembly: AssemblyVersion("11.3.0.0")]
+[assembly: AssemblyFileVersion("11.3.0.0")]
 
 [assembly: InternalsVisibleTo("Servy.Infrastructure.UnitTests")]
 [assembly: InternalsVisibleTo("Servy.Infrastructure.IntegrationTests")]
