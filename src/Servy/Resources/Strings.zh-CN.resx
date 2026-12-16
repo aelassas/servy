@@ -470,6 +470,13 @@ Servy 可让任意应用程序作为原生 Windows 服务运行，并可完全�
 
 如果该服务已被禁用并标记为删除，则在重启计算机之前安装将失败。</value>
   </data>
+  <data name="Msg_InstallPathsNotFoundConfirmation" xml:space="preserve">
+    <value>此配置中的以下路径在此计算机上不存在：
+
+{0}
+
+是否仍要安装该服务？在这些文件存在之前，服务不会启动。</value>
+  </data>
   <data name="Msg_ServiceDisabledError" xml:space="preserve">
     <value>指定的服务已被禁用。</value>
   </data>

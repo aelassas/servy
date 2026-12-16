@@ -32,6 +32,7 @@ namespace Servy.Services
         /// <list type="bullet">
         /// <item><description>Locates and validates the Servy UI service wrapper executable.</description></item>
         /// <item><description>Triggers comprehensive validation via the <see cref="IServiceConfigurationValidator"/>.</description></item>
+        /// <item><description>When executables or startup directories do not exist on this machine, lists them and asks whether to install anyway; the service then installs, and only starting it checks the paths.</description></item>
         /// <item><description>Checks for existing service name collisions in the Windows SCM.</description></item>
         /// <item><description>Invokes the <see cref="IServiceManager"/> to perform the actual OS-level installation.</description></item>
         /// </list>

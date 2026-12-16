@@ -125,10 +125,33 @@ namespace Servy.Services
             }
 
             // 2. Validate the DTO
-            // We pass confirmPassword directly to the validator as it is a UI-only field
-            if (!await _serviceConfigurationValidator.ValidateAsync(dto, wrapperExePath: wrapperExePath, confirmPassword: confirmPassword, cancellationToken: cancellationToken))
+            // We pass confirmPassword directly to the validator as it is a UI-only field.
+            // Executables or startup directories that do not exist yet (staged provisioning, a cloned VM) are not an
+            // error here: every other rule is checked first, then the user is asked whether to install anyway. Only
+            // starting the service checks the paths (Servy.Service).
+            var notFound = ServicePathValidator.FindNonExistentPaths(dto, _processHelper.ValidatePath);
+            if (notFound.Count == 0)
             {
-                return false;
+                if (!await _serviceConfigurationValidator.ValidateAsync(dto, wrapperExePath: wrapperExePath, confirmPassword: confirmPassword, cancellationToken: cancellationToken))
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                if (!await _serviceConfigurationValidator.ValidateAsync(dto, wrapperExePath, confirmPassword, importMode: false, skipPathExistenceChecks: true, cancellationToken: cancellationToken))
+                {
+                    return false;
+                }
+
+                var pathList = ServicePathValidator.FormatPathList(notFound);
+                if (!await _messageBoxService.ShowConfirmAsync(string.Format(Strings.Msg_InstallPathsNotFoundConfirmation, pathList), Caption))
+                {
+                    Logger.Info($"Install of '{dto.Name}' cancelled: its paths do not exist on this machine.");
+                    return false;
+                }
+
+                Logger.Warn($"Installing '{dto.Name}' with paths that do not exist on this machine:{Environment.NewLine}{pathList}");
             }
 
             try
