@@ -52,5 +52,32 @@ namespace Servy.UnitTests.Services
                 UiHeadless.IsEnabled = previous;
             }
         }
+
+        [Fact]
+        public async Task PromptForPasswordAsync_NotHeadless_ReturnsTheDispatchedPromptResult()
+        {
+            // Arrange
+            var dispatcher = new Mock<IUiDispatcher>(MockBehavior.Strict);
+            dispatcher
+                .Setup(d => d.InvokeAsync(It.IsAny<Func<string>>()))
+                .ReturnsAsync("s3cret");
+            var service = new PasswordPromptService(dispatcher.Object);
+            var previous = UiHeadless.IsEnabled;
+            UiHeadless.IsEnabled = false;
+            try
+            {
+                // Act
+                var result = await service.PromptForPasswordAsync(@".\svc-user");
+
+                // Assert
+                Assert.Equal("s3cret", result);
+                dispatcher.Verify(d => d.InvokeAsync(It.IsAny<Func<string>>()), Times.Once);
+                dispatcher.VerifyNoOtherCalls();
+            }
+            finally
+            {
+                UiHeadless.IsEnabled = previous;
+            }
+        }
     }
 }
