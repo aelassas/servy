@@ -75,5 +75,23 @@ namespace Servy.Core.Validation
         /// </list>
         /// </remarks>
         ValidationResult Validate(ServiceDto dto, string wrapperExePath = null, string confirmPassword = null, bool importMode = false);
+
+        /// <summary>
+        /// Validates a <see cref="ServiceDto"/> like <see cref="Validate(ServiceDto, string, string, bool)"/>, and can
+        /// leave out the check that the configured executables and startup directories exist.
+        /// </summary>
+        /// <param name="dto">The service configuration data transfer object to validate. Can be null.</param>
+        /// <param name="wrapperExePath">Optional absolute path to the service wrapper executable, which must exist when provided.</param>
+        /// <param name="confirmPassword">Optional password confirmation string; see <see cref="Validate(ServiceDto, string, string, bool)"/>.</param>
+        /// <param name="importMode">When <c>true</c>, skips the credential-validation stage, as for an XML/JSON import.</param>
+        /// <param name="skipPathExistenceChecks">
+        /// When <c>true</c>, a path decorated with <see cref="ServicePathAttribute"/> only has to resolve to an absolute
+        /// path; it does not have to exist on this machine. This is what an import with the skip-path-validation option
+        /// uses, so a configuration exported on another server keeps its paths. A required path that is empty, and a
+        /// path that does not resolve (a relative path, for example), are still errors. The optional
+        /// <paramref name="wrapperExePath"/> is still checked for existence.
+        /// </param>
+        /// <returns>A <see cref="ValidationResult"/> containing the blocking errors.</returns>
+        ValidationResult Validate(ServiceDto dto, string wrapperExePath, string confirmPassword, bool importMode, bool skipPathExistenceChecks);
     }
 }

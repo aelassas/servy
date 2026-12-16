@@ -160,6 +160,16 @@ namespace Servy.CLI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Warning: the following paths do not exist on this machine. They were imported as they are, because --skipPathValidation is set; install and start still check them.
+        ///{0}.
+        /// </summary>
+        public static string Msg_ImportPathsNotFound {
+            get {
+                return ResourceManager.GetString("Msg_ImportPathsNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Failed to import {0} configuration into the repository..
         /// </summary>
         public static string Msg_ImportRepoFailure {

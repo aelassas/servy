@@ -652,5 +652,59 @@ namespace Servy.Core.UnitTests.Validation
             Assert.True(result.IsValid);
             Assert.Empty(result.Errors);
         }
+
+        [Fact]
+        public void Validate_SkipPathExistenceChecks_PathsThatDoNotExist_ReturnsValidAndAsksNothingAboutExistence()
+        {
+            // Arrange
+            var dto = ServiceDtoFactory.CreateValidValidationBase();
+            dto.ExecutablePath = "D:\\NotDeployed\\invalid-app.exe";
+            dto.StartupDirectory = "D:\\NotDeployed\\invalid-dir";
+            _processHelperMock.Setup(p => p.ResolvePath(It.IsAny<string>())).Returns((string path) => path);
+
+            // Act
+            var strict = _sut.Validate(dto, wrapperExePath: null, confirmPassword: null, importMode: true, skipPathExistenceChecks: false);
+            _processHelperMock.Invocations.Clear();
+            var skipped = _sut.Validate(dto, wrapperExePath: null, confirmPassword: null, importMode: true, skipPathExistenceChecks: true);
+
+            // Assert
+            Assert.Contains(Strings.Msg_InvalidPath, strict.Errors);
+            Assert.Contains(Strings.Msg_InvalidStartupDirectory, strict.Errors);
+            Assert.True(skipped.IsValid, string.Join(", ", skipped.Errors));
+            _processHelperMock.Verify(p => p.ValidatePath(It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
+            _processHelperMock.Verify(p => p.ResolvePath(dto.ExecutablePath), Times.Once);
+            _processHelperMock.Verify(p => p.ResolvePath(dto.StartupDirectory), Times.Once);
+        }
+
+        [Fact]
+        public void Validate_SkipPathExistenceChecks_PathThatDoesNotResolve_StillReturnsItsError()
+        {
+            // Arrange
+            var dto = ServiceDtoFactory.CreateValidValidationBase();
+            dto.ExecutablePath = "relative\\app.exe";
+            _processHelperMock.Setup(p => p.ResolvePath(It.IsAny<string>())).Returns((string path) => path);
+            _processHelperMock.Setup(p => p.ResolvePath("relative\\app.exe")).Throws(new InvalidOperationException("relative"));
+
+            // Act
+            var result = _sut.Validate(dto, wrapperExePath: null, confirmPassword: null, importMode: true, skipPathExistenceChecks: true);
+
+            // Assert
+            Assert.Equal(new[] { Strings.Msg_InvalidPath }, result.Errors);
+        }
+
+        [Fact]
+        public void Validate_FourArgumentOverload_ChecksThatPathsExist()
+        {
+            // Arrange
+            var dto = ServiceDtoFactory.CreateValidValidationBase();
+            dto.ExecutablePath = "D:\\NotDeployed\\invalid-app.exe";
+
+            // Act
+            var result = _sut.Validate(dto, importMode: true);
+
+            // Assert
+            Assert.Equal(new[] { Strings.Msg_InvalidPath }, result.Errors);
+            _processHelperMock.Verify(p => p.ResolvePath(It.IsAny<string>()), Times.Never);
+        }
     }
 }

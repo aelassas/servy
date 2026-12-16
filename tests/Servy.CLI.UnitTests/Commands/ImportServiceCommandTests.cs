@@ -421,6 +421,132 @@ namespace Servy.CLI.UnitTests.Commands
 
         #endregion
 
+        #region --skipPathValidation
+
+        [Fact]
+        public async Task ExecuteAsync_ByDefault_HandsStrictPathValidationToTheValidator()
+        {
+            // Arrange
+            File.WriteAllText(_legalXmlPath, "<ServiceDto/>");
+            var opts = new ImportServiceOptions { ConfigFileType = "xml", Path = _legalXmlPath };
+
+            // Only the strict call (skip flag false) is answered, and it reports the missing path as the validator would.
+            MockXmlValidator(false, "executable not found", skipPathValidation: false);
+
+            // Act
+            var result = await _command.ExecuteAsync(opts, CancellationToken.None);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(string.Format(Strings.Msg_ImportFormatInvalid, "XML", "executable not found"), result.Message);
+            _serviceRepoMock.Verify(r => r.UpsertAsync(It.IsAny<ServiceDto>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task ExecuteAsync_SkipPathValidation_MissingPaths_ImportsThemAsTheyAreWithAWarning()
+        {
+            // Arrange
+            File.WriteAllText(_legalXmlPath, "<ServiceDto/>");
+            var opts = new ImportServiceOptions { ConfigFileType = "xml", Path = _legalXmlPath, SkipPathValidation = true };
+
+            var exe = @"D:\Apps\NotDeployedYet\app.exe";
+            var dir = @"D:\Apps\NotDeployedYet";
+            var dto = new ServiceDto { Name = "MovedService", ExecutablePath = exe, StartupDirectory = dir };
+            MockXmlValidator(true, dto: dto, skipPathValidation: true);
+            _processHelper.Setup(p => p.ValidatePath(exe, true)).Returns(false);
+            _processHelper.Setup(p => p.ValidatePath(dir, false)).Returns(false);
+            ServiceDto saved = null;
+            _serviceRepoMock
+                .Setup(r => r.UpsertAsync(It.IsAny<ServiceDto>(), true, true, It.IsAny<CancellationToken>()))
+                .Callback<ServiceDto, bool, bool, CancellationToken>((d, runtime, credentials, token) => saved = d)
+                .ReturnsAsync(1);
+
+            // Act
+            var result = await _command.ExecuteAsync(opts, CancellationToken.None);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            var expectedList = "- executable path: " + exe + Environment.NewLine + "- startup directory: " + dir;
+            Assert.Equal(
+                string.Format(Strings.Msg_ImportPathsNotFound, expectedList) + Environment.NewLine + string.Format(Strings.Msg_ImportSuccessNoInstall, "XML"),
+                result.Message);
+            Assert.NotNull(saved);
+            Assert.Equal(exe, saved.ExecutablePath);
+            Assert.Equal(dir, saved.StartupDirectory);
+        }
+
+        [Fact]
+        public async Task ExecuteAsync_SkipPathValidation_AllPathsExist_ReturnsThePlainSuccessMessage()
+        {
+            // Arrange
+            File.WriteAllText(_legalJsonPath, "{}");
+            var opts = new ImportServiceOptions { ConfigFileType = "json", Path = _legalJsonPath, SkipPathValidation = true };
+
+            var exe = @"C:\Windows\System32\cmd.exe";
+            var dto = new ServiceDto { Name = "PresentService", ExecutablePath = exe };
+            MockJsonValidator(true, dto: dto, skipPathValidation: true);
+            _processHelper.Setup(p => p.ValidatePath(exe, true)).Returns(true);
+            _serviceRepoMock.Setup(r => r.UpsertAsync(dto, true, true, It.IsAny<CancellationToken>())).ReturnsAsync(1);
+
+            // Act
+            var result = await _command.ExecuteAsync(opts, CancellationToken.None);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.Equal(string.Format(Strings.Msg_ImportSuccessNoInstall, "JSON"), result.Message);
+        }
+
+        [Fact]
+        public async Task ExecuteAsync_SkipPathValidation_EmptyRequiredPath_StillFails()
+        {
+            // Arrange
+            File.WriteAllText(_legalXmlPath, "<ServiceDto/>");
+            var opts = new ImportServiceOptions { ConfigFileType = "xml", Path = _legalXmlPath, SkipPathValidation = true };
+
+            var dto = new ServiceDto { Name = "NoExeService", ExecutablePath = string.Empty };
+            MockXmlValidator(true, dto: dto, skipPathValidation: true);
+
+            // Act
+            var result = await _command.ExecuteAsync(opts, CancellationToken.None);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(string.Format(Strings.Msg_InvalidExecutablePath, string.Empty), result.Message);
+            _serviceRepoMock.Verify(r => r.UpsertAsync(It.IsAny<ServiceDto>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task ExecuteAsync_SkipPathValidationWithInstall_InstallSucceeds_KeepsTheWarningInTheMessage()
+        {
+            // Arrange
+            File.WriteAllText(_legalXmlPath, "<ServiceDto/>");
+            var opts = new ImportServiceOptions { ConfigFileType = "xml", Path = _legalXmlPath, InstallService = true, SkipPathValidation = true };
+
+            var exe = @"C:\Windows\System32\notepad.exe";
+            var missingDir = @"D:\Logs\NotCreatedYet";
+            var dto = new ServiceDto { Name = "PartlyDeployed", ExecutablePath = exe, StartupDirectory = missingDir };
+            MockXmlValidator(true, dto: dto, skipPathValidation: true);
+            _processHelper.Setup(p => p.ValidatePath(exe, true)).Returns(true);
+            _processHelper.Setup(p => p.ValidatePath(missingDir, false)).Returns(false);
+            _serviceRepoMock.Setup(r => r.UpsertAsync(dto, true, true, It.IsAny<CancellationToken>())).ReturnsAsync(1);
+            _serviceRepoMock.Setup(r => r.GetByNameAsync("PartlyDeployed", true, It.IsAny<CancellationToken>())).ReturnsAsync(dto);
+            _serviceManager
+                .Setup(m => m.InstallServiceAsync(It.IsAny<Core.Services.InstallServiceOptions>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(OperationResult.Success());
+
+            // Act
+            var result = await _command.ExecuteAsync(opts, CancellationToken.None);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.Equal(
+                string.Format(Strings.Msg_ImportPathsNotFound, "- startup directory: " + missingDir) + Environment.NewLine
+                    + string.Format(Strings.Msg_ImportInstallSuccess, "XML", "PartlyDeployed"),
+                result.Message);
+        }
+
+        #endregion
+
         #region ExecuteAsync Workflow Installation Boundaries
 
         [Fact]
@@ -650,21 +776,49 @@ namespace Servy.CLI.UnitTests.Commands
 
         #region Test Initialization Mocking Helpers
 
-        private void MockXmlValidator(bool isValid, string errorMsg = null, ServiceDto dto = null)
+        /// <summary>
+        /// Sets up the XML validator overload the command calls. With <paramref name="skipPathValidation"/> unset it
+        /// answers for either value of the skip flag; set, it answers only for that value, so a test can pin what the
+        /// command hands over.
+        /// </summary>
+        private void MockXmlValidator(bool isValid, string errorMsg = null, ServiceDto dto = null, bool? skipPathValidation = null)
         {
             string dummy = errorMsg;
             ServiceDto parsed = dto;
+            if (skipPathValidation.HasValue)
+            {
+                bool skip = skipPathValidation.Value;
+                _xmlValidatorMock
+                    .Setup(v => v.TryValidate(It.IsAny<string>(), skip, out dummy, out parsed))
+                    .Returns(isValid);
+                return;
+            }
+
             _xmlValidatorMock
-                .Setup(v => v.TryValidate(It.IsAny<string>(), out dummy, out parsed))
+                .Setup(v => v.TryValidate(It.IsAny<string>(), It.IsAny<bool>(), out dummy, out parsed))
                 .Returns(isValid);
         }
 
-        private void MockJsonValidator(bool isValid, string errorMsg = null, ServiceDto dto = null)
+        /// <summary>
+        /// Sets up the JSON validator overload the command calls. With <paramref name="skipPathValidation"/> unset it
+        /// answers for either value of the skip flag; set, it answers only for that value, so a test can pin what the
+        /// command hands over.
+        /// </summary>
+        private void MockJsonValidator(bool isValid, string errorMsg = null, ServiceDto dto = null, bool? skipPathValidation = null)
         {
             string dummy = errorMsg;
             ServiceDto parsed = dto;
+            if (skipPathValidation.HasValue)
+            {
+                bool skip = skipPathValidation.Value;
+                _jsonValidatorMock
+                    .Setup(v => v.TryValidate(It.IsAny<string>(), skip, out dummy, out parsed))
+                    .Returns(isValid);
+                return;
+            }
+
             _jsonValidatorMock
-                .Setup(v => v.TryValidate(It.IsAny<string>(), out dummy, out parsed))
+                .Setup(v => v.TryValidate(It.IsAny<string>(), It.IsAny<bool>(), out dummy, out parsed))
                 .Returns(isValid);
         }
 

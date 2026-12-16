@@ -380,5 +380,27 @@ namespace Servy.Core.UnitTests.Services
         }
 
         #endregion
+
+        [Fact]
+        public void TryValidate_SkipPathExistenceChecks_ExecutableThatDoesNotExist_ReturnsTheDtoWithThePathKept()
+        {
+            // Arrange
+            var dto = new ServiceDto { Name = "MovedService", ExecutablePath = "D:\\NotDeployed\\app.exe", StopTimeout = 30 };
+            var json = JsonConvert.SerializeObject(dto);
+            _processHelperMock.Setup(ph => ph.ValidatePath(It.IsAny<string>(), It.IsAny<bool>())).Returns(false);
+            _processHelperMock.Setup(ph => ph.ResolvePath(It.IsAny<string>())).Returns((string path) => path);
+
+            // Act
+            var strict = _validator.TryValidate(json, out var strictError, out var strictDto);
+            var skipped = _validator.TryValidate(json, skipPathExistenceChecks: true, out var error, out var parsed);
+
+            // Assert
+            Assert.False(strict);
+            Assert.Null(strictDto);
+            Assert.Equal(Strings.Msg_InvalidPath, strictError);
+            Assert.True(skipped, error);
+            Assert.NotNull(parsed);
+            Assert.Equal("D:\\NotDeployed\\app.exe", parsed.ExecutablePath);
+        }
     }
 }

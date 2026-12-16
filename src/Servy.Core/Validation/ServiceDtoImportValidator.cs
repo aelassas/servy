@@ -68,7 +68,7 @@ namespace Servy.Core.Validation
         /// </remarks>
         public bool TryValidate(string content, out string errorMessage)
         {
-            return TryValidateCore(content, out errorMessage, out _);
+            return TryValidateCore(content, skipPathExistenceChecks: false, out errorMessage, out _);
         }
 
         /// <summary>
@@ -85,8 +85,25 @@ namespace Servy.Core.Validation
         /// both overloads accept and reject exactly the same payloads.
         /// </remarks>
         public bool TryValidate(string content, out string errorMessage, out ServiceDto dto)
+            => TryValidate(content, skipPathExistenceChecks: false, out errorMessage, out dto);
+
+        /// <summary>
+        /// Validates the input content like <see cref="TryValidate(string, out string, out ServiceDto)"/>, and can
+        /// accept executables and startup directories that do not exist on this machine.
+        /// </summary>
+        /// <param name="content">The raw configuration string.</param>
+        /// <param name="skipPathExistenceChecks">
+        /// When <c>true</c>, a configured path only has to resolve to an absolute path, as for
+        /// <see cref="IServiceValidationRules.Validate(ServiceDto, string, string, bool, bool)"/>; every other rule still applies.
+        /// When <c>false</c>, this is the same as the overload without the parameter.
+        /// </param>
+        /// <param name="errorMessage">When this method returns, contains the error message if validation failed.</param>
+        /// <param name="dto">When this method returns <c>true</c>, contains the parsed definition with
+        /// <see cref="ServiceDtoHelper.ApplyDefaultsAndResetIdentity"/> already applied; otherwise, <c>null</c>.</param>
+        /// <returns><c>true</c> if validation succeeded; otherwise, <c>false</c>.</returns>
+        public bool TryValidate(string content, bool skipPathExistenceChecks, out string errorMessage, out ServiceDto dto)
         {
-            if (!TryValidateCore(content, out errorMessage, out dto) || dto == null)
+            if (!TryValidateCore(content, skipPathExistenceChecks, out errorMessage, out dto) || dto == null)
             {
                 dto = null;
                 return false;
@@ -104,10 +121,11 @@ namespace Servy.Core.Validation
         /// and returns the raw parse, with no defaults hydrated and no identity reset applied.
         /// </summary>
         /// <param name="content">The raw configuration string.</param>
+        /// <param name="skipPathExistenceChecks">When <c>true</c>, configured paths only have to resolve, not exist.</param>
         /// <param name="errorMessage">When this method returns, contains the error message if validation failed.</param>
         /// <param name="dto">When this method returns <c>true</c>, contains the raw parsed definition; otherwise, <c>null</c>.</param>
         /// <returns><c>true</c> if validation succeeded; otherwise, <c>false</c>.</returns>
-        private bool TryValidateCore(string content, out string errorMessage, out ServiceDto dto)
+        private bool TryValidateCore(string content, bool skipPathExistenceChecks, out string errorMessage, out ServiceDto dto)
         {
             errorMessage = null;
             dto = null;
@@ -161,7 +179,10 @@ namespace Servy.Core.Validation
             }
 
             // 2. DEEP DOMAIN VALIDATION
-            var validation = _serviceValidationRules.Validate(dto, importMode: true);
+            // The overload without the skip flag is kept for the default path, so a strict import calls exactly what it always did.
+            var validation = skipPathExistenceChecks
+                ? _serviceValidationRules.Validate(dto, wrapperExePath: null, confirmPassword: null, importMode: true, skipPathExistenceChecks: true)
+                : _serviceValidationRules.Validate(dto, importMode: true);
             if (!validation.IsValid)
             {
                 errorMessage = string.Join("\n", validation.Errors);

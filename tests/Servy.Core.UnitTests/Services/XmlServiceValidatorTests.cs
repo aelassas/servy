@@ -514,6 +514,45 @@ namespace Servy.Core.UnitTests.Services
         }
 
         #endregion
+
+        [Fact]
+        public void TryValidate_SkipPathExistenceChecks_ExecutableThatDoesNotExist_ReturnsTheDtoWithThePathKept()
+        {
+            // Arrange
+            var dto = new ServiceDto { Name = "MovedService", ExecutablePath = "D:\\NotDeployed\\app.exe", StopTimeout = 30 };
+            var xml = _serializer.Serialize(dto);
+            _processHelperMock.Setup(ph => ph.ValidatePath(It.IsAny<string>(), It.IsAny<bool>())).Returns(false);
+            _processHelperMock.Setup(ph => ph.ResolvePath(It.IsAny<string>())).Returns((string path) => path);
+
+            // Act
+            var strict = _validator.TryValidate(xml, skipPathExistenceChecks: false, out var strictError, out var strictDto);
+            var skipped = _validator.TryValidate(xml, skipPathExistenceChecks: true, out var error, out var parsed);
+
+            // Assert
+            Assert.False(strict);
+            Assert.Null(strictDto);
+            Assert.Equal(Strings.Msg_InvalidPath, strictError);
+            Assert.True(skipped, error);
+            Assert.NotNull(parsed);
+            Assert.Equal("D:\\NotDeployed\\app.exe", parsed.ExecutablePath);
+        }
+
+        [Fact]
+        public void TryValidate_SkipPathExistenceChecks_ExecutableThatDoesNotResolve_ReturnsFalse()
+        {
+            // Arrange
+            var dto = new ServiceDto { Name = "RelativeService", ExecutablePath = "bin\\app.exe", StopTimeout = 30 };
+            var xml = _serializer.Serialize(dto);
+            _processHelperMock.Setup(ph => ph.ResolvePath(It.IsAny<string>())).Throws(new InvalidOperationException("relative"));
+
+            // Act
+            var result = _validator.TryValidate(xml, skipPathExistenceChecks: true, out var error, out var parsed);
+
+            // Assert
+            Assert.False(result);
+            Assert.Null(parsed);
+            Assert.Equal(Strings.Msg_InvalidPath, error);
+        }
     }
 
     /// <summary>
