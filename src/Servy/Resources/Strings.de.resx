@@ -470,13 +470,6 @@ Diese Option gilt nur für diesen Dienst. Abhängige Dienste werden nicht geänd
 
 Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installation fehl, bis Sie den Computer neu starten.</value>
   </data>
-  <data name="Msg_InstallPathsNotFoundConfirmation" xml:space="preserve">
-    <value>Die folgenden Pfade in dieser Konfiguration sind auf diesem Computer nicht vorhanden:
-
-{0}
-
-Möchten Sie den Dienst trotzdem installieren? Er startet erst, wenn die Dateien vorhanden sind.</value>
-  </data>
   <data name="Msg_ServiceDisabledError" xml:space="preserve">
     <value>Der angegebene Dienst ist deaktiviert.</value>
   </data>

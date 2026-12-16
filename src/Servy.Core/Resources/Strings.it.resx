@@ -224,6 +224,13 @@
 
 Importare comunque la configurazione? I percorsi vengono mantenuti invariati e possono essere aggiornati dopo l'importazione. Il servizio può essere installato, ma non verrà avviato finché non esistono.</value>
   </data>
+  <data name="Msg_InstallPathsNotFoundConfirmation" xml:space="preserve">
+    <value>I seguenti percorsi di questa configurazione non esistono in questo computer:
+
+{0}
+
+Installare comunque il servizio? Non verrà avviato finché i file non esistono.</value>
+  </data>
   <data name="Msg_InvalidServiceDependencyName" xml:space="preserve">
     <value>Nome di servizio '{0}' non valido. Sono consentiti solo lettere, cifre, trattini, caratteri di sottolineatura, punti, spazi e simboli del dollaro ($), eventualmente preceduti da '+' per fare riferimento a un gruppo di ordine di caricamento.</value>
   </data>

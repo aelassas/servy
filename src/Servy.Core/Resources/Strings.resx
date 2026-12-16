@@ -224,6 +224,13 @@
 
 Import the configuration anyway? The paths are kept as they are and can be updated after the import. The service can be installed, but it does not start until they exist.</value>
   </data>
+  <data name="Msg_InstallPathsNotFoundConfirmation" xml:space="preserve">
+    <value>The following paths in this configuration do not exist on this machine:
+
+{0}
+
+Install the service anyway? It does not start until the files exist.</value>
+  </data>
   <data name="Msg_InvalidServiceDependencyName" xml:space="preserve">
     <value>Invalid service name '{0}'. Only letters, digits, hyphens, underscores, periods, spaces, and dollar signs ($) are allowed, optionally preceded by '+' to reference a load-order group.</value>
   </data>
