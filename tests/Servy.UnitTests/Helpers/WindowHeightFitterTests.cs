@@ -139,6 +139,23 @@ namespace Servy.UnitTests.Helpers
             Assert.Equal(expected, fittedTop);
         }
 
+        [Theory]
+        [InlineData(100, 600, 0, 1040, 100)]
+        [InlineData(230, 810, 0, 1040, 230)]
+        [InlineData(-900, 600, -1080, 1040, -900)]
+        public void FitTop_WindowAlreadyFitsWorkArea_KeepsCurrentTop(double top, double height, double workAreaTop, double workAreaHeight, double expected)
+        {
+            // Arrange
+            // The second case sits exactly on the bottom edge of the work area (top == workAreaTop + workAreaHeight - height).
+            // The third case is a secondary monitor above the primary one (negative virtual-screen coordinates).
+
+            // Act
+            var fittedTop = WindowHeightFitter.FitTop(top, height, workAreaTop, workAreaHeight);
+
+            // Assert
+            Assert.Equal(expected, fittedTop);
+        }
+
         [Fact]
         public void FitTop_WindowTallerThanWorkArea_PinsToWorkAreaTop()
         {
