@@ -29,7 +29,7 @@ namespace Servy.Resources {
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal Strings() {
+        public Strings() {
         }
         
         /// <summary>
@@ -1852,9 +1852,7 @@ namespace Servy.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to When &quot;Preserve service state across system reboots&quot; is checked, Servy keeps the Startup Type of this service in step with how you last left it, so the service comes back after a reboot in the same state.
-        ///
-        ///The automatic startup mode selected here (Automatic or Automatic (delayed start)) is applied whenever the service is started: Start and Restart set it before the service is started, and set the Startup Type back to Manual if the start fails. Stop sets the Startup Type to Manual once the service has stopped [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to When &quot;Preserve service state across system reboots&quot; is checked, Servy keeps the Startup Type of this service in step with how you last left it, so the service comes back after a reboot in the same state.  The automatic startup mode selected here (Automatic or Automatic (delayed start)) is applied whenever the service is started: Start and Restart set it before the service is started, and set the Startup Type back to Manual if the start fails. Stop sets the Startup Type to Manual once the service has stopped [rest of string was truncated].
         /// </summary>
         public static string Info_PreserveServiceState {
             get {
@@ -1917,7 +1915,7 @@ namespace Servy.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Specify one or more Windows service names (not display names) that this service depends on. Enter each service name on a new line or separate them with semicolons (;). Each service name must contain only letters, digits, hyphens, underscores, periods, spaces, and dollar signs ($), optionally preceded by &apos;+&apos; to reference a load-order group, and must not exceed 256 characters. Windows starts stopped dependencies automatically when this service starts; if a dependency is disabled or fails to start, this servic [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to Specify one or more Windows service names (not display names) that this service depends on. Enter each service name on a new line or separate them with semicolons (;). Each service name must contain only letters, digits, hyphens, underscores, periods, spaces, and dollar signs ($), optionally preceded by &apos;+&apos; to reference a load-order group, and must not exceed 256 characters. Windows starts stopped dependencies automatically when this service starts; if a dependency is disabled or fails to start, this servic [rest of string was truncated].
         /// </summary>
         public static string Info_ServiceDependencies {
             get {
@@ -2700,9 +2698,7 @@ namespace Servy.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A service named &apos;{0}&apos; already exists. Would you like to replace it?
-        ///
-        ///If the service is disabled and marked for deletion, the installation will fail until you restart the computer..
+        ///   Looks up a localized string similar to A service named &apos;{0}&apos; already exists. Would you like to replace it?  If the service is disabled and marked for deletion, the installation will fail until you restart the computer..
         /// </summary>
         public static string Msg_ServiceAlreadyExists {
             get {
@@ -2900,18 +2896,7 @@ namespace Servy.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 
-        ///Servy {0}
-        ///
-        ///Servy lets you run any application as a native Windows service, with full control over its working directory, startup behavior, logging, health checks, and recovery options.
-        ///
-        ///It includes a desktop app, a CLI, and a PowerShell module, letting you manage services manually or automate everything in scripts and CI/CD pipelines.
-        ///
-        ///Built with {1}
-        ///
-        ///Licensed under the MIT License.
-        ///
-        ///Copyright © {2} Akram El Assas. All rights reserved..
+        ///   Looks up a localized string similar to  Servy {0}  Servy lets you run any application as a native Windows service, with full control over its working directory, startup behavior, logging, health checks, and recovery options.  It includes a desktop app, a CLI, and a PowerShell module, letting you manage services manually or automate everything in scripts and CI/CD pipelines.  Built with {1}  Licensed under the MIT License.  Copyright © {2} Akram El Assas. All rights reserved..
         /// </summary>
         public static string Text_About {
             get {
