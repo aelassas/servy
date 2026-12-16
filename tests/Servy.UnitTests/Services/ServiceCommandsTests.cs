@@ -2304,6 +2304,38 @@ namespace Servy.UnitTests.Services
                 Times.Once);
         }
 
+        [Fact]
+        public async Task ImportXmlConfig_StrictFailsButNoConfiguredPathIsMissing_ShowsTheOriginalErrorWithoutAsking()
+        {
+            // Arrange: the path-skipping validation passes and every configured path exists, so nothing is missing
+            bool bindCalled = false;
+            var sut = CreateSut(dto => { bindCalled = true; });
+            _processHelperMock.Setup(p => p.ValidatePath(It.IsAny<string>(), It.IsAny<bool>())).Returns(true);
+
+            using (var tempXmlFile = new TempFile(".xml").Write("<ServiceDto />"))
+            {
+                _dialogServiceMock.Setup(d => d.OpenXml(It.IsAny<string?>())).Returns(tempXmlFile.Path);
+
+                string? strictError = "Strict validation error";
+                ServiceDto? strictDto = null;
+                _xmlServiceValidatorMock.Setup(v => v.TryValidate(It.IsAny<string>(), out strictError, out strictDto)).Returns(false);
+
+                string? skipError = null;
+                ServiceDto? skipDto = new ServiceDto { Name = "S", ExecutablePath = @"C:\Apps\app.exe", StartupDirectory = @"C:\Apps" };
+                _xmlServiceValidatorMock.Setup(v => v.TryValidate(It.IsAny<string>(), true, out skipError, out skipDto)).Returns(true);
+
+                // Act
+                await sut.ImportXmlConfigAsync(cancellationToken: TestContext.Current.CancellationToken);
+
+                // Assert
+                _xmlServiceValidatorMock.Verify(v => v.TryValidate(It.IsAny<string>(), true, out It.Ref<string?>.IsAny, out It.Ref<ServiceDto?>.IsAny), Times.Once);
+                _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+                _messageBoxServiceMock.Verify(m => m.ShowErrorAsync("Strict validation error", UiAppConfig.Caption), Times.Once);
+                _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+                Assert.False(bindCalled);
+            }
+        }
+
         #endregion
 
         #region InstallServiceAsync Paths That Do Not Exist (#8464)
