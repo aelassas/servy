@@ -304,9 +304,23 @@ namespace Servy.Core.Config
         /// The account name with a leading ".\" replaced by the local machine name, or the input
         /// unchanged when it carries no such prefix.
         /// </returns>
-        public static string ExpandLocalShorthand(string account) =>
+        public static string ExpandLocalShorthand(string account) => ExpandLocalShorthand(account, Environment.MachineName);
+
+        /// <summary>
+        /// Expands the ".\" local-machine shorthand to "MACHINE\" for the given machine name, leaving every other
+        /// form untouched. <see cref="ExpandLocalShorthand(string)"/> calls this with the local machine name; callers
+        /// that take the machine name from a seam (for example a test double) call it directly, so the rule stays
+        /// defined once.
+        /// </summary>
+        /// <param name="account">The account name to expand.</param>
+        /// <param name="machineName">The machine name that replaces the leading ".".</param>
+        /// <returns>
+        /// The account name with a leading ".\" replaced by <paramref name="machineName"/>, or the input unchanged
+        /// when it carries no such prefix.
+        /// </returns>
+        public static string ExpandLocalShorthand(string account, string machineName) =>
             account.StartsWith(@".\", StringComparison.Ordinal)
-                ? Environment.MachineName + account.Substring(1)
+                ? machineName + account.Substring(1)
                 : account;
     }
 }

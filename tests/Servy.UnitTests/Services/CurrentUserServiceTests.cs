@@ -11,7 +11,6 @@ namespace Servy.UnitTests.Services
         [Theory]
         [InlineData(@".\Administrator")]
         [InlineData(@"WS01\Administrator")]
-        [InlineData("Administrator")]
         [InlineData(@".\administrator")]
         [InlineData(@"ws01\ADMINISTRATOR")]
         [InlineData(@"  .\Administrator  ")]
@@ -84,6 +83,34 @@ namespace Servy.UnitTests.Services
 
             // Act
             var result = service.IsCurrentUser(@".\jdoe");
+
+            // Assert
+            Assert.False(result);
+        }
+
+        [Fact]
+        public void IsCurrentUser_BareNameOfADomainUser_TranslatesTheNameUnexpandedAndMatchesBySid()
+        {
+            // Arrange
+            var service = new FakeCurrentUserService("WS01", @"CONTOSO\jdoe", currentUserSid: "S-1-5-21-9-9-9-1104");
+            service.Sids["jdoe"] = "S-1-5-21-9-9-9-1104";
+
+            // Act
+            var result = service.IsCurrentUser("jdoe");
+
+            // Assert
+            Assert.True(result);
+            Assert.Equal(new[] { "jdoe" }, service.TranslatedNames);
+        }
+
+        [Fact]
+        public void IsCurrentUser_BareNameWithoutSids_IsNotExpandedToTheMachineName()
+        {
+            // Arrange
+            var service = new FakeCurrentUserService("WS01", @"WS01\Administrator");
+
+            // Act
+            var result = service.IsCurrentUser("Administrator");
 
             // Assert
             Assert.False(result);
