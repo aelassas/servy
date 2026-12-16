@@ -281,7 +281,7 @@ namespace Servy.Core.Config
         /// It includes performance and resilience settings such as <c>Journal Mode=WAL</c> and a 5000ms busy timeout.
         /// It is not configurable: <see cref="CoreSettingsLoader.Load"/> always returns it and ignores a <c>DefaultConnection</c> key in the application settings.
         /// </remarks>
-        public static readonly string DefaultConnectionString = $"Data Source={Path.Combine(DbFolderPath, DatabaseFileName)};Busy Timeout=5000;Journal Mode=WAL;Pooling=True;";
+        public static readonly string DefaultConnectionString = $"Data Source={Path.Combine(DbFolderPath, DatabaseFileName)};BusyTimeout=5000;Journal Mode=WAL;Pooling=True;";
 
         /// <summary>
         /// The default file path for the AES encryption key.
