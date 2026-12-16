@@ -217,6 +217,13 @@
   <data name="Msg_ImportFileNotFound" xml:space="preserve">
     <value>Fichier introuvable : {0}</value>
   </data>
+  <data name="Msg_ImportPathsNotFoundConfirmation" xml:space="preserve">
+    <value>Les chemins suivants de cette configuration n'existent pas sur cet ordinateur :
+
+{0}
+
+Voulez-vous quand même importer la configuration ? Les chemins sont conservés tels quels et peuvent être modifiés après l'importation. Installer et Démarrer les vérifient toujours.</value>
+  </data>
   <data name="Msg_InvalidServiceDependencyName" xml:space="preserve">
     <value>Nom de service « {0} » non valide. Seuls les lettres, les chiffres, les traits d'union, les traits de soulignement, les points, les espaces et les signes dollar ($) sont autorisés, éventuellement précédés de '+' pour référencer un groupe d'ordre de chargement.</value>
   </data>

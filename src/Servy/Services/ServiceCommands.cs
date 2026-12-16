@@ -338,6 +338,7 @@ namespace Servy.Services
             ImportConfigAsync(
                 _dialogService.OpenXml,
                 (content) => { var isValid = _xmlServiceValidator.TryValidate(content, out var err, out var dto); return (isValid, err, dto); },
+                (content) => { var isValid = _xmlServiceValidator.TryValidate(content, skipPathExistenceChecks: true, out var err, out var dto); return (isValid, err, dto); },
                 "XML",
                 Strings.Msg_FailedToLoadXml,
                 cancellationToken);
@@ -347,6 +348,7 @@ namespace Servy.Services
             ImportConfigAsync(
                 _dialogService.OpenJson,
                 (content) => { var isValid = _jsonServiceValidator.TryValidate(content, out var err, out var dto); return (isValid, err, dto); },
+                (content) => { var isValid = _jsonServiceValidator.TryValidate(content, skipPathExistenceChecks: true, out var err, out var dto); return (isValid, err, dto); },
                 "JSON",
                 Strings.Msg_FailedToLoadJson,
                 cancellationToken);
@@ -621,6 +623,9 @@ namespace Servy.Services
         /// <param name="getFilePath">A delegate that triggers a file open dialog and returns the selected source path.</param>
         /// <param name="validateContent">A delegate that performs raw content validation (e.g., schema or syntax checks)
         /// and returns a tuple indicating success, any associated error message, and the materialized DTO.</param>
+        /// <param name="validateContentSkippingPaths">The same validation with the check that configured paths exist left out;
+        /// it runs only when <paramref name="validateContent"/> fails, to find out whether paths that do not exist on this
+        /// machine are the only reason.</param>
         /// <param name="formatName">A display-friendly name of the format (e.g., "XML", "JSON") used for logging.</param>
         /// <param name="loadErrorMessage">The localized message to display if the file content cannot be mapped to the DTO.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
@@ -631,10 +636,15 @@ namespace Servy.Services
         /// 2. Raw content/syntax validation, which also materializes the DTO.
         /// 3. Logical domain validation (via <see cref="IServiceConfigurationValidator"/>).
         /// Only after passing all gates is the UI model updated.
+        /// When the content is valid except for executables or startup directories that do not exist on this machine,
+        /// the user is shown those paths and asked whether to import anyway; on yes the form is loaded with the paths as
+        /// they are. Gate 3 is not repeated then: the path-skipping validation already applied the same import-mode rules.
+        /// Install and Start still check the paths.
         /// </remarks>
         private async Task ImportConfigAsync(
             Func<string, string> getFilePath,
             Func<string, (bool IsValid, string ErrorMsg, ServiceDto Dto)> validateContent,
+            Func<string, (bool IsValid, string ErrorMsg, ServiceDto Dto)> validateContentSkippingPaths,
             string formatName,
             string loadErrorMessage,
             CancellationToken cancellationToken = default)
@@ -658,10 +668,18 @@ namespace Servy.Services
 
                 // The validator performs the single parse of the payload and hands the definition back.
                 var validation = validateContent(content);
+                var pathsConfirmed = false;
                 if (!validation.IsValid)
                 {
-                    await _messageBoxService.ShowErrorAsync(validation.ErrorMsg, Caption);
-                    return;
+                    // null: missing paths are not the reason, so show the original error; a null DTO: the user declined.
+                    var confirmed = await ConfirmImportWithNonExistentPathsAsync(validateContentSkippingPaths(content), formatName, path);
+                    if (confirmed == null)
+                        await _messageBoxService.ShowErrorAsync(validation.ErrorMsg, Caption);
+                    if (confirmed?.Dto == null)
+                        return;
+
+                    validation = confirmed.Value;
+                    pathsConfirmed = true;
                 }
 
                 var dto = validation.Dto;
@@ -671,7 +689,7 @@ namespace Servy.Services
                     return;
                 }
 
-                if (!await _serviceConfigurationValidator.ValidateAsync(dto, importMode: true, cancellationToken: cancellationToken))
+                if (!pathsConfirmed && !await _serviceConfigurationValidator.ValidateAsync(dto, importMode: true, cancellationToken: cancellationToken))
                 {
                     Logger.Warn($"{formatName} file '{path}' is not valid.");
                     return;
@@ -697,6 +715,41 @@ namespace Servy.Services
             {
                 _cursorService.ResetCursor();
             }
+        }
+
+        /// <summary>
+        /// Decides an import whose strict validation failed: when the path-skipping validation passes and the only problem is
+        /// executables or startup directories that do not exist on this machine, lists them and asks the user whether to import anyway.
+        /// </summary>
+        /// <param name="skipped">The result of the validation that does not check whether configured paths exist.</param>
+        /// <param name="formatName">The format name ("XML" or "JSON"), used in the log.</param>
+        /// <param name="path">The configuration file being imported, used in the log.</param>
+        /// <returns>
+        /// <c>null</c> when missing paths are not the reason the import failed, so the caller shows the original error;
+        /// the validation result when the user chose to import anyway; and a result with a <c>null</c> DTO when the user declined.
+        /// </returns>
+        private async Task<(bool IsValid, string ErrorMsg, ServiceDto Dto)?> ConfirmImportWithNonExistentPathsAsync(
+            (bool IsValid, string ErrorMsg, ServiceDto Dto) skipped,
+            string formatName,
+            string path)
+        {
+            if (!skipped.IsValid || skipped.Dto == null)
+                return null;
+
+            var notFound = ServicePathValidator.FindNonExistentPaths(skipped.Dto, _processHelper.ValidatePath);
+            if (notFound.Count == 0)
+                return null;
+
+            var pathList = ServicePathValidator.FormatPathList(notFound);
+            var message = string.Format(Core.Resources.Strings.Msg_ImportPathsNotFoundConfirmation, pathList);
+            if (!await _messageBoxService.ShowConfirmAsync(message, Caption))
+            {
+                Logger.Info($"{formatName} import of '{path}' declined: its paths do not exist on this machine.");
+                return (false, null, null);
+            }
+
+            Logger.Warn($"{formatName} file '{path}' imported with paths that do not exist on this machine:{Environment.NewLine}{pathList}");
+            return skipped;
         }
 
         #endregion

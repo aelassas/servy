@@ -217,6 +217,13 @@
   <data name="Msg_ImportFileNotFound" xml:space="preserve">
     <value>파일을 찾을 수 없습니다: {0}</value>
   </data>
+  <data name="Msg_ImportPathsNotFoundConfirmation" xml:space="preserve">
+    <value>이 구성의 다음 경로가 이 컴퓨터에 없습니다.
+
+{0}
+
+그래도 구성을 가져오시겠습니까? 경로는 그대로 유지되며 가져온 후 업데이트할 수 있습니다. [설치] 및 [시작]에서는 계속 경로를 확인합니다.</value>
+  </data>
   <data name="Msg_InvalidServiceDependencyName" xml:space="preserve">
     <value>서비스 이름 '{0}'이(가) 잘못되었습니다. 문자, 숫자, 하이픈, 밑줄, 마침표, 공백 및 달러 기호($)만 사용할 수 있으며, 로드 순서 그룹을 참조하려면 앞에 '+'를 붙일 수 있습니다.</value>
   </data>
