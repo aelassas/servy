@@ -1988,15 +1988,14 @@ namespace Servy.Core.UnitTests.Services
                 Description = "Legacy Service Description String Layout"
             };
 
-            // Extended Sequence to handle all 3 database verification reads:
-            // Pass 1: The initial pre-install check in InstallServiceAsync (returns legacy record)
-            // Pass 2: The internal verification read inside UninstallServiceAsync (returns legacy record to authorize drop)
-            // Pass 3: The post-uninstall lookup in InstallServiceAsync to populate target properties (returns null)
+            // Only the first value is consumed: the pre-install check in InstallServiceAsync is the only read with
+            // decrypt: true. UninstallServiceAsync reads "serviceä" with decrypt: false, and the post-uninstall
+            // lookup in InstallServiceAsync reads with decrypt: false too, so both get Moq's default null.
             _mockServiceRepository
                 .SetupSequence(x => x.GetByNameAsync(options.ServiceName, true, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(legacyDbRecord)   // Pass 1
-                .ReturnsAsync(legacyDbRecord)   // Pass 2
-                .ReturnsAsync((ServiceDto)null); // Pass 3
+                .ReturnsAsync(legacyDbRecord)   // The pre-install check
+                .ReturnsAsync(legacyDbRecord)   // Never reached
+                .ReturnsAsync((ServiceDto)null); // Never reached
 
             // Simulate that the Windows SCM currently registers the lowercase variant name
             _mockWindowsServiceApi
@@ -2076,8 +2075,8 @@ namespace Servy.Core.UnitTests.Services
                 Description = "Stale Legacy Service Description"
             };
 
-            // Pass 1: Initial check in InstallServiceAsync returns the existing stale DB record with different casing
-            // Pass 2: Post-delete check for PID / existing service DTO returns null
+            // The initial check in InstallServiceAsync returns the existing stale DB record with different casing. It is
+            // the only read with decrypt: true; the post-delete lookup reads with decrypt: false and gets Moq's default null.
             _mockServiceRepository
                 .SetupSequence(x => x.GetByNameAsync(options.ServiceName, true, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(legacyDbRecord)
@@ -2397,12 +2396,13 @@ namespace Servy.Core.UnitTests.Services
 
             var legacyDbRecord = new ServiceDto { Name = "serviceä", Description = "Recoverable Metadata Payload" };
 
-            // Configure the repository to satisfy both the root read and the uninstallation validation checks
+            // Only the first value is consumed: the pre-install check in InstallServiceAsync is the only read with
+            // decrypt: true. The reads inside UninstallServiceAsync and after it use decrypt: false and get Moq's default null.
             _mockServiceRepository
                 .SetupSequence(x => x.GetByNameAsync(It.IsAny<string>(), true, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(legacyDbRecord)  // Pass 1: InstallServiceAsync validation gate
-                .ReturnsAsync(legacyDbRecord)  // Pass 2: UninstallServiceAsync internal authorization gate
-                .ReturnsAsync((ServiceDto)null); // Pass 3: Post-uninstall target validation step
+                .ReturnsAsync(legacyDbRecord)  // The pre-install check
+                .ReturnsAsync(legacyDbRecord)  // Never reached
+                .ReturnsAsync((ServiceDto)null); // Never reached
 
             _mockWindowsServiceApi
                 .Setup(x => x.GetServices())
@@ -2474,12 +2474,13 @@ namespace Servy.Core.UnitTests.Services
                 Description = "Backup Payload Bound for Catastrophic Recovery Failure"
             };
 
-            // Configure the repository to satisfy both the root read and the uninstallation validation checks
+            // Only the first value is consumed: the pre-install check in InstallServiceAsync is the only read with
+            // decrypt: true. The reads inside UninstallServiceAsync and after it use decrypt: false and get Moq's default null.
             _mockServiceRepository
                 .SetupSequence(x => x.GetByNameAsync(It.IsAny<string>(), true, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(legacyDbRecord)  // Pass 1: Root pre-install layout validation check
-                .ReturnsAsync(legacyDbRecord)  // Pass 2: UninstallServiceAsync internal authorization gate
-                .ReturnsAsync((ServiceDto)null); // Pass 3: Post-uninstall target validation step
+                .ReturnsAsync(legacyDbRecord)  // The pre-install check
+                .ReturnsAsync(legacyDbRecord)  // Never reached
+                .ReturnsAsync((ServiceDto)null); // Never reached
 
             // CRITICAL: Force the recovery restoration pass to fail catastrophically
             _mockServiceRepository
