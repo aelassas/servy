@@ -1,5 +1,6 @@
 using Servy.Core.Helpers;
 using Servy.Core.Logging;
+using Servy.Helpers;
 using Servy.ViewModels;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -7,6 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Threading;
 
 namespace Servy.Views
 {
@@ -17,31 +19,6 @@ namespace Servy.Views
     [ExcludeFromCodeCoverage]
     public partial class MainWindow : Window
     {
-        /// <summary>
-        /// The minimum vertical monitor resolution threshold in DIPs to trigger expanded window height.
-        /// </summary>
-        private const double FullHdScreenHeightThreshold = 1080;
-
-        /// <summary>
-        /// The preferred window height in DIPs for displays meeting or exceeding Full HD vertical resolution.
-        /// </summary>
-        private const double FullHdPreferredWindowHeight = 810;
-
-        /// <summary>
-        /// The default minimum window height in DIPs on smaller or high-DPI viewports.
-        /// </summary>
-        private const double DefaultMinWindowHeight = 480;
-
-        /// <summary>
-        /// The absolute floor for minimum window height in DIPs on extremely constrained viewports.
-        /// </summary>
-        private const double MinimumFallbackWindowHeight = 320;
-
-        /// <summary>
-        /// The safety margin in DIPs to keep window borders clear of the taskbar and work-area edges.
-        /// </summary>
-        private const double WorkAreaVerticalMargin = 16;
-
         /// <summary>
         /// Flag passed to <see cref="MonitorFromWindow"/> to select the monitor nearest to the window.
         /// </summary>
@@ -70,9 +47,10 @@ namespace Servy.Views
             InitializeComponent();
 
             AdjustWindowDimensionsForMonitor(
-                SystemParameters.PrimaryScreenHeight,
+                WindowHeightFitter.GetPreferredHeight(SystemParameters.PrimaryScreenHeight, Height),
                 SystemParameters.WorkArea.Top,
-                SystemParameters.WorkArea.Height);
+                SystemParameters.WorkArea.Height,
+                clampTop: true);
 
             _mainViewModel = mainViewModel ?? throw new ArgumentNullException(nameof(mainViewModel));
             _processKiller = processKiller ?? throw new ArgumentNullException(nameof(processKiller));
@@ -89,38 +67,78 @@ namespace Servy.Views
             base.OnSourceInitialized(e);
 
             var (monitorHeight, workAreaTop, workAreaHeight) = GetCurrentMonitorMetrics();
-            AdjustWindowDimensionsForMonitor(monitorHeight, workAreaTop, workAreaHeight);
+            AdjustWindowDimensionsForMonitor(
+                WindowHeightFitter.GetPreferredHeight(monitorHeight, Height),
+                workAreaTop,
+                workAreaHeight,
+                clampTop: true);
         }
 
         /// <summary>
-        /// Adjusts <see cref="FrameworkElement.MinHeight"/>, <see cref="FrameworkElement.Height"/>, and <see cref="Window.Top"/>
-        /// so the window uses the expanded height on Full HD+ displays while never exceeding the monitor's usable work area.
+        /// Called when the DPI of the monitor hosting the window changes, for example when the window is dragged
+        /// to a monitor with a different display scaling, and schedules a re-fit of the window height.
         /// </summary>
-        /// <param name="monitorHeight">The total vertical height of the target monitor in WPF DIPs.</param>
+        /// <remarks>
+        /// Under per-monitor DPI awareness WPF keeps the window size in DIPs across a DPI change, so a window that fit
+        /// the previous monitor can extend past the work area of a monitor with a higher scaling and hide the bottom
+        /// action buttons. The re-fit runs after WPF has applied the new window bounds, and it only shrinks the window:
+        /// a height the user chose is kept whenever it still fits.
+        /// </remarks>
+        /// <param name="oldDpi">The DPI scale before the change.</param>
+        /// <param name="newDpi">The DPI scale after the change.</param>
+        protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+        {
+            base.OnDpiChanged(oldDpi, newDpi);
+
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(RefitToCurrentMonitor));
+        }
+
+        /// <summary>
+        /// Shrinks <see cref="FrameworkElement.Height"/> and adjusts <see cref="FrameworkElement.MinHeight"/> so the window
+        /// fits the usable work area of the monitor now hosting it, without moving the window.
+        /// </summary>
+        /// <remarks>
+        /// <see cref="Window.Top"/> is left alone because a DPI change usually happens while the user is dragging the window.
+        /// Nothing is changed unless the window is in the <see cref="WindowState.Normal"/> state.
+        /// </remarks>
+        private void RefitToCurrentMonitor()
+        {
+            if (WindowState != WindowState.Normal)
+            {
+                return;
+            }
+
+            var (_, workAreaTop, workAreaHeight) = GetCurrentMonitorMetrics();
+            AdjustWindowDimensionsForMonitor(Height, workAreaTop, workAreaHeight, clampTop: false);
+        }
+
+        /// <summary>
+        /// Adjusts <see cref="FrameworkElement.MinHeight"/>, <see cref="FrameworkElement.Height"/>, and optionally
+        /// <see cref="Window.Top"/> so the window keeps its preferred height while never exceeding the monitor's usable work area.
+        /// </summary>
+        /// <param name="preferredHeight">
+        /// The height the window would like to have in WPF DIPs, usually from <see cref="WindowHeightFitter.GetPreferredHeight(double, double)"/>.
+        /// </param>
         /// <param name="workAreaTop">The top coordinate of the usable work area in WPF DIPs.</param>
         /// <param name="workAreaHeight">The usable vertical height of the work area (excluding taskbars) in WPF DIPs.</param>
-        private void AdjustWindowDimensionsForMonitor(double monitorHeight, double workAreaTop, double workAreaHeight)
+        /// <param name="clampTop">
+        /// <see langword="true"/> to also move <see cref="Window.Top"/> so the window lies inside the work area vertically.
+        /// </param>
+        private void AdjustWindowDimensionsForMonitor(double preferredHeight, double workAreaTop, double workAreaHeight, bool clampTop)
         {
             if (workAreaHeight <= 0)
             {
                 return;
             }
 
-            var maxAllowedHeight = Math.Max(MinimumFallbackWindowHeight, workAreaHeight - WorkAreaVerticalMargin);
-            var preferredHeight = monitorHeight >= FullHdScreenHeightThreshold
-                ? FullHdPreferredWindowHeight
-                : Height;
+            var targetHeight = WindowHeightFitter.FitHeight(preferredHeight, workAreaHeight);
 
-            var targetHeight = Math.Min(preferredHeight, maxAllowedHeight);
-            var targetMinHeight = Math.Min(DefaultMinWindowHeight, targetHeight);
-
-            MinHeight = targetMinHeight;
+            MinHeight = WindowHeightFitter.FitMinHeight(targetHeight);
             Height = targetHeight;
 
-            var workAreaBottom = workAreaTop + workAreaHeight;
-            if (!double.IsNaN(Top) && Top + Height > workAreaBottom)
+            if (clampTop && !double.IsNaN(Top))
             {
-                Top = Math.Max(workAreaTop, workAreaBottom - Height);
+                Top = WindowHeightFitter.FitTop(Top, Height, workAreaTop, workAreaHeight);
             }
         }
 
