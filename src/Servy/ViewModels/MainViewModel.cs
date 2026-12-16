@@ -1620,7 +1620,10 @@ namespace Servy.ViewModels
         ///
         /// For security purposes, only <see cref="Password"/> is restored from the DTO.
         /// <see cref="ConfirmPassword"/> is intentionally cleared so that any subsequent
-        /// save action requires the user to re-type and re-confirm the password.
+        /// save action requires the user to re-type and re-confirm the password (on Install,
+        /// through the prompt <see cref="RequiresPasswordPrompt"/> opens). The one exception is
+        /// Install when <see cref="CanKeepStoredPassword"/> holds: the stored password is installed
+        /// again unchanged, without being re-typed.
         /// </remarks>
         public void BindServiceDtoToModel(ServiceDto dto)
         {
