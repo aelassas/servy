@@ -34,6 +34,8 @@ namespace Servy.ViewModels
         private readonly IServiceRepository _serviceRepository;
         private readonly IHelpService _helpService;
         private readonly IPasswordPromptService _passwordPromptService;
+        private readonly ICurrentUserService _currentUserService;
+        private LoadedLogOn? _loadedLogOn;
         private bool _isManagerAppAvailable;
         private readonly IAppConfiguration _appConfig;
         private AppLanguage _language;
@@ -988,6 +990,7 @@ namespace Servy.ViewModels
         /// <param name="helpService">Help service.</param>
         /// <param name="appConfig">Application configuration.</param>
         /// <param name="passwordPromptService">Service to ask for the log on password when Install finds Confirm Password empty.</param>
+        /// <param name="currentUserService">Service to tell whether the service's User Account is the Windows user running Servy.</param>
         public MainViewModel(
             IFileDialogService dialogService,
             IServiceCommands serviceCommands,
@@ -995,7 +998,8 @@ namespace Servy.ViewModels
             IServiceRepository serviceRepository,
             IHelpService helpService,
             IAppConfiguration appConfig,
-            IPasswordPromptService passwordPromptService
+            IPasswordPromptService passwordPromptService,
+            ICurrentUserService currentUserService
             )
         {
             _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
@@ -1005,6 +1009,7 @@ namespace Servy.ViewModels
             _helpService = helpService ?? throw new ArgumentNullException(nameof(helpService));
             _appConfig = appConfig ?? throw new ArgumentNullException(nameof(appConfig));
             _passwordPromptService = passwordPromptService ?? throw new ArgumentNullException(nameof(passwordPromptService));
+            _currentUserService = currentUserService ?? throw new ArgumentNullException(nameof(currentUserService));
 
             // Initialize defaults
             ResetToDefaults();
@@ -1073,7 +1078,8 @@ namespace Servy.ViewModels
             new UI.Design.DesignTimeServiceRepository(),
             new UI.Design.DesignTimeHelpService(),
             new DesignTimeAppConfig(),
-            new DesignTimePasswordPromptService()
+            new DesignTimePasswordPromptService(),
+            new CurrentUserService()
             )
         {
             // Intentionally empty: the chained constructor supplies design-time stubs for all dependencies.
@@ -1140,6 +1146,7 @@ namespace Servy.ViewModels
             UserAccount = string.Empty;
             Password = string.Empty;
             ConfirmPassword = string.Empty;
+            _loadedLogOn = null;
 
             PreLaunchExecutablePath = string.Empty;
             PreLaunchStartupDirectory = string.Empty;
@@ -1326,10 +1333,13 @@ namespace Servy.ViewModels
         /// Snapshots the form data on the UI thread and invokes <see cref="IServiceCommands.InstallServiceAsync"/> on a background thread.
         /// When <see cref="RequiresPasswordPrompt"/> holds, the log on password is asked for first: a confirmed answer
         /// fills <see cref="Password"/> and <see cref="ConfirmPassword"/>, a canceled prompt ends the command without installing.
+        /// When <see cref="CanKeepStoredPassword"/> holds instead, neither the prompt nor the password confirmation is
+        /// required: the stored password restored into <see cref="Password"/> is installed again unchanged.
         /// </summary>
         private Task InstallServiceAsync(object? parameter) => RunBusyAsync(async () =>
         {
-            if (RequiresPasswordPrompt())
+            var keepStoredPassword = CanKeepStoredPassword();
+            if (!keepStoredPassword && RequiresPasswordPrompt())
             {
                 var password = await _passwordPromptService.PromptForPasswordAsync(UserAccount!.Trim());
                 if (password == null)
@@ -1342,7 +1352,8 @@ namespace Servy.ViewModels
             }
 
             var dto = ModelToServiceDto();
-            var success = await Task.Run(() => ServiceCommands.InstallServiceAsync(dto, ConfirmPassword, RunAsLocalSystem));
+            var confirmPassword = keepStoredPassword ? Password : ConfirmPassword;
+            var success = await Task.Run(() => ServiceCommands.InstallServiceAsync(dto, confirmPassword, RunAsLocalSystem));
             if (success)
             {
                 ConfirmPassword = string.Empty;
@@ -1371,6 +1382,37 @@ namespace Servy.ViewModels
             }
 
             return !string.IsNullOrEmpty(Password) && string.IsNullOrEmpty(ConfirmPassword);
+        }
+
+        /// <summary>
+        /// Determines whether Install may keep the stored password without asking for it again: the form holds a
+        /// service loaded for editing by <see cref="LoadServiceConfigurationAsync"/> (not a new service, not an
+        /// imported configuration), the service name and the user account are the ones that were loaded, the service
+        /// still runs as that user account (not LocalSystem), <see cref="Password"/> still holds the stored password,
+        /// <see cref="ConfirmPassword"/> is empty, and <see cref="ICurrentUserService.IsCurrentUser"/> reports the
+        /// account as the Windows user running Servy.
+        /// </summary>
+        /// <returns><c>true</c> if the stored password is kept; otherwise, <c>false</c>.</returns>
+        private bool CanKeepStoredPassword()
+        {
+            var loaded = _loadedLogOn;
+            if (loaded == null || RunAsLocalSystem)
+            {
+                return false;
+            }
+
+            if (!string.Equals(ServiceName?.Trim(), loaded.ServiceName, StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(UserAccount?.Trim(), loaded.UserAccount, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(ConfirmPassword) || !string.Equals(Password ?? string.Empty, loaded.Password, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            return _currentUserService.IsCurrentUser(loaded.UserAccount);
         }
 
         /// <summary>
@@ -1555,6 +1597,9 @@ namespace Servy.ViewModels
                 }
 
                 BindServiceDtoToModel(dto);
+                _loadedLogOn = RunAsLocalSystem || string.IsNullOrWhiteSpace(UserAccount)
+                    ? null
+                    : new LoadedLogOn(ServiceName!.Trim(), UserAccount!.Trim(), Password ?? string.Empty);
                 Logger.Info($"Loaded configuration for service '{serviceName}'");
             }
             catch (Exception ex)
@@ -1582,6 +1627,9 @@ namespace Servy.ViewModels
             var cloned = ServiceDtoHelper.Clone(dto);
             ServiceDtoHelper.HydrateDefaults(cloned);
             var hydrated = cloned;
+
+            // Only LoadServiceConfigurationAsync marks the form as an existing service being edited; an import binds here too.
+            _loadedLogOn = null;
 
             ServiceName = hydrated.Name ?? string.Empty;
             ServiceDisplayName = hydrated.DisplayName ?? string.Empty;
@@ -1826,6 +1874,44 @@ namespace Servy.ViewModels
             }
 
             _disposed = true;
+        }
+
+        #endregion
+
+        #region Nested Types
+
+        /// <summary>
+        /// The log on values of a service as <see cref="LoadServiceConfigurationAsync"/> loaded them for editing.
+        /// </summary>
+        private sealed class LoadedLogOn
+        {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="LoadedLogOn"/> class.
+            /// </summary>
+            /// <param name="serviceName">The trimmed name of the loaded service.</param>
+            /// <param name="userAccount">The trimmed user account the loaded service logs on as.</param>
+            /// <param name="password">The stored password restored into the form.</param>
+            public LoadedLogOn(string serviceName, string userAccount, string password)
+            {
+                ServiceName = serviceName;
+                UserAccount = userAccount;
+                Password = password;
+            }
+
+            /// <summary>
+            /// Gets the trimmed name of the loaded service.
+            /// </summary>
+            public string ServiceName { get; }
+
+            /// <summary>
+            /// Gets the trimmed user account the loaded service logs on as.
+            /// </summary>
+            public string UserAccount { get; }
+
+            /// <summary>
+            /// Gets the stored password restored into the form.
+            /// </summary>
+            public string Password { get; }
         }
 
         #endregion

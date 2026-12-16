@@ -24,6 +24,7 @@ namespace Servy.UnitTests.ViewModels
         private readonly Mock<IHelpService> _helpService;
         private readonly Mock<IAppConfiguration> _appConfigMock;
         private readonly Mock<IPasswordPromptService> _passwordPromptService;
+        private readonly Mock<ICurrentUserService> _currentUserService;
         private readonly MainViewModel _viewModel;
 
         public MainViewModelTests()
@@ -34,6 +35,7 @@ namespace Servy.UnitTests.ViewModels
             _serviceRepository = new Mock<IServiceRepository>();
             _helpService = new Mock<IHelpService>();
             _passwordPromptService = new Mock<IPasswordPromptService>();
+            _currentUserService = new Mock<ICurrentUserService>();
 
             _appConfigMock = new Mock<IAppConfiguration>();
             _appConfigMock.Setup(c => c.IsManagerAppAvailable).Returns(true);
@@ -45,7 +47,8 @@ namespace Servy.UnitTests.ViewModels
                 _serviceRepository.Object,
                 _helpService.Object,
                 _appConfigMock.Object,
-                _passwordPromptService.Object
+                _passwordPromptService.Object,
+                _currentUserService.Object
             );
         }
 
@@ -61,7 +64,7 @@ namespace Servy.UnitTests.ViewModels
         {
             // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() =>
-                new MainViewModel(null!, _serviceCommandsMock.Object, _messageBoxService.Object, _serviceRepository.Object, _helpService.Object, _appConfigMock.Object, _passwordPromptService.Object));
+                new MainViewModel(null!, _serviceCommandsMock.Object, _messageBoxService.Object, _serviceRepository.Object, _helpService.Object, _appConfigMock.Object, _passwordPromptService.Object, _currentUserService.Object));
 
             // Assert
             Assert.Equal("dialogService", ex.ParamName);
@@ -72,7 +75,7 @@ namespace Servy.UnitTests.ViewModels
         {
             // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() =>
-                new MainViewModel(_dialogServiceMock.Object, null!, _messageBoxService.Object, _serviceRepository.Object, _helpService.Object, _appConfigMock.Object, _passwordPromptService.Object));
+                new MainViewModel(_dialogServiceMock.Object, null!, _messageBoxService.Object, _serviceRepository.Object, _helpService.Object, _appConfigMock.Object, _passwordPromptService.Object, _currentUserService.Object));
 
             // Assert
             Assert.Equal("serviceCommands", ex.ParamName);
@@ -83,7 +86,7 @@ namespace Servy.UnitTests.ViewModels
         {
             // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() =>
-                new MainViewModel(_dialogServiceMock.Object, _serviceCommandsMock.Object, null!, _serviceRepository.Object, _helpService.Object, _appConfigMock.Object, _passwordPromptService.Object));
+                new MainViewModel(_dialogServiceMock.Object, _serviceCommandsMock.Object, null!, _serviceRepository.Object, _helpService.Object, _appConfigMock.Object, _passwordPromptService.Object, _currentUserService.Object));
 
             // Assert
             Assert.Equal("messageBoxService", ex.ParamName);
@@ -94,7 +97,7 @@ namespace Servy.UnitTests.ViewModels
         {
             // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() =>
-                new MainViewModel(_dialogServiceMock.Object, _serviceCommandsMock.Object, _messageBoxService.Object, null!, _helpService.Object, _appConfigMock.Object, _passwordPromptService.Object));
+                new MainViewModel(_dialogServiceMock.Object, _serviceCommandsMock.Object, _messageBoxService.Object, null!, _helpService.Object, _appConfigMock.Object, _passwordPromptService.Object, _currentUserService.Object));
 
             // Assert
             Assert.Equal("serviceRepository", ex.ParamName);
@@ -105,7 +108,7 @@ namespace Servy.UnitTests.ViewModels
         {
             // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() =>
-                new MainViewModel(_dialogServiceMock.Object, _serviceCommandsMock.Object, _messageBoxService.Object, _serviceRepository.Object, null!, _appConfigMock.Object, _passwordPromptService.Object));
+                new MainViewModel(_dialogServiceMock.Object, _serviceCommandsMock.Object, _messageBoxService.Object, _serviceRepository.Object, null!, _appConfigMock.Object, _passwordPromptService.Object, _currentUserService.Object));
 
             // Assert
             Assert.Equal("helpService", ex.ParamName);
@@ -116,7 +119,7 @@ namespace Servy.UnitTests.ViewModels
         {
             // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() =>
-                new MainViewModel(_dialogServiceMock.Object, _serviceCommandsMock.Object, _messageBoxService.Object, _serviceRepository.Object, _helpService.Object, null!, _passwordPromptService.Object));
+                new MainViewModel(_dialogServiceMock.Object, _serviceCommandsMock.Object, _messageBoxService.Object, _serviceRepository.Object, _helpService.Object, null!, _passwordPromptService.Object, _currentUserService.Object));
 
             // Assert
             Assert.Equal("appConfig", ex.ParamName);
@@ -127,10 +130,21 @@ namespace Servy.UnitTests.ViewModels
         {
             // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() =>
-                new MainViewModel(_dialogServiceMock.Object, _serviceCommandsMock.Object, _messageBoxService.Object, _serviceRepository.Object, _helpService.Object, _appConfigMock.Object, null!));
+                new MainViewModel(_dialogServiceMock.Object, _serviceCommandsMock.Object, _messageBoxService.Object, _serviceRepository.Object, _helpService.Object, _appConfigMock.Object, null!, _currentUserService.Object));
 
             // Assert
             Assert.Equal("passwordPromptService", ex.ParamName);
+        }
+
+        [Fact]
+        public void Constructor_NullCurrentUserService_ThrowsArgumentNullExceptionWithParamName()
+        {
+            // Arrange & Act
+            var ex = Assert.Throws<ArgumentNullException>(() =>
+                new MainViewModel(_dialogServiceMock.Object, _serviceCommandsMock.Object, _messageBoxService.Object, _serviceRepository.Object, _helpService.Object, _appConfigMock.Object, _passwordPromptService.Object, null!));
+
+            // Assert
+            Assert.Equal("currentUserService", ex.ParamName);
         }
 
         #endregion
@@ -507,6 +521,179 @@ namespace Servy.UnitTests.ViewModels
             _passwordPromptService.Verify(p => p.PromptForPasswordAsync(It.IsAny<string>()), Times.Never);
             _serviceCommandsMock.Verify(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
             Assert.Equal(confirmPassword, capturedConfirmPassword);
+        }
+
+        [Theory]
+        [InlineData(@".\Administrator")]
+        [InlineData(@"WS01\Administrator")]
+        [InlineData(@".\ADMINISTRATOR")]
+        public async Task InstallCommand_EditedServiceRunAsCurrentUserUnchanged_KeepsTheStoredPasswordWithoutPrompting(string userAccount)
+        {
+            // Arrange
+            ServiceDto? capturedDto = null;
+            string? capturedConfirmPassword = null;
+            _serviceCommandsMock
+                .Setup(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .Callback<ServiceDto, string?, bool, CancellationToken>((dto, confirmPassword, _, _) =>
+                {
+                    capturedDto = dto;
+                    capturedConfirmPassword = confirmPassword;
+                })
+                .ReturnsAsync(false);
+            _currentUserService.Setup(c => c.IsCurrentUser(userAccount)).Returns(true);
+            await LoadUserAccountServiceAsync(userAccount);
+            _viewModel.ServiceDescription = "Edited description";
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(It.IsAny<string>()), Times.Never);
+            _currentUserService.Verify(c => c.IsCurrentUser(userAccount), Times.Once);
+            Assert.NotNull(capturedDto);
+            Assert.Equal(userAccount, capturedDto.UserAccount);
+            Assert.Equal("stored-password", capturedDto.Password);
+            Assert.Equal("stored-password", capturedConfirmPassword);
+            Assert.False(_viewModel.IsBusy);
+        }
+
+        [Fact]
+        public async Task InstallCommand_EditedServiceUserAccountChanged_PromptsForThePassword()
+        {
+            // Arrange
+            _currentUserService.Setup(c => c.IsCurrentUser(It.IsAny<string?>())).Returns(true);
+            _passwordPromptService
+                .Setup(p => p.PromptForPasswordAsync(It.IsAny<string>()))
+                .ReturnsAsync((string?)null);
+            await LoadUserAccountServiceAsync(@".\Administrator");
+            _viewModel.UserAccount = @".\Operator";
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(@".\Operator"), Times.Once);
+            _serviceCommandsMock.Verify(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task InstallCommand_EditedServiceNotRunAsCurrentUser_PromptsForThePassword()
+        {
+            // Arrange
+            _currentUserService.Setup(c => c.IsCurrentUser(It.IsAny<string?>())).Returns(false);
+            _passwordPromptService
+                .Setup(p => p.PromptForPasswordAsync(It.IsAny<string>()))
+                .ReturnsAsync((string?)null);
+            await LoadUserAccountServiceAsync(@".\Operator");
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _currentUserService.Verify(c => c.IsCurrentUser(@".\Operator"), Times.Once);
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(@".\Operator"), Times.Once);
+            _serviceCommandsMock.Verify(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task InstallCommand_EditedServicePasswordChanged_PromptsForThePassword()
+        {
+            // Arrange
+            _currentUserService.Setup(c => c.IsCurrentUser(It.IsAny<string?>())).Returns(true);
+            _passwordPromptService
+                .Setup(p => p.PromptForPasswordAsync(It.IsAny<string>()))
+                .ReturnsAsync((string?)null);
+            await LoadUserAccountServiceAsync(@".\Administrator");
+            _viewModel.Password = "new-password";
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(@".\Administrator"), Times.Once);
+            _serviceCommandsMock.Verify(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task InstallCommand_EditedServiceConfirmPasswordEntered_KeepsThePasswordMatchCheck()
+        {
+            // Arrange
+            string? capturedConfirmPassword = null;
+            _serviceCommandsMock
+                .Setup(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .Callback<ServiceDto, string?, bool, CancellationToken>((_, confirm, _, _) => capturedConfirmPassword = confirm)
+                .ReturnsAsync(false);
+            _currentUserService.Setup(c => c.IsCurrentUser(It.IsAny<string?>())).Returns(true);
+            await LoadUserAccountServiceAsync(@".\Administrator");
+            _viewModel.ConfirmPassword = "mistyped";
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(It.IsAny<string>()), Times.Never);
+            Assert.Equal("mistyped", capturedConfirmPassword);
+        }
+
+        [Fact]
+        public async Task InstallCommand_EditedServiceRenamed_PromptsForThePassword()
+        {
+            // Arrange
+            _currentUserService.Setup(c => c.IsCurrentUser(It.IsAny<string?>())).Returns(true);
+            _passwordPromptService
+                .Setup(p => p.PromptForPasswordAsync(It.IsAny<string>()))
+                .ReturnsAsync((string?)null);
+            await LoadUserAccountServiceAsync(@".\Administrator");
+            _viewModel.ServiceName = "NewService";
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(@".\Administrator"), Times.Once);
+            _serviceCommandsMock.Verify(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task InstallCommand_ImportedConfigurationRunAsCurrentUser_PromptsForThePassword()
+        {
+            // Arrange
+            _currentUserService.Setup(c => c.IsCurrentUser(It.IsAny<string?>())).Returns(true);
+            _passwordPromptService
+                .Setup(p => p.PromptForPasswordAsync(It.IsAny<string>()))
+                .ReturnsAsync((string?)null);
+            await LoadUserAccountServiceAsync(@".\Administrator");
+            _viewModel.BindServiceDtoToModel(CreateUserAccountServiceDto(@".\Administrator"));
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(@".\Administrator"), Times.Once);
+            _serviceCommandsMock.Verify(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        /// <summary>
+        /// Builds the stored configuration of a service that logs on as <paramref name="userAccount"/> with a stored password.
+        /// </summary>
+        private static ServiceDto CreateUserAccountServiceDto(string userAccount) => new ServiceDto
+        {
+            Name = "EditedService",
+            ExecutablePath = @"C:\app\test.exe",
+            RunAsLocalSystem = false,
+            UserAccount = userAccount,
+            Password = "stored-password",
+        };
+
+        /// <summary>
+        /// Loads a service that logs on as <paramref name="userAccount"/> for editing, the way the Manager's Edit action does.
+        /// </summary>
+        private async Task LoadUserAccountServiceAsync(string userAccount)
+        {
+            _serviceRepository
+                .Setup(r => r.GetByNameAsync("EditedService", true, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(CreateUserAccountServiceDto(userAccount));
+            await _viewModel.LoadServiceConfigurationAsync("EditedService", TestContext.Current.CancellationToken);
         }
 
         [Fact]
