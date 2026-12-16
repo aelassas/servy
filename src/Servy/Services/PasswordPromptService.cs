@@ -4,7 +4,6 @@ using Servy.Views;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
-using System.Windows;
 
 namespace Servy.Services
 {
@@ -45,7 +44,8 @@ namespace Servy.Services
         }
 
         /// <summary>
-        /// Shows <see cref="PasswordPromptWindow"/> on the UI dispatcher, owned by the main window when there is one.
+        /// Shows <see cref="PasswordPromptWindow"/> on the UI dispatcher, owned by the window
+        /// <see cref="DialogOwner.Resolve"/> returns (the active window, else the visible main window) when there is one.
         /// </summary>
         /// <param name="userAccount">The account the service logs on as, shown in the prompt message.</param>
         /// <returns>The confirmed password, or <c>null</c> when the window was canceled or closed.</returns>
@@ -55,8 +55,8 @@ namespace Servy.Services
             return _dispatcher.InvokeAsync(() =>
             {
                 var window = new PasswordPromptWindow(userAccount);
-                var owner = Application.Current?.MainWindow;
-                if (owner != null && owner.IsVisible)
+                var owner = DialogOwner.Resolve();
+                if (owner != null)
                 {
                     window.Owner = owner;
                 }
