@@ -2189,6 +2189,120 @@ namespace Servy.UnitTests.Services
 
         #endregion
 
+        #region ImportConfigAsync Paths That Do Not Exist (#8462)
+
+        private const string NotDeployedExe = @"D:\NotDeployed\app.exe";
+        private const string NotDeployedDir = @"D:\NotDeployed";
+
+        /// <summary>
+        /// Imports <paramref name="content"/> through the real XML/JSON validators on a machine where no configured path
+        /// exists, answering the missing-paths prompt with <paramref name="confirm"/>.
+        /// </summary>
+        /// <returns>The DTO bound to the form (null when nothing was bound) and the prompt text (null when not asked).</returns>
+        private async Task<(ServiceDto? Bound, string? Prompt)> ImportWherePathsDoNotExistAsync(string format, string content, bool confirm)
+        {
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + "." + format);
+            File.WriteAllText(path, content);
+
+            _processHelperMock.Setup(ph => ph.ValidatePath(It.IsAny<string>(), It.IsAny<bool>())).Returns(false);
+            _processHelperMock.Setup(ph => ph.ResolvePath(It.IsAny<string>())).Returns((string? p) => p);
+            string? prompt = null;
+            _messageBoxServiceMock
+                .Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption))
+                .Callback<string?, string>((message, caption) => prompt = message)
+                .ReturnsAsync(confirm);
+
+            ServiceDto? bound = null;
+            var rules = new ServiceValidationRules(_processHelperMock.Object);
+            var sut = new ServiceCommands(
+                modelToServiceDto: _modelToServiceDtoMock.Object,
+                bindServiceDtoToModel: dto => bound = dto,
+                serviceManager: _serviceManagerMock.Object,
+                messageBoxService: _messageBoxServiceMock.Object,
+                dialogService: _dialogServiceMock.Object,
+                serviceConfigurationValidator: _serviceConfigurationValidatorMock.Object,
+                xmlServiceValidator: new XmlServiceValidator(rules),
+                jsonServiceValidator: new JsonServiceValidator(rules),
+                appConfig: _appConfigMock.Object,
+                cursorService: _cursorServiceMock.Object,
+                processHelper: _processHelperMock.Object
+            );
+
+            try
+            {
+                if (format == "xml")
+                {
+                    _dialogServiceMock.Setup(d => d.OpenXml(It.IsAny<string>())).Returns(path);
+                    await sut.ImportXmlConfigAsync(cancellationToken: TestContext.Current.CancellationToken);
+                }
+                else
+                {
+                    _dialogServiceMock.Setup(d => d.OpenJson(It.IsAny<string>())).Returns(path);
+                    await sut.ImportJsonConfigAsync(cancellationToken: TestContext.Current.CancellationToken);
+                }
+            }
+            finally
+            {
+                if (File.Exists(path)) File.Delete(path);
+            }
+
+            return (bound, prompt);
+        }
+
+        [Fact]
+        public async Task ImportXmlConfig_PathsDoNotExist_UserConfirms_LoadsThePathsAsTheyAre()
+        {
+            // Arrange
+            var content = "<ServiceDto><Name>MovedService</Name><ExecutablePath>" + NotDeployedExe + "</ExecutablePath>" +
+                          "<StartupDirectory>" + NotDeployedDir + "</StartupDirectory></ServiceDto>";
+
+            // Act
+            var (bound, prompt) = await ImportWherePathsDoNotExistAsync("xml", content, confirm: true);
+
+            // Assert
+            var expectedList = "- executable path: " + NotDeployedExe + Environment.NewLine + "- startup directory: " + NotDeployedDir;
+            Assert.Equal(string.Format(Core.Resources.Strings.Msg_ImportPathsNotFoundConfirmation, expectedList), prompt);
+            Assert.NotNull(bound);
+            Assert.Equal(NotDeployedExe, bound!.ExecutablePath);
+            Assert.Equal(NotDeployedDir, bound.StartupDirectory);
+            _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task ImportJsonConfig_PathsDoNotExist_UserDeclines_LoadsNothingAndShowsNoError()
+        {
+            // Arrange
+            var content = "{\"Name\":\"MovedService\",\"ExecutablePath\":\"" + NotDeployedExe.Replace(@"\", @"\\") + "\"}";
+
+            // Act
+            var (bound, prompt) = await ImportWherePathsDoNotExistAsync("json", content, confirm: false);
+
+            // Assert
+            Assert.Equal(string.Format(Core.Resources.Strings.Msg_ImportPathsNotFoundConfirmation, "- executable path: " + NotDeployedExe), prompt);
+            Assert.Null(bound);
+            _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task ImportXmlConfig_PathsDoNotExistAndAnotherRuleFails_ShowsTheErrorWithoutAsking()
+        {
+            // Arrange: the heartbeat URL is not absolute, so the configuration is invalid whatever the paths
+            var content = "<ServiceDto><Name>MovedService</Name><ExecutablePath>" + NotDeployedExe + "</ExecutablePath>" +
+                          "<HeartbeatUrl>not-a-url</HeartbeatUrl></ServiceDto>";
+
+            // Act
+            var (bound, prompt) = await ImportWherePathsDoNotExistAsync("xml", content, confirm: true);
+
+            // Assert
+            Assert.Null(prompt);
+            Assert.Null(bound);
+            _messageBoxServiceMock.Verify(
+                m => m.ShowErrorAsync(It.Is<string>(s => s.Contains(Core.Resources.Strings.Msg_InvalidHeartbeatUrl)), UiAppConfig.Caption),
+                Times.Once);
+        }
+
+        #endregion
+
         #region OpenRuntimeVariablesLinkAsync Tests
 
         [Fact]

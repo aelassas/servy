@@ -556,6 +556,19 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The following paths in this configuration do not exist on this machine:
+        ///
+        ///{0}
+        ///
+        ///Import the configuration anyway? The paths are kept as they are and can be updated after the import. Install and Start still check them..
+        /// </summary>
+        public static string Msg_ImportPathsNotFoundConfirmation {
+            get {
+                return ResourceManager.GetString("Msg_ImportPathsNotFoundConfirmation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} payload exceeds the maximum allowed size of {1} MB..
         /// </summary>
         public static string Msg_ImportPayloadTooLarge {

@@ -217,6 +217,13 @@
   <data name="Msg_ImportFileNotFound" xml:space="preserve">
     <value>Arquivo não encontrado: {0}</value>
   </data>
+  <data name="Msg_ImportPathsNotFoundConfirmation" xml:space="preserve">
+    <value>Os seguintes caminhos desta configuração não existem neste computador:
+
+{0}
+
+Deseja importar a configuração mesmo assim? Os caminhos são mantidos como estão e podem ser atualizados após a importação. Instalar e Iniciar continuam verificando esses caminhos.</value>
+  </data>
   <data name="Msg_InvalidServiceDependencyName" xml:space="preserve">
     <value>Nome de serviço inválido '{0}'. Somente letras, dígitos, hifens, sublinhados, pontos, espaços e cifrões ($) são permitidos, opcionalmente precedidos de '+' para referenciar um grupo de ordem de carregamento.</value>
   </data>
