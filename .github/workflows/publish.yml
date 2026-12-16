@@ -265,7 +265,7 @@ jobs:
           & setup/generate-sbom.ps1 -BaseVersion $env:VERSION -OutputFile $outputFile
 
       - name: Upload SBOM
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 #v7.0.2
         with:
           name: servy-${{ env.VERSION }}-${{ env.FRAMEWORK }}-sbom
           path: servy-${{ env.VERSION }}-${{ env.FRAMEWORK }}-sbom.xml
@@ -293,7 +293,7 @@ jobs:
       # -----------------------------------------------------
       - name: Upload Servy.Host.exe (unsigned)
         id: unsigned-host
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 #v7.0.2
         with:
           name: unsigned-host
           path: src/Servy.Host/bin/${{ env.PLATFORM }}/${{ env.BUILD_CONFIG }}/Servy.Host.exe
@@ -370,7 +370,7 @@ jobs:
       # -----------------------------------------------------
       - name: Upload Servy.Restarter.exe (unsigned)
         id: unsigned-restarter
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 #v7.0.2
         with:
           name: unsigned-restarter
           path: src/Servy.Restarter/bin/${{ env.PLATFORM }}/${{ env.BUILD_CONFIG }}/Servy.Restarter.exe
@@ -438,7 +438,7 @@ jobs:
       # -----------------------------------------------------
       - name: Upload Servy.Service.exe (unsigned)
         id: unsigned-service
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 #v7.0.2
         with:
           name: unsigned-service
           path: src/Servy.Service/bin/${{ env.PLATFORM }}/${{ env.BUILD_CONFIG }}/Servy.Service.exe
@@ -508,7 +508,7 @@ jobs:
       # -----------------------------------------------------
       - name: Upload Servy.exe (unsigned)
         id: unsigned-servy
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 #v7.0.2
         with:
           name: unsigned-servy
           path: src/Servy/bin/${{ env.PLATFORM }}/${{ env.BUILD_CONFIG }}/Servy.exe
@@ -559,7 +559,7 @@ jobs:
       # -----------------------------------------------------
       - name: Upload Servy.Manager.exe (unsigned)
         id: unsigned-manager
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 #v7.0.2
         with:
           name: unsigned-manager
           path: src/Servy.Manager/bin/${{ env.PLATFORM }}/${{ env.BUILD_CONFIG }}/Servy.Manager.exe
@@ -610,7 +610,7 @@ jobs:
       # -----------------------------------------------------
       - name: Upload Servy.CLI.exe (unsigned)
         id: unsigned-cli
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 #v7.0.2
         with:
           name: unsigned-cli
           path: src/Servy.CLI/bin/${{ env.PLATFORM }}/${{ env.BUILD_CONFIG }}/Servy.CLI.exe
@@ -674,7 +674,7 @@ jobs:
 
       - name: Upload installer (unsigned)
         id: unsigned-installer
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 #v7.0.2
         with:
           name: unsigned-installer
           path: ${{ env.UNSIGNED_INSTALLER_PATH }}
@@ -714,7 +714,7 @@ jobs:
           Add-Content -Path $env:GITHUB_ENV -Value "FINAL_INSTALLER_PATH=$targetPath"
 
       - name: Upload signed installer
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 #v7.0.2
         with:
           name: signed-installer
           path: ${{ env.FINAL_INSTALLER_PATH }}
@@ -791,7 +791,7 @@ jobs:
           Remove-Item $pkg -Recurse -Force
 
       - name: Upload portable package
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 #v7.0.2
         with:
           name: portable
           path: servy-${{ env.VERSION }}-${{ env.FRAMEWORK }}-x64-portable.7z
