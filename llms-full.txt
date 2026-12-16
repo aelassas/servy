@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-16T13:58:47Z
+> Generated on: 2026-12-16T17:51:24Z
 
 ---
 
@@ -2302,7 +2302,7 @@ The keys below were configurable up to v10.1. Since v10.2 Servy **ignores** them
 
 | Setting (ignored since v10.2) | Fixed value | Description |
 | :--- | :--- | :--- |
-| `ConnectionStrings:DefaultConnection` (`DefaultConnection` in `.exe.config`) | `Data Source=%ProgramData%\Servy\db\Servy.db;Busy Timeout=5000;Journal Mode=WAL;Pooling=True;` | SQLite connection string of the configuration database. |
+| `ConnectionStrings:DefaultConnection` (`DefaultConnection` in `.exe.config`) | `Data Source=%ProgramData%\Servy\db\Servy.db;BusyTimeout=5000;Journal Mode=WAL;Pooling=True;` | SQLite connection string of the configuration database. |
 | `Security:AESKeyFilePath` | `%ProgramData%\Servy\security\aes_key.dat` | AES encryption key file used to protect sensitive service settings such as passwords. |
 | `Security:AESIVFilePath` | `%ProgramData%\Servy\security\aes_iv.dat` | **(Legacy)** Static AES Initialization Vector (IV) file used by the v1 cipher format (Servy < 6.5). Unused in current builds (`AllowLegacyV1Decryption = false`). |
 
@@ -6751,7 +6751,7 @@ Servy stores every service configuration in a local SQLite database. This page d
 ## Database Architecture, Concurrency & Encryption at Rest
 
 * **One file:** the database is `%ProgramData%\Servy\db\Servy.db`. Its folder, `db\`, is part of the Servy vault and is hardened with it, and service accounts cannot open the database at all (see [Security](https://github.com/aelassas/servy/wiki/Security#the-servy-trust-boundary)). The database is opened only by the `Servy` service, Servy Manager, the Desktop App and `servy-cli`. Each service wrapper gets its own configuration from the `Servy` service over a named pipe.
-* **Connection settings:** Servy always connects with `Busy Timeout=5000;Journal Mode=WAL;Pooling=True;`. In WAL mode SQLite keeps recent changes in `Servy.db-wal` and a shared-memory index in `Servy.db-shm` next to the database, so readers do not block the writer. A connection that finds the database locked waits up to 5 seconds before it fails.
+* **Connection settings:** Servy always connects with `BusyTimeout=5000;Journal Mode=WAL;Pooling=True;`. In WAL mode SQLite keeps recent changes in `Servy.db-wal` and a shared-memory index in `Servy.db-shm` next to the database, so readers do not block the writer. A connection that finds the database locked waits up to 5 seconds before it fails.
 * **Migration locking:** at start-up, `SQLiteDbInitializer` runs every pending migration inside one `Serializable` transaction. Its first statements write to the `SchemaInfo` row, which takes SQLite's write lock at once (the same effect as `BEGIN IMMEDIATE`), so two Servy processes that start at the same time cannot migrate the same database twice. If any migration step fails, the whole transaction is rolled back and the database keeps its previous schema version.
 * **Encryption at rest:** `ServiceRepository` encrypts sensitive fields before it writes them and decrypts them when it reads them, through `ISecureData` (`SecureData`). The encrypted fields are `Parameters`, `FailureProgramParameters`, `PreLaunchParameters`, `PostLaunchParameters`, `Password`, `EnvironmentVariables`, `PreLaunchEnvironmentVariables`, `PreStopParameters`, `PostStopParameters` and `HeartbeatUrl`. They use AES-256 with HMAC-SHA256, under a key protected by DPAPI and bound to the machine, so a copy of the database cannot be decrypted on another machine. See [Security](https://github.com/aelassas/servy/wiki/Security#how-servy-protects-your-data) for the cryptographic and key-management details.
 
