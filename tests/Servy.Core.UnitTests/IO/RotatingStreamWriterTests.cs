@@ -1691,9 +1691,9 @@ namespace Servy.Core.UnitTests.IO
                 writer.Flush();
 
                 // 2. EXHAUSTION SETUP: Create the exact rotated file and ALL possible collision suffixes.
-                // This forces GenerateUniqueFileName to throw an IOException. Because this specific
-                // method call is outside the IO/Unauthorized retry loop, its exception is caught by
-                // the outer block and correctly treated as a permanent critical failure.
+                // This forces GenerateUniqueFileName to throw an IOException. That call sits before the
+                // IO/Unauthorized retry loop, in its own try/catch, which trips the circuit breaker, so
+                // the exception is treated as a permanent critical failure instead of being retried.
                 var timestamp = fixedTime.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
                 var baseRotatedPath = Path.Combine(subDir, $"breaker_test.{timestamp}.log");
 
