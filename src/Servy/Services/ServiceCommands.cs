@@ -129,29 +129,11 @@ namespace Servy.Services
             // Executables or startup directories that do not exist yet (staged provisioning, a cloned VM) are not an
             // error here: every other rule is checked first, then the user is asked whether to install anyway. Only
             // starting the service checks the paths (Servy.Service).
-            var notFound = ServicePathValidator.FindNonExistentPaths(dto, _processHelper.ValidatePath);
-            if (notFound.Count == 0)
+            if (!await NonExistentPathPrompt.ConfirmInstallAsync(
+                    _processHelper, _serviceConfigurationValidator, _messageBoxService, Caption, dto,
+                    wrapperExePath, confirmPassword, importMode: false, validateWhenAllPathsExist: true, cancellationToken))
             {
-                if (!await _serviceConfigurationValidator.ValidateAsync(dto, wrapperExePath: wrapperExePath, confirmPassword: confirmPassword, cancellationToken: cancellationToken))
-                {
-                    return false;
-                }
-            }
-            else
-            {
-                if (!await _serviceConfigurationValidator.ValidateAsync(dto, wrapperExePath, confirmPassword, importMode: false, skipPathExistenceChecks: true, cancellationToken: cancellationToken))
-                {
-                    return false;
-                }
-
-                var pathList = ServicePathValidator.FormatPathList(notFound);
-                if (!await _messageBoxService.ShowConfirmAsync(string.Format(Core.Resources.Strings.Msg_InstallPathsNotFoundConfirmation, pathList), Caption))
-                {
-                    Logger.Info($"Install of '{dto.Name}' cancelled: its paths do not exist on this machine.");
-                    return false;
-                }
-
-                Logger.Warn($"Installing '{dto.Name}' with paths that do not exist on this machine:{Environment.NewLine}{pathList}");
+                return false;
             }
 
             try
@@ -692,7 +674,8 @@ namespace Servy.Services
                 if (!validation.IsValid)
                 {
                     // null: missing paths are not the reason, so show the original error; a null DTO: the user declined.
-                    var confirmed = await ConfirmImportWithNonExistentPathsAsync(validateContentSkippingPaths(content), formatName, path);
+                    var confirmed = await NonExistentPathPrompt.ConfirmImportAsync(
+                        _processHelper, _messageBoxService, Caption, validateContentSkippingPaths(content), formatName, path);
                     if (confirmed == null)
                         await _messageBoxService.ShowErrorAsync(validation.ErrorMsg, Caption);
                     if (confirmed?.Dto == null)
@@ -735,41 +718,6 @@ namespace Servy.Services
             {
                 _cursorService.ResetCursor();
             }
-        }
-
-        /// <summary>
-        /// Decides an import whose strict validation failed: when the path-skipping validation passes and the only problem is
-        /// executables or startup directories that do not exist on this machine, lists them and asks the user whether to import anyway.
-        /// </summary>
-        /// <param name="skipped">The result of the validation that does not check whether configured paths exist.</param>
-        /// <param name="formatName">The format name ("XML" or "JSON"), used in the log.</param>
-        /// <param name="path">The configuration file being imported, used in the log.</param>
-        /// <returns>
-        /// <c>null</c> when missing paths are not the reason the import failed, so the caller shows the original error;
-        /// the validation result when the user chose to import anyway; and a result with a <c>null</c> DTO when the user declined.
-        /// </returns>
-        private async Task<(bool IsValid, string? ErrorMsg, ServiceDto? Dto)?> ConfirmImportWithNonExistentPathsAsync(
-            (bool IsValid, string? ErrorMsg, ServiceDto? Dto) skipped,
-            string formatName,
-            string path)
-        {
-            if (!skipped.IsValid || skipped.Dto == null)
-                return null;
-
-            var notFound = ServicePathValidator.FindNonExistentPaths(skipped.Dto, _processHelper.ValidatePath);
-            if (notFound.Count == 0)
-                return null;
-
-            var pathList = ServicePathValidator.FormatPathList(notFound);
-            var message = string.Format(Core.Resources.Strings.Msg_ImportPathsNotFoundConfirmation, pathList);
-            if (!await _messageBoxService.ShowConfirmAsync(message, Caption))
-            {
-                Logger.Info($"{formatName} import of '{path}' declined: its paths do not exist on this machine.");
-                return (false, null, null);
-            }
-
-            Logger.Warn($"{formatName} file '{path}' imported with paths that do not exist on this machine:{Environment.NewLine}{pathList}");
-            return skipped;
         }
 
         #endregion
