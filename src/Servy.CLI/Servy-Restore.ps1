@@ -63,8 +63,8 @@
     Optional switch parameter. Imports each service configuration even if its executables or startup
     directories do not exist on this machine, so a dump taken on another server can be restored before
     the binaries are deployed. The paths are kept as they are and a warning lists the ones that do not
-    exist. Installation still checks them, so with -Install a service whose executable is missing fails
-    to install and is reported as failed.
+    exist. Only starting a service checks them: with -Install each service is installed, but it does not
+    start until its files exist.
 
 .PARAMETER MaxAllowedEntries
     Optional integer parameter. Specifies the maximum number of entries allowed in the dump archive

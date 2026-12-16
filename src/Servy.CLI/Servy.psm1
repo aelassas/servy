@@ -1987,8 +1987,9 @@ function Import-ServyServiceConfig {
             If specified, the configuration is imported even if its executables or startup
             directories do not exist on this machine, for example before the binaries are
             deployed on a new server. The paths are saved as they are and servy-cli prints a
-            warning listing the ones that do not exist. Install and start still check them,
-            so -Install fails while the executable is missing. Optional.
+            warning listing the ones that do not exist. Only starting the service checks
+            them: with -Install the service is installed, but it does not start until the
+            files exist. Optional.
 
         .EXAMPLE
             Import-ServyServiceConfig -ConfigFileType "json" -Path "C:\Configs\MyService.json" -Install

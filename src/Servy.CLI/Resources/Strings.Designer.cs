@@ -160,7 +160,7 @@ namespace Servy.CLI.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Warning: the following paths do not exist on this machine. They were imported as they are, because --skipPathValidation is set; install and start still check them.
+        ///   Looks up a localized string similar to Warning: the following paths do not exist on this machine. They were imported as they are, because --skipPathValidation is set. The service can be installed, but it does not start until they exist.
         ///{0}.
         /// </summary>
         public static string Msg_ImportPathsNotFound {
