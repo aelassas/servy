@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-16T21:01:03Z
+> Generated on: 2026-12-16T22:15:27Z
 
 ---
 
@@ -1025,7 +1025,7 @@ Servy Manager is distributed in multiple editions to cover modern and older syst
    - Open/edit its configuration
    - Export its configuration to XML/JSON
    - Copy its PID
-1. To add a service, use the **Import** menu (XML or JSON) to import its configuration into the database, then install it from the row's `⋮` menu, or use the Servy Desktop App for interactive setup.
+1. To add a service, use the **Import** menu (XML or JSON) to import its configuration into the database, then install it from the row's `⋮` menu, or use the Servy Desktop App for interactive setup. If the executables or startup directories of the configuration do not exist on this machine yet, Install lists those paths and asks whether to install anyway. Click **Yes** to install the service with the paths as they are, or **No** to cancel. Every other check still blocks the install. The service does not start until the files exist: only starting it checks the paths.
 1. Select a service to inspect its detailed management tabs:
    - **Performance:** View real-time CPU and RAM usage graphs.
    - **Console:** Stream live `stdout` and `stderr` logs in real time.
