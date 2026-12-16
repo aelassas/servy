@@ -32,6 +32,15 @@ namespace Servy.Infrastructure.IntegrationTests.Data
         /// </summary>
         private static readonly TimeSpan LockHoldTime = TimeSpan.FromSeconds(2);
 
+        /// <summary>
+        /// How long, in milliseconds, a connection of these tests waits for another connection's write lock before SQLite
+        /// reports the database as locked. It comfortably exceeds <see cref="LockHoldTime"/> plus the first start's
+        /// migration on a loaded runner: without a busy timeout, System.Data.SQLite stops retrying after about three
+        /// seconds, so the second of two concurrent starts could fail with "database is locked" before the first
+        /// committed (#8459).
+        /// </summary>
+        private const int BusyTimeoutMilliseconds = 30000;
+
         /// <summary>How long a test waits for the second of two concurrent starts to return once the first has returned.</summary>
         private static readonly TimeSpan SecondStartTimeout = TimeSpan.FromSeconds(60);
 
@@ -40,13 +49,14 @@ namespace Servy.Infrastructure.IntegrationTests.Data
 
         /// <summary>
         /// Opens a file-backed connection in the WAL journal mode the applications use, so the backup has to fold the
-        /// <c>-wal</c> pages into its single file.
+        /// <c>-wal</c> pages into its single file, with a busy timeout of <see cref="BusyTimeoutMilliseconds"/>, so a
+        /// start that finds the write lock held waits for it.
         /// </summary>
         /// <param name="path">The database file.</param>
         /// <returns>The open connection.</returns>
         private static SQLiteConnection OpenWalConnection(string path)
         {
-            var conn = new SQLiteConnection($"Data Source={path};Journal Mode=WAL;Pooling=False;");
+            var conn = new SQLiteConnection($"Data Source={path};Journal Mode=WAL;Pooling=False;BusyTimeout={BusyTimeoutMilliseconds};");
             conn.Open();
             return conn;
         }
