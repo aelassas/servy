@@ -1099,4 +1099,28 @@ Servy 可让任意应用程序作为原生 Windows 服务运行，并可完全�
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>以韩语显示 Servy。</value>
   </data>
+  <data name="Title_PasswordPrompt" xml:space="preserve">
+    <value>Servy - 登录密码</value>
+  </data>
+  <data name="Msg_PasswordPrompt" xml:space="preserve">
+    <value>请输入 {0} 的密码以保存更改。</value>
+  </data>
+  <data name="Msg_PasswordPromptEmpty" xml:space="preserve">
+    <value>请在两个字段中都输入密码。</value>
+  </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Automation_PasswordPromptWindow_HelpText" xml:space="preserve">
+    <value>输入并确认服务账户的密码以继续安装。</value>
+  </data>
+  <data name="Automation_PasswordPromptOkButton_HelpText" xml:space="preserve">
+    <value>接受密码并安装服务。</value>
+  </data>
+  <data name="Automation_PasswordPromptCancelButton_HelpText" xml:space="preserve">
+    <value>关闭此对话框而不安装服务。</value>
+  </data>
 </root>

@@ -1099,4 +1099,28 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Visualizza Servy in coreano.</value>
   </data>
+  <data name="Title_PasswordPrompt" xml:space="preserve">
+    <value>Servy - Password di connessione</value>
+  </data>
+  <data name="Msg_PasswordPrompt" xml:space="preserve">
+    <value>Immettere la password di {0} per salvare le modifiche.</value>
+  </data>
+  <data name="Msg_PasswordPromptEmpty" xml:space="preserve">
+    <value>Immettere la password in entrambi i campi.</value>
+  </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="Automation_PasswordPromptWindow_HelpText" xml:space="preserve">
+    <value>Immettere e confermare la password dell'account del servizio per continuare l'installazione.</value>
+  </data>
+  <data name="Automation_PasswordPromptOkButton_HelpText" xml:space="preserve">
+    <value>Accetta la password e installa il servizio.</value>
+  </data>
+  <data name="Automation_PasswordPromptCancelButton_HelpText" xml:space="preserve">
+    <value>Chiudi questa finestra di dialogo senza installare il servizio.</value>
+  </data>
 </root>

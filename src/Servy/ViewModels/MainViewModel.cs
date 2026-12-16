@@ -1,4 +1,5 @@
 using Servy.Config;
+using Servy.Core.Config;
 using Servy.Core.Data;
 using Servy.Core.DTOs;
 using Servy.Core.Enums;
@@ -36,6 +37,7 @@ namespace Servy.ViewModels
         private readonly IMessageBoxService _messageBoxService;
         private readonly IServiceRepository _serviceRepository;
         private readonly IHelpService _helpService;
+        private readonly IPasswordPromptService _passwordPromptService;
         private bool _isManagerAppAvailable;
         private readonly IAppConfiguration _appConfig;
         private AppLanguage _language;
@@ -989,13 +991,15 @@ namespace Servy.ViewModels
         /// <param name="serviceRepository">Service Repository.</param>
         /// <param name="helpService">Help service.</param>
         /// <param name="appConfig">Application configuration.</param>
+        /// <param name="passwordPromptService">Service to ask for the log on password when Install finds Confirm Password empty.</param>
         public MainViewModel(
             IFileDialogService dialogService,
             IServiceCommands serviceCommands,
             IMessageBoxService messageBoxService,
             IServiceRepository serviceRepository,
             IHelpService helpService,
-            IAppConfiguration appConfig
+            IAppConfiguration appConfig,
+            IPasswordPromptService passwordPromptService
             )
         {
             _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
@@ -1004,6 +1008,7 @@ namespace Servy.ViewModels
             _serviceRepository = serviceRepository ?? throw new ArgumentNullException(nameof(serviceRepository));
             _helpService = helpService ?? throw new ArgumentNullException(nameof(helpService));
             _appConfig = appConfig ?? throw new ArgumentNullException(nameof(appConfig));
+            _passwordPromptService = passwordPromptService ?? throw new ArgumentNullException(nameof(passwordPromptService));
 
             // Initialize defaults
             ResetToDefaults();
@@ -1071,7 +1076,8 @@ namespace Servy.ViewModels
             new UI.Design.DesignTimeMessageBoxService(),
             new UI.Design.DesignTimeServiceRepository(),
             new UI.Design.DesignTimeHelpService(),
-            new DesignTimeAppConfig()
+            new DesignTimeAppConfig(),
+            new DesignTimePasswordPromptService()
             )
         {
             // Intentionally empty: the chained constructor supplies design-time stubs for all dependencies.
@@ -1322,9 +1328,23 @@ namespace Servy.ViewModels
 
         /// <summary>
         /// Snapshots the form data on the UI thread and invokes <see cref="IServiceCommands.InstallServiceAsync"/> on a background thread.
+        /// When <see cref="RequiresPasswordPrompt"/> holds, the log on password is asked for first: a confirmed answer
+        /// fills <see cref="Password"/> and <see cref="ConfirmPassword"/>, a canceled prompt ends the command without installing.
         /// </summary>
         private Task InstallServiceAsync(object parameter) => RunBusyAsync(async () =>
         {
+            if (RequiresPasswordPrompt())
+            {
+                var password = await _passwordPromptService.PromptForPasswordAsync(UserAccount.Trim());
+                if (password == null)
+                {
+                    return;
+                }
+
+                Password = password;
+                ConfirmPassword = password;
+            }
+
             var dto = ModelToServiceDto();
             var success = await Task.Run(() => ServiceCommands.InstallServiceAsync(dto, ConfirmPassword, RunAsLocalSystem));
             if (success)
@@ -1332,6 +1352,30 @@ namespace Servy.ViewModels
                 ConfirmPassword = string.Empty;
             }
         });
+
+        /// <summary>
+        /// Determines whether Install must ask for the log on password instead of failing with a password mismatch:
+        /// the service runs as a user account (not LocalSystem), that account needs a password (it is not a built-in,
+        /// virtual or IIS AppPool identity, nor a managed service account ending in '$'), <see cref="Password"/> is
+        /// filled and <see cref="ConfirmPassword"/> is empty. This is the state the form is left in after a service
+        /// is loaded for editing, because <see cref="BindServiceDtoToModel"/> clears <see cref="ConfirmPassword"/>.
+        /// </summary>
+        /// <returns><c>true</c> if the password prompt must be shown; otherwise, <c>false</c>.</returns>
+        private bool RequiresPasswordPrompt()
+        {
+            if (RunAsLocalSystem || string.IsNullOrWhiteSpace(UserAccount))
+            {
+                return false;
+            }
+
+            var account = UserAccount.Trim();
+            if (ServiceAccounts.IsBuiltInServiceAccount(account) || account.EndsWith("$", StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            return !string.IsNullOrEmpty(Password) && string.IsNullOrEmpty(ConfirmPassword);
+        }
 
         /// <summary>
         /// Calls <see cref="IServiceCommands.UninstallServiceAsync"/> for the current <see cref="ServiceName"/>.

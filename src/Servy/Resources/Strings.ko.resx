@@ -1099,4 +1099,28 @@ Servy를 통해 실행한 시작, 다시 시작, 중지 작업만 시작 유형�
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Servy를 한국어로 표시합니다.</value>
   </data>
+  <data name="Title_PasswordPrompt" xml:space="preserve">
+    <value>Servy - 로그온 암호</value>
+  </data>
+  <data name="Msg_PasswordPrompt" xml:space="preserve">
+    <value>변경 내용을 저장하려면 {0}의 암호를 입력하십시오.</value>
+  </data>
+  <data name="Msg_PasswordPromptEmpty" xml:space="preserve">
+    <value>두 필드에 모두 암호를 입력하십시오.</value>
+  </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>확인</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="Automation_PasswordPromptWindow_HelpText" xml:space="preserve">
+    <value>설치를 계속하려면 서비스 계정의 암호를 입력하고 확인합니다.</value>
+  </data>
+  <data name="Automation_PasswordPromptOkButton_HelpText" xml:space="preserve">
+    <value>암호를 적용하고 서비스를 설치합니다.</value>
+  </data>
+  <data name="Automation_PasswordPromptCancelButton_HelpText" xml:space="preserve">
+    <value>서비스를 설치하지 않고 이 대화 상자를 닫습니다.</value>
+  </data>
 </root>

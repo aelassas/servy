@@ -1099,4 +1099,28 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Apresentar o Servy em coreano.</value>
   </data>
+  <data name="Title_PasswordPrompt" xml:space="preserve">
+    <value>Servy - Palavra-passe de início de sessão</value>
+  </data>
+  <data name="Msg_PasswordPrompt" xml:space="preserve">
+    <value>Introduza a palavra-passe de {0} para guardar as alterações.</value>
+  </data>
+  <data name="Msg_PasswordPromptEmpty" xml:space="preserve">
+    <value>Introduza a palavra-passe em ambos os campos.</value>
+  </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Automation_PasswordPromptWindow_HelpText" xml:space="preserve">
+    <value>Introduza e confirme a palavra-passe da conta de serviço para continuar a instalação.</value>
+  </data>
+  <data name="Automation_PasswordPromptOkButton_HelpText" xml:space="preserve">
+    <value>Aceitar a palavra-passe e instalar o serviço.</value>
+  </data>
+  <data name="Automation_PasswordPromptCancelButton_HelpText" xml:space="preserve">
+    <value>Fechar esta caixa de diálogo sem instalar o serviço.</value>
+  </data>
 </root>
