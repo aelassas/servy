@@ -16,6 +16,8 @@
     Also tests that Invoke-ServyCli returns non-ASCII output (European diacritics,
     the copyright sign, Chinese, Japanese and Korean text) intact from a stand-in
     CLI that writes UTF-8 when redirected, as servy-cli does (#8415).
+    Also tests that Import-ServyServiceConfig forwards -SkipPathValidation to
+    servy-cli import as --skipPathValidation, and only when it is given (#8462).
 
 .NOTES
     Compatible with PowerShell 2.0 and later.
@@ -545,6 +547,63 @@ finally {
         & $servyModule { param($path, $found) $script:ServyCliPath = $path; $script:ServyCliFound = $found } $originalCliPath $originalCliFound
     }
     if (Test-Path -LiteralPath $standInDir) { Remove-Item -LiteralPath $standInDir -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
+Write-Host ""
+
+# --- 9. Import-ServyServiceConfig -SkipPathValidation Forwarding (#8462) ---
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host " Running Import-ServyServiceConfig Forwarding Tests " -ForegroundColor Cyan
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host ""
+
+$servyModule = Get-Module Servy
+$importTestFile = [System.IO.Path]::GetTempFileName()
+
+try {
+    # Stub the elevation check and the CLI call inside the module, so the test captures the
+    # arguments Import-ServyServiceConfig would pass to servy-cli without running it.
+    & $servyModule {
+        function script:Assert-Administrator { }
+        function script:Invoke-ServyCli {
+            param([string]$Command, [array]$Arguments, [switch]$Quiet, [string]$ErrorContext, [hashtable]$EnvironmentVariables)
+            $global:ServyTestImportCommand = $Command
+            $global:ServyTestImportArgs = @($Arguments)
+        }
+    }
+
+    # Arrange
+    $global:ServyTestImportArgs = @()
+
+    # Act
+    Import-ServyServiceConfig -ConfigFileType "xml" -Path $importTestFile -SkipPathValidation
+
+    # Assert
+    Assert-InstallForwarding -Condition ($global:ServyTestImportCommand -eq 'import' -and $global:ServyTestImportArgs -contains '--skipPathValidation') `
+        -Description "-SkipPathValidation forwards --skipPathValidation to servy-cli import as a bare flag" -ActualArgs $global:ServyTestImportArgs
+
+    # Arrange
+    $global:ServyTestImportArgs = @()
+
+    # Act
+    Import-ServyServiceConfig -ConfigFileType "json" -Path $importTestFile -Install
+
+    # Assert
+    $forwardedSkipArg = @($global:ServyTestImportArgs | Where-Object { $_ -like '--skipPathValidation*' })
+    Assert-InstallForwarding -Condition ($forwardedSkipArg.Count -eq 0 -and $global:ServyTestImportArgs -contains '--install') `
+        -Description "Without -SkipPathValidation, --skipPathValidation is not forwarded (strict path validation stays the default)" -ActualArgs $global:ServyTestImportArgs
+}
+catch {
+    $script:TotalTests++
+    $script:FailedTests++
+    Write-Host "  [FAIL] Import-ServyServiceConfig forwarding tests threw an exception: $_" -ForegroundColor Red
+}
+finally {
+    # Reload the module so the stubs do not outlive this section.
+    Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
+    Remove-Variable -Name ServyTestImportArgs -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable -Name ServyTestImportCommand -Scope Global -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $importTestFile) { Remove-Item -LiteralPath $importTestFile -Force -ErrorAction SilentlyContinue }
 }
 
 Write-Host ""

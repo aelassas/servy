@@ -7,6 +7,7 @@
 .DESCRIPTION
     Tests path resolution, sidecar expected hash extraction, and archive entry validation guards
     (flat archive enforcement, path traversal defense, XML extension verification, and duplicate entry detection).
+    Also tests the Import-ServyServiceConfig parameters built for each configuration, including -SkipPathValidation.
 #>
 
 Set-StrictMode -Version Latest
@@ -117,5 +118,39 @@ $seenEntries5 = New-Object 'System.Collections.Generic.HashSet[string]' ([String
 $e8 = Test-ServyDumpArchiveEntry -EntryName "MyService.XML" -EntryFullName "MyService.XML" -RootPath $rootPath -SeenEntryNames $seenEntries5
 # Assert
 Assert-True "Upper-case .XML extension accepted" ($e8.IsValid -and -not $e8.IsDirectory -and $null -eq $e8.ErrorMessage)
+
+# --- 4. Import Parameter Tests (#8462) ---
+Write-Host "`n4. Testing New-ServyRestoreImportParams..." -ForegroundColor Yellow
+
+# Test 4.1: Default restore imports with strict path validation
+# Arrange
+$xmlPath = "C:\Restore\MyService.xml"
+# Act
+$p1 = New-ServyRestoreImportParams -Path $xmlPath
+# Assert
+Assert-Equal "Default import parameters are the XML type and the path only" (@($p1.Keys | Sort-Object)) @('ConfigFileType', 'Path')
+Assert-True "Default import parameters carry the XML type and the file path" ($p1['ConfigFileType'] -eq 'xml' -and $p1['Path'] -eq $xmlPath)
+
+# Test 4.2: -SkipPathValidation and -Install are both handed to Import-ServyServiceConfig
+# Arrange & Act
+$p2 = New-ServyRestoreImportParams -Path $xmlPath -Install -SkipPathValidation
+# Assert
+Assert-Equal "-Install -SkipPathValidation add both keys" (@($p2.Keys | Sort-Object)) @('ConfigFileType', 'Install', 'Path', 'SkipPathValidation')
+Assert-True "-SkipPathValidation sets SkipPathValidation to true" ($p2['SkipPathValidation'] -eq $true -and $p2['Install'] -eq $true)
+
+# Test 4.3: Every key is a real Import-ServyServiceConfig parameter, so the splat cannot half-bind
+# Arrange: read the parameter names from Servy.psm1's syntax tree, which needs no import of the module
+$modulePath = Join-Path (Split-Path -Parent $scriptPath) 'Servy.psm1'
+$moduleAst = [System.Management.Automation.Language.Parser]::ParseFile($modulePath, [ref]$null, [ref]$null)
+$importFunction = $moduleAst.Find({
+    param($node)
+    $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Import-ServyServiceConfig'
+}, $true)
+$importParameters = @($importFunction.Body.ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath })
+# Act
+$unknownKeys = @($p2.Keys | Where-Object { $importParameters -notcontains $_ })
+# Assert
+Assert-True "Import-ServyServiceConfig was found in Servy.psm1 with its parameters" ($importParameters -contains 'Path' -and $importParameters -contains 'SkipPathValidation')
+Assert-Equal "Every restore import key binds to an Import-ServyServiceConfig parameter" $unknownKeys.Count 0
 
 Invoke-TestSummary
