@@ -655,6 +655,52 @@ namespace Servy.UnitTests.ViewModels
         }
 
         [Fact]
+        public async Task InstallCommand_EditedServiceClearedAndRetyped_PromptsForThePassword()
+        {
+            // Arrange
+            _currentUserService.Setup(c => c.IsCurrentUser(It.IsAny<string?>())).Returns(true);
+            _passwordPromptService
+                .Setup(p => p.PromptForPasswordAsync(It.IsAny<string>()))
+                .ReturnsAsync((string?)null);
+            _messageBoxService.Setup(m => m.ShowConfirmAsync(Strings.Confirm_ClearAll, UiAppConfig.Caption)).ReturnsAsync(true);
+            await LoadUserAccountServiceAsync(@".\Administrator");
+            await _viewModel.ClearFormCommand.ExecuteAsync(null);
+            _viewModel.ServiceName = "EditedService";
+            _viewModel.ExecutablePath = @"C:\app\test.exe";
+            _viewModel.RunAsLocalSystem = false;
+            _viewModel.UserAccount = @".\Administrator";
+            _viewModel.Password = "stored-password";
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(@".\Administrator"), Times.Once);
+            _serviceCommandsMock.Verify(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task InstallCommand_EditedServiceSwitchedToLocalSystem_DoesNotReuseTheStoredPasswordAsConfirmation()
+        {
+            // Arrange
+            string? capturedConfirmPassword = "not-called";
+            _serviceCommandsMock
+                .Setup(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .Callback<ServiceDto, string?, bool, CancellationToken>((_, confirmPassword, _, _) => capturedConfirmPassword = confirmPassword)
+                .ReturnsAsync(false);
+            _currentUserService.Setup(c => c.IsCurrentUser(It.IsAny<string?>())).Returns(true);
+            await LoadUserAccountServiceAsync(@".\Administrator");
+            _viewModel.RunAsLocalSystem = true;
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(It.IsAny<string>()), Times.Never);
+            Assert.Equal(string.Empty, capturedConfirmPassword);
+        }
+
+        [Fact]
         public async Task InstallCommand_ImportedConfigurationRunAsCurrentUser_PromptsForThePassword()
         {
             // Arrange
