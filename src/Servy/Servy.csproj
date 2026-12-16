@@ -116,6 +116,7 @@
     <Compile Include="Design\DesignTimeServiceCommands.cs" />
     <Compile Include="Helpers\PasswordBoxHelper.cs" />
     <Compile Include="Helpers\PasswordPromptValidator.cs" />
+    <Compile Include="Helpers\WindowHeightFitter.cs" />
     <Compile Include="Models\ServiceConfiguration.cs" />
     <Compile Include="Resources\Strings.Designer.cs">
       <AutoGen>True</AutoGen>

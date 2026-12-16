@@ -132,6 +132,7 @@
     <Compile Include="Design\DesignTimeServiceCommandsTests.cs" />
     <Compile Include="Helpers\PasswordBoxHelperTests.cs" />
     <Compile Include="Helpers\PasswordPromptValidatorTests.cs" />
+    <Compile Include="Helpers\WindowHeightFitterTests.cs" />
     <Compile Include="Localization\LanguageMenuOrderTests.cs" />
     <Compile Include="Localization\SatelliteResourcesTests.cs" />
     <Compile Include="ViewModels\MainViewModelTests.cs" />
