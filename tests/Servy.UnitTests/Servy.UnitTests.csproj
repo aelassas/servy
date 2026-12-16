@@ -136,6 +136,7 @@
     <Compile Include="Localization\SatelliteResourcesTests.cs" />
     <Compile Include="ViewModels\MainViewModelTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Services\CurrentUserServiceTests.cs" />
     <Compile Include="Services\ServiceCommandsTests.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -122,6 +122,8 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Strings.resx</DependentUpon>
     </Compile>
+    <Compile Include="Services\CurrentUserService.cs" />
+    <Compile Include="Services\ICurrentUserService.cs" />
     <Compile Include="Services\IPasswordPromptService.cs" />
     <Compile Include="Services\IServiceCommands.cs" />
     <Compile Include="Services\PasswordPromptService.cs" />
