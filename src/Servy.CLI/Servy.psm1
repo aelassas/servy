@@ -1983,9 +1983,20 @@ function Import-ServyServiceConfig {
             If specified, the service will be automatically installed (or updated in the SCM)
             immediately after the database import. Optional.
 
+        .PARAMETER SkipPathValidation
+            If specified, the configuration is imported even if its executables or startup
+            directories do not exist on this machine, for example before the binaries are
+            deployed on a new server. The paths are saved as they are and servy-cli prints a
+            warning listing the ones that do not exist. Install and start still check them,
+            so -Install fails while the executable is missing. Optional.
+
         .EXAMPLE
             Import-ServyServiceConfig -ConfigFileType "json" -Path "C:\Configs\MyService.json" -Install
             # Imports the configuration file into Servy's database and updates the Windows service.
+
+        .EXAMPLE
+            Import-ServyServiceConfig -ConfigFileType "xml" -Path "C:\Configs\MyService.xml" -SkipPathValidation
+            # Imports a configuration exported on another server before its binaries are deployed here.
 
         .NOTES
             The service name is derived from the content of the configuration file.
@@ -2008,7 +2019,9 @@ function Import-ServyServiceConfig {
           })]
         [string] $Path,
 
-        [switch] $Install
+        [switch] $Install,
+
+        [switch] $SkipPathValidation
     )
 
     # Enforce elevation to allow CLI to write to the database and manage services
@@ -2018,6 +2031,7 @@ function Import-ServyServiceConfig {
     $argsList = Add-Arg $argsList "--config" $ConfigFileType
     $argsList = Add-Arg $argsList "--path" $Path
     if ($Install) { $argsList = Add-Arg $argsList "--install" -Flag }
+    if ($SkipPathValidation) { $argsList = Add-Arg $argsList "--skipPathValidation" -Flag }
 
     Invoke-ServyCli -Command "import" -Arguments $argsList -Quiet:$Quiet -ErrorContext "Failed to import configuration from '$Path'"
 }

@@ -59,6 +59,13 @@
     Optional switch parameter. Skips SHA-256 sidecar verification entirely: the archive is restored
     without an integrity check, whether the .sha256 sidecar is absent, stale, or mismatching.
 
+.PARAMETER SkipPathValidation
+    Optional switch parameter. Imports each service configuration even if its executables or startup
+    directories do not exist on this machine, so a dump taken on another server can be restored before
+    the binaries are deployed. The paths are kept as they are and a warning lists the ones that do not
+    exist. Installation still checks them, so with -Install a service whose executable is missing fails
+    to install and is reported as failed.
+
 .PARAMETER MaxAllowedEntries
     Optional integer parameter. Specifies the maximum number of entries allowed in the dump archive
     to prevent zip bomb attacks during extraction. Defaults to 1000 (range: 1-100,000).
@@ -75,6 +82,9 @@
 
 .EXAMPLE
     .\Servy-Restore.ps1 -DumpArchivePath "C:\Backups\Servy_Dump.zip" -SkipIntegrityCheck
+
+.EXAMPLE
+    .\Servy-Restore.ps1 -DumpArchivePath "C:\Backups\Servy_Dump.zip" -SkipPathValidation
 
 .NOTES
     SYSTEM REQUIREMENTS:
@@ -94,6 +104,9 @@ param(
 
     [Parameter(Mandatory = $false, HelpMessage = 'Skip SHA-256 sidecar verification entirely, whether the sidecar is absent, stale, or mismatching.')]
     [switch]$SkipIntegrityCheck,
+
+    [Parameter(Mandatory = $false, HelpMessage = 'Import each configuration even if its executables or startup directories do not exist on this machine; the paths are kept as they are.')]
+    [switch]$SkipPathValidation,
 
     [Parameter(Mandatory = $false, HelpMessage = 'Maximum number of entries permitted in the archive (default: 1000).')]
     [ValidateRange(1, 100000)]
@@ -235,6 +248,54 @@ function Test-ServyDumpArchiveEntry {
     }
 
     return @{ IsValid = $true; IsDirectory = $false; TargetPath = $targetPath; ErrorMessage = $null }
+}
+
+<#
+.SYNOPSIS
+    Builds the Import-ServyServiceConfig parameters for one extracted service configuration file.
+
+.DESCRIPTION
+    Returns the hashtable the restore loop splats into Import-ServyServiceConfig: always the XML
+    configuration type and the file path, plus Install and SkipPathValidation when requested.
+
+.PARAMETER Path
+    Mandatory full path of the extracted XML configuration file.
+
+.PARAMETER Install
+    Optional switch parameter. Adds Install, so the service is also installed into the Windows SCM.
+
+.PARAMETER SkipPathValidation
+    Optional switch parameter. Adds SkipPathValidation, so configured paths that do not exist on this
+    machine are imported as they are.
+
+.OUTPUTS
+    Hashtable - The parameters for Import-ServyServiceConfig.
+#>
+function New-ServyRestoreImportParams {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Path,
+
+        [switch]$Install,
+
+        [switch]$SkipPathValidation
+    )
+
+    $importParams = @{
+        ConfigFileType = "xml"
+        Path           = $Path
+    }
+
+    if ($Install.IsPresent) {
+        $importParams['Install'] = $true
+    }
+
+    if ($SkipPathValidation.IsPresent) {
+        $importParams['SkipPathValidation'] = $true
+    }
+
+    return $importParams
 }
 
 # If dot-sourced for testing, return immediately without executing main script body
@@ -511,13 +572,11 @@ try {
         foreach ($xmlFile in $xmlFileList) {
             Write-Host "Importing configuration from '$($xmlFile.Name)'..." -ForegroundColor Green
 
+            # Build splatting hashtable for Import-ServyServiceConfig
+            $importParams = New-ServyRestoreImportParams -Path $xmlFile.FullName -Install:$Install -SkipPathValidation:$SkipPathValidation
+
             try {
-                if ($Install.IsPresent) {
-                    Import-ServyServiceConfig -ConfigFileType "xml" -Path $xmlFile.FullName -Install
-                }
-                else {
-                    Import-ServyServiceConfig -ConfigFileType "xml" -Path $xmlFile.FullName
-                }
+                Import-ServyServiceConfig @importParams
                 $imported.Add($xmlFile.Name)
             }
             catch {
