@@ -2364,7 +2364,7 @@ namespace Servy.UnitTests.Services
             // Assert
             Assert.True(result);
             var expectedList = "- executable path: " + NotDeployedExe + Environment.NewLine + "- startup directory: " + NotDeployedDir;
-            Assert.Equal(string.Format(Servy.Resources.Strings.Msg_InstallPathsNotFoundConfirmation, expectedList), prompt);
+            Assert.Equal(string.Format(Core.Resources.Strings.Msg_InstallPathsNotFoundConfirmation, expectedList), prompt);
             Assert.NotNull(installed);
             Assert.Equal(NotDeployedExe, installed.RealExePath);
             Assert.Equal(NotDeployedDir, installed.StartupDirectory);
@@ -2384,7 +2384,7 @@ namespace Servy.UnitTests.Services
                 .Setup(v => v.ValidateAsync(dto, _wrapperPath, null, false, true, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(true);
             _messageBoxServiceMock
-                .Setup(m => m.ShowConfirmAsync(string.Format(Servy.Resources.Strings.Msg_InstallPathsNotFoundConfirmation, "- executable path: " + NotDeployedExe), UiAppConfig.Caption))
+                .Setup(m => m.ShowConfirmAsync(string.Format(Core.Resources.Strings.Msg_InstallPathsNotFoundConfirmation, "- executable path: " + NotDeployedExe), UiAppConfig.Caption))
                 .ReturnsAsync(false);
 
             // Act
@@ -2393,7 +2393,7 @@ namespace Servy.UnitTests.Services
             // Assert
             Assert.False(result);
             _messageBoxServiceMock.Verify(
-                m => m.ShowConfirmAsync(string.Format(Servy.Resources.Strings.Msg_InstallPathsNotFoundConfirmation, "- executable path: " + NotDeployedExe), UiAppConfig.Caption),
+                m => m.ShowConfirmAsync(string.Format(Core.Resources.Strings.Msg_InstallPathsNotFoundConfirmation, "- executable path: " + NotDeployedExe), UiAppConfig.Caption),
                 Times.Once);
             _serviceManagerMock.Verify(m => m.InstallServiceAsync(It.IsAny<InstallServiceOptions>(), It.IsAny<CancellationToken>()), Times.Never);
             _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);

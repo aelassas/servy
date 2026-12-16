@@ -66,6 +66,10 @@ namespace Servy.Manager.Services
         /// <summary>
         /// Installs the specified service.
         /// </summary>
+        /// <remarks>
+        /// When executables or startup directories in the saved configuration do not exist on this machine, lists them and asks
+        /// whether to install anyway; the service then installs, and only starting it checks the paths.
+        /// </remarks>
         /// <param name="service">The service to install.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>True if the service was installed successfully; otherwise, false.</returns>

@@ -641,6 +641,19 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The following paths in this configuration do not exist on this machine:
+        ///
+        ///{0}
+        ///
+        ///Install the service anyway? It does not start until the files exist..
+        /// </summary>
+        public static string Msg_InstallPathsNotFoundConfirmation {
+            get {
+                return ResourceManager.GetString("Msg_InstallPathsNotFoundConfirmation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Failed to enable pre-shutdown for service &apos;{0}&apos; during installation. Rolling back creation..
         /// </summary>
         public static string Msg_InstallPreShutdownRollback {

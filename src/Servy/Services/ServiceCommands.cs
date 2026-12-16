@@ -148,7 +148,7 @@ namespace Servy.Services
                 }
 
                 var pathList = ServicePathValidator.FormatPathList(notFound);
-                if (!await _messageBoxService.ShowConfirmAsync(string.Format(Strings.Msg_InstallPathsNotFoundConfirmation, pathList), Caption))
+                if (!await _messageBoxService.ShowConfirmAsync(string.Format(Core.Resources.Strings.Msg_InstallPathsNotFoundConfirmation, pathList), Caption))
                 {
                     Logger.Info($"Install of '{dto.Name}' cancelled: its paths do not exist on this machine.");
                     return false;

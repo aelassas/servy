@@ -470,13 +470,6 @@ Esta opção aplica-se apenas a este serviço. Os serviços dependentes não sã
 
 Se o serviço estiver desativado e marcado para eliminação, a instalação falhará até reiniciar o computador.</value>
   </data>
-  <data name="Msg_InstallPathsNotFoundConfirmation" xml:space="preserve">
-    <value>Os seguintes caminhos desta configuração não existem neste computador:
-
-{0}
-
-Pretende instalar o serviço mesmo assim? Não será iniciado enquanto os ficheiros não existirem.</value>
-  </data>
   <data name="Msg_ServiceDisabledError" xml:space="preserve">
     <value>O serviço especificado está desativado.</value>
   </data>

@@ -224,6 +224,13 @@
 
 是否仍要导入该配置？路径将按原样保留，可在导入后更新。服务可以安装，但在这些路径存在之前不会启动。</value>
   </data>
+  <data name="Msg_InstallPathsNotFoundConfirmation" xml:space="preserve">
+    <value>此配置中的以下路径在此计算机上不存在：
+
+{0}
+
+是否仍要安装该服务？在这些文件存在之前，服务不会启动。</value>
+  </data>
   <data name="Msg_InvalidServiceDependencyName" xml:space="preserve">
     <value>服务名称 '{0}' 无效。只允许字母、数字、连字符、下划线、句点、空格和美元符号（$），并且可以在前面加上 '+' 以引用加载顺序组。</value>
   </data>

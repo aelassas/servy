@@ -224,6 +224,13 @@
 
 それでも構成をインポートしますか? パスはそのまま保持され、インポート後に更新できます。サービスはインストールできますが、パスが存在するまで開始されません。</value>
   </data>
+  <data name="Msg_InstallPathsNotFoundConfirmation" xml:space="preserve">
+    <value>この構成の次のパスは、このコンピューターに存在しません:
+
+{0}
+
+それでもサービスをインストールしますか? ファイルが存在するまでサービスは開始されません。</value>
+  </data>
   <data name="Msg_InvalidServiceDependencyName" xml:space="preserve">
     <value>サービス名 '{0}' が無効です。使用できるのは英字、数字、ハイフン、アンダースコア、ピリオド、スペース、ドル記号 ($) のみです。読み込み順序グループを参照する場合は、先頭に '+' を付けることができます。</value>
   </data>

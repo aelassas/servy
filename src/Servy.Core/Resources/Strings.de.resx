@@ -224,6 +224,13 @@
 
 Möchten Sie die Konfiguration trotzdem importieren? Die Pfade werden unverändert übernommen und können nach dem Import angepasst werden. Der Dienst kann installiert werden, startet aber erst, wenn sie vorhanden sind.</value>
   </data>
+  <data name="Msg_InstallPathsNotFoundConfirmation" xml:space="preserve">
+    <value>Die folgenden Pfade in dieser Konfiguration sind auf diesem Computer nicht vorhanden:
+
+{0}
+
+Möchten Sie den Dienst trotzdem installieren? Er startet erst, wenn die Dateien vorhanden sind.</value>
+  </data>
   <data name="Msg_InvalidServiceDependencyName" xml:space="preserve">
     <value>Ungültiger Dienstname "{0}". Zulässig sind nur Buchstaben, Ziffern, Bindestriche, Unterstriche, Punkte, Leerzeichen und Dollarzeichen ($), optional mit vorangestelltem '+', um auf eine Ladereihenfolgegruppe zu verweisen.</value>
   </data>

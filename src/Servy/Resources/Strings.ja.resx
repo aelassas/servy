@@ -470,13 +470,6 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
 
 サービスが無効になっていて削除対象としてマークされている場合は、コンピューターを再起動するまでインストールは失敗します。</value>
   </data>
-  <data name="Msg_InstallPathsNotFoundConfirmation" xml:space="preserve">
-    <value>この構成の次のパスは、このコンピューターに存在しません:
-
-{0}
-
-それでもサービスをインストールしますか? ファイルが存在するまでサービスは開始されません。</value>
-  </data>
   <data name="Msg_ServiceDisabledError" xml:space="preserve">
     <value>指定されたサービスは無効になっています。</value>
   </data>
