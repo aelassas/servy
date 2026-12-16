@@ -22,7 +22,7 @@ namespace Servy.Core.UnitTests.Services
             // The production factory wires up ServiceControllerWrapper, but building the delegate
             // does not execute its body, so no Service Control Manager handle is opened here.
 
-            // Act
+            // Arrange & Act
             var exception = Record.Exception(() => new ServiceControllerProvider());
 
             // Assert
