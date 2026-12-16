@@ -37,5 +37,19 @@ namespace Servy.CLI.Options
             Required = false,
             HelpText = "Install the service after import. If the service is already installed, restarting it is required for changes to take effect.")]
         public bool InstallService { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to import the configuration even when its executables or startup
+        /// directories do not exist on this machine. Defaults to <c>false</c>: every configured path must exist.
+        /// </summary>
+        /// <remarks>
+        /// When set, the configured path strings are saved as they are and a warning lists the ones that do not exist.
+        /// A required path that is empty, and a path that is not absolute, are still rejected. Install and start still
+        /// check the paths, so <c>--install</c> fails while the executable is missing.
+        /// </remarks>
+        [Option("skipPathValidation",
+            Required = false,
+            HelpText = "Import the configuration even if its executables or startup directories do not exist on this machine, for example before the binaries are deployed on a new server. The paths are saved as they are and a warning lists the ones that do not exist. Install and start still check them. Default is false.")]
+        public bool SkipPathValidation { get; set; }
     }
 }

@@ -28,6 +28,10 @@ namespace Servy.Core.Validation
 
         /// <inheritdoc />
         public ValidationResult Validate(ServiceDto? dto, string? wrapperExePath = null, string? confirmPassword = null, bool importMode = false)
+            => Validate(dto, wrapperExePath, confirmPassword, importMode, skipPathExistenceChecks: false);
+
+        /// <inheritdoc />
+        public ValidationResult Validate(ServiceDto? dto, string? wrapperExePath, string? confirmPassword, bool importMode, bool skipPathExistenceChecks)
         {
             var result = new ValidationResult();
 
@@ -90,8 +94,13 @@ namespace Servy.Core.Validation
             if (!AffinityHelper.ValidateAffinity(dto.CpuAffinity, out string? errorMessage))
                 result.Errors.Add(errorMessage ?? string.Format(Strings.Msg_InvalidConfig, nameof(dto.CpuAffinity)));
 
-            // Reflected [ServicePath] Validation
-            var pathViolations = ServicePathValidator.FindAllViolations(dto, _processHelper.ValidatePath);
+            // Reflected [ServicePath] Validation. With skipPathExistenceChecks a path only has to resolve, so a
+            // configuration exported on another server keeps paths that do not exist here yet.
+            Func<string?, bool, bool> validatePath = _processHelper.ValidatePath;
+            if (skipPathExistenceChecks)
+                validatePath = (path, isFile) => CanResolvePath(path);
+
+            var pathViolations = ServicePathValidator.FindAllViolations(dto, validatePath);
             foreach (var pathViolation in pathViolations)
             {
                 result.Errors.Add(pathViolation.ResolveErrorMessage());
@@ -178,6 +187,26 @@ namespace Servy.Core.Validation
             CheckRange(dto.PreStopTimeoutSeconds, AppConfig.MinPreStopTimeoutSeconds, AppConfig.MaxPreStopTimeoutSeconds, Strings.Msg_InvalidPreStopTimeout);
 
             return result;
+        }
+
+        /// <summary>
+        /// Returns whether <paramref name="path"/> resolves to an absolute path through the injected process helper,
+        /// without checking that anything exists there.
+        /// </summary>
+        /// <param name="path">The configured path, which may contain environment variables.</param>
+        /// <returns><c>true</c> when the path resolves; <c>false</c> when it is empty, relative or otherwise invalid.</returns>
+        private bool CanResolvePath(string? path)
+        {
+            try
+            {
+                return !string.IsNullOrWhiteSpace(_processHelper.ResolvePath(path));
+            }
+            catch (Exception ex)
+            {
+                // ResolvePath throws for a relative path, and Path.GetFullPath for an invalid one; both are a rejected path.
+                Logger.Debug($"CanResolvePath: could not resolve '{path}': {ex.Message}");
+                return false;
+            }
         }
     }
 }

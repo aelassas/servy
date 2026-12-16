@@ -135,7 +135,7 @@ namespace Servy.CLI.Commands
                 opts,
                 content,
                 "XML",
-                xmlContent => _xmlServiceValidator.TryValidate(xmlContent, out var err, out var dto) ? (true, null, dto) : (false, err, null),
+                xmlContent => _xmlServiceValidator.TryValidate(xmlContent, opts.SkipPathValidation, out var err, out var dto) ? (true, null, dto) : (false, err, null),
                 dto => _serviceRepository.UpsertAsync(
                         dto,
                         preserveExistingRuntimeState: true,
@@ -159,7 +159,7 @@ namespace Servy.CLI.Commands
                 opts,
                 content,
                 "JSON",
-                jsonContent => _jsonServiceValidator.TryValidate(jsonContent, out var err, out var dto) ? (true, null, dto) : (false, err, null),
+                jsonContent => _jsonServiceValidator.TryValidate(jsonContent, opts.SkipPathValidation, out var err, out var dto) ? (true, null, dto) : (false, err, null),
                 dto => _serviceRepository.UpsertAsync(
                         dto,
                         preserveExistingRuntimeState: true,
@@ -172,7 +172,9 @@ namespace Servy.CLI.Commands
         /// <summary>
         /// Core logic for processing service imports across different formats.
         /// </summary>
-        /// <param name="opts">Import service options; <see cref="ImportServiceOptions.InstallService"/> decides whether step 4 runs.</param>
+        /// <param name="opts">Import service options; <see cref="ImportServiceOptions.InstallService"/> decides whether step 4 runs,
+        /// and <see cref="ImportServiceOptions.SkipPathValidation"/> whether a configured path that does not exist is a warning
+        /// instead of an error.</param>
         /// <param name="content">The raw configuration file content, already read and size-checked by the caller.</param>
         /// <param name="formatName">The format label used in messages ("XML" or "JSON").</param>
         /// <param name="validator">Format-specific validation; parses <paramref name="content"/> once and returns
@@ -196,10 +198,23 @@ namespace Servy.CLI.Commands
             if (dto == null)
                 return CommandResult.Fail(Strings.Msg_ImportDeserializationFailure);
 
-            // 2. Path validation
-            var pathValidation = ValidateServicePaths(dto);
+            // 2. Path validation. With --skipPathValidation only an empty required path fails here; the paths that do not
+            // exist on this machine are kept as they are and listed in a warning.
+            var pathValidation = ValidateServicePaths(dto, opts.SkipPathValidation);
             if (!pathValidation.IsSuccess)
                 return pathValidation;
+
+            var warning = string.Empty;
+            if (opts.SkipPathValidation)
+            {
+                var notFound = ServicePathValidator.FindNonExistentPaths(dto, _processHelper.ValidatePath);
+                if (notFound.Count > 0)
+                {
+                    var pathList = ServicePathValidator.FormatPathList(notFound);
+                    Logger.Warn($"Importing service '{dto.Name}' with paths that do not exist on this machine (--skipPathValidation):{Environment.NewLine}{pathList}");
+                    warning = string.Format(Strings.Msg_ImportPathsNotFound, pathList) + Environment.NewLine;
+                }
+            }
 
             // 3. Repository Import (only after validation passes). A stored row that no longer decrypts is never
             // overwritten; say why, with what to do, rather than a generic failure.
@@ -219,20 +234,27 @@ namespace Servy.CLI.Commands
             }
 
             if (!opts.InstallService)
-                return CommandResult.Ok(string.Format(Strings.Msg_ImportSuccessNoInstall, formatName));
+                return CommandResult.Ok(warning + string.Format(Strings.Msg_ImportSuccessNoInstall, formatName));
 
             // 4. Installation
-            return await TryInstallServiceAsync(dto.Name ?? string.Empty, formatName, cancellationToken);
+            var installResult = await TryInstallServiceAsync(dto.Name ?? string.Empty, formatName, cancellationToken);
+            return installResult.IsSuccess ? CommandResult.Ok(warning + installResult.Message) : installResult;
         }
 
         /// <summary>
         /// Validates all system paths defined in the service DTO using reflection-based attribute discovery.
         /// </summary>
         /// <param name="service">The service configuration DTO to validate.</param>
+        /// <param name="skipPathExistenceChecks">When <c>true</c>, only an empty required path is a failure; whether a path
+        /// resolves has already been checked by the format validator, and whether it exists is not checked.</param>
         /// <returns>A <see cref="CommandResult"/> indicating success or the specific validation failure.</returns>
-        private CommandResult ValidateServicePaths(ServiceDto service)
+        private CommandResult ValidateServicePaths(ServiceDto service, bool skipPathExistenceChecks)
         {
-            var violation = ServicePathValidator.FindFirstViolation(service, _processHelper.ValidatePath);
+            Func<string?, bool, bool> validatePath = _processHelper.ValidatePath;
+            if (skipPathExistenceChecks)
+                validatePath = (path, isFile) => true;
+
+            var violation = ServicePathValidator.FindFirstViolation(service, validatePath);
             if (violation != null)
             {
                 // ExecutablePath keeps the CLI-specific message because it interpolates the offending value.

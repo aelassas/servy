@@ -431,5 +431,53 @@ namespace Servy.Core.UnitTests.Validation
         }
 
         #endregion
+
+        #region FindNonExistentPaths / FormatPathList Tests
+
+        [Fact]
+        public void FindNonExistentPaths_ListsSetPathsThatFailButNotAnEmptyRequiredPath()
+        {
+            // Arrange
+            var dto = new TestDto { ExecutablePath = "", StartupDirectory = "X:\\gone" };
+
+            // Act
+            var result = ServicePathValidator.FindNonExistentPaths(dto, (path, isFile) => false);
+
+            // Assert
+            var violation = Assert.Single(result);
+            Assert.Equal(nameof(TestDto.StartupDirectory), violation.Property.Name);
+            Assert.Equal("X:\\gone", violation.Value);
+            Assert.False(violation.IsMissing);
+        }
+
+        [Fact]
+        public void FindNonExistentPaths_EveryPathExists_ReturnsEmpty()
+        {
+            // Arrange
+            var dto = new TestDto { ExecutablePath = "C:\\app.exe", StartupDirectory = "C:\\" };
+
+            // Act
+            var result = ServicePathValidator.FindNonExistentPaths(dto, (path, isFile) => true);
+
+            // Assert
+            Assert.Empty(result);
+        }
+
+        [Fact]
+        public void FormatPathList_WritesOneLabelledLinePerViolationInOrder()
+        {
+            // Arrange
+            var dto = new TestDto { ExecutablePath = "D:\\a.exe", StartupDirectory = "D:\\dir" };
+            var violations = ServicePathValidator.FindNonExistentPaths(dto, (path, isFile) => false);
+
+            // Act
+            var text = ServicePathValidator.FormatPathList(violations);
+
+            // Assert
+            Assert.Equal("- executable path: D:\\a.exe" + Environment.NewLine + "- startup directory: D:\\dir", text);
+            Assert.Equal(string.Empty, ServicePathValidator.FormatPathList(Array.Empty<ServicePathViolation>()));
+        }
+
+        #endregion
     }
 }

@@ -64,5 +64,29 @@ namespace Servy.Core.Validation
                 }
             }
         }
+
+        /// <summary>
+        /// Lists the paths decorated with <see cref="ServicePathAttribute"/> that are set on <paramref name="target"/>
+        /// but fail <paramref name="validatePath"/>, in declaration order. This is what an import with the
+        /// skip-path-validation option reports: the paths it keeps although they do not exist on this machine.
+        /// </summary>
+        /// <typeparam name="T">The type containing path properties to inspect.</typeparam>
+        /// <param name="target">The instance whose path properties should be inspected.</param>
+        /// <param name="validatePath">Delegate invoked as <c>validatePath(path, isFile)</c>, as for
+        /// <see cref="FindAllViolations{T}(T, Func{string?, bool, bool})"/>.</param>
+        /// <returns>
+        /// The violations whose <see cref="ServicePathViolation.IsMissing"/> is <c>false</c>; an empty list when every
+        /// configured path passes. An empty required path is not listed: it is an error even when paths are not checked.
+        /// </returns>
+        public static IReadOnlyList<ServicePathViolation> FindNonExistentPaths<T>(T target, Func<string?, bool, bool> validatePath)
+            => FindAllViolations(target, validatePath).Where(v => !v.IsMissing).ToList();
+
+        /// <summary>
+        /// Formats violations as one line per path, <c>- &lt;label&gt;: &lt;value&gt;</c>, for a warning or a confirmation prompt.
+        /// </summary>
+        /// <param name="violations">The violations to list, typically from <see cref="FindNonExistentPaths{T}(T, Func{string?, bool, bool})"/>.</param>
+        /// <returns>The lines joined with <see cref="Environment.NewLine"/>; an empty string for no violations.</returns>
+        public static string FormatPathList(IEnumerable<ServicePathViolation> violations)
+            => string.Join(Environment.NewLine, violations.Select(v => $"- {v.Attribute.Label}: {v.Value}"));
     }
 }
