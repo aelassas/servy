@@ -470,6 +470,13 @@ Esta opción se aplica solo a este servicio. Sus servicios dependientes no se mo
 
 Si el servicio está deshabilitado y marcado para eliminación, la instalación producirá un error hasta que reinicie el equipo.</value>
   </data>
+  <data name="Msg_InstallPathsNotFoundConfirmation" xml:space="preserve">
+    <value>Las siguientes rutas de esta configuración no existen en este equipo:
+
+{0}
+
+¿Desea instalar el servicio de todos modos? No se iniciará hasta que existan los archivos.</value>
+  </data>
   <data name="Msg_ServiceDisabledError" xml:space="preserve">
     <value>El servicio especificado está deshabilitado.</value>
   </data>

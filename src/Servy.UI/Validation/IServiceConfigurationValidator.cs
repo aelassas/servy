@@ -35,5 +35,24 @@ namespace Servy.UI.Validation
         /// </returns>
         /// <exception cref="System.OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled before validation starts.</exception>
         Task<bool> ValidateAsync(ServiceDto dto, string wrapperExePath = null, string confirmPassword = null, bool importMode = false, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Validates the specified service configuration like
+        /// <see cref="ValidateAsync(ServiceDto, string, string, bool, CancellationToken)"/>, and can leave out the check that
+        /// the configured executables and startup directories exist. Displays a message box if validation fails.
+        /// </summary>
+        /// <param name="dto">The service configuration data to validate.</param>
+        /// <param name="wrapperExePath">Optional absolute path to the service wrapper executable, which must exist when provided.</param>
+        /// <param name="confirmPassword">Optional password confirmation string; <c>null</c> skips the comparison.</param>
+        /// <param name="importMode">When <see langword="true"/>, skips the credential stage in the shared validation rules.</param>
+        /// <param name="skipPathExistenceChecks">
+        /// When <see langword="true"/>, a configured executable or startup directory only has to be an absolute path, so a
+        /// configuration whose files are not deployed yet passes; every other rule still applies. When <see langword="false"/>,
+        /// this is the same as the overload without the parameter.
+        /// </param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns><see langword="true"/> if validation passed; otherwise, <see langword="false"/>.</returns>
+        /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled before validation starts.</exception>
+        Task<bool> ValidateAsync(ServiceDto dto, string wrapperExePath, string confirmPassword, bool importMode, bool skipPathExistenceChecks, CancellationToken cancellationToken);
     }
 }

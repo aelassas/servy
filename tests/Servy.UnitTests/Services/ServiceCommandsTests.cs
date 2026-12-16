@@ -70,6 +70,9 @@ namespace Servy.UnitTests.Services
             _serviceManagerMock.Setup(m => m.RestartServicePreservingStateAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(OperationResult.Success());
 
+            // Every configured path exists unless a test says otherwise, so Install takes its strict validation path (#8464)
+            _processHelperMock.Setup(p => p.ValidatePath(It.IsAny<string>(), It.IsAny<bool>())).Returns(true);
+
             SetupDummyWrapperExe();
         }
 
@@ -2328,6 +2331,113 @@ namespace Servy.UnitTests.Services
             _messageBoxServiceMock.Verify(
                 m => m.ShowErrorAsync(It.Is<string>(s => s.Contains(Core.Resources.Strings.Msg_InvalidHeartbeatUrl)), UiAppConfig.Caption),
                 Times.Once);
+        }
+
+        #endregion
+
+        #region InstallServiceAsync Paths That Do Not Exist (#8464)
+
+        [Fact]
+        public async Task InstallService_PathsDoNotExist_UserConfirms_InstallsWithThePathsAsTheyAre()
+        {
+            // Arrange
+            var sut = CreateSut();
+            var dto = new ServiceDto { Name = "StagedService", ExecutablePath = NotDeployedExe, StartupDirectory = NotDeployedDir };
+            _processHelperMock.Setup(p => p.ValidatePath(It.IsAny<string>(), It.IsAny<bool>())).Returns(false);
+            _serviceConfigurationValidatorMock
+                .Setup(v => v.ValidateAsync(dto, _wrapperPath, null, false, true, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+            string prompt = null;
+            _messageBoxServiceMock
+                .Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption))
+                .Callback<string, string>((message, caption) => prompt = message)
+                .ReturnsAsync(true);
+            InstallServiceOptions installed = null;
+            _serviceManagerMock
+                .Setup(m => m.InstallServiceAsync(It.IsAny<InstallServiceOptions>(), It.IsAny<CancellationToken>()))
+                .Callback<InstallServiceOptions, CancellationToken>((options, token) => installed = options)
+                .ReturnsAsync(OperationResult.Success());
+
+            // Act
+            var result = await sut.InstallServiceAsync(dto, cancellationToken: CancellationToken.None);
+
+            // Assert
+            Assert.True(result);
+            var expectedList = "- executable path: " + NotDeployedExe + Environment.NewLine + "- startup directory: " + NotDeployedDir;
+            Assert.Equal(string.Format(Servy.Resources.Strings.Msg_InstallPathsNotFoundConfirmation, expectedList), prompt);
+            Assert.NotNull(installed);
+            Assert.Equal(NotDeployedExe, installed.RealExePath);
+            Assert.Equal(NotDeployedDir, installed.StartupDirectory);
+            _serviceConfigurationValidatorMock.Verify(
+                v => v.ValidateAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()),
+                Times.Never);
+        }
+
+        [Fact]
+        public async Task InstallService_PathsDoNotExist_UserDeclines_DoesNotInstall()
+        {
+            // Arrange
+            var sut = CreateSut();
+            var dto = new ServiceDto { Name = "StagedService", ExecutablePath = NotDeployedExe };
+            _processHelperMock.Setup(p => p.ValidatePath(It.IsAny<string>(), It.IsAny<bool>())).Returns(false);
+            _serviceConfigurationValidatorMock
+                .Setup(v => v.ValidateAsync(dto, _wrapperPath, null, false, true, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+            _messageBoxServiceMock
+                .Setup(m => m.ShowConfirmAsync(string.Format(Servy.Resources.Strings.Msg_InstallPathsNotFoundConfirmation, "- executable path: " + NotDeployedExe), UiAppConfig.Caption))
+                .ReturnsAsync(false);
+
+            // Act
+            var result = await sut.InstallServiceAsync(dto, cancellationToken: CancellationToken.None);
+
+            // Assert
+            Assert.False(result);
+            _messageBoxServiceMock.Verify(
+                m => m.ShowConfirmAsync(string.Format(Servy.Resources.Strings.Msg_InstallPathsNotFoundConfirmation, "- executable path: " + NotDeployedExe), UiAppConfig.Caption),
+                Times.Once);
+            _serviceManagerMock.Verify(m => m.InstallServiceAsync(It.IsAny<InstallServiceOptions>(), It.IsAny<CancellationToken>()), Times.Never);
+            _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task InstallService_PathsDoNotExistAndAnotherRuleFails_ShowsTheErrorWithoutAsking()
+        {
+            // Arrange: the validator (which shows its own error) rejects the form for a reason other than the paths
+            var sut = CreateSut();
+            var dto = new ServiceDto { Name = "StagedService", ExecutablePath = NotDeployedExe };
+            _processHelperMock.Setup(p => p.ValidatePath(It.IsAny<string>(), It.IsAny<bool>())).Returns(false);
+            _serviceConfigurationValidatorMock
+                .Setup(v => v.ValidateAsync(dto, _wrapperPath, "mismatch", false, true, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(false);
+
+            // Act
+            var result = await sut.InstallServiceAsync(dto, confirmPassword: "mismatch", cancellationToken: CancellationToken.None);
+
+            // Assert
+            Assert.False(result);
+            _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            _serviceManagerMock.Verify(m => m.InstallServiceAsync(It.IsAny<InstallServiceOptions>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task InstallService_AllPathsExist_UsesTheStrictValidationAndDoesNotAsk()
+        {
+            // Arrange
+            var sut = CreateSut();
+            var dto = new ServiceDto { Name = "DeployedService", ExecutablePath = @"C:\Windows\System32\notepad.exe" };
+            _serviceConfigurationValidatorMock
+                .Setup(v => v.ValidateAsync(dto, _wrapperPath, null, false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+
+            // Act
+            var result = await sut.InstallServiceAsync(dto, cancellationToken: CancellationToken.None);
+
+            // Assert
+            Assert.True(result);
+            _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            _serviceConfigurationValidatorMock.Verify(
+                v => v.ValidateAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()),
+                Times.Never);
         }
 
         #endregion

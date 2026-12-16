@@ -470,6 +470,13 @@ Servy를 통해 실행한 시작, 다시 시작, 중지 작업만 시작 유형�
 
 서비스가 사용 안 함으로 설정되어 있고 삭제 대상으로 표시된 경우 컴퓨터를 다시 시작할 때까지 설치가 실패합니다.</value>
   </data>
+  <data name="Msg_InstallPathsNotFoundConfirmation" xml:space="preserve">
+    <value>이 구성의 다음 경로가 이 컴퓨터에 없습니다.
+
+{0}
+
+그래도 서비스를 설치하시겠습니까? 파일이 존재할 때까지 서비스가 시작되지 않습니다.</value>
+  </data>
   <data name="Msg_ServiceDisabledError" xml:space="preserve">
     <value>지정한 서비스가 사용 안 함으로 설정되어 있습니다.</value>
   </data>

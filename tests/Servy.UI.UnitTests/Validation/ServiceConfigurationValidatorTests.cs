@@ -362,5 +362,66 @@ namespace Servy.UI.UnitTests.Validation
         }
 
         #endregion
+
+        #region Skip Path Existence Overload (#8464)
+
+        [Fact]
+        public async Task ValidateAsync_SkipPathExistenceChecks_HandsTheFlagToTheRulesAndShowsTheFirstError()
+        {
+            // Arrange
+            var dto = new ServiceDto { Name = "Staged", ExecutablePath = @"D:\NotDeployed\app.exe" };
+            var failed = new ValidationResult();
+            failed.Errors.Add("first error");
+            failed.Errors.Add("second error");
+            _validationRulesMock
+                .Setup(r => r.Validate(dto, "wrapper.exe", "pwd", false, true))
+                .Returns(failed);
+
+            // Act
+            var result = await _validator.ValidateAsync(dto, "wrapper.exe", "pwd", importMode: false, skipPathExistenceChecks: true, cancellationToken: CancellationToken.None);
+
+            // Assert
+            Assert.False(result);
+            _messageBoxServiceMock.Verify(m => m.ShowErrorAsync("first error", Caption), Times.Once);
+            _validationRulesMock.Verify(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task ValidateAsync_SkipPathExistenceChecksFalse_UsesTheStrictRules()
+        {
+            // Arrange
+            var dto = new ServiceDto { Name = "Strict", ExecutablePath = @"C:\app.exe" };
+            _validationRulesMock
+                .Setup(r => r.Validate(dto, null, null, true))
+                .Returns(new ValidationResult());
+
+            // Act
+            var result = await _validator.ValidateAsync(dto, null, null, importMode: true, skipPathExistenceChecks: false, cancellationToken: CancellationToken.None);
+
+            // Assert
+            Assert.True(result);
+            _validationRulesMock.Verify(r => r.Validate(dto, null, null, true), Times.Once);
+            _validationRulesMock.Verify(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task ValidateAsync_SkipPathExistenceChecks_RealRules_AcceptAnExecutableThatDoesNotExist()
+        {
+            // Arrange
+            var dto = new ServiceDto { Name = "Staged", ExecutablePath = @"D:\NotDeployed\app.exe", RunAsLocalSystem = true };
+            _processHelperMock.Setup(p => p.ValidatePath(It.IsAny<string>(), It.IsAny<bool>())).Returns(false);
+            _processHelperMock.Setup(p => p.ResolvePath(It.IsAny<string>())).Returns((string path) => path);
+
+            // Act
+            var strict = await _realRulesValidator.ValidateAsync(dto, null, null, importMode: false, skipPathExistenceChecks: false, cancellationToken: CancellationToken.None);
+            var skipped = await _realRulesValidator.ValidateAsync(dto, null, null, importMode: false, skipPathExistenceChecks: true, cancellationToken: CancellationToken.None);
+
+            // Assert
+            Assert.False(strict);
+            Assert.True(skipped);
+            _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(Strings.Msg_InvalidPath, Caption), Times.Once);
+        }
+
+        #endregion
     }
 }

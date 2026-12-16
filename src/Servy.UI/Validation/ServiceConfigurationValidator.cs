@@ -49,6 +49,29 @@ namespace Servy.UI.Validation
             // Delegate logic to the shared Core rules engine
             var result = _serviceValidationRules.Validate(dto, wrapperExePath, confirmPassword, importMode: importMode);
 
+            return await ReportAsync(result);
+        }
+
+        /// <inheritdoc />
+        public async Task<bool> ValidateAsync(ServiceDto dto, string wrapperExePath, string confirmPassword, bool importMode, bool skipPathExistenceChecks, CancellationToken cancellationToken)
+        {
+            if (!skipPathExistenceChecks)
+                return await ValidateAsync(dto, wrapperExePath, confirmPassword, importMode, cancellationToken);
+
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var result = _serviceValidationRules.Validate(dto, wrapperExePath, confirmPassword, importMode, skipPathExistenceChecks: true);
+
+            return await ReportAsync(result);
+        }
+
+        /// <summary>
+        /// Shows the first error of <paramref name="result"/>, if any.
+        /// </summary>
+        /// <param name="result">The result of the shared validation rules.</param>
+        /// <returns><see langword="true"/> when the result is valid; otherwise, <see langword="false"/> after the error was shown.</returns>
+        private async Task<bool> ReportAsync(ValidationResult result)
+        {
             // Display the first validation error
             if (!result.IsValid)
             {
