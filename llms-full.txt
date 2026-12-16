@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-15T06:40:16Z
+> Generated on: 2026-12-16T13:58:47Z
 
 ---
 
@@ -5268,8 +5268,8 @@ For the .NET Framework 4.8 build, the scripts can be downloaded directly from th
 >
 > If any restored service ran under a custom account with a password
 > (`.\svc_account` or `DOMAIN\svc_account`) and did not already exist on the target, you must manually re-enter the logon
-> **username and password** via [Servy Manager](https://github.com/aelassas/servy/wiki/Servy-Manager), [`servy-cli`](https://github.com/aelassas/servy/wiki/Servy-CLI)
-> or the [PowerShell module](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module). Reinstalling the service this way re-applies the hardening
+> **username and password** in the [Servy Desktop App](https://github.com/aelassas/servy/wiki/Servy-Desktop-App) (from Servy Manager: Open Configuration), with [`servy-cli`](https://github.com/aelassas/servy/wiki/Servy-CLI)
+> or with the [PowerShell module](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module). Reinstalling the service this way re-applies the hardening
 > automatically (v10.2+): the account gets write access to the log folder of the service (`logs\services\<ServiceName>\`) and access to the `Servy` service's named pipe,
 > and the binaries and configuration files are hardened (see [Security](https://github.com/aelassas/servy/wiki/Security)). On Servy 10.1 and earlier, also re-run
 > `Set-ServyExePermissions.ps1` for the account (see [Servy 10.1 and Earlier](https://github.com/aelassas/servy/wiki/Security#servy-101-and-earlier)).
@@ -5418,7 +5418,7 @@ To avoid DPAPI decryption failures across cloned virtual machines, do **not** at
     .\Servy-Restore.ps1 -DumpArchivePath "C:\Sysprep\Servy_Base_Dump.zip" -Install
     ```
     Servy will automatically initialize a brand-new `aes_key.dat` tied to the new VM's unique `MachineGuid` and DPAPI scope.
-6. **Re-apply Logon Credentials & Binary Hardening:** Re-assign custom service runner credentials (e.g., Servy Manager, `servy-cli`, or Servy PowerShell module). Since v10.2, reinstalling the service re-applies the hardening automatically: the account gets write access to the log folder of the service (`logs\services\<ServiceName>\`) and access to the `Servy` service's named pipe, and the binary and configuration file permissions are enforced. On Servy 10.1 and earlier, run the hardening script afterwards (see [Servy 10.1 and Earlier](https://github.com/aelassas/servy/wiki/Security#servy-101-and-earlier)):
+6. **Re-apply Logon Credentials & Binary Hardening:** Re-assign custom service runner credentials (e.g., the Servy Desktop App, `servy-cli`, or the Servy PowerShell module). Since v10.2, reinstalling the service re-applies the hardening automatically: the account gets write access to the log folder of the service (`logs\services\<ServiceName>\`) and access to the `Servy` service's named pipe, and the binary and configuration file permissions are enforced. On Servy 10.1 and earlier, run the hardening script afterwards (see [Servy 10.1 and Earlier](https://github.com/aelassas/servy/wiki/Security#servy-101-and-earlier)):
     ```powershell
     .\Set-ServyExePermissions.ps1 -TargetAccount "DOMAIN\svc-runner"
     ```
