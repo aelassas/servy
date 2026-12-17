@@ -313,6 +313,22 @@ namespace Servy.UnitTests.Helpers
         }
 
         [Theory]
+        [InlineData(810, 700, true)]
+        [InlineData(700, 810, false)]
+        public void IsResetHeight_NormalState_ComparesTheHeightNotTheRestoreBounds(double height, double restoreBoundsHeight, bool expected)
+        {
+            // Arrange
+            const bool isNormalState = true;
+            double? resetHeight = 810;
+
+            // Act
+            var isReset = WindowHeightFitter.IsResetHeight(height, restoreBoundsHeight, isNormalState, resetHeight);
+
+            // Assert
+            Assert.Equal(expected, isReset);
+        }
+
+        [Theory]
         [InlineData(1040, 810)]
         [InlineData(0, 810)]
         public void IsResetHeight_MinimizedOrMaximizedWithRestoreBoundsAtResetHeight_ReturnsTrue(double height, double restoreBoundsHeight)
