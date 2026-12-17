@@ -16,6 +16,7 @@ using System.Diagnostics;
 
 namespace Servy.UnitTests.Services
 {
+    [Collection(LogCaptureCollection.Name)]
     public class ServiceCommandsTests : IDisposable
     {
         private readonly string _wrapperPath = Core.Config.AppConfig.GetServyUIServicePath();

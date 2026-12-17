@@ -8,6 +8,7 @@ namespace Servy.UnitTests
     /// Tests for <c>App.PersistSetting(string, string, string)</c>, the internal seam that writes a setting such as
     /// the persisted <c>MainWindowHeight</c> into the Desktop App's JSON configuration file through <c>Helper.WriteFileAtomic</c>.
     /// </summary>
+    [Collection(LogCaptureCollection.Name)]
     public class AppPersistSettingTests : IDisposable
     {
         /// <summary>
