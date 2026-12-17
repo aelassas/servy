@@ -1,0 +1,349 @@
+using Microsoft.Win32;
+using Newtonsoft.Json.Linq;
+using Servy.Core.Helpers;
+using Servy.UI.Localization;
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Media;
+
+namespace Servy.UI.Theming
+{
+    /// <summary>
+    /// Reads, stores and applies the color theme of the Servy applications.
+    /// </summary>
+    public static class ThemeManager
+    {
+        /// <summary>The settings key holding the selected theme.</summary>
+        public const string ThemeSettingKey = "Theme";
+
+        private const string LightDictionarySource = "pack://application:,,,/Servy.UI;component/Theming/ThemeLight.xaml";
+        private const string DarkDictionarySource = "pack://application:,,,/Servy.UI;component/Theming/ThemeDark.xaml";
+
+        private static Application? _application;
+        private static AppTheme _requestedTheme = AppTheme.System;
+        private static ResourceDictionary? _activeDictionary;
+        private static bool _systemEventsAttached;
+
+        /// <summary>
+        /// Gets whether an unknown value was encountered by the last <see cref="ReadTheme(string)"/> call.
+        /// </summary>
+        public static string? LastUnknownValue { get; private set; }
+
+        /// <summary>
+        /// Parses a stored theme value. Missing or unknown values fall back to <see cref="AppTheme.System"/>.
+        /// </summary>
+        public static AppTheme Parse(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return AppTheme.System;
+            }
+
+            switch (value.Trim().ToLowerInvariant())
+            {
+                case "light":
+                    return AppTheme.Light;
+                case "dark":
+                    return AppTheme.Dark;
+                case "system":
+                    return AppTheme.System;
+                default:
+                    return AppTheme.System;
+            }
+        }
+
+        /// <summary>
+        /// Serializes a theme for the settings file.
+        /// </summary>
+        public static string Serialize(AppTheme theme)
+        {
+            return theme switch
+            {
+                AppTheme.Light => "light",
+                AppTheme.Dark => "dark",
+                _ => "system"
+            };
+        }
+
+        /// <summary>
+        /// Reads the theme stored in a settings file. Never throws; a missing or invalid value yields
+        /// <see cref="AppTheme.System"/>.
+        /// </summary>
+        public static AppTheme ReadTheme(string configPath)
+        {
+            LastUnknownValue = null;
+
+            try
+            {
+                if (string.IsNullOrWhiteSpace(configPath) || !File.Exists(configPath))
+                {
+                    return AppTheme.System;
+                }
+
+                var root = JObject.Parse(File.ReadAllText(configPath));
+                var token = root.GetValue(ThemeSettingKey, StringComparison.OrdinalIgnoreCase);
+                var raw = token?.Type == JTokenType.String ? token.ToString() : null;
+
+                if (!string.IsNullOrWhiteSpace(raw) &&
+                    !raw.Trim().Equals("system", StringComparison.OrdinalIgnoreCase) &&
+                    !raw.Trim().Equals("light", StringComparison.OrdinalIgnoreCase) &&
+                    !raw.Trim().Equals("dark", StringComparison.OrdinalIgnoreCase))
+                {
+                    LastUnknownValue = raw;
+                }
+
+                return Parse(raw);
+            }
+            catch (Exception)
+            {
+                return AppTheme.System;
+            }
+        }
+
+        /// <summary>
+        /// Stores the theme in a settings file, keeping every other key, in one atomic replacement.
+        /// </summary>
+        public static void WriteTheme(string configPath, AppTheme theme)
+        {
+            if (string.IsNullOrWhiteSpace(configPath))
+            {
+                throw new ArgumentException("The configuration path cannot be null or empty.", nameof(configPath));
+            }
+
+            var root = File.Exists(configPath) ? JObject.Parse(File.ReadAllText(configPath)) : new JObject();
+            var value = Serialize(theme);
+            var existing = root.Property(ThemeSettingKey, StringComparison.OrdinalIgnoreCase);
+
+            if (existing != null)
+            {
+                existing.Value = value;
+            }
+            else
+            {
+                root[ThemeSettingKey] = value;
+            }
+
+            var bytes = new UTF8Encoding(false).GetBytes(root.ToString(Newtonsoft.Json.Formatting.Indented));
+            Helper.WriteFileAtomic(configPath, stream => stream.Write(bytes, 0, bytes.Length));
+        }
+
+        /// <summary>
+        /// Stores the theme in the running application's settings file and in the settings file of the other
+        /// application in the same directory, so both applications use the same theme.
+        /// </summary>
+        public static IReadOnlyList<string> WriteThemeToAll(string configPath, AppTheme theme)
+        {
+            WriteTheme(configPath, theme);
+
+            var failures = new List<string>();
+            foreach (var other in StartupCulture.GetSettingsFiles(configPath).Skip(1))
+            {
+                try
+                {
+                    WriteTheme(other, theme);
+                }
+                catch (Exception ex)
+                {
+                    failures.Add($"{Path.GetFileName(other)}: {ex.Message}");
+                }
+            }
+
+            return failures;
+        }
+
+        /// <summary>
+        /// Applies the Fluent theme and the shared Servy palette to the application before any window is shown.
+        /// </summary>
+        public static void Apply(Application app, AppTheme theme)
+        {
+            if (app == null) throw new ArgumentNullException(nameof(app));
+
+            _requestedTheme = theme;
+
+            // WPF0001: the ThemeMode API is marked experimental in WPF.
+#pragma warning disable WPF0001
+            app.ThemeMode = theme switch
+            {
+                AppTheme.Light => ThemeMode.Light,
+                AppTheme.Dark => ThemeMode.Dark,
+                _ => ThemeMode.System
+            };
+#pragma warning restore WPF0001
+
+            var useHighContrast = SystemParameters.HighContrast;
+            var effective = useHighContrast ? AppTheme.Light : ResolveEffectiveTheme(theme);
+            ApplyPalette(app, effective, useHighContrast);
+
+            _application = app;
+            AttachSystemEvents(app);
+        }
+
+        /// <summary>
+        /// Logs an invalid stored theme value once the logger is configured.
+        /// </summary>
+        public static void LogUnknownValue(string? value)
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                Core.Logging.Logger.Warn($"Ignored {ThemeSettingKey} value '{value}': supported values are system, light and dark.");
+            }
+        }
+
+        private static AppTheme ResolveEffectiveTheme(AppTheme theme)
+        {
+            if (theme != AppTheme.System)
+            {
+                return theme;
+            }
+
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+                if (key?.GetValue("AppsUseLightTheme") is int value)
+                {
+                    return value == 0 ? AppTheme.Dark : AppTheme.Light;
+                }
+            }
+            catch
+            {
+                // Fall back to light when the Windows personalization key cannot be read.
+            }
+
+            return AppTheme.Light;
+        }
+
+        private static void ApplyPalette(Application app, AppTheme effective, bool highContrast)
+        {
+            var dictionary = highContrast
+                ? CreateHighContrastDictionary()
+                : new ResourceDictionary
+                {
+                    Source = new Uri(effective == AppTheme.Dark ? DarkDictionarySource : LightDictionarySource, UriKind.Absolute)
+                };
+
+            ReplaceThemeDictionary(app, dictionary);
+            _activeDictionary = dictionary;
+        }
+
+        private static void ReplaceThemeDictionary(Application app, ResourceDictionary dictionary)
+        {
+            var merged = app.Resources.MergedDictionaries;
+            var previous = merged.FirstOrDefault(IsThemeDictionary) ?? _activeDictionary;
+
+            if (previous != null)
+            {
+                merged.Remove(previous);
+            }
+
+            merged.Insert(0, dictionary);
+        }
+
+        private static bool IsThemeDictionary(ResourceDictionary dictionary)
+        {
+            var source = dictionary.Source?.ToString() ?? string.Empty;
+            return source.Contains("Servy.UI;component/Theming/Theme", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static ResourceDictionary CreateHighContrastDictionary()
+        {
+            var dictionary = new ResourceDictionary
+            {
+                ["WindowBackgroundBrush"] = SystemColors.WindowBrush,
+                ["PanelBackgroundBrush"] = SystemColors.WindowBrush,
+                ["AccentBackgroundBrush"] = SystemColors.WindowBrush,
+                ["AccentBrush"] = SystemColors.HighlightBrush,
+                ["AccentHoverBrush"] = SystemColors.HotTrackBrush,
+                ["AccentPressedBrush"] = SystemColors.HighlightBrush,
+                ["AccentTextBrush"] = SystemColors.HighlightBrush,
+                ["OnAccentTextBrush"] = SystemColors.HighlightTextBrush,
+                ["SelectionHighlightTextBrush"] = SystemColors.HighlightTextBrush,
+                ["ControlBorderBrush"] = SystemColors.ControlDarkBrush,
+                ["AccentFillBrush"] = SystemColors.HighlightBrush,
+                ["AccentGridPenBrush"] = SystemColors.ControlLightBrush,
+                ["RowHoverBrush"] = SystemColors.ControlBrush,
+                ["CheckedRowBackgroundBrush"] = SystemColors.ControlBrush,
+                ["GraphGridBrush"] = Brushes.Transparent,
+                ["PrimaryTextBrush"] = SystemColors.WindowTextBrush,
+                ["SecondaryTextBrush"] = SystemColors.GrayTextBrush,
+                ["ErrorTextBrush"] = SystemColors.WindowTextBrush,
+                ["SeparatorBrush"] = SystemColors.ControlDarkBrush,
+                ["PidBadgeBackgroundBrush"] = SystemColors.ControlBrush,
+                ["GraphStrokeBrush"] = SystemColors.HighlightBrush,
+                ["GraphFillBrush"] = SystemColors.HighlightBrush,
+                ["GraphBorderBrush"] = SystemColors.ControlDarkBrush,
+                ["GraphGridPenBrush"] = SystemColors.ControlLightBrush,
+                ["GraphBackgroundBrush"] = SystemColors.WindowBrush,
+                ["DependencyCycleBrush"] = SystemColors.WindowTextBrush,
+                ["DependencyUnavailableBrush"] = SystemColors.WindowTextBrush,
+                ["DependencyRunningBrush"] = SystemColors.WindowTextBrush,
+                ["DependencyStoppedBrush"] = SystemColors.GrayTextBrush,
+                ["SelectionHighlightColor"] = SystemColors.HighlightColor,
+                ["SelectionHighlightTextColor"] = SystemColors.HighlightTextColor,
+                ["ConsoleBackgroundBrush"] = SystemColors.WindowBrush,
+                ["ConsoleToolbarBackgroundBrush"] = SystemColors.ControlBrush,
+                ["ConsoleInputBackgroundBrush"] = SystemColors.WindowBrush,
+                ["ConsoleTextBrush"] = SystemColors.WindowTextBrush,
+                ["ConsoleMutedTextBrush"] = SystemColors.GrayTextBrush,
+                ["ConsoleErrorBackgroundBrush"] = SystemColors.ControlBrush,
+                ["ConsoleSelectionBackgroundBrush"] = SystemColors.HighlightBrush,
+                ["ConsoleHoverBackgroundBrush"] = SystemColors.ControlBrush,
+                ["SplitterBrush"] = SystemColors.ControlDarkBrush
+            };
+
+            return dictionary;
+        }
+
+        private static void AttachSystemEvents(Application app)
+        {
+            if (_systemEventsAttached)
+            {
+                return;
+            }
+
+            SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+            _systemEventsAttached = true;
+
+            app.Exit += (_, _) =>
+            {
+                if (_systemEventsAttached)
+                {
+                    SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+                    _systemEventsAttached = false;
+                }
+
+                if (ReferenceEquals(_application, app))
+                {
+                    _application = null;
+                }
+            };
+        }
+
+        private static void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+        {
+            if (e.Category != UserPreferenceCategory.General &&
+                e.Category != UserPreferenceCategory.Color &&
+                e.Category != UserPreferenceCategory.VisualStyle)
+            {
+                return;
+            }
+
+            var app = _application;
+            if (app == null)
+            {
+                return;
+            }
+
+            app.Dispatcher.BeginInvoke(() =>
+            {
+                if (_requestedTheme != AppTheme.System)
+                {
+                    return;
+                }
+
+                var highContrast = SystemParameters.HighContrast;
+                ApplyPalette(app, highContrast ? AppTheme.Light : ResolveEffectiveTheme(_requestedTheme), highContrast);
+            });
+        }
+    }
+}

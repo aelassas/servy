@@ -114,4 +114,34 @@ Servy services cannot start until it runs. See the file log for details.</value>
     <value>{0}ms</value>
     <comment>Short form of a number of milliseconds in a duration such as the Manager footer's "Loaded 12 services in 500ms". {0} is the number of milliseconds.</comment>
   </data>
+  <data name="Menu_Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Use system theme</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Msg_ThemeRestartConfirm" xml:space="preserve">
+    <value>{1} will restart to switch the theme to {0}. Any input that is not saved will be lost. Restart now?</value>
+  </data>
+  <data name="Msg_ThemeSaveFailed" xml:space="preserve">
+    <value>Failed to save the theme setting: {0}</value>
+  </data>
+  <data name="Automation_ThemeMenu_HelpText" xml:space="preserve">
+    <value>Select the application color theme</value>
+  </data>
+  <data name="Automation_ThemeSystemMenuItem_HelpText" xml:space="preserve">
+    <value>Follow the Windows app mode</value>
+  </data>
+  <data name="Automation_ThemeLightMenuItem_HelpText" xml:space="preserve">
+    <value>Always use the light theme</value>
+  </data>
+  <data name="Automation_ThemeDarkMenuItem_HelpText" xml:space="preserve">
+    <value>Always use the dark theme</value>
+  </data>
 </root>

@@ -110,4 +110,34 @@
   <data name="Unit_MillisecondsShort" xml:space="preserve">
     <value>{0} ミリ秒</value>
   </data>
+  <data name="Menu_Theme" xml:space="preserve">
+    <value>テーマ</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>システムのテーマを使用</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>ライト</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>ダーク</value>
+  </data>
+  <data name="Msg_ThemeRestartConfirm" xml:space="preserve">
+    <value>{1} はテーマを {0} に切り替えるために再起動します。保存されていない入力は失われます。今すぐ再起動しますか？</value>
+  </data>
+  <data name="Msg_ThemeSaveFailed" xml:space="preserve">
+    <value>テーマ設定を保存できませんでした: {0}</value>
+  </data>
+  <data name="Automation_ThemeMenu_HelpText" xml:space="preserve">
+    <value>アプリのカラーテーマを選択</value>
+  </data>
+  <data name="Automation_ThemeSystemMenuItem_HelpText" xml:space="preserve">
+    <value>Windows のアプリ モードに従う</value>
+  </data>
+  <data name="Automation_ThemeLightMenuItem_HelpText" xml:space="preserve">
+    <value>常にライト テーマを使用</value>
+  </data>
+  <data name="Automation_ThemeDarkMenuItem_HelpText" xml:space="preserve">
+    <value>常にダーク テーマを使用</value>
+  </data>
 </root>

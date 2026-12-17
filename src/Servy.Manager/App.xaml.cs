@@ -15,6 +15,7 @@ using Servy.Manager.Views;
 using Servy.UI.Bootstrapping;
 using Servy.UI.Localization;
 using Servy.UI.Services;
+using Servy.UI.Theming;
 using Servy.UI.Validation;
 using Servy.UI.Views;
 using System.ComponentModel;
@@ -76,6 +77,8 @@ namespace Servy.Manager
         #region Fields
 
         private readonly AppBootstrapper _bootstrapper;
+        private readonly AppTheme _theme;
+        private readonly string? _unknownThemeValue;
         private bool _isDesktopAppAvailable;
         private string _servicesHiddenColumns = string.Empty;
         private string _logsHiddenColumns = string.Empty;
@@ -228,9 +231,12 @@ namespace Servy.Manager
         public App()
         {
             // Select the display language before the first resource string is read
-            StartupCulture.Apply(
-                Path.Combine(AppFoldersHelper.GetAppDirectory(), AppSettingsFileName),
-                Environment.GetCommandLineArgs().Skip(1));
+            var settingsPath = Path.Combine(AppFoldersHelper.GetAppDirectory(), AppSettingsFileName);
+            StartupCulture.Apply(settingsPath, Environment.GetCommandLineArgs().Skip(1));
+
+            // Read the stored theme so OnStartup can apply it before the splash window is created
+            _theme = ThemeManager.ReadTheme(settingsPath);
+            _unknownThemeValue = ThemeManager.LastUnknownValue;
 
             var services = new ServiceCollection();
 
@@ -435,6 +441,9 @@ namespace Servy.Manager
             {
                 return; // Short-circuit to avoid initializing DB and extracting resources
             }
+
+            ThemeManager.LogUnknownValue(_unknownThemeValue);
+            ThemeManager.Apply(this, _theme);
 
             base.OnStartup(e);
 

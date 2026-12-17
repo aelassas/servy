@@ -1,4 +1,12 @@
 <Application x:Class="Servy.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!-- Replaced at startup by ThemeManager with ThemeDark.xaml or the high-contrast palette. -->
+        <ResourceDictionary Source="pack://application:,,,/Servy.UI;component/Theming/ThemeLight.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
 </Application>

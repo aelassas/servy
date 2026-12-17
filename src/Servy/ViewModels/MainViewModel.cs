@@ -12,6 +12,7 @@ using Servy.Services;
 using Servy.UI.Commands;
 using Servy.UI.Localization;
 using Servy.UI.Services;
+using Servy.UI.Theming;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
@@ -39,6 +40,7 @@ namespace Servy.ViewModels
         private bool _isManagerAppAvailable;
         private readonly IAppConfiguration _appConfig;
         private AppLanguage _language;
+        private AppTheme _theme;
         private bool _isBusy;
         private bool _disposed;
 
@@ -927,6 +929,37 @@ namespace Servy.ViewModels
         public string LanguageSettingsPath { get; set; } = string.Empty;
 
         /// <summary>
+        /// Command to switch the color theme; the parameter is the <see cref="AppTheme"/> value.
+        /// </summary>
+        public IAsyncCommand SetThemeCommand { get; }
+
+        /// <summary>
+        /// Gets whether the theme menu follows the Windows app mode.
+        /// </summary>
+        public bool IsSystemThemeSelected => _theme == AppTheme.System;
+
+        /// <summary>
+        /// Gets whether the theme menu selects the light theme.
+        /// </summary>
+        public bool IsLightThemeSelected => _theme == AppTheme.Light;
+
+        /// <summary>
+        /// Gets whether the theme menu selects the dark theme.
+        /// </summary>
+        public bool IsDarkThemeSelected => _theme == AppTheme.Dark;
+
+        /// <summary>
+        /// Gets the theme stored in the settings file, read when the view model is created and updated by
+        /// <see cref="SetThemeCommand"/>, which restarts the application to apply it.
+        /// </summary>
+        public AppTheme Theme => _theme;
+
+        /// <summary>
+        /// Gets or sets the full path of the settings file the theme is stored in.
+        /// </summary>
+        public string ThemeSettingsPath { get; set; } = string.Empty;
+
+        /// <summary>
         /// Gets or sets the action that restarts the application after the language was changed.
         /// </summary>
         public Action RestartApplication { get; set; } = Servy.UI.Helpers.AppRestarter.Restart;
@@ -1055,6 +1088,7 @@ namespace Servy.ViewModels
             CheckUpdatesCommand = new AsyncCommand(CheckUpdatesAsync, name: nameof(CheckUpdatesCommand));
             OpenAboutDialogCommand = new AsyncCommand(OpenAboutDialogAsync, name: nameof(OpenAboutDialogCommand));
             SetLanguageCommand = new AsyncCommand(SetLanguageAsync, name: nameof(SetLanguageCommand));
+            SetThemeCommand = new AsyncCommand(SetThemeAsync, name: nameof(SetThemeCommand));
 
             ShowRecoveryActionHelpCommand = new AsyncCommand(ShowRecoveryActionHelpAsync, name: nameof(ShowRecoveryActionHelpCommand));
             ShowPreserveServiceStateHelpCommand = new AsyncCommand(ShowPreserveServiceStateHelpAsync, name: nameof(ShowPreserveServiceStateHelpCommand));
@@ -1063,6 +1097,8 @@ namespace Servy.ViewModels
 
             LanguageSettingsPath = System.IO.Path.Combine(AppFoldersHelper.GetAppDirectory(), App.AppSettingsFileName);
             _language = StartupCulture.ReadLanguage(LanguageSettingsPath);
+            ThemeSettingsPath = LanguageSettingsPath;
+            _theme = ThemeManager.ReadTheme(ThemeSettingsPath);
 
             IsManagerAppAvailable = _appConfig.IsManagerAppAvailable;
             _appConfig.PropertyChanged += AppConfig_PropertyChanged;
@@ -1553,6 +1589,22 @@ namespace Servy.ViewModels
             OnPropertyChanged(nameof(IsPortuguesePortugalSelected));
             OnPropertyChanged(nameof(IsPortugueseBrazilSelected));
             OnPropertyChanged(nameof(IsKoreanSelected));
+        }
+
+        /// <summary>
+        /// Asks the user to confirm the restart, then stores the theme chosen in the menu and restarts.
+        /// </summary>
+        /// <param name="parameter">The <see cref="AppTheme"/> value of the menu item.</param>
+        private async Task SetThemeAsync(object? parameter)
+        {
+            var selected = await ThemeSwitcher.ChangeAsync(ThemeSettingsPath, _theme, parameter, _messageBoxService, UiAppConfig.Caption, RestartApplication);
+
+            // Raised even when nothing changed: the clicked item is checkable and must fall back to the stored state
+            _theme = selected;
+            OnPropertyChanged(nameof(Theme));
+            OnPropertyChanged(nameof(IsSystemThemeSelected));
+            OnPropertyChanged(nameof(IsLightThemeSelected));
+            OnPropertyChanged(nameof(IsDarkThemeSelected));
         }
 
         /// <summary>

@@ -7,10 +7,13 @@
         xmlns:managerConverters="clr-namespace:Servy.Manager.Converters"
         xmlns:converters="clr-namespace:Servy.UI.Converters;assembly=Servy.UI"
         xmlns:loc="clr-namespace:Servy.UI.Localization;assembly=Servy.UI"
+        xmlns:theming="clr-namespace:Servy.UI.Theming;assembly=Servy.UI"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         mc:Ignorable="d"
         Title="Servy Manager"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource PrimaryTextBrush}"
         Width="1000"
         MinWidth="1000"
         Height="600"
@@ -167,6 +170,36 @@
                   AutomationProperties.HelpText="{x:Static resx:Strings.Automation_LanguageKoreanMenuItem_HelpText}" />
       </MenuItem>
 
+      <MenuItem Header="{x:Static uires:Strings.Menu_Theme}"
+                AutomationProperties.Name="{x:Static uires:Strings.Menu_Theme}"
+                AutomationProperties.AutomationId="ThemeMenu"
+                AutomationProperties.HelpText="{x:Static uires:Strings.Automation_ThemeMenu_HelpText}">
+        <MenuItem Header="{x:Static uires:Strings.Theme_System}"
+                  IsCheckable="True"
+                  IsChecked="{Binding IsSystemThemeSelected, Mode=OneWay}"
+                  Command="{Binding SetThemeCommand}"
+                  CommandParameter="{x:Static theming:AppTheme.System}"
+                  AutomationProperties.Name="{x:Static uires:Strings.Theme_System}"
+                  AutomationProperties.AutomationId="ThemeSystemMenuItem"
+                  AutomationProperties.HelpText="{x:Static uires:Strings.Automation_ThemeSystemMenuItem_HelpText}" />
+        <MenuItem Header="{x:Static uires:Strings.Theme_Light}"
+                  IsCheckable="True"
+                  IsChecked="{Binding IsLightThemeSelected, Mode=OneWay}"
+                  Command="{Binding SetThemeCommand}"
+                  CommandParameter="{x:Static theming:AppTheme.Light}"
+                  AutomationProperties.Name="{x:Static uires:Strings.Theme_Light}"
+                  AutomationProperties.AutomationId="ThemeLightMenuItem"
+                  AutomationProperties.HelpText="{x:Static uires:Strings.Automation_ThemeLightMenuItem_HelpText}" />
+        <MenuItem Header="{x:Static uires:Strings.Theme_Dark}"
+                  IsCheckable="True"
+                  IsChecked="{Binding IsDarkThemeSelected, Mode=OneWay}"
+                  Command="{Binding SetThemeCommand}"
+                  CommandParameter="{x:Static theming:AppTheme.Dark}"
+                  AutomationProperties.Name="{x:Static uires:Strings.Theme_Dark}"
+                  AutomationProperties.AutomationId="ThemeDarkMenuItem"
+                  AutomationProperties.HelpText="{x:Static uires:Strings.Automation_ThemeDarkMenuItem_HelpText}" />
+      </MenuItem>
+
       <MenuItem Header="{x:Static resx:Strings.Menu_Help}"
                 AutomationProperties.Name="{x:Static resx:Strings.Menu_Help}"
                 AutomationProperties.AutomationId="HelpMenu"
@@ -249,6 +282,10 @@
           <DataGrid x:Name="ServicesDataGrid"
                     Grid.Row="1"
                     ItemsSource="{Binding ServicesView}"
+                    Background="{DynamicResource PanelBackgroundBrush}"
+                    Foreground="{DynamicResource PrimaryTextBrush}"
+                    BorderBrush="{DynamicResource ControlBorderBrush}"
+                    RowBackground="{DynamicResource PanelBackgroundBrush}"
                     VirtualizingStackPanel.IsVirtualizing="True"
                     VirtualizingStackPanel.VirtualizationMode="Recycling"
                     VirtualizingPanel.IsVirtualizingWhenGrouping="True"
@@ -332,7 +369,7 @@
             <DataGrid.RowStyle>
               <Style TargetType="DataGridRow">
                 <Setter Property="Height" Value="32" />
-                <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" />
+                <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
                 <Setter Property="IsSelected" Value="{Binding IsSelected}" />
                 <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
 
@@ -418,10 +455,10 @@
 
                 <Style.Triggers>
                   <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{StaticResource RowHoverBrush}" />
+                    <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
                   </Trigger>
                   <DataTrigger Binding="{Binding IsChecked}" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}" />
+                    <Setter Property="Background" Value="{DynamicResource CheckedRowBackgroundBrush}" />
                   </DataTrigger>
                 </Style.Triggers>
               </Style>
@@ -860,7 +897,7 @@
             <TextBlock Grid.Column="0"
                        Margin="0,5,0,0"
                        Text="{Binding FooterText}"
-                       Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
+                       Foreground="{DynamicResource SecondaryTextBrush}"
                        FontSize="12"
                        TextWrapping="Wrap"
                        HorizontalAlignment="Left"
@@ -871,7 +908,7 @@
             <TextBlock Grid.Column="2"
                        Margin="10,3,0,0"
                        Text="{x:Static resx:Strings.Label_F5_Shortcut}"
-                       Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
+                       Foreground="{DynamicResource SecondaryTextBrush}"
                        TextWrapping="Wrap"
                        AutomationProperties.Name="{x:Static resx:Strings.Label_F5_Shortcut}"
                        AutomationProperties.AutomationId="MainShortcutInfo"

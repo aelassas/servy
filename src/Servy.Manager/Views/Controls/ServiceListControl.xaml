@@ -54,8 +54,9 @@
                 AutomationProperties.AutomationId="SidebarServicesDataGrid"
                 AutomationProperties.Name="{x:Static resx:Strings.Automation_SidebarServicesDataGrid_Name}"
                 AutomationProperties.HelpText="{x:Static resx:Strings.Automation_SidebarServicesDataGrid_HelpText}"
-                Background="Transparent"
-                BorderBrush="#757575"
+                Background="{DynamicResource PanelBackgroundBrush}"
+                Foreground="{DynamicResource PrimaryTextBrush}"
+                BorderBrush="{DynamicResource ControlBorderBrush}"
                 BorderThickness="1"
                 CanUserAddRows="False"
                 CanUserDeleteRows="False"
@@ -90,7 +91,7 @@
             <Setter Property="SnapsToDevicePixels" Value="True" />
             <Style.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource RowHoverBrush}" />
+                <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
               </Trigger>
             </Style.Triggers>
           </Style>
@@ -125,7 +126,7 @@
               <DataTemplate>
                 <Border Padding="10,6"
                         Background="Transparent"
-                        BorderBrush="#F0F0F0"
+                        BorderBrush="{DynamicResource SeparatorBrush}"
                         BorderThickness="0,0,0,1">
                   <TextBlock VerticalAlignment="Center"
                              AutomationProperties.Name="{Binding Name}"

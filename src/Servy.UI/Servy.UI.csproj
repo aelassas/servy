@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <UseWPF>true</UseWPF>
+    <!-- ThemeMode is marked experimental (WPF0001) in WPF. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup>

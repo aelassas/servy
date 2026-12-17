@@ -70,7 +70,7 @@
                    TextWrapping="Wrap"
                    TextAlignment="Right"
                    FontSize="11"
-                   Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
+                   Foreground="{DynamicResource SecondaryTextBrush}"
                    VerticalAlignment="Center"
                    HorizontalAlignment="Right"
                    Margin="0,0,0,6"
@@ -79,22 +79,23 @@
                    AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ConsoleInstructions_HelpText}" />
       </Grid>
 
-      <Grid Grid.Row="1" Background="#121212">
+      <Grid Grid.Row="1" Background="{DynamicResource ConsoleBackgroundBrush}">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto" />
           <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Background="#2D2D2D" Padding="5">
+        <Border Background="{DynamicResource ConsoleToolbarBackgroundBrush}" Padding="5">
           <DockPanel>
             <TextBlock Text="{x:Static resx:Strings.Label_ConsoleFilter}"
-                       Foreground="Gray"
+                       Foreground="{DynamicResource ConsoleMutedTextBrush}"
                        VerticalAlignment="Center"
                        Margin="5,0" />
 
             <TextBox Text="{Binding ConsoleSearchText, UpdateSourceTrigger=PropertyChanged}"
-                     Background="#3C3C3C"
-                     Foreground="White"
+                     Background="{DynamicResource ConsoleInputBackgroundBrush}"
+                     Foreground="{DynamicResource ConsoleTextBrush}"
+                     CaretBrush="{DynamicResource ConsoleTextBrush}"
                      BorderThickness="0"
                      Padding="3"
                      SnapsToDevicePixels="False"
@@ -110,7 +111,7 @@
         <ListBox x:Name="LogList"
                  Grid.Row="1"
                  ItemsSource="{Binding VisibleLines}"
-                 Background="Black"
+                 Background="{DynamicResource ConsoleBackgroundBrush}"
                  BorderThickness="0"
                  Padding="0"
                  Margin="0"
@@ -129,7 +130,7 @@
           <ListBox.ItemContainerStyle>
             <Style TargetType="ListBoxItem">
               <Setter Property="Background" Value="Transparent" />
-              <Setter Property="Foreground" Value="#DDDDDD" />
+              <Setter Property="Foreground" Value="{DynamicResource ConsoleTextBrush}" />
               <Setter Property="Padding" Value="0" />
               <Setter Property="Margin" Value="0" />
               <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -147,12 +148,12 @@
 
               <Style.Triggers>
                 <DataTrigger Binding="{Binding Type}" Value="{x:Static models:LogType.StdErr}">
-                  <Setter Property="Background" Value="#600000" />
-                  <Setter Property="Foreground" Value="White" />
+                  <Setter Property="Background" Value="{DynamicResource ConsoleErrorBackgroundBrush}" />
+                  <Setter Property="Foreground" Value="{DynamicResource SelectionHighlightTextBrush}" />
                 </DataTrigger>
 
                 <Trigger Property="IsSelected" Value="True">
-                  <Setter Property="Background" Value="#264F78" />
+                  <Setter Property="Background" Value="{DynamicResource ConsoleSelectionBackgroundBrush}" />
                 </Trigger>
 
                 <MultiTrigger>
@@ -160,7 +161,7 @@
                     <Condition Property="IsMouseOver" Value="True" />
                     <Condition Property="IsSelected" Value="False" />
                   </MultiTrigger.Conditions>
-                  <Setter Property="Background" Value="#1E1E1E" />
+                  <Setter Property="Background" Value="{DynamicResource ConsoleHoverBackgroundBrush}" />
                 </MultiTrigger>
               </Style.Triggers>
             </Style>

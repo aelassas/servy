@@ -117,6 +117,10 @@
               Grid.Row="1"
               ItemsSource="{Binding LogsView}"
               SelectedItem="{Binding SelectedLog}"
+              Background="{DynamicResource PanelBackgroundBrush}"
+              Foreground="{DynamicResource PrimaryTextBrush}"
+              BorderBrush="{DynamicResource ControlBorderBrush}"
+              RowBackground="{DynamicResource PanelBackgroundBrush}"
               SelectionMode="Single"
               Margin="0,0,0,10"
               AutoGenerateColumns="False"
@@ -172,7 +176,7 @@
           <Setter Property="AutomationProperties.Name" Value="{Binding Message}" />
           <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter Property="Background" Value="{StaticResource RowHoverBrush}" />
+              <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
             </Trigger>
           </Style.Triggers>
         </Style>
@@ -297,7 +301,7 @@
                   Height="5"
                   HorizontalAlignment="Stretch"
                   VerticalAlignment="Center"
-                  Background="Gray"
+                  Background="{DynamicResource SplitterBrush}"
                   ShowsPreview="True"
                   ResizeBehavior="PreviousAndNext"
                   AutomationProperties.Name="{x:Static resx:Strings.Automation_LogsGridSplitter_Name}"
@@ -325,7 +329,7 @@
       <TextBlock Grid.Column="0"
                  Margin="0,5,0,0"
                  Text="{Binding FooterText}"
-                 Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
+                 Foreground="{DynamicResource SecondaryTextBrush}"
                  FontSize="12"
                  TextWrapping="Wrap"
                  HorizontalAlignment="Left"
@@ -336,7 +340,7 @@
       <TextBlock Grid.Column="2"
                  Margin="10,3,0,0"
                  Text="{x:Static resx:Strings.Label_F5_Shortcut_Logs}"
-                 Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
+                 Foreground="{DynamicResource SecondaryTextBrush}"
                  TextWrapping="Wrap"
                  AutomationProperties.Name="{x:Static resx:Strings.Label_F5_Shortcut_Logs}"
                  AutomationProperties.AutomationId="LogsShortcutInfo"
