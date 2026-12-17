@@ -42,12 +42,14 @@
     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
       <Setter Property="Width" Value="{StaticResource ActionButtonWidth}" />
       <Setter Property="Height" Value="{StaticResource ActionButtonHeight}" />
+      <Setter Property="Padding" Value="4,2" />
     </Style>
 
     <!-- Bottom Panel Button Style -->
     <Style x:Key="BottomButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
       <Setter Property="Width" Value="{StaticResource BottomButtonWidth}" />
       <Setter Property="Height" Value="{StaticResource BottomButtonHeight}" />
+      <Setter Property="Padding" Value="4,2" />
       <Setter Property="Margin" Value="5" />
     </Style>
 
@@ -114,9 +116,9 @@
 
     <!-- Default Single-Line Field Style -->
     <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-      <Setter Property="Height" Value="26" />
-      <Setter Property="MinHeight" Value="26" />
-      <Setter Property="MaxHeight" Value="26" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="MaxHeight" Value="32" />
       <Setter Property="MaxLines" Value="1" />
       <Setter Property="TextWrapping" Value="NoWrap" />
       <Setter Property="AcceptsReturn" Value="False" />
@@ -131,7 +133,7 @@
 
     <!-- Default PasswordBox Field Style -->
     <Style TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
-      <Setter Property="Height" Value="26" />
+      <Setter Property="Height" Value="32" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="SnapsToDevicePixels" Value="False" />
       <Setter Property="UseLayoutRounding" Value="False" />

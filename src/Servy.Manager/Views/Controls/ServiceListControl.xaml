@@ -22,7 +22,7 @@
                  Focusable="True">
         <Button MinWidth="92"
                 Padding="8,0"
-                Height="24"
+                Height="32"
                 DockPanel.Dock="Right"
                 AutomationProperties.AutomationId="SidebarSearchButton"
                 AutomationProperties.Name="{Binding SearchButtonText, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -31,7 +31,7 @@
                 Content="{Binding SearchButtonText, RelativeSource={RelativeSource AncestorType=UserControl}}"
                 IsEnabled="{Binding IsBusy, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanConverter}}" />
 
-        <TextBox Height="24"
+        <TextBox Height="32"
                  Margin="0,0,6,0"
                  MinWidth="120"
                  VerticalContentAlignment="Center"
