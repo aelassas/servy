@@ -1121,6 +1121,6 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
     <value>Accetta la password e installa il servizio.</value>
   </data>
   <data name="Automation_PasswordPromptCancelButton_HelpText" xml:space="preserve">
-    <value>Chiudi questa finestra di dialogo senza installare il servizio.</value>
+    <value>Chiude questa finestra di dialogo senza installare il servizio.</value>
   </data>
 </root>
