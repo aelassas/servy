@@ -114,6 +114,7 @@
     <Compile Include="Config\IAppConfiguration.cs" />
     <Compile Include="Design\DesignTimePasswordPromptService.cs" />
     <Compile Include="Design\DesignTimeServiceCommands.cs" />
+    <Compile Include="Helpers\LiveRegionAnnouncer.cs" />
     <Compile Include="Helpers\PasswordBoxHelper.cs" />
     <Compile Include="Helpers\PasswordPromptValidator.cs" />
     <Compile Include="Helpers\WindowHeightFitter.cs" />

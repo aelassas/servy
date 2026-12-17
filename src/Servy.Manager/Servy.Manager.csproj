@@ -172,6 +172,7 @@
     <Compile Include="Views\ConsoleView.xaml.cs">
       <DependentUpon>ConsoleView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Controls\AutomationGrid.cs" />
     <Compile Include="Views\Controls\PidBadgeControl.xaml.cs">
       <DependentUpon>PidBadgeControl.xaml</DependentUpon>
     </Compile>

@@ -178,6 +178,7 @@
     <Compile Include="Views\AutomationAttributesTests.cs" />
     <Compile Include="Views\ColumnSizeToHeaderTests.cs" />
     <Compile Include="Views\ConsoleViewInfoTextTests.cs" />
+    <Compile Include="Views\PerformanceGraphAutomationTests.cs" />
     <Compile Include="Views\SearchButtonAutomationNameTests.cs" />
     <Compile Include="Views\ServicesGridAutoFitTests.cs" />
     <Compile Include="Views\ServiceSearchUserControlTests.cs" />
