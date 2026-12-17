@@ -38,7 +38,6 @@
 
   <DockPanel>
     <Menu DockPanel.Dock="Top"
-          Height="28"
           AutomationProperties.Name="{x:Static resx:Strings.Automation_MainMenu_Name}"
           AutomationProperties.AutomationId="MainMenu"
           AutomationProperties.HelpText="{x:Static resx:Strings.Automation_MainMenu_HelpText}">
