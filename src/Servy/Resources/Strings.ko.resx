@@ -354,6 +354,9 @@ Servy를 통해 실행한 시작, 다시 시작, 중지 작업만 시작 유형�
   <data name="Automation_CheckBoxAllowOverriddenRuntimeVars_HelpText" xml:space="preserve">
     <value>런타임 환경 변수 재정의를 허용합니다.</value>
   </data>
+  <data name="Automation_HyperlinkRuntimeVariables_HelpText" xml:space="preserve">
+    <value>런타임 변수 목록이 있는 설명서 페이지를 엽니다.</value>
+  </data>
   <data name="Label_RuntimeVariablesLink" xml:space="preserve">
     <value>런타임 변수 목록을 확인하십시오.</value>
   </data>
@@ -533,7 +536,7 @@ Servy를 통해 실행한 시작, 다시 시작, 중지 작업만 시작 유형�
   <!-- Automation Properties -->
   <!-- Conventions: AutomationProperties.HelpText entries use the IMPERATIVE mood ("Enter...", "Select...", "Browse..."). -->
   <data name="Automation_ConfigMainWindow_Name" xml:space="preserve">
-    <value>Servy 구성 창</value>
+    <value>Servy 구성</value>
   </data>
   <data name="Automation_ConfigMainWindow_HelpText" xml:space="preserve">
     <value>Servy Windows 서비스를 만들고 구성합니다.</value>
@@ -644,7 +647,7 @@ Servy를 통해 실행한 시작, 다시 시작, 중지 작업만 시작 유형�
     <value>서비스 시작 유형을 선택합니다.</value>
   </data>
   <data name="Automation_CheckBoxPreserveServiceState_HelpText" xml:space="preserve">
-    <value>Servy를 통한 시작, 다시 시작, 중지 작업에 맞춰 서비스 시작 유형을 유지하여 다시 시작한 후에도 서비스가 마지막 상태로 돌아오게 하려면 선택합니다.</value>
+    <value>Servy를 통한 시작, 다시 시작, 중지 작업에 맞춰 서비스 시작 유형을 유지하여 시스템을 다시 시작한 후에도 서비스가 마지막 상태로 돌아오게 하려면 선택합니다.</value>
   </data>
   <data name="Automation_ComboBoxPreservedStartupType_HelpText" xml:space="preserve">
     <value>Servy를 통해 서비스를 시작할 때마다 적용할 자동 시작 유형을 선택합니다.</value>
@@ -1042,7 +1045,7 @@ Servy를 통해 실행한 시작, 다시 시작, 중지 작업만 시작 유형�
   </data>
 
   <data name="Automation_RequiredFieldsNote_Name" xml:space="preserve">
-    <value>필수 필드 참고</value>
+    <value>별표(*)가 표시된 필드는 필수입니다.</value>
   </data>
 
   <data name="Automation_ButtonInstall_HelpText" xml:space="preserve">

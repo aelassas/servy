@@ -494,7 +494,7 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
   <!-- Automation Properties -->
   <!-- Conventions: AutomationProperties.HelpText entries use the IMPERATIVE mood ("Enter...", "Select...", "Browse..."). -->
   <data name="Automation_MainWindow_Name" xml:space="preserve">
-    <value>Servy Manager 窗口</value>
+    <value>Servy Manager</value>
   </data>
   <data name="Automation_MainWindow_HelpText" xml:space="preserve">
     <value>在 Servy Manager 界面中配置服务参数并监控运行情况。</value>
@@ -518,7 +518,7 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
   </data>
 
   <data name="Automation_ConfigMenu_HelpText" xml:space="preserve">
-    <value>为所选服务打开配置应用。</value>
+    <value>打开 Servy 配置应用。</value>
   </data>
 
   <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
@@ -549,7 +549,7 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
   </data>
 
   <data name="Automation_MainTab_Name" xml:space="preserve">
-    <value>服务选项卡</value>
+    <value>服务</value>
   </data>
   <data name="Automation_MainTab_HelpText" xml:space="preserve">
     <value>查看受管服务的主列表。</value>
@@ -572,6 +572,9 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
   <data name="Automation_ServicesDataGrid_HelpText" xml:space="preserve">
     <value>查看和管理服务列表。</value>
   </data>
+  <data name="Automation_ToggleColumnMenuItem_HelpText" xml:space="preserve">
+    <value>显示或隐藏此列。</value>
+  </data>
 
   <data name="Automation_SelectAllColumnHeader_Name" xml:space="preserve">
     <value>全选服务列</value>
@@ -591,70 +594,70 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
   </data>
 
   <data name="Automation_NameColumnHeader_Name" xml:space="preserve">
-    <value>名称列</value>
+    <value>名称</value>
   </data>
   <data name="Automation_NameColumnCell_HelpText" xml:space="preserve">
     <value>查看服务的名称。</value>
   </data>
 
   <data name="Automation_DisplayNameColumnHeader_Name" xml:space="preserve">
-    <value>显示名称列</value>
+    <value>显示名称</value>
   </data>
   <data name="Automation_DisplayNameColumnCell_HelpText" xml:space="preserve">
     <value>查看服务的显示名称。</value>
   </data>
 
   <data name="Automation_DescriptionColumnHeader_Name" xml:space="preserve">
-    <value>描述列</value>
+    <value>描述</value>
   </data>
   <data name="Automation_DescriptionColumnCell_HelpText" xml:space="preserve">
     <value>查看服务的描述。</value>
   </data>
 
   <data name="Automation_StatusColumnHeader_Name" xml:space="preserve">
-    <value>状态列</value>
+    <value>状态</value>
   </data>
   <data name="Automation_StatusColumnCell_HelpText" xml:space="preserve">
     <value>查看服务的当前状态。</value>
   </data>
 
   <data name="Automation_StartupTypeColumnHeader_Name" xml:space="preserve">
-    <value>启动类型列</value>
+    <value>启动类型</value>
   </data>
   <data name="Automation_StartupTypeColumnCell_HelpText" xml:space="preserve">
     <value>查看为服务配置的启动类型。</value>
   </data>
 
   <data name="Automation_LogOnAsColumnHeader_Name" xml:space="preserve">
-    <value>登录为列</value>
+    <value>登录为</value>
   </data>
   <data name="Automation_LogOnAsColumnCell_HelpText" xml:space="preserve">
     <value>查看服务运行所使用的用户账户。</value>
   </data>
 
   <data name="Automation_PidColumnHeader_Name" xml:space="preserve">
-    <value>PID 列</value>
+    <value>PID</value>
   </data>
   <data name="Automation_PidColumnCell_HelpText" xml:space="preserve">
     <value>查看正在运行的服务的进程标识符（PID）。</value>
   </data>
 
   <data name="Automation_CpuColumnHeader_Name" xml:space="preserve">
-    <value>CPU 列</value>
+    <value>CPU</value>
   </data>
   <data name="Automation_CpuColumnCell_HelpText" xml:space="preserve">
     <value>查看服务的当前 CPU 使用率。</value>
   </data>
 
   <data name="Automation_RamColumnHeader_Name" xml:space="preserve">
-    <value>内存列</value>
+    <value>内存</value>
   </data>
   <data name="Automation_RamColumnCell_HelpText" xml:space="preserve">
     <value>查看服务的当前内存使用量。</value>
   </data>
 
   <data name="Automation_ActionsColumnHeader_Name" xml:space="preserve">
-    <value>操作列</value>
+    <value>操作</value>
   </data>
 
   <data name="Automation_StartSelectedButton_HelpText" xml:space="preserve">
@@ -735,28 +738,28 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
   </data>
 
   <data name="Automation_PerformanceTab_Name" xml:space="preserve">
-    <value>性能选项卡</value>
+    <value>性能</value>
   </data>
   <data name="Automation_PerformanceTab_HelpText" xml:space="preserve">
     <value>查看正在运行的服务的实时 CPU 和内存使用统计。</value>
   </data>
 
   <data name="Automation_ConsoleTab_Name" xml:space="preserve">
-    <value>控制台选项卡</value>
+    <value>控制台</value>
   </data>
   <data name="Automation_ConsoleTab_HelpText" xml:space="preserve">
     <value>查看所选服务的实时标准输出和标准错误日志。</value>
   </data>
 
   <data name="Automation_DependenciesTab_Name" xml:space="preserve">
-    <value>依赖项选项卡</value>
+    <value>依赖项</value>
   </data>
   <data name="Automation_DependenciesTab_HelpText" xml:space="preserve">
     <value>查看服务依赖关系树和状态层级。</value>
   </data>
 
   <data name="Automation_LogsTab_Name" xml:space="preserve">
-    <value>日志选项卡</value>
+    <value>日志</value>
   </data>
   <data name="Automation_LogsTab_HelpText" xml:space="preserve">
     <value>查看所有服务的系统事件和诊断记录列表。</value>
@@ -785,9 +788,6 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
     <value>从列表中选择一个服务以查看其性能数据。</value>
   </data>
 
-  <data name="Automation_PidValue_Name" xml:space="preserve">
-    <value>进程 ID</value>
-  </data>
   <data name="Automation_PidValue_HelpText" xml:space="preserve">
     <value>查看当前所选服务进程的进程 ID。</value>
   </data>
@@ -803,9 +803,6 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
     <value>查看 CPU 使用百分比的历史图表。</value>
   </data>
 
-  <data name="Automation_CpuUsageLabel_Name" xml:space="preserve">
-    <value>当前 CPU 使用率</value>
-  </data>
   <data name="Automation_CpuUsageLabel_HelpText" xml:space="preserve">
     <value>查看服务进程实时占用的 CPU 百分比。</value>
   </data>
@@ -817,9 +814,6 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
     <value>查看内存使用的历史图表。</value>
   </data>
 
-  <data name="Automation_RamUsageLabel_Name" xml:space="preserve">
-    <value>当前内存使用量</value>
-  </data>
   <data name="Automation_RamUsageLabel_HelpText" xml:space="preserve">
     <value>查看服务进程的实时内存使用量。</value>
   </data>
@@ -846,9 +840,6 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
     <value>恢复自动滚动到最新日志条目。</value>
   </data>
 
-  <data name="Automation_ConsoleInstructions_Name" xml:space="preserve">
-    <value>控制台说明</value>
-  </data>
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>阅读如何配置标准输出和标准错误重定向以获取实时控制台输出。</value>
   </data>
@@ -901,9 +892,6 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
     <value>折叠依赖关系树中的所有分支。</value>
   </data>
 
-  <data name="Automation_DependenciesLegendInfo_Name" xml:space="preserve">
-    <value>依赖项图例信息</value>
-  </data>
   <data name="Automation_DependenciesLegendInfo_HelpText" xml:space="preserve">
     <value>阅读通过 Windows 服务控制管理器获取服务依赖关系树机制的说明。</value>
   </data>
@@ -915,16 +903,10 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
     <value>查看所选服务的递归依赖项。</value>
   </data>
 
-  <data name="Automation_DependenciesUsageInfo_Name" xml:space="preserve">
-    <value>用法说明</value>
-  </data>
   <data name="Automation_DependenciesUsageInfo_HelpText" xml:space="preserve">
     <value>查看树节点的状态颜色指示：绿色表示正在运行，红色表示已停止，橙色表示循环依赖，橙色警告图标表示依赖项不可用。</value>
   </data>
 
-  <data name="Automation_DependenciesShortcutInfo_Name" xml:space="preserve">
-    <value>快捷键说明</value>
-  </data>
   <data name="Automation_DependenciesShortcutInfo_HelpText" xml:space="preserve">
     <value>按 F5 刷新依赖关系树。</value>
   </data>
@@ -977,11 +959,11 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
   </data>
 
   <data name="Automation_LogsTimeColumnHeader_Name" xml:space="preserve">
-    <value>时间列</value>
+    <value>时间</value>
   </data>
 
   <data name="Automation_LogsLevelColumnHeader_Name" xml:space="preserve">
-    <value>级别列</value>
+    <value>级别</value>
   </data>
 
   <data name="Automation_LogsLevelIcon_Name" xml:space="preserve">
@@ -989,11 +971,11 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
   </data>
 
   <data name="Automation_LogsEventIdColumnHeader_Name" xml:space="preserve">
-    <value>事件 ID 列</value>
+    <value>事件 ID</value>
   </data>
 
   <data name="Automation_LogsMessageColumnHeader_Name" xml:space="preserve">
-    <value>消息列</value>
+    <value>消息</value>
   </data>
 
   <data name="Automation_LogsTimeColumnCell_HelpText" xml:space="preserve">
@@ -1027,9 +1009,6 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
     <value>查看当前日志筛选条件下的总数和查询执行时长。</value>
   </data>
 
-  <data name="Automation_LogsShortcutInfo_Name" xml:space="preserve">
-    <value>快捷键说明</value>
-  </data>
   <data name="Automation_LogsShortcutInfo_HelpText" xml:space="preserve">
     <value>按 F5 刷新日志。</value>
   </data>
@@ -1050,7 +1029,7 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
     <value>与当前搜索匹配的服务列表。选择一个服务以监控它。</value>
   </data>
   <data name="Automation_ServiceNameHeader_Name" xml:space="preserve">
-    <value>服务名称标题</value>
+    <value>服务名称</value>
   </data>
   <data name="Msg_ClipboardCopyFailed" xml:space="preserve">
     <value>无法将内容复制到剪贴板。剪贴板可能正被其他应用程序占用。</value>

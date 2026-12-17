@@ -574,7 +574,7 @@ namespace Servy.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Servy Configuration Window.
+        ///   Looks up a localized string similar to Servy Configuration.
         /// </summary>
         public static string Automation_ConfigMainWindow_Name {
             get {
@@ -597,6 +597,15 @@ namespace Servy.Resources {
         public static string Automation_ConfigurationTabControl_Name {
             get {
                 return ResourceManager.GetString("Automation_ConfigurationTabControl_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open the documentation page that lists the runtime variables..
+        /// </summary>
+        public static string Automation_HyperlinkRuntimeVariables_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_HyperlinkRuntimeVariables_HelpText", resourceCulture);
             }
         }
         
@@ -898,7 +907,7 @@ namespace Servy.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Required Fields Note.
+        ///   Looks up a localized string similar to Fields marked with an asterisk (*) are required..
         /// </summary>
         public static string Automation_RequiredFieldsNote_Name {
             get {

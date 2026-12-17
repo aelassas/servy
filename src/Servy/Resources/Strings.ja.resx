@@ -354,6 +354,9 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   <data name="Automation_CheckBoxAllowOverriddenRuntimeVars_HelpText" xml:space="preserve">
     <value>ランタイム環境変数の上書きを許可します。</value>
   </data>
+  <data name="Automation_HyperlinkRuntimeVariables_HelpText" xml:space="preserve">
+    <value>ランタイム変数の一覧が記載されたドキュメント ページを開きます。</value>
+  </data>
   <data name="Label_RuntimeVariablesLink" xml:space="preserve">
     <value>ランタイム変数の一覧を表示します。</value>
   </data>
@@ -533,7 +536,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   <!-- Automation Properties -->
   <!-- Conventions: AutomationProperties.HelpText entries use the IMPERATIVE mood ("Enter...", "Select...", "Browse..."). -->
   <data name="Automation_ConfigMainWindow_Name" xml:space="preserve">
-    <value>Servy 構成ウィンドウ</value>
+    <value>Servy 構成</value>
   </data>
   <data name="Automation_ConfigMainWindow_HelpText" xml:space="preserve">
     <value>Servy の Windows サービスを作成して構成します。</value>
@@ -644,7 +647,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>サービスのスタートアップの種類を選択します。</value>
   </data>
   <data name="Automation_CheckBoxPreserveServiceState_HelpText" xml:space="preserve">
-    <value>オンにすると、Servy から実行した開始、再起動、停止の操作に合わせてサービスのスタートアップの種類が更新され、再起動後もサービスが最後の状態に戻ります。</value>
+    <value>オンにすると、Servy から実行した開始、再起動、停止の操作に合わせてサービスのスタートアップの種類が更新され、システムの再起動後もサービスが最後の状態に戻ります。</value>
   </data>
   <data name="Automation_ComboBoxPreservedStartupType_HelpText" xml:space="preserve">
     <value>Servy からサービスを開始するたびに適用する自動スタートアップの種類を選択します。</value>
@@ -1042,7 +1045,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Automation_RequiredFieldsNote_Name" xml:space="preserve">
-    <value>必須フィールドの注記</value>
+    <value>アスタリスク (*) の付いたフィールドは必須です。</value>
   </data>
 
   <data name="Automation_ButtonInstall_HelpText" xml:space="preserve">

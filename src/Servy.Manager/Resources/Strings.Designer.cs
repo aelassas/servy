@@ -97,7 +97,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Actions Column.
+        ///   Looks up a localized string similar to Actions.
         /// </summary>
         public static string Automation_ActionsColumnHeader_Name {
             get {
@@ -115,7 +115,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Open the configuration app for the selected service..
+        ///   Looks up a localized string similar to Open the Servy configuration app..
         /// </summary>
         public static string Automation_ConfigMenu_HelpText {
             get {
@@ -147,15 +147,6 @@ namespace Servy.Manager.Resources {
         public static string Automation_ConsoleInstructions_HelpText {
             get {
                 return ResourceManager.GetString("Automation_ConsoleInstructions_HelpText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Console Instructions.
-        /// </summary>
-        public static string Automation_ConsoleInstructions_Name {
-            get {
-                return ResourceManager.GetString("Automation_ConsoleInstructions_Name", resourceCulture);
             }
         }
         
@@ -205,7 +196,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Console Tab.
+        ///   Looks up a localized string similar to Console.
         /// </summary>
         public static string Automation_ConsoleTab_Name {
             get {
@@ -268,7 +259,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to CPU Column.
+        ///   Looks up a localized string similar to CPU.
         /// </summary>
         public static string Automation_CpuColumnHeader_Name {
             get {
@@ -304,15 +295,6 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Current CPU Usage.
-        /// </summary>
-        public static string Automation_CpuUsageLabel_Name {
-            get {
-                return ResourceManager.GetString("Automation_CpuUsageLabel_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Collapse all branches in the dependency tree..
         /// </summary>
         public static string Automation_DependenciesCollapseAllButton_HelpText {
@@ -336,15 +318,6 @@ namespace Servy.Manager.Resources {
         public static string Automation_DependenciesLegendInfo_HelpText {
             get {
                 return ResourceManager.GetString("Automation_DependenciesLegendInfo_HelpText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Dependency Legend Information.
-        /// </summary>
-        public static string Automation_DependenciesLegendInfo_Name {
-            get {
-                return ResourceManager.GetString("Automation_DependenciesLegendInfo_Name", resourceCulture);
             }
         }
         
@@ -385,15 +358,6 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Shortcut Information.
-        /// </summary>
-        public static string Automation_DependenciesShortcutInfo_Name {
-            get {
-                return ResourceManager.GetString("Automation_DependenciesShortcutInfo_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to View the service dependency tree and status hierarchy..
         /// </summary>
         public static string Automation_DependenciesTab_HelpText {
@@ -403,7 +367,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Dependencies Tab.
+        ///   Looks up a localized string similar to Dependencies.
         /// </summary>
         public static string Automation_DependenciesTab_Name {
             get {
@@ -439,15 +403,6 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Usage Information.
-        /// </summary>
-        public static string Automation_DependenciesUsageInfo_Name {
-            get {
-                return ResourceManager.GetString("Automation_DependenciesUsageInfo_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to View the service list and their hierarchical dependencies..
         /// </summary>
         public static string Automation_DependenciesViewRoot_HelpText {
@@ -475,7 +430,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Description Column.
+        ///   Looks up a localized string similar to Description.
         /// </summary>
         public static string Automation_DescriptionColumnHeader_Name {
             get {
@@ -493,7 +448,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Display Name Column.
+        ///   Looks up a localized string similar to Display Name.
         /// </summary>
         public static string Automation_DisplayNameColumnHeader_Name {
             get {
@@ -682,7 +637,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Log On As Column.
+        ///   Looks up a localized string similar to Log On As.
         /// </summary>
         public static string Automation_LogOnAsColumnHeader_Name {
             get {
@@ -718,7 +673,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Event ID Column.
+        ///   Looks up a localized string similar to Event ID.
         /// </summary>
         public static string Automation_LogsEventIdColumnHeader_Name {
             get {
@@ -799,7 +754,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Level Column.
+        ///   Looks up a localized string similar to Level.
         /// </summary>
         public static string Automation_LogsLevelColumnHeader_Name {
             get {
@@ -844,7 +799,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Message Column.
+        ///   Looks up a localized string similar to Message.
         /// </summary>
         public static string Automation_LogsMessageColumnHeader_Name {
             get {
@@ -871,15 +826,6 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Shortcut Information.
-        /// </summary>
-        public static string Automation_LogsShortcutInfo_Name {
-            get {
-                return ResourceManager.GetString("Automation_LogsShortcutInfo_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to View a list of system events and diagnostic records for all services..
         /// </summary>
         public static string Automation_LogsTab_HelpText {
@@ -889,7 +835,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Logs Tab.
+        ///   Looks up a localized string similar to Logs.
         /// </summary>
         public static string Automation_LogsTab_Name {
             get {
@@ -907,7 +853,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Time Column.
+        ///   Looks up a localized string similar to Time.
         /// </summary>
         public static string Automation_LogsTimeColumnHeader_Name {
             get {
@@ -997,7 +943,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Services Tab.
+        ///   Looks up a localized string similar to Services.
         /// </summary>
         public static string Automation_MainTab_Name {
             get {
@@ -1033,7 +979,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Servy Manager Window.
+        ///   Looks up a localized string similar to Servy Manager.
         /// </summary>
         public static string Automation_MainWindow_Name {
             get {
@@ -1060,7 +1006,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Name Column.
+        ///   Looks up a localized string similar to Name.
         /// </summary>
         public static string Automation_NameColumnHeader_Name {
             get {
@@ -1096,7 +1042,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Performance Tab.
+        ///   Looks up a localized string similar to Performance.
         /// </summary>
         public static string Automation_PerformanceTab_Name {
             get {
@@ -1132,7 +1078,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to PID Column.
+        ///   Looks up a localized string similar to PID.
         /// </summary>
         public static string Automation_PidColumnHeader_Name {
             get {
@@ -1150,15 +1096,6 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Process ID.
-        /// </summary>
-        public static string Automation_PidValue_Name {
-            get {
-                return ResourceManager.GetString("Automation_PidValue_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to View the current RAM usage of the service..
         /// </summary>
         public static string Automation_RamColumnCell_HelpText {
@@ -1168,7 +1105,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to RAM Column.
+        ///   Looks up a localized string similar to RAM.
         /// </summary>
         public static string Automation_RamColumnHeader_Name {
             get {
@@ -1200,15 +1137,6 @@ namespace Servy.Manager.Resources {
         public static string Automation_RamUsageLabel_HelpText {
             get {
                 return ResourceManager.GetString("Automation_RamUsageLabel_HelpText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Current RAM Usage.
-        /// </summary>
-        public static string Automation_RamUsageLabel_Name {
-            get {
-                return ResourceManager.GetString("Automation_RamUsageLabel_Name", resourceCulture);
             }
         }
         
@@ -1438,7 +1366,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Service Name Header.
+        ///   Looks up a localized string similar to Service Name.
         /// </summary>
         public static string Automation_ServiceNameHeader_Name {
             get {
@@ -1465,7 +1393,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Runs the search using the text entered in the search box..
+        ///   Looks up a localized string similar to Run the search using the text entered in the search box..
         /// </summary>
         public static string Automation_SidebarSearchButton_HelpText {
             get {
@@ -1546,7 +1474,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Startup Type Column.
+        ///   Looks up a localized string similar to Startup Type.
         /// </summary>
         public static string Automation_StartupTypeColumnHeader_Name {
             get {
@@ -1564,7 +1492,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Status Column.
+        ///   Looks up a localized string similar to Status.
         /// </summary>
         public static string Automation_StatusColumnHeader_Name {
             get {
@@ -1596,6 +1524,15 @@ namespace Servy.Manager.Resources {
         public static string Automation_StopServiceButton_Name {
             get {
                 return ResourceManager.GetString("Automation_StopServiceButton_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show or hide this column..
+        /// </summary>
+        public static string Automation_ToggleColumnMenuItem_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_ToggleColumnMenuItem_HelpText", resourceCulture);
             }
         }
         

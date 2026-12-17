@@ -23,7 +23,7 @@
                  FontWeight="Bold"
                  FontSize="12"
                  VerticalAlignment="Center"
-                 AutomationProperties.Name="{x:Static resx:Strings.Automation_PidValue_Name}"
+                 AutomationProperties.Name="{Binding Pid, ElementName=RootControl}"
                  AutomationProperties.AutomationId="PidValue"
                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_PidValue_HelpText}" />
 

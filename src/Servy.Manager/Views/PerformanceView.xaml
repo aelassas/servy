@@ -67,7 +67,8 @@
                                 Pid="{Binding Pid}"
                                 CopyPidCommand="{Binding CopyPidCommand}"
                                 Margin="0,0,0,6"
-                                VerticalAlignment="Center" />
+                                VerticalAlignment="Center"
+                                AutomationProperties.AutomationId="PidBadge" />
 
       <Border Grid.Row="1"
               Background="{StaticResource GraphBackgroundBrush}"
@@ -108,7 +109,7 @@
                      Foreground="{StaticResource GraphStrokeBrush}"
                      FontSize="14"
                      IsHitTestVisible="False"
-                     AutomationProperties.Name="{x:Static resx:Strings.Automation_CpuUsageLabel_Name}"
+                     AutomationProperties.Name="{Binding CpuUsage}"
                      AutomationProperties.AutomationId="CpuUsageLabel"
                      AutomationProperties.HelpText="{x:Static resx:Strings.Automation_CpuUsageLabel_HelpText}" />
         </Grid>
@@ -153,7 +154,7 @@
                      Foreground="{StaticResource GraphStrokeBrush}"
                      FontSize="14"
                      IsHitTestVisible="False"
-                     AutomationProperties.Name="{x:Static resx:Strings.Automation_RamUsageLabel_Name}"
+                     AutomationProperties.Name="{Binding RamUsage}"
                      AutomationProperties.AutomationId="RamUsageLabel"
                      AutomationProperties.HelpText="{x:Static resx:Strings.Automation_RamUsageLabel_HelpText}" />
         </Grid>

@@ -494,7 +494,7 @@ If the service is disabled and marked for deletion, the installation will fail u
   <!-- Automation Properties -->
   <!-- Conventions: AutomationProperties.HelpText entries use the IMPERATIVE mood ("Enter...", "Select...", "Browse..."). -->
   <data name="Automation_MainWindow_Name" xml:space="preserve">
-    <value>Servy Manager Window</value>
+    <value>Servy Manager</value>
   </data>
   <data name="Automation_MainWindow_HelpText" xml:space="preserve">
     <value>Configure service parameters and monitor execution using the Servy Manager interface.</value>
@@ -518,7 +518,7 @@ If the service is disabled and marked for deletion, the installation will fail u
   </data>
 
   <data name="Automation_ConfigMenu_HelpText" xml:space="preserve">
-    <value>Open the configuration app for the selected service.</value>
+    <value>Open the Servy configuration app.</value>
   </data>
 
   <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
@@ -549,7 +549,7 @@ If the service is disabled and marked for deletion, the installation will fail u
   </data>
 
   <data name="Automation_MainTab_Name" xml:space="preserve">
-    <value>Services Tab</value>
+    <value>Services</value>
   </data>
   <data name="Automation_MainTab_HelpText" xml:space="preserve">
     <value>View the main list of managed services.</value>
@@ -572,6 +572,9 @@ If the service is disabled and marked for deletion, the installation will fail u
   <data name="Automation_ServicesDataGrid_HelpText" xml:space="preserve">
     <value>View and manage the list of services.</value>
   </data>
+  <data name="Automation_ToggleColumnMenuItem_HelpText" xml:space="preserve">
+    <value>Show or hide this column.</value>
+  </data>
 
   <data name="Automation_SelectAllColumnHeader_Name" xml:space="preserve">
     <value>Select All Services Column</value>
@@ -591,70 +594,70 @@ If the service is disabled and marked for deletion, the installation will fail u
   </data>
 
   <data name="Automation_NameColumnHeader_Name" xml:space="preserve">
-    <value>Name Column</value>
+    <value>Name</value>
   </data>
   <data name="Automation_NameColumnCell_HelpText" xml:space="preserve">
     <value>View the name of the service.</value>
   </data>
 
   <data name="Automation_DisplayNameColumnHeader_Name" xml:space="preserve">
-    <value>Display Name Column</value>
+    <value>Display Name</value>
   </data>
   <data name="Automation_DisplayNameColumnCell_HelpText" xml:space="preserve">
     <value>View the display name of the service.</value>
   </data>
 
   <data name="Automation_DescriptionColumnHeader_Name" xml:space="preserve">
-    <value>Description Column</value>
+    <value>Description</value>
   </data>
   <data name="Automation_DescriptionColumnCell_HelpText" xml:space="preserve">
     <value>View the description of the service.</value>
   </data>
 
   <data name="Automation_StatusColumnHeader_Name" xml:space="preserve">
-    <value>Status Column</value>
+    <value>Status</value>
   </data>
   <data name="Automation_StatusColumnCell_HelpText" xml:space="preserve">
     <value>View the current status of the service.</value>
   </data>
 
   <data name="Automation_StartupTypeColumnHeader_Name" xml:space="preserve">
-    <value>Startup Type Column</value>
+    <value>Startup Type</value>
   </data>
   <data name="Automation_StartupTypeColumnCell_HelpText" xml:space="preserve">
     <value>View the configured startup type for the service.</value>
   </data>
 
   <data name="Automation_LogOnAsColumnHeader_Name" xml:space="preserve">
-    <value>Log On As Column</value>
+    <value>Log On As</value>
   </data>
   <data name="Automation_LogOnAsColumnCell_HelpText" xml:space="preserve">
     <value>View the user account the service is running as.</value>
   </data>
 
   <data name="Automation_PidColumnHeader_Name" xml:space="preserve">
-    <value>PID Column</value>
+    <value>PID</value>
   </data>
   <data name="Automation_PidColumnCell_HelpText" xml:space="preserve">
     <value>View the process identifier (PID) of the running service.</value>
   </data>
 
   <data name="Automation_CpuColumnHeader_Name" xml:space="preserve">
-    <value>CPU Column</value>
+    <value>CPU</value>
   </data>
   <data name="Automation_CpuColumnCell_HelpText" xml:space="preserve">
     <value>View the current CPU usage of the service.</value>
   </data>
 
   <data name="Automation_RamColumnHeader_Name" xml:space="preserve">
-    <value>RAM Column</value>
+    <value>RAM</value>
   </data>
   <data name="Automation_RamColumnCell_HelpText" xml:space="preserve">
     <value>View the current RAM usage of the service.</value>
   </data>
 
   <data name="Automation_ActionsColumnHeader_Name" xml:space="preserve">
-    <value>Actions Column</value>
+    <value>Actions</value>
   </data>
 
   <data name="Automation_StartSelectedButton_HelpText" xml:space="preserve">
@@ -735,28 +738,28 @@ If the service is disabled and marked for deletion, the installation will fail u
   </data>
 
   <data name="Automation_PerformanceTab_Name" xml:space="preserve">
-    <value>Performance Tab</value>
+    <value>Performance</value>
   </data>
   <data name="Automation_PerformanceTab_HelpText" xml:space="preserve">
     <value>View real-time CPU and memory usage statistics for the running service.</value>
   </data>
 
   <data name="Automation_ConsoleTab_Name" xml:space="preserve">
-    <value>Console Tab</value>
+    <value>Console</value>
   </data>
   <data name="Automation_ConsoleTab_HelpText" xml:space="preserve">
     <value>View the real-time standard output and error logs for the selected service.</value>
   </data>
 
   <data name="Automation_DependenciesTab_Name" xml:space="preserve">
-    <value>Dependencies Tab</value>
+    <value>Dependencies</value>
   </data>
   <data name="Automation_DependenciesTab_HelpText" xml:space="preserve">
     <value>View the service dependency tree and status hierarchy.</value>
   </data>
 
   <data name="Automation_LogsTab_Name" xml:space="preserve">
-    <value>Logs Tab</value>
+    <value>Logs</value>
   </data>
   <data name="Automation_LogsTab_HelpText" xml:space="preserve">
     <value>View a list of system events and diagnostic records for all services.</value>
@@ -785,9 +788,6 @@ If the service is disabled and marked for deletion, the installation will fail u
     <value>Select a service from the list to view its performance data.</value>
   </data>
 
-  <data name="Automation_PidValue_Name" xml:space="preserve">
-    <value>Process ID</value>
-  </data>
   <data name="Automation_PidValue_HelpText" xml:space="preserve">
     <value>View the Process ID of the currently selected service process.</value>
   </data>
@@ -803,9 +803,6 @@ If the service is disabled and marked for deletion, the installation will fail u
     <value>View historical graph of CPU percentage usage.</value>
   </data>
 
-  <data name="Automation_CpuUsageLabel_Name" xml:space="preserve">
-    <value>Current CPU Usage</value>
-  </data>
   <data name="Automation_CpuUsageLabel_HelpText" xml:space="preserve">
     <value>View the real-time percentage of CPU utilized by the service process.</value>
   </data>
@@ -817,9 +814,6 @@ If the service is disabled and marked for deletion, the installation will fail u
     <value>View historical graph of memory usage.</value>
   </data>
 
-  <data name="Automation_RamUsageLabel_Name" xml:space="preserve">
-    <value>Current RAM Usage</value>
-  </data>
   <data name="Automation_RamUsageLabel_HelpText" xml:space="preserve">
     <value>View the real-time memory usage of the service process.</value>
   </data>
@@ -846,9 +840,6 @@ If the service is disabled and marked for deletion, the installation will fail u
     <value>Resume automatic scrolling to the latest log entry.</value>
   </data>
 
-  <data name="Automation_ConsoleInstructions_Name" xml:space="preserve">
-    <value>Console Instructions</value>
-  </data>
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>Read instructions on how to configure stdout and stderr redirection for live console output.</value>
   </data>
@@ -901,9 +892,6 @@ If the service is disabled and marked for deletion, the installation will fail u
     <value>Collapse all branches in the dependency tree.</value>
   </data>
 
-  <data name="Automation_DependenciesLegendInfo_Name" xml:space="preserve">
-    <value>Dependency Legend Information</value>
-  </data>
   <data name="Automation_DependenciesLegendInfo_HelpText" xml:space="preserve">
     <value>Read information on the service dependency tree mechanism via Windows Service Control Manager.</value>
   </data>
@@ -915,16 +903,10 @@ If the service is disabled and marked for deletion, the installation will fail u
     <value>View recursive dependencies for the selected service.</value>
   </data>
 
-  <data name="Automation_DependenciesUsageInfo_Name" xml:space="preserve">
-    <value>Usage Information</value>
-  </data>
   <data name="Automation_DependenciesUsageInfo_HelpText" xml:space="preserve">
     <value>View status color indicators for tree nodes: green for running, red for stopped, orange for cycle, and an orange warning icon for an unavailable dependency.</value>
   </data>
 
-  <data name="Automation_DependenciesShortcutInfo_Name" xml:space="preserve">
-    <value>Shortcut Information</value>
-  </data>
   <data name="Automation_DependenciesShortcutInfo_HelpText" xml:space="preserve">
     <value>Press F5 to refresh the dependency tree.</value>
   </data>
@@ -977,11 +959,11 @@ If the service is disabled and marked for deletion, the installation will fail u
   </data>
 
   <data name="Automation_LogsTimeColumnHeader_Name" xml:space="preserve">
-    <value>Time Column</value>
+    <value>Time</value>
   </data>
 
   <data name="Automation_LogsLevelColumnHeader_Name" xml:space="preserve">
-    <value>Level Column</value>
+    <value>Level</value>
   </data>
 
   <data name="Automation_LogsLevelIcon_Name" xml:space="preserve">
@@ -989,11 +971,11 @@ If the service is disabled and marked for deletion, the installation will fail u
   </data>
 
   <data name="Automation_LogsEventIdColumnHeader_Name" xml:space="preserve">
-    <value>Event ID Column</value>
+    <value>Event ID</value>
   </data>
 
   <data name="Automation_LogsMessageColumnHeader_Name" xml:space="preserve">
-    <value>Message Column</value>
+    <value>Message</value>
   </data>
 
   <data name="Automation_LogsTimeColumnCell_HelpText" xml:space="preserve">
@@ -1027,9 +1009,6 @@ If the service is disabled and marked for deletion, the installation will fail u
     <value>View total count and query execution duration for current logs filter.</value>
   </data>
 
-  <data name="Automation_LogsShortcutInfo_Name" xml:space="preserve">
-    <value>Shortcut Information</value>
-  </data>
   <data name="Automation_LogsShortcutInfo_HelpText" xml:space="preserve">
     <value>Press F5 to refresh logs.</value>
   </data>
@@ -1044,13 +1023,13 @@ If the service is disabled and marked for deletion, the installation will fail u
     <value>Services List (sidebar)</value>
   </data>
   <data name="Automation_SidebarSearchButton_HelpText" xml:space="preserve">
-    <value>Runs the search using the text entered in the search box.</value>
+    <value>Run the search using the text entered in the search box.</value>
   </data>
   <data name="Automation_SidebarServicesDataGrid_HelpText" xml:space="preserve">
     <value>List of services matching the current search. Select a service to monitor it.</value>
   </data>
   <data name="Automation_ServiceNameHeader_Name" xml:space="preserve">
-    <value>Service Name Header</value>
+    <value>Service Name</value>
   </data>
   <data name="Msg_ClipboardCopyFailed" xml:space="preserve">
     <value>Failed to copy content to the clipboard. The clipboard may be in use by another application.</value>

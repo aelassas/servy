@@ -51,7 +51,8 @@
                                   Pid="{Binding Pid}"
                                   CopyPidCommand="{Binding CopyPidCommand}"
                                   Margin="0,0,0,6"
-                                  VerticalAlignment="Center" />
+                                  VerticalAlignment="Center"
+                                  AutomationProperties.AutomationId="PidBadge" />
 
         <Button Grid.Column="2"
                 Command="{Binding ClearSelectionCommand}"
@@ -73,7 +74,8 @@
                    VerticalAlignment="Center"
                    HorizontalAlignment="Right"
                    Margin="0,0,0,6"
-                   AutomationProperties.Name="{x:Static resx:Strings.Automation_ConsoleInstructions_Name}"
+                   AutomationProperties.Name="{x:Static resx:Strings.Console_Info}"
+                   AutomationProperties.AutomationId="ConsoleInstructions"
                    AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ConsoleInstructions_HelpText}" />
       </Grid>
 
@@ -131,6 +133,7 @@
               <Setter Property="Padding" Value="0" />
               <Setter Property="Margin" Value="0" />
               <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+              <Setter Property="AutomationProperties.Name" Value="{Binding Text}" />
 
               <Setter Property="Template">
                 <Setter.Value>
@@ -164,7 +167,7 @@
           </ListBox.ItemContainerStyle>
 
           <ListBox.ContextMenu>
-            <ContextMenu>
+            <ContextMenu AutomationProperties.AutomationId="ConsoleLogContextMenu">
               <MenuItem Header="{x:Static resx:Strings.Label_Copy}"
                         Click="CopyMenuItem_Click"
                         AutomationProperties.Name="{x:Static resx:Strings.Automation_CopyLogMenuItem_Name}"

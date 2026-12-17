@@ -494,7 +494,7 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   <!-- Automation Properties -->
   <!-- Conventions: AutomationProperties.HelpText entries use the IMPERATIVE mood ("Enter...", "Select...", "Browse..."). -->
   <data name="Automation_MainWindow_Name" xml:space="preserve">
-    <value>Finestra di Servy Manager</value>
+    <value>Servy Manager</value>
   </data>
   <data name="Automation_MainWindow_HelpText" xml:space="preserve">
     <value>Configura i parametri dei servizi e ne monitora l'esecuzione tramite l'interfaccia di Servy Manager.</value>
@@ -518,7 +518,7 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   </data>
 
   <data name="Automation_ConfigMenu_HelpText" xml:space="preserve">
-    <value>Apre l'app di configurazione per il servizio selezionato.</value>
+    <value>Apre l'app di configurazione di Servy.</value>
   </data>
 
   <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
@@ -549,7 +549,7 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   </data>
 
   <data name="Automation_MainTab_Name" xml:space="preserve">
-    <value>Scheda Servizi</value>
+    <value>Servizi</value>
   </data>
   <data name="Automation_MainTab_HelpText" xml:space="preserve">
     <value>Visualizza l'elenco principale dei servizi gestiti.</value>
@@ -572,6 +572,9 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   <data name="Automation_ServicesDataGrid_HelpText" xml:space="preserve">
     <value>Visualizza e gestisce l'elenco dei servizi.</value>
   </data>
+  <data name="Automation_ToggleColumnMenuItem_HelpText" xml:space="preserve">
+    <value>Mostra o nasconde questa colonna.</value>
+  </data>
 
   <data name="Automation_SelectAllColumnHeader_Name" xml:space="preserve">
     <value>Colonna Seleziona tutti i servizi</value>
@@ -591,70 +594,70 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   </data>
 
   <data name="Automation_NameColumnHeader_Name" xml:space="preserve">
-    <value>Colonna Nome</value>
+    <value>Nome</value>
   </data>
   <data name="Automation_NameColumnCell_HelpText" xml:space="preserve">
     <value>Visualizza il nome del servizio.</value>
   </data>
 
   <data name="Automation_DisplayNameColumnHeader_Name" xml:space="preserve">
-    <value>Colonna Nome visualizzato</value>
+    <value>Nome visualizzato</value>
   </data>
   <data name="Automation_DisplayNameColumnCell_HelpText" xml:space="preserve">
     <value>Visualizza il nome visualizzato del servizio.</value>
   </data>
 
   <data name="Automation_DescriptionColumnHeader_Name" xml:space="preserve">
-    <value>Colonna Descrizione</value>
+    <value>Descrizione</value>
   </data>
   <data name="Automation_DescriptionColumnCell_HelpText" xml:space="preserve">
     <value>Visualizza la descrizione del servizio.</value>
   </data>
 
   <data name="Automation_StatusColumnHeader_Name" xml:space="preserve">
-    <value>Colonna Stato</value>
+    <value>Stato</value>
   </data>
   <data name="Automation_StatusColumnCell_HelpText" xml:space="preserve">
     <value>Visualizza lo stato corrente del servizio.</value>
   </data>
 
   <data name="Automation_StartupTypeColumnHeader_Name" xml:space="preserve">
-    <value>Colonna Tipo di avvio</value>
+    <value>Tipo di avvio</value>
   </data>
   <data name="Automation_StartupTypeColumnCell_HelpText" xml:space="preserve">
     <value>Visualizza il tipo di avvio configurato per il servizio.</value>
   </data>
 
   <data name="Automation_LogOnAsColumnHeader_Name" xml:space="preserve">
-    <value>Colonna Connessione come</value>
+    <value>Connessione come</value>
   </data>
   <data name="Automation_LogOnAsColumnCell_HelpText" xml:space="preserve">
     <value>Visualizza l'account utente con cui viene eseguito il servizio.</value>
   </data>
 
   <data name="Automation_PidColumnHeader_Name" xml:space="preserve">
-    <value>Colonna PID</value>
+    <value>PID</value>
   </data>
   <data name="Automation_PidColumnCell_HelpText" xml:space="preserve">
     <value>Visualizza l'identificatore di processo (PID) del servizio in esecuzione.</value>
   </data>
 
   <data name="Automation_CpuColumnHeader_Name" xml:space="preserve">
-    <value>Colonna CPU</value>
+    <value>CPU</value>
   </data>
   <data name="Automation_CpuColumnCell_HelpText" xml:space="preserve">
     <value>Visualizza l'utilizzo corrente della CPU del servizio.</value>
   </data>
 
   <data name="Automation_RamColumnHeader_Name" xml:space="preserve">
-    <value>Colonna RAM</value>
+    <value>RAM</value>
   </data>
   <data name="Automation_RamColumnCell_HelpText" xml:space="preserve">
     <value>Visualizza l'utilizzo corrente della RAM del servizio.</value>
   </data>
 
   <data name="Automation_ActionsColumnHeader_Name" xml:space="preserve">
-    <value>Colonna Azioni</value>
+    <value>Azioni</value>
   </data>
 
   <data name="Automation_StartSelectedButton_HelpText" xml:space="preserve">
@@ -735,28 +738,28 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   </data>
 
   <data name="Automation_PerformanceTab_Name" xml:space="preserve">
-    <value>Scheda Prestazioni</value>
+    <value>Prestazioni</value>
   </data>
   <data name="Automation_PerformanceTab_HelpText" xml:space="preserve">
     <value>Visualizza in tempo reale le statistiche di utilizzo di CPU e memoria del servizio in esecuzione.</value>
   </data>
 
   <data name="Automation_ConsoleTab_Name" xml:space="preserve">
-    <value>Scheda Console</value>
+    <value>Console</value>
   </data>
   <data name="Automation_ConsoleTab_HelpText" xml:space="preserve">
     <value>Visualizza in tempo reale i log di output ed errore standard del servizio selezionato.</value>
   </data>
 
   <data name="Automation_DependenciesTab_Name" xml:space="preserve">
-    <value>Scheda Dipendenze</value>
+    <value>Dipendenze</value>
   </data>
   <data name="Automation_DependenciesTab_HelpText" xml:space="preserve">
     <value>Visualizza l'albero delle dipendenze del servizio e la gerarchia degli stati.</value>
   </data>
 
   <data name="Automation_LogsTab_Name" xml:space="preserve">
-    <value>Scheda Log</value>
+    <value>Log</value>
   </data>
   <data name="Automation_LogsTab_HelpText" xml:space="preserve">
     <value>Visualizza un elenco di eventi di sistema e record diagnostici per tutti i servizi.</value>
@@ -785,9 +788,6 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
     <value>Selezionare un servizio dall'elenco per visualizzarne i dati sulle prestazioni.</value>
   </data>
 
-  <data name="Automation_PidValue_Name" xml:space="preserve">
-    <value>ID processo</value>
-  </data>
   <data name="Automation_PidValue_HelpText" xml:space="preserve">
     <value>Visualizza l'ID processo del processo del servizio attualmente selezionato.</value>
   </data>
@@ -803,9 +803,6 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
     <value>Visualizza il grafico storico della percentuale di utilizzo della CPU.</value>
   </data>
 
-  <data name="Automation_CpuUsageLabel_Name" xml:space="preserve">
-    <value>Utilizzo CPU corrente</value>
-  </data>
   <data name="Automation_CpuUsageLabel_HelpText" xml:space="preserve">
     <value>Visualizza in tempo reale la percentuale di CPU utilizzata dal processo del servizio.</value>
   </data>
@@ -817,9 +814,6 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
     <value>Visualizza il grafico storico dell'utilizzo della memoria.</value>
   </data>
 
-  <data name="Automation_RamUsageLabel_Name" xml:space="preserve">
-    <value>Utilizzo RAM corrente</value>
-  </data>
   <data name="Automation_RamUsageLabel_HelpText" xml:space="preserve">
     <value>Visualizza in tempo reale l'utilizzo della memoria del processo del servizio.</value>
   </data>
@@ -846,9 +840,6 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
     <value>Riprende lo scorrimento automatico fino all'ultima voce di log.</value>
   </data>
 
-  <data name="Automation_ConsoleInstructions_Name" xml:space="preserve">
-    <value>Istruzioni console</value>
-  </data>
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>Leggere le istruzioni per configurare il reindirizzamento di stdout e stderr per l'output della console in tempo reale.</value>
   </data>
@@ -901,9 +892,6 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
     <value>Comprime tutti i rami dell'albero delle dipendenze.</value>
   </data>
 
-  <data name="Automation_DependenciesLegendInfo_Name" xml:space="preserve">
-    <value>Legenda dipendenze</value>
-  </data>
   <data name="Automation_DependenciesLegendInfo_HelpText" xml:space="preserve">
     <value>Leggere le informazioni sul meccanismo dell'albero delle dipendenze dei servizi tramite Gestione controllo servizi di Windows.</value>
   </data>
@@ -915,16 +903,10 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
     <value>Visualizza le dipendenze ricorsive del servizio selezionato.</value>
   </data>
 
-  <data name="Automation_DependenciesUsageInfo_Name" xml:space="preserve">
-    <value>Informazioni sull'utilizzo</value>
-  </data>
   <data name="Automation_DependenciesUsageInfo_HelpText" xml:space="preserve">
     <value>Visualizza gli indicatori colorati di stato dei nodi dell'albero: verde per in esecuzione, rosso per arrestato, arancione per ciclo e un'icona di avviso arancione per una dipendenza non disponibile.</value>
   </data>
 
-  <data name="Automation_DependenciesShortcutInfo_Name" xml:space="preserve">
-    <value>Informazioni sui tasti di scelta rapida</value>
-  </data>
   <data name="Automation_DependenciesShortcutInfo_HelpText" xml:space="preserve">
     <value>Premere F5 per aggiornare l'albero delle dipendenze.</value>
   </data>
@@ -977,11 +959,11 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   </data>
 
   <data name="Automation_LogsTimeColumnHeader_Name" xml:space="preserve">
-    <value>Colonna Data e ora</value>
+    <value>Data e ora</value>
   </data>
 
   <data name="Automation_LogsLevelColumnHeader_Name" xml:space="preserve">
-    <value>Colonna Livello</value>
+    <value>Livello</value>
   </data>
 
   <data name="Automation_LogsLevelIcon_Name" xml:space="preserve">
@@ -989,11 +971,11 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   </data>
 
   <data name="Automation_LogsEventIdColumnHeader_Name" xml:space="preserve">
-    <value>Colonna ID evento</value>
+    <value>ID evento</value>
   </data>
 
   <data name="Automation_LogsMessageColumnHeader_Name" xml:space="preserve">
-    <value>Colonna Messaggio</value>
+    <value>Messaggio</value>
   </data>
 
   <data name="Automation_LogsTimeColumnCell_HelpText" xml:space="preserve">
@@ -1027,9 +1009,6 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
     <value>Visualizza il conteggio totale e la durata della query per il filtro dei log corrente.</value>
   </data>
 
-  <data name="Automation_LogsShortcutInfo_Name" xml:space="preserve">
-    <value>Informazioni sui tasti di scelta rapida</value>
-  </data>
   <data name="Automation_LogsShortcutInfo_HelpText" xml:space="preserve">
     <value>Premere F5 per aggiornare i log.</value>
   </data>
@@ -1050,7 +1029,7 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
     <value>Elenco dei servizi corrispondenti alla ricerca corrente. Selezionare un servizio per monitorarlo.</value>
   </data>
   <data name="Automation_ServiceNameHeader_Name" xml:space="preserve">
-    <value>Intestazione nome servizio</value>
+    <value>Nome servizio</value>
   </data>
   <data name="Msg_ClipboardCopyFailed" xml:space="preserve">
     <value>Impossibile copiare il contenuto negli Appunti. Gli Appunti potrebbero essere in uso da parte di un'altra applicazione.</value>
@@ -1062,7 +1041,7 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
     <value>Lingua</value>
   </data>
   <data name="Automation_LanguageMenu_HelpText" xml:space="preserve">
-    <value>Sceglie la lingua di visualizzazione di Servy Manager.</value>
+    <value>Consente di scegliere la lingua di visualizzazione di Servy Manager.</value>
   </data>
   <data name="Automation_LanguageSystemMenuItem_HelpText" xml:space="preserve">
     <value>Usa la lingua di visualizzazione di Windows.</value>
