@@ -1294,6 +1294,33 @@ namespace Servy.Manager.UnitTests.Services
         }
 
         [Fact]
+        public async Task InstallServiceAsync_PathsDoNotExist_UserDeclines_DoesNotInstall()
+        {
+            // Arrange
+            var sut = CreateServiceCommands();
+            var dto = new ServiceDto { Name = "DeclinedService", ExecutablePath = NotDeployedExe, StartupDirectory = NotDeployedDir };
+            var service = ArrangeInstallableService(dto.Name, dto);
+            _processHelperMock.Setup(p => p.ValidatePath(It.IsAny<string>(), It.IsAny<bool>())).Returns(false);
+            _serviceConfigurationValidatorMock
+                .Setup(v => v.ValidateAsync(dto, null, null, true, true, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+            _messageBoxServiceMock
+                .Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption))
+                .ReturnsAsync(false);
+
+            await WithDebugWrapperFolderAsync(async () =>
+            {
+                // Act
+                var result = await sut.InstallServiceAsync(service, TestContext.Current.CancellationToken);
+
+                // Assert
+                Assert.False(result);
+                Assert.False(service.IsInstalled);
+                _serviceManagerMock.Verify(m => m.InstallServiceAsync(It.IsAny<InstallServiceOptions>(), It.IsAny<CancellationToken>()), Times.Never);
+            });
+        }
+
+        [Fact]
         public async Task InstallServiceAsync_AllPathsExist_InstallsWithoutAskingOrValidating()
         {
             // Arrange: the fixture's ValidatePath reports every configured path as existing
