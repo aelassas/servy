@@ -50,6 +50,11 @@
             <TextBlock Text="{Binding Converter={StaticResource LogLevelConverter}}" />
           </DataTemplate>
         </ComboBox.ItemTemplate>
+        <ComboBox.ItemContainerStyle>
+          <Style TargetType="ComboBoxItem">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Converter={StaticResource LogLevelConverter}}" />
+          </Style>
+        </ComboBox.ItemContainerStyle>
       </ComboBox>
 
       <TextBlock Text="{x:Static resx:Strings.Label_From}"
@@ -133,19 +138,26 @@
               AutomationProperties.HelpText="{x:Static resx:Strings.Automation_LogsDataGrid_HelpText}"
               Style="{StaticResource DataGridSelectionColorsStyle}">
       <DataGrid.Resources>
-        <ContextMenu x:Key="ColumnHeaderContextMenu" Opened="ColumnHeaderContextMenu_Opened">
+        <ContextMenu x:Key="ColumnHeaderContextMenu" Opened="ColumnHeaderContextMenu_Opened"
+                     AutomationProperties.AutomationId="LogsColumnHeaderContextMenu">
           <MenuItem Header="{x:Static resx:Strings.Column_Time}"
                     IsCheckable="True"
                     Click="ToggleColumnVisibility_Click"
-                    Tag="{x:Reference ColLogTime}" />
+                    Tag="{x:Reference ColLogTime}"
+                    AutomationProperties.AutomationId="ToggleLogsTimeColumnMenuItem"
+                    AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ToggleColumnMenuItem_HelpText}" />
           <MenuItem Header="{x:Static resx:Strings.Column_Level}"
                     IsCheckable="True"
                     Click="ToggleColumnVisibility_Click"
-                    Tag="{x:Reference ColLogLevel}" />
+                    Tag="{x:Reference ColLogLevel}"
+                    AutomationProperties.AutomationId="ToggleLogsLevelColumnMenuItem"
+                    AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ToggleColumnMenuItem_HelpText}" />
           <MenuItem Header="{x:Static resx:Strings.Column_EventId}"
                     IsCheckable="True"
                     Click="ToggleColumnVisibility_Click"
-                    Tag="{x:Reference ColLogEventId}" />
+                    Tag="{x:Reference ColLogEventId}"
+                    AutomationProperties.AutomationId="ToggleLogsEventIdColumnMenuItem"
+                    AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ToggleColumnMenuItem_HelpText}" />
         </ContextMenu>
       </DataGrid.Resources>
 
@@ -157,6 +169,7 @@
       <DataGrid.RowStyle>
         <Style TargetType="DataGridRow">
           <Setter Property="Height" Value="26" />
+          <Setter Property="AutomationProperties.Name" Value="{Binding Message}" />
           <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter Property="Background" Value="{StaticResource RowHoverBrush}" />
@@ -172,12 +185,12 @@
                                 MinWidth="140"
                                 CanUserReorder="False"
                                 CanUserResize="True"
-                                SortMemberPath="Time"
-                                AutomationProperties.AutomationId="ColLogTime">
+                                SortMemberPath="Time">
           <DataGridTemplateColumn.HeaderStyle>
             <Style TargetType="DataGridColumnHeader">
               <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
               <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_LogsTimeColumnHeader_Name}" />
+              <Setter Property="AutomationProperties.AutomationId" Value="LogsTimeColumnHeader" />
             </Style>
           </DataGridTemplateColumn.HeaderStyle>
 
@@ -198,20 +211,19 @@
                                 MinWidth="100"
                                 CanUserReorder="False"
                                 CanUserResize="True"
-                                SortMemberPath="Level"
-                                AutomationProperties.AutomationId="ColLogLevel">
+                                SortMemberPath="Level">
           <DataGridTemplateColumn.HeaderStyle>
             <Style TargetType="DataGridColumnHeader">
               <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
               <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_LogsLevelColumnHeader_Name}" />
+              <Setter Property="AutomationProperties.AutomationId" Value="LogsLevelColumnHeader" />
             </Style>
           </DataGridTemplateColumn.HeaderStyle>
 
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <StackPanel Orientation="Horizontal"
-                          Margin="5,0,5,0"
-                          AutomationProperties.HelpText="{x:Static resx:Strings.Automation_LogsLevelColumnCell_HelpText}">
+                          Margin="5,0,5,0">
                 <Image Source="{Binding LevelIcon}"
                        Width="16"
                        Height="16"
@@ -219,7 +231,8 @@
                        AutomationProperties.Name="{x:Static resx:Strings.Automation_LogsLevelIcon_Name}" />
                 <TextBlock Text="{Binding Level, Converter={StaticResource LogLevelConverter}}"
                            VerticalAlignment="Center"
-                           AutomationProperties.Name="{Binding Level, Converter={StaticResource LogLevelConverter}}" />
+                           AutomationProperties.Name="{Binding Level, Converter={StaticResource LogLevelConverter}}"
+                           AutomationProperties.HelpText="{x:Static resx:Strings.Automation_LogsLevelColumnCell_HelpText}" />
               </StackPanel>
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -231,12 +244,12 @@
                                 MinWidth="70"
                                 CanUserReorder="False"
                                 CanUserResize="True"
-                                SortMemberPath="EventId"
-                                AutomationProperties.AutomationId="ColLogEventId">
+                                SortMemberPath="EventId">
           <DataGridTemplateColumn.HeaderStyle>
             <Style TargetType="DataGridColumnHeader">
               <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
               <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_LogsEventIdColumnHeader_Name}" />
+              <Setter Property="AutomationProperties.AutomationId" Value="LogsEventIdColumnHeader" />
             </Style>
           </DataGridTemplateColumn.HeaderStyle>
           <DataGridTemplateColumn.CellTemplate>
@@ -256,12 +269,12 @@
                                 MinWidth="200"
                                 CanUserReorder="False"
                                 CanUserResize="True"
-                                SortMemberPath="Message"
-                                AutomationProperties.AutomationId="ColLogMessage">
+                                SortMemberPath="Message">
           <DataGridTemplateColumn.HeaderStyle>
             <Style TargetType="DataGridColumnHeader">
               <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
               <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_LogsMessageColumnHeader_Name}" />
+              <Setter Property="AutomationProperties.AutomationId" Value="LogsMessageColumnHeader" />
             </Style>
           </DataGridTemplateColumn.HeaderStyle>
 
@@ -288,6 +301,7 @@
                   ShowsPreview="True"
                   ResizeBehavior="PreviousAndNext"
                   AutomationProperties.Name="{x:Static resx:Strings.Automation_LogsGridSplitter_Name}"
+                  AutomationProperties.AutomationId="LogsGridSplitter"
                   AutomationProperties.HelpText="{x:Static resx:Strings.Automation_LogsGridSplitter_HelpText}" />
 
     <TextBox Grid.Row="3"
@@ -316,6 +330,7 @@
                  TextWrapping="Wrap"
                  HorizontalAlignment="Left"
                  AutomationProperties.Name="{Binding FooterText}"
+                 AutomationProperties.AutomationId="LogsFooterText"
                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_LogsFooterText_HelpText}" />
 
       <TextBlock Grid.Column="2"
@@ -323,7 +338,8 @@
                  Text="{x:Static resx:Strings.Label_F5_Shortcut_Logs}"
                  Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
                  TextWrapping="Wrap"
-                 AutomationProperties.Name="{x:Static resx:Strings.Automation_LogsShortcutInfo_Name}"
+                 AutomationProperties.Name="{x:Static resx:Strings.Label_F5_Shortcut_Logs}"
+                 AutomationProperties.AutomationId="LogsShortcutInfo"
                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_LogsShortcutInfo_HelpText}" />
     </Grid>
   </Grid>

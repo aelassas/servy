@@ -494,7 +494,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   <!-- Automation Properties -->
   <!-- Conventions: AutomationProperties.HelpText entries use the IMPERATIVE mood ("Enter...", "Select...", "Browse..."). -->
   <data name="Automation_MainWindow_Name" xml:space="preserve">
-    <value>Servy Manager ウィンドウ</value>
+    <value>Servy Manager</value>
   </data>
   <data name="Automation_MainWindow_HelpText" xml:space="preserve">
     <value>Servy Manager のインターフェイスを使用して、サービスのパラメーターを構成し、実行を監視します。</value>
@@ -504,7 +504,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>メイン メニュー</value>
   </data>
   <data name="Automation_MainMenu_HelpText" xml:space="preserve">
-    <value>構成のインポート、設定の構成、ウィンドウのレイアウトのリセット、表示言語の変更、ヘルプへのアクセスを行うオプションにアクセスします。</value>
+    <value>構成のインポート、設定の構成、ウィンドウのレイアウトのリセット、表示言語の変更、ヘルプのオプションにアクセスします。</value>
   </data>
 
   <data name="Automation_ImportMenu_HelpText" xml:space="preserve">
@@ -518,7 +518,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Automation_ConfigMenu_HelpText" xml:space="preserve">
-    <value>選択したサービスの構成アプリを開きます。</value>
+    <value>Servy の構成アプリを開きます。</value>
   </data>
 
   <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
@@ -549,7 +549,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Automation_MainTab_Name" xml:space="preserve">
-    <value>[サービス] タブ</value>
+    <value>サービス</value>
   </data>
   <data name="Automation_MainTab_HelpText" xml:space="preserve">
     <value>管理対象サービスのメイン一覧を表示します。</value>
@@ -572,6 +572,9 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   <data name="Automation_ServicesDataGrid_HelpText" xml:space="preserve">
     <value>サービスの一覧を表示および管理します。</value>
   </data>
+  <data name="Automation_ToggleColumnMenuItem_HelpText" xml:space="preserve">
+    <value>この列の表示と非表示を切り替えます。</value>
+  </data>
 
   <data name="Automation_SelectAllColumnHeader_Name" xml:space="preserve">
     <value>すべてのサービスの選択列</value>
@@ -591,70 +594,70 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Automation_NameColumnHeader_Name" xml:space="preserve">
-    <value>名前列</value>
+    <value>名前</value>
   </data>
   <data name="Automation_NameColumnCell_HelpText" xml:space="preserve">
     <value>サービスの名前を表示します。</value>
   </data>
 
   <data name="Automation_DisplayNameColumnHeader_Name" xml:space="preserve">
-    <value>表示名列</value>
+    <value>表示名</value>
   </data>
   <data name="Automation_DisplayNameColumnCell_HelpText" xml:space="preserve">
     <value>サービスの表示名を表示します。</value>
   </data>
 
   <data name="Automation_DescriptionColumnHeader_Name" xml:space="preserve">
-    <value>説明列</value>
+    <value>説明</value>
   </data>
   <data name="Automation_DescriptionColumnCell_HelpText" xml:space="preserve">
     <value>サービスの説明を表示します。</value>
   </data>
 
   <data name="Automation_StatusColumnHeader_Name" xml:space="preserve">
-    <value>状態列</value>
+    <value>状態</value>
   </data>
   <data name="Automation_StatusColumnCell_HelpText" xml:space="preserve">
     <value>サービスの現在の状態を表示します。</value>
   </data>
 
   <data name="Automation_StartupTypeColumnHeader_Name" xml:space="preserve">
-    <value>スタートアップの種類列</value>
+    <value>スタートアップの種類</value>
   </data>
   <data name="Automation_StartupTypeColumnCell_HelpText" xml:space="preserve">
     <value>サービスに構成されているスタートアップの種類を表示します。</value>
   </data>
 
   <data name="Automation_LogOnAsColumnHeader_Name" xml:space="preserve">
-    <value>ログオン列</value>
+    <value>ログオン</value>
   </data>
   <data name="Automation_LogOnAsColumnCell_HelpText" xml:space="preserve">
     <value>サービスを実行しているユーザー アカウントを表示します。</value>
   </data>
 
   <data name="Automation_PidColumnHeader_Name" xml:space="preserve">
-    <value>PID 列</value>
+    <value>PID</value>
   </data>
   <data name="Automation_PidColumnCell_HelpText" xml:space="preserve">
     <value>実行中のサービスのプロセス ID (PID) を表示します。</value>
   </data>
 
   <data name="Automation_CpuColumnHeader_Name" xml:space="preserve">
-    <value>CPU 列</value>
+    <value>CPU</value>
   </data>
   <data name="Automation_CpuColumnCell_HelpText" xml:space="preserve">
     <value>サービスの現在の CPU 使用率を表示します。</value>
   </data>
 
   <data name="Automation_RamColumnHeader_Name" xml:space="preserve">
-    <value>RAM 列</value>
+    <value>RAM</value>
   </data>
   <data name="Automation_RamColumnCell_HelpText" xml:space="preserve">
     <value>サービスの現在の RAM 使用量を表示します。</value>
   </data>
 
   <data name="Automation_ActionsColumnHeader_Name" xml:space="preserve">
-    <value>操作列</value>
+    <value>操作</value>
   </data>
 
   <data name="Automation_StartSelectedButton_HelpText" xml:space="preserve">
@@ -735,28 +738,28 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Automation_PerformanceTab_Name" xml:space="preserve">
-    <value>[パフォーマンス] タブ</value>
+    <value>パフォーマンス</value>
   </data>
   <data name="Automation_PerformanceTab_HelpText" xml:space="preserve">
     <value>実行中のサービスの CPU とメモリの使用状況の統計をリアルタイムで表示します。</value>
   </data>
 
   <data name="Automation_ConsoleTab_Name" xml:space="preserve">
-    <value>[コンソール] タブ</value>
+    <value>コンソール</value>
   </data>
   <data name="Automation_ConsoleTab_HelpText" xml:space="preserve">
     <value>選択したサービスの標準出力ログと標準エラー ログをリアルタイムで表示します。</value>
   </data>
 
   <data name="Automation_DependenciesTab_Name" xml:space="preserve">
-    <value>[依存関係] タブ</value>
+    <value>依存関係</value>
   </data>
   <data name="Automation_DependenciesTab_HelpText" xml:space="preserve">
     <value>サービスの依存関係ツリーと状態の階層を表示します。</value>
   </data>
 
   <data name="Automation_LogsTab_Name" xml:space="preserve">
-    <value>[ログ] タブ</value>
+    <value>ログ</value>
   </data>
   <data name="Automation_LogsTab_HelpText" xml:space="preserve">
     <value>すべてのサービスのシステム イベントと診断レコードの一覧を表示します。</value>
@@ -785,9 +788,6 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>一覧からサービスを選択して、そのパフォーマンス データを表示します。</value>
   </data>
 
-  <data name="Automation_PidValue_Name" xml:space="preserve">
-    <value>プロセス ID</value>
-  </data>
   <data name="Automation_PidValue_HelpText" xml:space="preserve">
     <value>現在選択されているサービス プロセスのプロセス ID を表示します。</value>
   </data>
@@ -803,9 +803,6 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>CPU 使用率 (%) の履歴グラフを表示します。</value>
   </data>
 
-  <data name="Automation_CpuUsageLabel_Name" xml:space="preserve">
-    <value>現在の CPU 使用率</value>
-  </data>
   <data name="Automation_CpuUsageLabel_HelpText" xml:space="preserve">
     <value>サービス プロセスが使用している CPU の割合をリアルタイムで表示します。</value>
   </data>
@@ -817,9 +814,6 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>メモリ使用量の履歴グラフを表示します。</value>
   </data>
 
-  <data name="Automation_RamUsageLabel_Name" xml:space="preserve">
-    <value>現在の RAM 使用量</value>
-  </data>
   <data name="Automation_RamUsageLabel_HelpText" xml:space="preserve">
     <value>サービス プロセスのメモリ使用量をリアルタイムで表示します。</value>
   </data>
@@ -846,9 +840,6 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>最新のログ エントリへの自動スクロールを再開します。</value>
   </data>
 
-  <data name="Automation_ConsoleInstructions_Name" xml:space="preserve">
-    <value>コンソールの説明</value>
-  </data>
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>リアルタイムのコンソール出力用に stdout と stderr のリダイレクトを構成する方法の説明を表示します。</value>
   </data>
@@ -901,9 +892,6 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>依存関係ツリーのすべての分岐を折りたたみます。</value>
   </data>
 
-  <data name="Automation_DependenciesLegendInfo_Name" xml:space="preserve">
-    <value>依存関係の凡例情報</value>
-  </data>
   <data name="Automation_DependenciesLegendInfo_HelpText" xml:space="preserve">
     <value>Windows のサービス コントロール マネージャーによるサービスの依存関係ツリーのしくみについての情報を表示します。</value>
   </data>
@@ -915,16 +903,10 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>選択したサービスの再帰的な依存関係を表示します。</value>
   </data>
 
-  <data name="Automation_DependenciesUsageInfo_Name" xml:space="preserve">
-    <value>使用方法の情報</value>
-  </data>
   <data name="Automation_DependenciesUsageInfo_HelpText" xml:space="preserve">
     <value>ツリー ノードの状態を示す色を表示します: 緑は実行中、赤は停止、オレンジは循環、オレンジの警告アイコンは使用できない依存関係を示します。</value>
   </data>
 
-  <data name="Automation_DependenciesShortcutInfo_Name" xml:space="preserve">
-    <value>ショートカットの情報</value>
-  </data>
   <data name="Automation_DependenciesShortcutInfo_HelpText" xml:space="preserve">
     <value>F5 キーを押すと依存関係ツリーが更新されます。</value>
   </data>
@@ -977,11 +959,11 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Automation_LogsTimeColumnHeader_Name" xml:space="preserve">
-    <value>日時列</value>
+    <value>日時</value>
   </data>
 
   <data name="Automation_LogsLevelColumnHeader_Name" xml:space="preserve">
-    <value>レベル列</value>
+    <value>レベル</value>
   </data>
 
   <data name="Automation_LogsLevelIcon_Name" xml:space="preserve">
@@ -989,11 +971,11 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Automation_LogsEventIdColumnHeader_Name" xml:space="preserve">
-    <value>イベント ID 列</value>
+    <value>イベント ID</value>
   </data>
 
   <data name="Automation_LogsMessageColumnHeader_Name" xml:space="preserve">
-    <value>メッセージ列</value>
+    <value>メッセージ</value>
   </data>
 
   <data name="Automation_LogsTimeColumnCell_HelpText" xml:space="preserve">
@@ -1027,9 +1009,6 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>現在のログ フィルターの合計件数とクエリの実行時間を表示します。</value>
   </data>
 
-  <data name="Automation_LogsShortcutInfo_Name" xml:space="preserve">
-    <value>ショートカットの情報</value>
-  </data>
   <data name="Automation_LogsShortcutInfo_HelpText" xml:space="preserve">
     <value>F5 キーを押すとログが更新されます。</value>
   </data>
@@ -1050,7 +1029,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>現在の検索に一致するサービスの一覧です。監視するサービスを選択してください。</value>
   </data>
   <data name="Automation_ServiceNameHeader_Name" xml:space="preserve">
-    <value>サービス名ヘッダー</value>
+    <value>サービス名</value>
   </data>
   <data name="Msg_ClipboardCopyFailed" xml:space="preserve">
     <value>内容をクリップボードにコピーできませんでした。クリップボードが別のアプリケーションで使用されている可能性があります。</value>

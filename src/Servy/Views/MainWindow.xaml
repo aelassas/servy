@@ -368,7 +368,8 @@
                        Text="{Binding ServiceName, UpdateSourceTrigger=PropertyChanged}"
                        AutomationProperties.Name="{x:Static resx:Strings.Automation_TextBoxServiceName_Name}"
                        AutomationProperties.AutomationId="TextBoxServiceName"
-                       AutomationProperties.HelpText="{x:Static resx:Strings.Automation_TextBoxServiceName_HelpText}" />
+                       AutomationProperties.HelpText="{x:Static resx:Strings.Automation_TextBoxServiceName_HelpText}"
+                       AutomationProperties.IsRequiredForForm="True" />
 
               <TextBlock Grid.Row="1" Grid.Column="0"
                          Style="{StaticResource FieldLabelStyle}"
@@ -402,7 +403,8 @@
                        Text="{Binding ExecutablePath, UpdateSourceTrigger=PropertyChanged}"
                        AutomationProperties.Name="{x:Static resx:Strings.Automation_TextBoxProcessPath_Name}"
                        AutomationProperties.AutomationId="TextBoxProcessPath"
-                       AutomationProperties.HelpText="{x:Static resx:Strings.Automation_TextBoxProcessPath_HelpText}" />
+                       AutomationProperties.HelpText="{x:Static resx:Strings.Automation_TextBoxProcessPath_HelpText}"
+                       AutomationProperties.IsRequiredForForm="True" />
               <Button Grid.Row="4" Grid.Column="2"
                       Content="{x:Static resx:Strings.Button_Browse}"
                       Command="{Binding BrowseExecutablePathCommand}"
@@ -1001,7 +1003,10 @@
                         AutomationProperties.HelpText="{x:Static resx:Strings.Automation_CheckBoxAllowOverriddenRuntimeVars_HelpText}" />
 
               <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,10" TextWrapping="Wrap">
-                <Hyperlink Command="{Binding OpenRuntimeVariablesLinkCommand}">
+                <Hyperlink Command="{Binding OpenRuntimeVariablesLinkCommand}"
+                           AutomationProperties.Name="{x:Static resx:Strings.Label_RuntimeVariablesLink}"
+                           AutomationProperties.AutomationId="HyperlinkRuntimeVariables"
+                           AutomationProperties.HelpText="{x:Static resx:Strings.Automation_HyperlinkRuntimeVariables_HelpText}">
                   <TextBlock Text="{x:Static resx:Strings.Label_RuntimeVariablesLink}" TextWrapping="Wrap" />
                 </Hyperlink>
               </TextBlock>
@@ -1615,7 +1620,8 @@
                    VerticalAlignment="Center"
                    TextWrapping="Wrap"
                    Margin="10,0,10,0"
-                   AutomationProperties.Name="{x:Static resx:Strings.Automation_RequiredFieldsNote_Name}" />
+                   AutomationProperties.Name="{x:Static resx:Strings.Automation_RequiredFieldsNote_Name}"
+                   AutomationProperties.AutomationId="RequiredFieldsNote" />
 
         <UniformGrid Grid.Column="1"
                      Rows="1" Columns="5"

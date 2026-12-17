@@ -270,39 +270,56 @@
                     AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ServicesDataGrid_HelpText}"
                     Style="{StaticResource DataGridSelectionColorsStyle}">
             <DataGrid.Resources>
-              <ContextMenu x:Key="ColumnHeaderContextMenu" Opened="ColumnHeaderContextMenu_Opened">
+              <ContextMenu x:Key="ColumnHeaderContextMenu" Opened="ColumnHeaderContextMenu_Opened"
+                           AutomationProperties.AutomationId="ColumnHeaderContextMenu">
                 <MenuItem Header="{x:Static resx:Strings.Column_DisplayName}"
                           IsCheckable="True"
                           Click="ToggleColumnVisibility_Click"
-                          Tag="{x:Reference ColDisplayName}" />
+                          Tag="{x:Reference ColDisplayName}"
+                          AutomationProperties.AutomationId="ToggleDisplayNameColumnMenuItem"
+                          AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ToggleColumnMenuItem_HelpText}" />
                 <MenuItem Header="{x:Static resx:Strings.Column_Description}"
                           IsCheckable="True"
                           Click="ToggleColumnVisibility_Click"
-                          Tag="{x:Reference ColDescription}" />
+                          Tag="{x:Reference ColDescription}"
+                          AutomationProperties.AutomationId="ToggleDescriptionColumnMenuItem"
+                          AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ToggleColumnMenuItem_HelpText}" />
                 <MenuItem Header="{x:Static resx:Strings.Column_Status}"
                           IsCheckable="True"
                           Click="ToggleColumnVisibility_Click"
-                          Tag="{x:Reference ColStatus}" />
+                          Tag="{x:Reference ColStatus}"
+                          AutomationProperties.AutomationId="ToggleStatusColumnMenuItem"
+                          AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ToggleColumnMenuItem_HelpText}" />
                 <MenuItem Header="{x:Static resx:Strings.Column_StartupType}"
                           IsCheckable="True"
                           Click="ToggleColumnVisibility_Click"
-                          Tag="{x:Reference ColStartupType}" />
+                          Tag="{x:Reference ColStartupType}"
+                          AutomationProperties.AutomationId="ToggleStartupTypeColumnMenuItem"
+                          AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ToggleColumnMenuItem_HelpText}" />
                 <MenuItem Header="{x:Static resx:Strings.Column_LogOnAs}"
                           IsCheckable="True"
                           Click="ToggleColumnVisibility_Click"
-                          Tag="{x:Reference ColLogOnAs}" />
+                          Tag="{x:Reference ColLogOnAs}"
+                          AutomationProperties.AutomationId="ToggleLogOnAsColumnMenuItem"
+                          AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ToggleColumnMenuItem_HelpText}" />
                 <MenuItem Header="{x:Static resx:Strings.Column_Pid}"
                           IsCheckable="True"
                           Click="ToggleColumnVisibility_Click"
-                          Tag="{x:Reference ColPid}" />
+                          Tag="{x:Reference ColPid}"
+                          AutomationProperties.AutomationId="TogglePidColumnMenuItem"
+                          AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ToggleColumnMenuItem_HelpText}" />
                 <MenuItem Header="{x:Static resx:Strings.Column_CPU}"
                           IsCheckable="True"
                           Click="ToggleColumnVisibility_Click"
-                          Tag="{x:Reference ColCpu}" />
+                          Tag="{x:Reference ColCpu}"
+                          AutomationProperties.AutomationId="ToggleCpuColumnMenuItem"
+                          AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ToggleColumnMenuItem_HelpText}" />
                 <MenuItem Header="{x:Static resx:Strings.Column_RAM}"
                           IsCheckable="True"
                           Click="ToggleColumnVisibility_Click"
-                          Tag="{x:Reference ColRam}" />
+                          Tag="{x:Reference ColRam}"
+                          AutomationProperties.AutomationId="ToggleRamColumnMenuItem"
+                          AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ToggleColumnMenuItem_HelpText}" />
               </ContextMenu>
             </DataGrid.Resources>
 
@@ -317,13 +334,14 @@
                 <Setter Property="Height" Value="32" />
                 <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" />
                 <Setter Property="IsSelected" Value="{Binding IsSelected}" />
+                <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
 
                 <EventSetter Event="MouseDoubleClick" Handler="DataGridRow_MouseDoubleClick" />
                 <EventSetter Event="PreviewMouseRightButtonDown" Handler="DataGridRow_PreviewMouseRightButtonDown" />
 
                 <Setter Property="ContextMenu">
                   <Setter.Value>
-                    <ContextMenu>
+                    <ContextMenu AutomationProperties.AutomationId="RowContextMenu">
                       <MenuItem Header="{x:Static resx:Strings.Button_Start}"
                                 Command="{Binding StartCommand}"
                                 IsEnabled="{Binding IsInstalled}"
@@ -423,6 +441,7 @@
                 <DataGridTemplateColumn.HeaderStyle>
                   <Style TargetType="DataGridColumnHeader">
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_SelectAllColumnHeader_Name}" />
+                    <Setter Property="AutomationProperties.AutomationId" Value="SelectAllColumnHeader" />
                   </Style>
                 </DataGridTemplateColumn.HeaderStyle>
                 <DataGridTemplateColumn.Header>
@@ -456,6 +475,7 @@
                   <Style TargetType="DataGridColumnHeader">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_NameColumnHeader_Name}" />
+                    <Setter Property="AutomationProperties.AutomationId" Value="NameColumnHeader" />
                   </Style>
                 </DataGridTemplateColumn.HeaderStyle>
                 <DataGridTemplateColumn.CellTemplate>
@@ -484,6 +504,7 @@
                   <Style TargetType="DataGridColumnHeader">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_DisplayNameColumnHeader_Name}" />
+                    <Setter Property="AutomationProperties.AutomationId" Value="DisplayNameColumnHeader" />
                   </Style>
                 </DataGridTemplateColumn.HeaderStyle>
                 <DataGridTemplateColumn.CellTemplate>
@@ -511,6 +532,7 @@
                   <Style TargetType="DataGridColumnHeader">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_DescriptionColumnHeader_Name}" />
+                    <Setter Property="AutomationProperties.AutomationId" Value="DescriptionColumnHeader" />
                   </Style>
                 </DataGridTemplateColumn.HeaderStyle>
                 <DataGridTemplateColumn.CellTemplate>
@@ -536,6 +558,7 @@
                   <Style TargetType="DataGridColumnHeader">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_StatusColumnHeader_Name}" />
+                    <Setter Property="AutomationProperties.AutomationId" Value="StatusColumnHeader" />
                   </Style>
                 </DataGridTemplateColumn.HeaderStyle>
                 <DataGridTemplateColumn.CellTemplate>
@@ -558,6 +581,7 @@
                   <Style TargetType="DataGridColumnHeader">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_StartupTypeColumnHeader_Name}" />
+                    <Setter Property="AutomationProperties.AutomationId" Value="StartupTypeColumnHeader" />
                   </Style>
                 </DataGridTemplateColumn.HeaderStyle>
                 <DataGridTemplateColumn.CellTemplate>
@@ -581,6 +605,7 @@
                   <Style TargetType="DataGridColumnHeader">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_LogOnAsColumnHeader_Name}" />
+                    <Setter Property="AutomationProperties.AutomationId" Value="LogOnAsColumnHeader" />
                   </Style>
                 </DataGridTemplateColumn.HeaderStyle>
                 <DataGridTemplateColumn.CellTemplate>
@@ -607,6 +632,7 @@
                   <Style TargetType="DataGridColumnHeader">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_PidColumnHeader_Name}" />
+                    <Setter Property="AutomationProperties.AutomationId" Value="PidColumnHeader" />
                   </Style>
                 </DataGridTemplateColumn.HeaderStyle>
                 <DataGridTemplateColumn.CellTemplate>
@@ -629,6 +655,7 @@
                   <Style TargetType="DataGridColumnHeader">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_CpuColumnHeader_Name}" />
+                    <Setter Property="AutomationProperties.AutomationId" Value="CpuColumnHeader" />
                   </Style>
                 </DataGridTemplateColumn.HeaderStyle>
                 <DataGridTemplateColumn.CellTemplate>
@@ -651,6 +678,7 @@
                   <Style TargetType="DataGridColumnHeader">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_RamColumnHeader_Name}" />
+                    <Setter Property="AutomationProperties.AutomationId" Value="RamColumnHeader" />
                   </Style>
                 </DataGridTemplateColumn.HeaderStyle>
                 <DataGridTemplateColumn.CellTemplate>
@@ -670,6 +698,7 @@
                 <DataGridTemplateColumn.HeaderStyle>
                   <Style TargetType="DataGridColumnHeader">
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_ActionsColumnHeader_Name}" />
+                    <Setter Property="AutomationProperties.AutomationId" Value="ActionsColumnHeader" />
                   </Style>
                 </DataGridTemplateColumn.HeaderStyle>
                 <DataGridTemplateColumn.Header>
@@ -763,7 +792,7 @@
                               AutomationProperties.AutomationId="MoreActionsButton"
                               AutomationProperties.HelpText="{x:Static resx:Strings.Automation_MoreActionsButton_HelpText}">
                         <Button.ContextMenu>
-                          <ContextMenu>
+                          <ContextMenu AutomationProperties.AutomationId="MoreActionsMenu">
                             <MenuItem Header="{x:Static resx:Strings.Button_Install}"
                                       Command="{Binding InstallCommand}"
                                       AutomationProperties.Name="{x:Static resx:Strings.Automation_RowInstallMenuItem_Name}"
@@ -836,6 +865,7 @@
                        TextWrapping="Wrap"
                        HorizontalAlignment="Left"
                        AutomationProperties.Name="{Binding FooterText}"
+                       AutomationProperties.AutomationId="MainFooterText"
                        AutomationProperties.HelpText="{x:Static resx:Strings.Automation_MainFooterText_HelpText}" />
 
             <TextBlock Grid.Column="2"
@@ -844,6 +874,7 @@
                        Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
                        TextWrapping="Wrap"
                        AutomationProperties.Name="{x:Static resx:Strings.Label_F5_Shortcut}"
+                       AutomationProperties.AutomationId="MainShortcutInfo"
                        AutomationProperties.HelpText="{x:Static resx:Strings.Automation_MainShortcutInfo_HelpText}" />
           </Grid>
         </Grid>

@@ -354,6 +354,9 @@ Servy 可让任意应用程序作为原生 Windows 服务运行，并可完全�
   <data name="Automation_CheckBoxAllowOverriddenRuntimeVars_HelpText" xml:space="preserve">
     <value>允许覆盖运行时环境变量。</value>
   </data>
+  <data name="Automation_HyperlinkRuntimeVariables_HelpText" xml:space="preserve">
+    <value>打开列出运行时变量的文档页面。</value>
+  </data>
   <data name="Label_RuntimeVariablesLink" xml:space="preserve">
     <value>查看运行时变量列表。</value>
   </data>
@@ -533,7 +536,7 @@ Servy 可让任意应用程序作为原生 Windows 服务运行，并可完全�
   <!-- Automation Properties -->
   <!-- Conventions: AutomationProperties.HelpText entries use the IMPERATIVE mood ("Enter...", "Select...", "Browse..."). -->
   <data name="Automation_ConfigMainWindow_Name" xml:space="preserve">
-    <value>Servy 配置窗口</value>
+    <value>Servy 配置</value>
   </data>
   <data name="Automation_ConfigMainWindow_HelpText" xml:space="preserve">
     <value>创建并配置 Servy Windows 服务。</value>
@@ -644,7 +647,7 @@ Servy 可让任意应用程序作为原生 Windows 服务运行，并可完全�
     <value>选择服务启动类型。</value>
   </data>
   <data name="Automation_CheckBoxPreserveServiceState_HelpText" xml:space="preserve">
-    <value>勾选以使服务的启动类型跟随通过 Servy 执行的启动、重启和停止操作，使服务在重启后恢复到最后的状态。</value>
+    <value>勾选以使服务的启动类型跟随通过 Servy 执行的启动、重启和停止操作，使服务在系统重启后恢复到最后的状态。</value>
   </data>
   <data name="Automation_ComboBoxPreservedStartupType_HelpText" xml:space="preserve">
     <value>选择每次通过 Servy 启动服务时应用的自动启动类型。</value>
@@ -1042,7 +1045,7 @@ Servy 可让任意应用程序作为原生 Windows 服务运行，并可完全�
   </data>
 
   <data name="Automation_RequiredFieldsNote_Name" xml:space="preserve">
-    <value>必填字段说明</value>
+    <value>标有星号 (*) 的字段为必填项。</value>
   </data>
 
   <data name="Automation_ButtonInstall_HelpText" xml:space="preserve">

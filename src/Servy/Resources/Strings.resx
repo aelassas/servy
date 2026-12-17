@@ -354,6 +354,9 @@ This option applies only to this service. Its dependent services are not changed
   <data name="Automation_CheckBoxAllowOverriddenRuntimeVars_HelpText" xml:space="preserve">
     <value>Allow overridden runtime environment variables.</value>
   </data>
+  <data name="Automation_HyperlinkRuntimeVariables_HelpText" xml:space="preserve">
+    <value>Open the documentation page that lists the runtime variables.</value>
+  </data>
   <data name="Label_RuntimeVariablesLink" xml:space="preserve">
     <value>See list of runtime variables.</value>
   </data>
@@ -533,7 +536,7 @@ If the service is disabled and marked for deletion, the installation will fail u
   <!-- Automation Properties -->
   <!-- Conventions: AutomationProperties.HelpText entries use the IMPERATIVE mood ("Enter...", "Select...", "Browse..."). -->
   <data name="Automation_ConfigMainWindow_Name" xml:space="preserve">
-    <value>Servy Configuration Window</value>
+    <value>Servy Configuration</value>
   </data>
   <data name="Automation_ConfigMainWindow_HelpText" xml:space="preserve">
     <value>Create and configure a Servy Windows service.</value>
@@ -1042,7 +1045,7 @@ If the service is disabled and marked for deletion, the installation will fail u
   </data>
 
   <data name="Automation_RequiredFieldsNote_Name" xml:space="preserve">
-    <value>Required Fields Note</value>
+    <value>Fields marked with an asterisk (*) are required.</value>
   </data>
 
   <data name="Automation_ButtonInstall_HelpText" xml:space="preserve">

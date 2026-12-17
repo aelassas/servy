@@ -140,6 +140,7 @@
     <Compile Include="Services\CurrentUserServiceTests.cs" />
     <Compile Include="Services\PasswordPromptServiceTests.cs" />
     <Compile Include="Services\ServiceCommandsTests.cs" />
+    <Compile Include="Views\MainWindowAutomationTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />

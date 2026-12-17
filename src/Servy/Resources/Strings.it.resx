@@ -354,6 +354,9 @@ Questa opzione si applica solo a questo servizio. I servizi dipendenti non vengo
   <data name="Automation_CheckBoxAllowOverriddenRuntimeVars_HelpText" xml:space="preserve">
     <value>Consente l'override delle variabili di ambiente di runtime.</value>
   </data>
+  <data name="Automation_HyperlinkRuntimeVariables_HelpText" xml:space="preserve">
+    <value>Apre la pagina della documentazione con l'elenco delle variabili di runtime.</value>
+  </data>
   <data name="Label_RuntimeVariablesLink" xml:space="preserve">
     <value>Vedere l'elenco delle variabili di runtime.</value>
   </data>
@@ -533,7 +536,7 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   <!-- Automation Properties -->
   <!-- Conventions: AutomationProperties.HelpText entries use the IMPERATIVE mood ("Enter...", "Select...", "Browse..."). -->
   <data name="Automation_ConfigMainWindow_Name" xml:space="preserve">
-    <value>Finestra di configurazione di Servy</value>
+    <value>Configurazione di Servy</value>
   </data>
   <data name="Automation_ConfigMainWindow_HelpText" xml:space="preserve">
     <value>Crea e configura un servizio Windows di Servy.</value>
@@ -1042,7 +1045,7 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   </data>
 
   <data name="Automation_RequiredFieldsNote_Name" xml:space="preserve">
-    <value>Nota campi obbligatori</value>
+    <value>I campi contrassegnati da un asterisco (*) sono obbligatori.</value>
   </data>
 
   <data name="Automation_ButtonInstall_HelpText" xml:space="preserve">
@@ -1064,7 +1067,7 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
     <value>Lingua</value>
   </data>
   <data name="Automation_LanguageMenu_HelpText" xml:space="preserve">
-    <value>Sceglie la lingua di visualizzazione di Servy.</value>
+    <value>Consente di scegliere la lingua di visualizzazione di Servy.</value>
   </data>
   <data name="Automation_LanguageSystemMenuItem_HelpText" xml:space="preserve">
     <value>Usa la lingua di visualizzazione di Windows.</value>

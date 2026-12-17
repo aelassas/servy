@@ -354,6 +354,9 @@ Esta opção se aplica somente a este serviço. Os serviços dependentes não s�
   <data name="Automation_CheckBoxAllowOverriddenRuntimeVars_HelpText" xml:space="preserve">
     <value>Permitir a substituição de variáveis de ambiente de runtime.</value>
   </data>
+  <data name="Automation_HyperlinkRuntimeVariables_HelpText" xml:space="preserve">
+    <value>Abrir a página de documentação com a lista de variáveis de runtime.</value>
+  </data>
   <data name="Label_RuntimeVariablesLink" xml:space="preserve">
     <value>Consulte a lista de variáveis de runtime.</value>
   </data>
@@ -533,7 +536,7 @@ Se o serviço estiver desativado e marcado para exclusão, a instalação falhar
   <!-- Automation Properties -->
   <!-- Conventions: AutomationProperties.HelpText entries use the IMPERATIVE mood ("Enter...", "Select...", "Browse..."). -->
   <data name="Automation_ConfigMainWindow_Name" xml:space="preserve">
-    <value>Janela de Configuração do Servy</value>
+    <value>Configuração do Servy</value>
   </data>
   <data name="Automation_ConfigMainWindow_HelpText" xml:space="preserve">
     <value>Criar e configurar um serviço do Windows do Servy.</value>
@@ -1042,7 +1045,7 @@ Se o serviço estiver desativado e marcado para exclusão, a instalação falhar
   </data>
 
   <data name="Automation_RequiredFieldsNote_Name" xml:space="preserve">
-    <value>Nota de Campos Obrigatórios</value>
+    <value>Os campos marcados com um asterisco (*) são obrigatórios.</value>
   </data>
 
   <data name="Automation_ButtonInstall_HelpText" xml:space="preserve">

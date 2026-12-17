@@ -54,7 +54,8 @@
                                   Pid="{Binding Pid}"
                                   CopyPidCommand="{Binding CopyPidCommand}"
                                   Margin="0,0,6,6"
-                                  VerticalAlignment="Center" />
+                                  VerticalAlignment="Center"
+                                  AutomationProperties.AutomationId="PidBadge" />
 
         <Button Grid.Column="1"
                 Style="{StaticResource ToolbarPillButtonStyle}"
@@ -114,7 +115,8 @@
                    VerticalAlignment="Center"
                    HorizontalAlignment="Right"
                    Margin="0,0,0,6"
-                   AutomationProperties.Name="{x:Static resx:Strings.Automation_DependenciesLegendInfo_Name}"
+                   AutomationProperties.Name="{x:Static resx:Strings.Dependencies_Info}"
+                   AutomationProperties.AutomationId="DependenciesLegendInfo"
                    AutomationProperties.HelpText="{x:Static resx:Strings.Automation_DependenciesLegendInfo_HelpText}" />
       </Grid>
 
@@ -283,6 +285,21 @@
                 -->
                 <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
                 <Setter Property="Padding" Value="2" />
+                <Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                    <Setter Property="AutomationProperties.ItemStatus" Value="{x:Static resx:Strings.Tooltip_ServiceRunning}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsRunning}" Value="False">
+                    <Setter Property="AutomationProperties.ItemStatus" Value="{x:Static resx:Strings.Tooltip_ServiceStopped}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsCyclic}" Value="True">
+                    <Setter Property="AutomationProperties.ItemStatus" Value="{x:Static resx:Strings.Tooltip_Cycle}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsUnavailable}" Value="True">
+                    <Setter Property="AutomationProperties.ItemStatus" Value="{x:Static resx:Strings.Tooltip_DependencyUnavailable}" />
+                  </DataTrigger>
+                </Style.Triggers>
               </Style>
             </TreeView.Resources>
 
@@ -303,7 +320,8 @@
                      Text="{x:Static resx:Strings.Label_Dependencies_Gear_Info}"
                      Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
                      TextWrapping="Wrap"
-                     AutomationProperties.Name="{x:Static resx:Strings.Automation_DependenciesUsageInfo_Name}"
+                     AutomationProperties.Name="{x:Static resx:Strings.Label_Dependencies_Gear_Info}"
+                     AutomationProperties.AutomationId="DependenciesUsageInfo"
                      AutomationProperties.HelpText="{x:Static resx:Strings.Automation_DependenciesUsageInfo_HelpText}" />
 
           <TextBlock Grid.Column="1"
@@ -311,7 +329,8 @@
                      Text="{x:Static resx:Strings.Label_F5_Shortcut_Dependencies}"
                      Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
                      TextWrapping="Wrap"
-                     AutomationProperties.Name="{x:Static resx:Strings.Automation_DependenciesShortcutInfo_Name}"
+                     AutomationProperties.Name="{x:Static resx:Strings.Label_F5_Shortcut_Dependencies}"
+                     AutomationProperties.AutomationId="DependenciesShortcutInfo"
                      AutomationProperties.HelpText="{x:Static resx:Strings.Automation_DependenciesShortcutInfo_HelpText}" />
         </Grid>
       </Grid>

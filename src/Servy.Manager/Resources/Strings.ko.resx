@@ -494,7 +494,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   <!-- Automation Properties -->
   <!-- Conventions: AutomationProperties.HelpText entries use the IMPERATIVE mood ("Enter...", "Select...", "Browse..."). -->
   <data name="Automation_MainWindow_Name" xml:space="preserve">
-    <value>Servy Manager 창</value>
+    <value>Servy Manager</value>
   </data>
   <data name="Automation_MainWindow_HelpText" xml:space="preserve">
     <value>Servy Manager 인터페이스를 사용하여 서비스 매개 변수를 구성하고 실행을 모니터링합니다.</value>
@@ -504,7 +504,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>주 메뉴</value>
   </data>
   <data name="Automation_MainMenu_HelpText" xml:space="preserve">
-    <value>구성 가져오기, 설정 구성, 창 레이아웃 다시 설정, 표시 언어 변경 및 도움말에 액세스하는 옵션을 사용합니다.</value>
+    <value>구성 가져오기, 설정 구성, 창 레이아웃 다시 설정, 표시 언어 변경 및 도움말 옵션에 액세스합니다.</value>
   </data>
 
   <data name="Automation_ImportMenu_HelpText" xml:space="preserve">
@@ -518,7 +518,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Automation_ConfigMenu_HelpText" xml:space="preserve">
-    <value>선택한 서비스의 구성 앱을 엽니다.</value>
+    <value>Servy 구성 앱을 엽니다.</value>
   </data>
 
   <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
@@ -549,7 +549,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Automation_MainTab_Name" xml:space="preserve">
-    <value>[서비스] 탭</value>
+    <value>서비스</value>
   </data>
   <data name="Automation_MainTab_HelpText" xml:space="preserve">
     <value>관리되는 서비스의 기본 목록을 표시합니다.</value>
@@ -572,6 +572,9 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   <data name="Automation_ServicesDataGrid_HelpText" xml:space="preserve">
     <value>서비스 목록을 표시하고 관리합니다.</value>
   </data>
+  <data name="Automation_ToggleColumnMenuItem_HelpText" xml:space="preserve">
+    <value>이 열을 표시하거나 숨깁니다.</value>
+  </data>
 
   <data name="Automation_SelectAllColumnHeader_Name" xml:space="preserve">
     <value>모든 서비스 선택 열</value>
@@ -591,70 +594,70 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Automation_NameColumnHeader_Name" xml:space="preserve">
-    <value>이름 열</value>
+    <value>이름</value>
   </data>
   <data name="Automation_NameColumnCell_HelpText" xml:space="preserve">
     <value>서비스 이름을 표시합니다.</value>
   </data>
 
   <data name="Automation_DisplayNameColumnHeader_Name" xml:space="preserve">
-    <value>표시 이름 열</value>
+    <value>표시 이름</value>
   </data>
   <data name="Automation_DisplayNameColumnCell_HelpText" xml:space="preserve">
     <value>서비스의 표시 이름을 표시합니다.</value>
   </data>
 
   <data name="Automation_DescriptionColumnHeader_Name" xml:space="preserve">
-    <value>설명 열</value>
+    <value>설명</value>
   </data>
   <data name="Automation_DescriptionColumnCell_HelpText" xml:space="preserve">
     <value>서비스 설명을 표시합니다.</value>
   </data>
 
   <data name="Automation_StatusColumnHeader_Name" xml:space="preserve">
-    <value>상태 열</value>
+    <value>상태</value>
   </data>
   <data name="Automation_StatusColumnCell_HelpText" xml:space="preserve">
     <value>서비스의 현재 상태를 표시합니다.</value>
   </data>
 
   <data name="Automation_StartupTypeColumnHeader_Name" xml:space="preserve">
-    <value>시작 유형 열</value>
+    <value>시작 유형</value>
   </data>
   <data name="Automation_StartupTypeColumnCell_HelpText" xml:space="preserve">
     <value>서비스에 구성된 시작 유형을 표시합니다.</value>
   </data>
 
   <data name="Automation_LogOnAsColumnHeader_Name" xml:space="preserve">
-    <value>다음 사용자로 로그온 열</value>
+    <value>다음 사용자로 로그온</value>
   </data>
   <data name="Automation_LogOnAsColumnCell_HelpText" xml:space="preserve">
     <value>서비스를 실행하는 사용자 계정을 표시합니다.</value>
   </data>
 
   <data name="Automation_PidColumnHeader_Name" xml:space="preserve">
-    <value>PID 열</value>
+    <value>PID</value>
   </data>
   <data name="Automation_PidColumnCell_HelpText" xml:space="preserve">
     <value>실행 중인 서비스의 프로세스 ID(PID)를 표시합니다.</value>
   </data>
 
   <data name="Automation_CpuColumnHeader_Name" xml:space="preserve">
-    <value>CPU 열</value>
+    <value>CPU</value>
   </data>
   <data name="Automation_CpuColumnCell_HelpText" xml:space="preserve">
     <value>서비스의 현재 CPU 사용률을 표시합니다.</value>
   </data>
 
   <data name="Automation_RamColumnHeader_Name" xml:space="preserve">
-    <value>RAM 열</value>
+    <value>RAM</value>
   </data>
   <data name="Automation_RamColumnCell_HelpText" xml:space="preserve">
     <value>서비스의 현재 RAM 사용량을 표시합니다.</value>
   </data>
 
   <data name="Automation_ActionsColumnHeader_Name" xml:space="preserve">
-    <value>작업 열</value>
+    <value>작업</value>
   </data>
 
   <data name="Automation_StartSelectedButton_HelpText" xml:space="preserve">
@@ -735,28 +738,28 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Automation_PerformanceTab_Name" xml:space="preserve">
-    <value>[성능] 탭</value>
+    <value>성능</value>
   </data>
   <data name="Automation_PerformanceTab_HelpText" xml:space="preserve">
     <value>실행 중인 서비스의 CPU 및 메모리 사용량 통계를 실시간으로 표시합니다.</value>
   </data>
 
   <data name="Automation_ConsoleTab_Name" xml:space="preserve">
-    <value>[콘솔] 탭</value>
+    <value>콘솔</value>
   </data>
   <data name="Automation_ConsoleTab_HelpText" xml:space="preserve">
     <value>선택한 서비스의 표준 출력 및 오류 로그를 실시간으로 표시합니다.</value>
   </data>
 
   <data name="Automation_DependenciesTab_Name" xml:space="preserve">
-    <value>[종속성] 탭</value>
+    <value>종속성</value>
   </data>
   <data name="Automation_DependenciesTab_HelpText" xml:space="preserve">
     <value>서비스 종속성 트리와 상태 계층 구조를 표시합니다.</value>
   </data>
 
   <data name="Automation_LogsTab_Name" xml:space="preserve">
-    <value>[로그] 탭</value>
+    <value>로그</value>
   </data>
   <data name="Automation_LogsTab_HelpText" xml:space="preserve">
     <value>모든 서비스의 시스템 이벤트 및 진단 레코드 목록을 표시합니다.</value>
@@ -785,9 +788,6 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>성능 데이터를 표시할 서비스를 목록에서 선택합니다.</value>
   </data>
 
-  <data name="Automation_PidValue_Name" xml:space="preserve">
-    <value>프로세스 ID</value>
-  </data>
   <data name="Automation_PidValue_HelpText" xml:space="preserve">
     <value>현재 선택한 서비스 프로세스의 프로세스 ID를 표시합니다.</value>
   </data>
@@ -803,9 +803,6 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>CPU 사용률(%)의 기록 그래프를 표시합니다.</value>
   </data>
 
-  <data name="Automation_CpuUsageLabel_Name" xml:space="preserve">
-    <value>현재 CPU 사용률</value>
-  </data>
   <data name="Automation_CpuUsageLabel_HelpText" xml:space="preserve">
     <value>서비스 프로세스가 사용하는 CPU의 비율을 실시간으로 표시합니다.</value>
   </data>
@@ -817,9 +814,6 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>메모리 사용량의 기록 그래프를 표시합니다.</value>
   </data>
 
-  <data name="Automation_RamUsageLabel_Name" xml:space="preserve">
-    <value>현재 RAM 사용량</value>
-  </data>
   <data name="Automation_RamUsageLabel_HelpText" xml:space="preserve">
     <value>서비스 프로세스의 메모리 사용량을 실시간으로 표시합니다.</value>
   </data>
@@ -846,9 +840,6 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>최신 로그 항목으로의 자동 스크롤을 재개합니다.</value>
   </data>
 
-  <data name="Automation_ConsoleInstructions_Name" xml:space="preserve">
-    <value>콘솔 지침</value>
-  </data>
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>실시간 콘솔 출력을 위해 stdout 및 stderr 리디렉션을 구성하는 방법에 대한 지침을 읽습니다.</value>
   </data>
@@ -901,9 +892,6 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>종속성 트리의 모든 분기를 축소합니다.</value>
   </data>
 
-  <data name="Automation_DependenciesLegendInfo_Name" xml:space="preserve">
-    <value>종속성 범례 정보</value>
-  </data>
   <data name="Automation_DependenciesLegendInfo_HelpText" xml:space="preserve">
     <value>Windows 서비스 제어 관리자를 통한 서비스 종속성 트리의 작동 방식에 대한 정보를 읽습니다.</value>
   </data>
@@ -915,16 +903,10 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>선택한 서비스의 재귀적 종속성을 표시합니다.</value>
   </data>
 
-  <data name="Automation_DependenciesUsageInfo_Name" xml:space="preserve">
-    <value>사용 정보</value>
-  </data>
   <data name="Automation_DependenciesUsageInfo_HelpText" xml:space="preserve">
     <value>트리 노드의 상태 색 표시기를 표시합니다. 녹색은 실행 중, 빨간색은 중지됨, 주황색은 순환, 주황색 경고 아이콘은 사용할 수 없는 종속성을 나타냅니다.</value>
   </data>
 
-  <data name="Automation_DependenciesShortcutInfo_Name" xml:space="preserve">
-    <value>바로 가기 키 정보</value>
-  </data>
   <data name="Automation_DependenciesShortcutInfo_HelpText" xml:space="preserve">
     <value>F5 키를 눌러 종속성 트리를 새로 고칩니다.</value>
   </data>
@@ -977,11 +959,11 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Automation_LogsTimeColumnHeader_Name" xml:space="preserve">
-    <value>시간 열</value>
+    <value>시간</value>
   </data>
 
   <data name="Automation_LogsLevelColumnHeader_Name" xml:space="preserve">
-    <value>수준 열</value>
+    <value>수준</value>
   </data>
 
   <data name="Automation_LogsLevelIcon_Name" xml:space="preserve">
@@ -989,11 +971,11 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Automation_LogsEventIdColumnHeader_Name" xml:space="preserve">
-    <value>이벤트 ID 열</value>
+    <value>이벤트 ID</value>
   </data>
 
   <data name="Automation_LogsMessageColumnHeader_Name" xml:space="preserve">
-    <value>메시지 열</value>
+    <value>메시지</value>
   </data>
 
   <data name="Automation_LogsTimeColumnCell_HelpText" xml:space="preserve">
@@ -1027,9 +1009,6 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>현재 로그 필터의 총 개수와 쿼리 실행 시간을 표시합니다.</value>
   </data>
 
-  <data name="Automation_LogsShortcutInfo_Name" xml:space="preserve">
-    <value>바로 가기 키 정보</value>
-  </data>
   <data name="Automation_LogsShortcutInfo_HelpText" xml:space="preserve">
     <value>F5 키를 눌러 로그를 새로 고칩니다.</value>
   </data>
@@ -1050,7 +1029,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>현재 검색과 일치하는 서비스 목록입니다. 모니터링할 서비스를 선택하십시오.</value>
   </data>
   <data name="Automation_ServiceNameHeader_Name" xml:space="preserve">
-    <value>서비스 이름 머리글</value>
+    <value>서비스 이름</value>
   </data>
   <data name="Msg_ClipboardCopyFailed" xml:space="preserve">
     <value>내용을 클립보드에 복사하지 못했습니다. 다른 애플리케이션에서 클립보드를 사용하고 있을 수 있습니다.</value>

@@ -86,6 +86,7 @@
 
           <Style TargetType="DataGridRow">
             <Setter Property="Background" Value="Transparent" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
             <Setter Property="SnapsToDevicePixels" Value="True" />
             <Style.Triggers>
               <Trigger Property="IsMouseOver" Value="True">

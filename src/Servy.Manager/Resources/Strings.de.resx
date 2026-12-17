@@ -494,7 +494,7 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   <!-- Automation Properties -->
   <!-- Conventions: AutomationProperties.HelpText entries use the IMPERATIVE mood ("Enter...", "Select...", "Browse..."). -->
   <data name="Automation_MainWindow_Name" xml:space="preserve">
-    <value>Servy Manager-Fenster</value>
+    <value>Servy Manager</value>
   </data>
   <data name="Automation_MainWindow_HelpText" xml:space="preserve">
     <value>Dienstparameter konfigurieren und die Ausführung über die Oberfläche von Servy Manager überwachen.</value>
@@ -518,7 +518,7 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   </data>
 
   <data name="Automation_ConfigMenu_HelpText" xml:space="preserve">
-    <value>Die Konfigurations-App für den ausgewählten Dienst öffnen.</value>
+    <value>Die Servy-Konfigurations-App öffnen.</value>
   </data>
 
   <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
@@ -549,7 +549,7 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   </data>
 
   <data name="Automation_MainTab_Name" xml:space="preserve">
-    <value>Registerkarte "Dienste"</value>
+    <value>Dienste</value>
   </data>
   <data name="Automation_MainTab_HelpText" xml:space="preserve">
     <value>Die Hauptliste der verwalteten Dienste anzeigen.</value>
@@ -572,6 +572,9 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   <data name="Automation_ServicesDataGrid_HelpText" xml:space="preserve">
     <value>Die Liste der Dienste anzeigen und verwalten.</value>
   </data>
+  <data name="Automation_ToggleColumnMenuItem_HelpText" xml:space="preserve">
+    <value>Diese Spalte ein- oder ausblenden.</value>
+  </data>
 
   <data name="Automation_SelectAllColumnHeader_Name" xml:space="preserve">
     <value>Spalte "Alle Dienste auswählen"</value>
@@ -591,70 +594,70 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   </data>
 
   <data name="Automation_NameColumnHeader_Name" xml:space="preserve">
-    <value>Spalte "Name"</value>
+    <value>Name</value>
   </data>
   <data name="Automation_NameColumnCell_HelpText" xml:space="preserve">
     <value>Den Namen des Dienstes anzeigen.</value>
   </data>
 
   <data name="Automation_DisplayNameColumnHeader_Name" xml:space="preserve">
-    <value>Spalte "Anzeigename"</value>
+    <value>Anzeigename</value>
   </data>
   <data name="Automation_DisplayNameColumnCell_HelpText" xml:space="preserve">
     <value>Den Anzeigenamen des Dienstes anzeigen.</value>
   </data>
 
   <data name="Automation_DescriptionColumnHeader_Name" xml:space="preserve">
-    <value>Spalte "Beschreibung"</value>
+    <value>Beschreibung</value>
   </data>
   <data name="Automation_DescriptionColumnCell_HelpText" xml:space="preserve">
     <value>Die Beschreibung des Dienstes anzeigen.</value>
   </data>
 
   <data name="Automation_StatusColumnHeader_Name" xml:space="preserve">
-    <value>Spalte "Status"</value>
+    <value>Status</value>
   </data>
   <data name="Automation_StatusColumnCell_HelpText" xml:space="preserve">
     <value>Den aktuellen Status des Dienstes anzeigen.</value>
   </data>
 
   <data name="Automation_StartupTypeColumnHeader_Name" xml:space="preserve">
-    <value>Spalte "Starttyp"</value>
+    <value>Starttyp</value>
   </data>
   <data name="Automation_StartupTypeColumnCell_HelpText" xml:space="preserve">
     <value>Den konfigurierten Starttyp des Dienstes anzeigen.</value>
   </data>
 
   <data name="Automation_LogOnAsColumnHeader_Name" xml:space="preserve">
-    <value>Spalte "Anmelden als"</value>
+    <value>Anmelden als</value>
   </data>
   <data name="Automation_LogOnAsColumnCell_HelpText" xml:space="preserve">
     <value>Das Benutzerkonto anzeigen, unter dem der Dienst ausgeführt wird.</value>
   </data>
 
   <data name="Automation_PidColumnHeader_Name" xml:space="preserve">
-    <value>Spalte "PID"</value>
+    <value>PID</value>
   </data>
   <data name="Automation_PidColumnCell_HelpText" xml:space="preserve">
     <value>Die Prozess-ID (PID) des ausgeführten Dienstes anzeigen.</value>
   </data>
 
   <data name="Automation_CpuColumnHeader_Name" xml:space="preserve">
-    <value>Spalte "CPU"</value>
+    <value>CPU</value>
   </data>
   <data name="Automation_CpuColumnCell_HelpText" xml:space="preserve">
     <value>Die aktuelle CPU-Auslastung des Dienstes anzeigen.</value>
   </data>
 
   <data name="Automation_RamColumnHeader_Name" xml:space="preserve">
-    <value>Spalte "RAM"</value>
+    <value>RAM</value>
   </data>
   <data name="Automation_RamColumnCell_HelpText" xml:space="preserve">
     <value>Die aktuelle RAM-Nutzung des Dienstes anzeigen.</value>
   </data>
 
   <data name="Automation_ActionsColumnHeader_Name" xml:space="preserve">
-    <value>Spalte "Aktionen"</value>
+    <value>Aktionen</value>
   </data>
 
   <data name="Automation_StartSelectedButton_HelpText" xml:space="preserve">
@@ -735,28 +738,28 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   </data>
 
   <data name="Automation_PerformanceTab_Name" xml:space="preserve">
-    <value>Registerkarte "Leistung"</value>
+    <value>Leistung</value>
   </data>
   <data name="Automation_PerformanceTab_HelpText" xml:space="preserve">
     <value>Echtzeitstatistiken zur CPU- und Speicherauslastung des ausgeführten Dienstes anzeigen.</value>
   </data>
 
   <data name="Automation_ConsoleTab_Name" xml:space="preserve">
-    <value>Registerkarte "Konsole"</value>
+    <value>Konsole</value>
   </data>
   <data name="Automation_ConsoleTab_HelpText" xml:space="preserve">
     <value>Die Standardausgabe- und Fehlerprotokolle des ausgewählten Dienstes in Echtzeit anzeigen.</value>
   </data>
 
   <data name="Automation_DependenciesTab_Name" xml:space="preserve">
-    <value>Registerkarte "Abhängigkeiten"</value>
+    <value>Abhängigkeiten</value>
   </data>
   <data name="Automation_DependenciesTab_HelpText" xml:space="preserve">
     <value>Die Struktur der Dienstabhängigkeiten und die Statushierarchie anzeigen.</value>
   </data>
 
   <data name="Automation_LogsTab_Name" xml:space="preserve">
-    <value>Registerkarte "Protokolle"</value>
+    <value>Protokolle</value>
   </data>
   <data name="Automation_LogsTab_HelpText" xml:space="preserve">
     <value>Eine Liste der Systemereignisse und Diagnoseeinträge für alle Dienste anzeigen.</value>
@@ -785,9 +788,6 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
     <value>Wählen Sie einen Dienst aus der Liste aus, um seine Leistungsdaten anzuzeigen.</value>
   </data>
 
-  <data name="Automation_PidValue_Name" xml:space="preserve">
-    <value>Prozess-ID</value>
-  </data>
   <data name="Automation_PidValue_HelpText" xml:space="preserve">
     <value>Die Prozess-ID des aktuell ausgewählten Dienstprozesses anzeigen.</value>
   </data>
@@ -803,9 +803,6 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
     <value>Den Verlauf der prozentualen CPU-Auslastung als Diagramm anzeigen.</value>
   </data>
 
-  <data name="Automation_CpuUsageLabel_Name" xml:space="preserve">
-    <value>Aktuelle CPU-Auslastung</value>
-  </data>
   <data name="Automation_CpuUsageLabel_HelpText" xml:space="preserve">
     <value>Den Prozentsatz der CPU-Auslastung durch den Dienstprozess in Echtzeit anzeigen.</value>
   </data>
@@ -817,9 +814,6 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
     <value>Den Verlauf der Speichernutzung als Diagramm anzeigen.</value>
   </data>
 
-  <data name="Automation_RamUsageLabel_Name" xml:space="preserve">
-    <value>Aktuelle RAM-Nutzung</value>
-  </data>
   <data name="Automation_RamUsageLabel_HelpText" xml:space="preserve">
     <value>Die Speichernutzung des Dienstprozesses in Echtzeit anzeigen.</value>
   </data>
@@ -846,9 +840,6 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
     <value>Den automatischen Bildlauf zum neuesten Protokolleintrag fortsetzen.</value>
   </data>
 
-  <data name="Automation_ConsoleInstructions_Name" xml:space="preserve">
-    <value>Konsolenanleitung</value>
-  </data>
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>Anleitung lesen, wie die stdout- und stderr-Umleitung für die Live-Konsolenausgabe konfiguriert wird.</value>
   </data>
@@ -901,9 +892,6 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
     <value>Alle Zweige der Abhängigkeitsstruktur reduzieren.</value>
   </data>
 
-  <data name="Automation_DependenciesLegendInfo_Name" xml:space="preserve">
-    <value>Legende der Abhängigkeiten</value>
-  </data>
   <data name="Automation_DependenciesLegendInfo_HelpText" xml:space="preserve">
     <value>Informationen zur Ermittlung der Dienstabhängigkeitsstruktur über den Windows-Dienststeuerungs-Manager lesen.</value>
   </data>
@@ -915,16 +903,10 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
     <value>Rekursive Abhängigkeiten des ausgewählten Dienstes anzeigen.</value>
   </data>
 
-  <data name="Automation_DependenciesUsageInfo_Name" xml:space="preserve">
-    <value>Nutzungsinformationen</value>
-  </data>
   <data name="Automation_DependenciesUsageInfo_HelpText" xml:space="preserve">
     <value>Farbliche Statusanzeigen der Strukturknoten anzeigen: grün für "Wird ausgeführt", rot für "Beendet", orange für Zyklus und ein oranges Warnsymbol für eine nicht verfügbare Abhängigkeit.</value>
   </data>
 
-  <data name="Automation_DependenciesShortcutInfo_Name" xml:space="preserve">
-    <value>Informationen zu Tastenkombinationen</value>
-  </data>
   <data name="Automation_DependenciesShortcutInfo_HelpText" xml:space="preserve">
     <value>Drücken Sie F5, um die Abhängigkeitsstruktur zu aktualisieren.</value>
   </data>
@@ -977,11 +959,11 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   </data>
 
   <data name="Automation_LogsTimeColumnHeader_Name" xml:space="preserve">
-    <value>Spalte "Zeit"</value>
+    <value>Zeit</value>
   </data>
 
   <data name="Automation_LogsLevelColumnHeader_Name" xml:space="preserve">
-    <value>Spalte "Ebene"</value>
+    <value>Ebene</value>
   </data>
 
   <data name="Automation_LogsLevelIcon_Name" xml:space="preserve">
@@ -989,11 +971,11 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   </data>
 
   <data name="Automation_LogsEventIdColumnHeader_Name" xml:space="preserve">
-    <value>Spalte "Ereignis-ID"</value>
+    <value>Ereignis-ID</value>
   </data>
 
   <data name="Automation_LogsMessageColumnHeader_Name" xml:space="preserve">
-    <value>Spalte "Meldung"</value>
+    <value>Meldung</value>
   </data>
 
   <data name="Automation_LogsTimeColumnCell_HelpText" xml:space="preserve">
@@ -1027,9 +1009,6 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
     <value>Die Gesamtanzahl und die Abfragedauer für den aktuellen Protokollfilter anzeigen.</value>
   </data>
 
-  <data name="Automation_LogsShortcutInfo_Name" xml:space="preserve">
-    <value>Informationen zu Tastenkombinationen</value>
-  </data>
   <data name="Automation_LogsShortcutInfo_HelpText" xml:space="preserve">
     <value>Drücken Sie F5, um die Protokolle zu aktualisieren.</value>
   </data>
@@ -1044,13 +1023,13 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
     <value>Dienstliste (Seitenleiste)</value>
   </data>
   <data name="Automation_SidebarSearchButton_HelpText" xml:space="preserve">
-    <value>Führt die Suche mit dem im Suchfeld eingegebenen Text aus.</value>
+    <value>Die Suche mit dem im Suchfeld eingegebenen Text ausführen.</value>
   </data>
   <data name="Automation_SidebarServicesDataGrid_HelpText" xml:space="preserve">
     <value>Liste der Dienste, die der aktuellen Suche entsprechen. Wählen Sie einen Dienst aus, um ihn zu überwachen.</value>
   </data>
   <data name="Automation_ServiceNameHeader_Name" xml:space="preserve">
-    <value>Kopfzeile "Dienstname"</value>
+    <value>Dienstname</value>
   </data>
   <data name="Msg_ClipboardCopyFailed" xml:space="preserve">
     <value>Der Inhalt konnte nicht in die Zwischenablage kopiert werden. Die Zwischenablage wird möglicherweise von einer anderen Anwendung verwendet.</value>

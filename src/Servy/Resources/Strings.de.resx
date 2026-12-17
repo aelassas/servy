@@ -354,6 +354,9 @@ Diese Option gilt nur für diesen Dienst. Abhängige Dienste werden nicht geänd
   <data name="Automation_CheckBoxAllowOverriddenRuntimeVars_HelpText" xml:space="preserve">
     <value>Überschreiben von Laufzeit-Umgebungsvariablen zulassen.</value>
   </data>
+  <data name="Automation_HyperlinkRuntimeVariables_HelpText" xml:space="preserve">
+    <value>Die Dokumentationsseite mit der Liste der Laufzeitvariablen öffnen.</value>
+  </data>
   <data name="Label_RuntimeVariablesLink" xml:space="preserve">
     <value>Liste der Laufzeitvariablen anzeigen.</value>
   </data>
@@ -533,7 +536,7 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   <!-- Automation Properties -->
   <!-- Conventions: AutomationProperties.HelpText entries use the IMPERATIVE mood ("Enter...", "Select...", "Browse..."). -->
   <data name="Automation_ConfigMainWindow_Name" xml:space="preserve">
-    <value>Servy-Konfigurationsfenster</value>
+    <value>Servy-Konfiguration</value>
   </data>
   <data name="Automation_ConfigMainWindow_HelpText" xml:space="preserve">
     <value>Einen Servy-Windows-Dienst erstellen und konfigurieren.</value>
@@ -644,7 +647,7 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
     <value>Wählen Sie den Starttyp des Dienstes aus.</value>
   </data>
   <data name="Automation_CheckBoxPreserveServiceState_HelpText" xml:space="preserve">
-    <value>Aktivieren, um den Starttyp des Dienstes an seine Aktionen zum Starten, Neustarten und Beenden über Servy anzupassen, sodass der Dienst nach einem Neustart im zuletzt belassenen Zustand zurückkehrt.</value>
+    <value>Aktivieren, um den Starttyp des Dienstes an seine Aktionen zum Starten, Neustarten und Beenden über Servy anzupassen, sodass der Dienst nach einem Systemneustart in den zuletzt belassenen Zustand zurückkehrt.</value>
   </data>
   <data name="Automation_ComboBoxPreservedStartupType_HelpText" xml:space="preserve">
     <value>Wählen Sie den automatischen Starttyp aus, der bei jedem Start des Dienstes über Servy angewendet wird.</value>
@@ -1042,7 +1045,7 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   </data>
 
   <data name="Automation_RequiredFieldsNote_Name" xml:space="preserve">
-    <value>Hinweis zu Pflichtfeldern</value>
+    <value>Mit einem Sternchen (*) markierte Felder sind Pflichtfelder.</value>
   </data>
 
   <data name="Automation_ButtonInstall_HelpText" xml:space="preserve">

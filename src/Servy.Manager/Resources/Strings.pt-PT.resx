@@ -494,7 +494,7 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
   <!-- Automation Properties -->
   <!-- Conventions: AutomationProperties.HelpText entries use the IMPERATIVE mood ("Enter...", "Select...", "Browse..."). -->
   <data name="Automation_MainWindow_Name" xml:space="preserve">
-    <value>Janela do Servy Manager</value>
+    <value>Servy Manager</value>
   </data>
   <data name="Automation_MainWindow_HelpText" xml:space="preserve">
     <value>Configurar os parâmetros dos serviços e monitorizar a execução através da interface do Servy Manager.</value>
@@ -518,7 +518,7 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
   </data>
 
   <data name="Automation_ConfigMenu_HelpText" xml:space="preserve">
-    <value>Abrir a aplicação de configuração para o serviço selecionado.</value>
+    <value>Abrir a aplicação de configuração do Servy.</value>
   </data>
 
   <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
@@ -549,7 +549,7 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
   </data>
 
   <data name="Automation_MainTab_Name" xml:space="preserve">
-    <value>Separador Serviços</value>
+    <value>Serviços</value>
   </data>
   <data name="Automation_MainTab_HelpText" xml:space="preserve">
     <value>Ver a lista principal de serviços geridos.</value>
@@ -572,6 +572,9 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
   <data name="Automation_ServicesDataGrid_HelpText" xml:space="preserve">
     <value>Ver e gerir a lista de serviços.</value>
   </data>
+  <data name="Automation_ToggleColumnMenuItem_HelpText" xml:space="preserve">
+    <value>Mostrar ou ocultar esta coluna.</value>
+  </data>
 
   <data name="Automation_SelectAllColumnHeader_Name" xml:space="preserve">
     <value>Coluna Selecionar todos os serviços</value>
@@ -591,70 +594,70 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
   </data>
 
   <data name="Automation_NameColumnHeader_Name" xml:space="preserve">
-    <value>Coluna Nome</value>
+    <value>Nome</value>
   </data>
   <data name="Automation_NameColumnCell_HelpText" xml:space="preserve">
     <value>Ver o nome do serviço.</value>
   </data>
 
   <data name="Automation_DisplayNameColumnHeader_Name" xml:space="preserve">
-    <value>Coluna Nome a apresentar</value>
+    <value>Nome a apresentar</value>
   </data>
   <data name="Automation_DisplayNameColumnCell_HelpText" xml:space="preserve">
     <value>Ver o nome a apresentar do serviço.</value>
   </data>
 
   <data name="Automation_DescriptionColumnHeader_Name" xml:space="preserve">
-    <value>Coluna Descrição</value>
+    <value>Descrição</value>
   </data>
   <data name="Automation_DescriptionColumnCell_HelpText" xml:space="preserve">
     <value>Ver a descrição do serviço.</value>
   </data>
 
   <data name="Automation_StatusColumnHeader_Name" xml:space="preserve">
-    <value>Coluna Estado</value>
+    <value>Estado</value>
   </data>
   <data name="Automation_StatusColumnCell_HelpText" xml:space="preserve">
     <value>Ver o estado atual do serviço.</value>
   </data>
 
   <data name="Automation_StartupTypeColumnHeader_Name" xml:space="preserve">
-    <value>Coluna Tipo de arranque</value>
+    <value>Tipo de arranque</value>
   </data>
   <data name="Automation_StartupTypeColumnCell_HelpText" xml:space="preserve">
     <value>Ver o tipo de arranque configurado para o serviço.</value>
   </data>
 
   <data name="Automation_LogOnAsColumnHeader_Name" xml:space="preserve">
-    <value>Coluna Iniciar sessão como</value>
+    <value>Iniciar sessão como</value>
   </data>
   <data name="Automation_LogOnAsColumnCell_HelpText" xml:space="preserve">
     <value>Ver a conta de utilizador com a qual o serviço é executado.</value>
   </data>
 
   <data name="Automation_PidColumnHeader_Name" xml:space="preserve">
-    <value>Coluna PID</value>
+    <value>PID</value>
   </data>
   <data name="Automation_PidColumnCell_HelpText" xml:space="preserve">
     <value>Ver o identificador de processo (PID) do serviço em execução.</value>
   </data>
 
   <data name="Automation_CpuColumnHeader_Name" xml:space="preserve">
-    <value>Coluna CPU</value>
+    <value>CPU</value>
   </data>
   <data name="Automation_CpuColumnCell_HelpText" xml:space="preserve">
     <value>Ver a utilização atual de CPU do serviço.</value>
   </data>
 
   <data name="Automation_RamColumnHeader_Name" xml:space="preserve">
-    <value>Coluna RAM</value>
+    <value>RAM</value>
   </data>
   <data name="Automation_RamColumnCell_HelpText" xml:space="preserve">
     <value>Ver a utilização atual de RAM do serviço.</value>
   </data>
 
   <data name="Automation_ActionsColumnHeader_Name" xml:space="preserve">
-    <value>Coluna Ações</value>
+    <value>Ações</value>
   </data>
 
   <data name="Automation_StartSelectedButton_HelpText" xml:space="preserve">
@@ -735,28 +738,28 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
   </data>
 
   <data name="Automation_PerformanceTab_Name" xml:space="preserve">
-    <value>Separador Desempenho</value>
+    <value>Desempenho</value>
   </data>
   <data name="Automation_PerformanceTab_HelpText" xml:space="preserve">
     <value>Ver estatísticas em tempo real de utilização de CPU e memória do serviço em execução.</value>
   </data>
 
   <data name="Automation_ConsoleTab_Name" xml:space="preserve">
-    <value>Separador Consola</value>
+    <value>Consola</value>
   </data>
   <data name="Automation_ConsoleTab_HelpText" xml:space="preserve">
     <value>Ver em tempo real os registos de saída padrão e de erros do serviço selecionado.</value>
   </data>
 
   <data name="Automation_DependenciesTab_Name" xml:space="preserve">
-    <value>Separador Dependências</value>
+    <value>Dependências</value>
   </data>
   <data name="Automation_DependenciesTab_HelpText" xml:space="preserve">
     <value>Ver a árvore de dependências do serviço e a hierarquia de estados.</value>
   </data>
 
   <data name="Automation_LogsTab_Name" xml:space="preserve">
-    <value>Separador Registos</value>
+    <value>Registos</value>
   </data>
   <data name="Automation_LogsTab_HelpText" xml:space="preserve">
     <value>Ver uma lista de eventos do sistema e registos de diagnóstico de todos os serviços.</value>
@@ -785,9 +788,6 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
     <value>Selecione um serviço da lista para ver os respetivos dados de desempenho.</value>
   </data>
 
-  <data name="Automation_PidValue_Name" xml:space="preserve">
-    <value>ID do processo</value>
-  </data>
   <data name="Automation_PidValue_HelpText" xml:space="preserve">
     <value>Ver o ID de processo do processo do serviço atualmente selecionado.</value>
   </data>
@@ -803,9 +803,6 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
     <value>Ver o gráfico histórico da percentagem de utilização de CPU.</value>
   </data>
 
-  <data name="Automation_CpuUsageLabel_Name" xml:space="preserve">
-    <value>Utilização atual de CPU</value>
-  </data>
   <data name="Automation_CpuUsageLabel_HelpText" xml:space="preserve">
     <value>Ver em tempo real a percentagem de CPU utilizada pelo processo do serviço.</value>
   </data>
@@ -817,9 +814,6 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
     <value>Ver o gráfico histórico da utilização de memória.</value>
   </data>
 
-  <data name="Automation_RamUsageLabel_Name" xml:space="preserve">
-    <value>Utilização atual de RAM</value>
-  </data>
   <data name="Automation_RamUsageLabel_HelpText" xml:space="preserve">
     <value>Ver em tempo real a utilização de memória do processo do serviço.</value>
   </data>
@@ -846,9 +840,6 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
     <value>Retomar o deslocamento automático até à entrada de registo mais recente.</value>
   </data>
 
-  <data name="Automation_ConsoleInstructions_Name" xml:space="preserve">
-    <value>Instruções da consola</value>
-  </data>
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>Ler as instruções sobre como configurar o redirecionamento de stdout e stderr para a saída da consola em tempo real.</value>
   </data>
@@ -901,9 +892,6 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
     <value>Reduzir todos os ramos da árvore de dependências.</value>
   </data>
 
-  <data name="Automation_DependenciesLegendInfo_Name" xml:space="preserve">
-    <value>Informações da legenda de dependências</value>
-  </data>
   <data name="Automation_DependenciesLegendInfo_HelpText" xml:space="preserve">
     <value>Ler informações sobre o mecanismo da árvore de dependências de serviços através do Gestor de Controlo de Serviços do Windows.</value>
   </data>
@@ -915,16 +903,10 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
     <value>Ver as dependências recursivas do serviço selecionado.</value>
   </data>
 
-  <data name="Automation_DependenciesUsageInfo_Name" xml:space="preserve">
-    <value>Informações de utilização</value>
-  </data>
   <data name="Automation_DependenciesUsageInfo_HelpText" xml:space="preserve">
     <value>Ver os indicadores de cor de estado dos nós da árvore: verde para em execução, vermelho para parado, laranja para ciclo e um ícone de aviso laranja para uma dependência indisponível.</value>
   </data>
 
-  <data name="Automation_DependenciesShortcutInfo_Name" xml:space="preserve">
-    <value>Informações de atalhos</value>
-  </data>
   <data name="Automation_DependenciesShortcutInfo_HelpText" xml:space="preserve">
     <value>Prima F5 para atualizar a árvore de dependências.</value>
   </data>
@@ -977,11 +959,11 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
   </data>
 
   <data name="Automation_LogsTimeColumnHeader_Name" xml:space="preserve">
-    <value>Coluna Hora</value>
+    <value>Hora</value>
   </data>
 
   <data name="Automation_LogsLevelColumnHeader_Name" xml:space="preserve">
-    <value>Coluna Nível</value>
+    <value>Nível</value>
   </data>
 
   <data name="Automation_LogsLevelIcon_Name" xml:space="preserve">
@@ -989,11 +971,11 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
   </data>
 
   <data name="Automation_LogsEventIdColumnHeader_Name" xml:space="preserve">
-    <value>Coluna ID do Evento</value>
+    <value>ID do Evento</value>
   </data>
 
   <data name="Automation_LogsMessageColumnHeader_Name" xml:space="preserve">
-    <value>Coluna Mensagem</value>
+    <value>Mensagem</value>
   </data>
 
   <data name="Automation_LogsTimeColumnCell_HelpText" xml:space="preserve">
@@ -1027,9 +1009,6 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
     <value>Ver a contagem total e a duração da execução da consulta para o filtro de registos atual.</value>
   </data>
 
-  <data name="Automation_LogsShortcutInfo_Name" xml:space="preserve">
-    <value>Informações de atalhos</value>
-  </data>
   <data name="Automation_LogsShortcutInfo_HelpText" xml:space="preserve">
     <value>Prima F5 para atualizar os registos.</value>
   </data>
@@ -1044,13 +1023,13 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
     <value>Lista de serviços (barra lateral)</value>
   </data>
   <data name="Automation_SidebarSearchButton_HelpText" xml:space="preserve">
-    <value>Executa a pesquisa com o texto introduzido na caixa de pesquisa.</value>
+    <value>Executar a pesquisa com o texto introduzido na caixa de pesquisa.</value>
   </data>
   <data name="Automation_SidebarServicesDataGrid_HelpText" xml:space="preserve">
     <value>Lista de serviços que correspondem à pesquisa atual. Selecione um serviço para o monitorizar.</value>
   </data>
   <data name="Automation_ServiceNameHeader_Name" xml:space="preserve">
-    <value>Cabeçalho do nome do serviço</value>
+    <value>Nome do serviço</value>
   </data>
   <data name="Msg_ClipboardCopyFailed" xml:space="preserve">
     <value>Falha ao copiar o conteúdo para a área de transferência. A área de transferência pode estar a ser utilizada por outra aplicação.</value>
