@@ -296,6 +296,71 @@ namespace Servy.UnitTests.Helpers
         }
 
         [Fact]
+        public void IsResetHeight_NormalStateAtResetHeight_ReturnsTrue()
+        {
+            // Arrange
+            const double height = 810;
+            const double restoreBoundsHeight = 810;
+            const bool isNormalState = true;
+            double? resetHeight = 810;
+
+            // Act
+            var isReset = WindowHeightFitter.IsResetHeight(height, restoreBoundsHeight, isNormalState, resetHeight);
+
+            // Assert
+            Assert.True(isReset);
+        }
+
+        [Theory]
+        [InlineData(1040, 810)]
+        [InlineData(0, 810)]
+        public void IsResetHeight_MinimizedOrMaximizedWithRestoreBoundsAtResetHeight_ReturnsTrue(double height, double restoreBoundsHeight)
+        {
+            // Arrange
+            // A maximized window reports the monitor height and a minimized one a meaningless height; RestoreBounds holds the normal one.
+            const bool isNormalState = false;
+            double? resetHeight = 810;
+
+            // Act
+            var isReset = WindowHeightFitter.IsResetHeight(height, restoreBoundsHeight, isNormalState, resetHeight);
+
+            // Assert
+            Assert.True(isReset);
+        }
+
+        [Theory]
+        [InlineData(700, 700, true)]
+        [InlineData(1040, 700, false)]
+        [InlineData(810, 700, false)]
+        public void IsResetHeight_ResizedAfterTheReset_ReturnsFalse(double height, double restoreBoundsHeight, bool isNormalState)
+        {
+            // Arrange
+            // Last case: maximized on a monitor whose height happens to equal the reset height; the normal height still differs.
+            double? resetHeight = 810;
+
+            // Act
+            var isReset = WindowHeightFitter.IsResetHeight(height, restoreBoundsHeight, isNormalState, resetHeight);
+
+            // Assert
+            Assert.False(isReset);
+        }
+
+        [Theory]
+        [InlineData(810, 810, true)]
+        [InlineData(1040, 810, false)]
+        public void IsResetHeight_NoReset_ReturnsFalse(double height, double restoreBoundsHeight, bool isNormalState)
+        {
+            // Arrange
+            double? resetHeight = null;
+
+            // Act
+            var isReset = WindowHeightFitter.IsResetHeight(height, restoreBoundsHeight, isNormalState, resetHeight);
+
+            // Assert
+            Assert.False(isReset);
+        }
+
+        [Fact]
         public void GetResetLayout_FullHdMonitor_RestoresFullHdHeightCenteredInTheWorkArea()
         {
             // Arrange

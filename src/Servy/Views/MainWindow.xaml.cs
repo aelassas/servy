@@ -155,7 +155,7 @@ namespace Servy.Views
             try
             {
                 var isNormalState = WindowState == WindowState.Normal;
-                if (isNormalState && _resetHeight.HasValue && _resetHeight.Value.Equals(Height))
+                if (WindowHeightFitter.IsResetHeight(Height, RestoreBounds.Height, isNormalState, _resetHeight))
                 {
                     return;
                 }
