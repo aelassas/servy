@@ -116,6 +116,32 @@ namespace Servy.Manager.UnitTests
         }
 
         [Fact]
+        public void PersistSettings_ExistingKeyInAnotherCase_ReplacesItAndAddsNoSecondProperty()
+        {
+            // Arrange: hand-edited spellings of two keys, which the case-insensitive configuration loader reads as the same keys
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+            File.WriteAllText(configPath, "{\"RefreshIntervalInSeconds\": 7, \"mainWindowPlacement\": \"0,0,800,600,Normal\", \"SERVICESCOLUMNWIDTHS\": \"Name=100\"}");
+            var settings = new[]
+            {
+                new KeyValuePair<string, string>("MainWindowPlacement", "10,20,1200,700,Normal"),
+                new KeyValuePair<string, string>("ServicesColumnWidths", "Name=180"),
+            };
+
+            // Act
+            App.PersistSettings(configPath, settings);
+
+            // Assert
+            var json = JObject.Parse(File.ReadAllText(configPath));
+            var placement = Assert.Single(json.Properties(), p => string.Equals(p.Name, "MainWindowPlacement", StringComparison.OrdinalIgnoreCase));
+            Assert.Equal("10,20,1200,700,Normal", placement.Value.Value<string>());
+            var widths = Assert.Single(json.Properties(), p => string.Equals(p.Name, "ServicesColumnWidths", StringComparison.OrdinalIgnoreCase));
+            Assert.Equal("Name=180", widths.Value.Value<string>());
+            Assert.Equal(7, json.Value<int>("RefreshIntervalInSeconds"));
+            Assert.Equal(3, json.Properties().Count());
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
+        }
+
+        [Fact]
         public void PersistSettings_NoKeys_DoesNotCreateOrTouchTheFile()
         {
             // Arrange

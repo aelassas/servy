@@ -549,7 +549,16 @@ namespace Servy.Manager
 
                 foreach (var setting in settings)
                 {
-                    jsonObject[setting.Key] = setting.Value;
+                    // Configuration keys are case-insensitive, so a differently cased spelling is replaced, not shadowed
+                    var existing = jsonObject.Property(setting.Key, StringComparison.OrdinalIgnoreCase);
+                    if (existing != null)
+                    {
+                        existing.Value = setting.Value;
+                    }
+                    else
+                    {
+                        jsonObject[setting.Key] = setting.Value;
+                    }
                 }
 
                 var content = jsonObject.ToString(Newtonsoft.Json.Formatting.Indented);

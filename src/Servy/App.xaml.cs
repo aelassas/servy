@@ -384,7 +384,17 @@ namespace Servy
             try
             {
                 var jsonObject = File.Exists(configPath) ? JObject.Parse(File.ReadAllText(configPath)) : new JObject();
-                jsonObject[key] = value;
+
+                // Configuration keys are case-insensitive, so a differently cased spelling is replaced, not shadowed
+                var existing = jsonObject.Property(key, StringComparison.OrdinalIgnoreCase);
+                if (existing != null)
+                {
+                    existing.Value = value;
+                }
+                else
+                {
+                    jsonObject[key] = value;
+                }
 
                 var bytes = new UTF8Encoding(false).GetBytes(jsonObject.ToString(Newtonsoft.Json.Formatting.Indented));
                 Helper.WriteFileAtomic(configPath, stream => stream.Write(bytes, 0, bytes.Length));

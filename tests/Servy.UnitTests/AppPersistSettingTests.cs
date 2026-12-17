@@ -49,6 +49,25 @@ namespace Servy.UnitTests
         }
 
         [Fact]
+        public void PersistSetting_ExistingKeyInAnotherCase_ReplacesItAndAddsNoSecondProperty()
+        {
+            // Arrange: a hand-edited spelling of the key, which the case-insensitive configuration loader reads as the same key
+            var configPath = Path.Combine(_directory, "appsettings.desktop.json");
+            File.WriteAllText(configPath, "{\"Language\": \"fr\", \"mainWindowHeight\": \"600\"}");
+
+            // Act
+            TestReflection.InvokeNonPublicStatic(typeof(App), "PersistSetting", configPath, "MainWindowHeight", "700");
+
+            // Assert
+            var json = JObject.Parse(File.ReadAllText(configPath));
+            var height = Assert.Single(json.Properties(), p => string.Equals(p.Name, "MainWindowHeight", StringComparison.OrdinalIgnoreCase));
+            Assert.Equal("700", height.Value.Value<string>());
+            Assert.Equal("fr", json.Value<string>("Language"));
+            Assert.Equal(2, json.Properties().Count());
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
+        }
+
+        [Fact]
         public void PersistSetting_ExistingFileIsNotValidJson_DoesNotThrowAndLeavesTheFileAsItIs()
         {
             // Arrange
