@@ -176,6 +176,29 @@ namespace Servy.Helpers
         }
 
         /// <summary>
+        /// Tells whether the window still has the height the "Reset window layout" menu item gave it, so closing it must not
+        /// persist that height.
+        /// </summary>
+        /// <param name="height">The current height of the window in DIPs.</param>
+        /// <param name="restoreBoundsHeight">The height of the window's restore bounds in DIPs, its height in the normal state.</param>
+        /// <param name="isNormalState">
+        /// <see langword="true"/> when the window is neither minimized nor maximized, so <paramref name="height"/> is its normal height.
+        /// </param>
+        /// <param name="resetHeight">
+        /// The height the "Reset window layout" menu item last gave the window, or <see langword="null"/> when it was not used.
+        /// </param>
+        /// <returns>
+        /// <see langword="true"/> when <paramref name="resetHeight"/> is set and equals the normal height of the window, which is
+        /// <paramref name="height"/> in the normal state and <paramref name="restoreBoundsHeight"/> when the window is minimized or
+        /// maximized (the value <see cref="FormatHeightToSave(double, double, bool)"/> would persist); otherwise <see langword="false"/>.
+        /// </returns>
+        public static bool IsResetHeight(double height, double restoreBoundsHeight, bool isNormalState, double? resetHeight)
+        {
+            var normalHeight = isNormalState ? height : restoreBoundsHeight;
+            return resetHeight.HasValue && resetHeight.Value.Equals(normalHeight);
+        }
+
+        /// <summary>
         /// Computes the default layout the "Reset window layout" menu item restores on a monitor.
         /// </summary>
         /// <param name="monitorHeight">The total vertical height of the monitor in DIPs.</param>
