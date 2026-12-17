@@ -146,7 +146,19 @@ $p2 = New-ServyRestoreImportParams -Path $xmlPath -Install -SkipPathValidation
 Assert-Equal "-Install -SkipPathValidation add both keys" (@($p2.Keys | Sort-Object)) @('ConfigFileType', 'Install', 'Path', 'SkipPathValidation')
 Assert-True "-SkipPathValidation sets SkipPathValidation to true" ($p2['SkipPathValidation'] -eq $true -and $p2['Install'] -eq $true)
 
-# Test 4.3: Every key is a real Import-ServyServiceConfig parameter, so the splat cannot half-bind
+# Test 4.3: -Install alone keeps strict path validation
+# Arrange & Act
+$p3 = New-ServyRestoreImportParams -Path $xmlPath -Install
+# Assert
+Assert-Equal "-Install alone adds Install but not SkipPathValidation" (@($p3.Keys | Sort-Object)) @('ConfigFileType', 'Install', 'Path')
+
+# Test 4.4: -SkipPathValidation alone does not install
+# Arrange & Act
+$p4 = New-ServyRestoreImportParams -Path $xmlPath -SkipPathValidation
+# Assert
+Assert-Equal "-SkipPathValidation alone adds SkipPathValidation but not Install" (@($p4.Keys | Sort-Object)) @('ConfigFileType', 'Path', 'SkipPathValidation')
+
+# Test 4.5: Every key is a real Import-ServyServiceConfig parameter, so the splat cannot half-bind
 # Arrange: load Servy.psm1 and read the parameter names of Import-ServyServiceConfig (PowerShell 2.0 has no syntax tree API)
 $modulePath = Join-Path (Split-Path -Parent $scriptPath) 'Servy.psm1'
 Import-Module -Name $modulePath -Force -ErrorAction Stop
