@@ -1,5 +1,6 @@
 using Newtonsoft.Json.Linq;
 using Servy.Testing;
+using System.Text;
 
 namespace Servy.UnitTests
 {
@@ -68,7 +69,26 @@ namespace Servy.UnitTests
         }
 
         [Fact]
-        public void PersistSetting_ExistingFileIsNotValidJson_DoesNotThrowAndLeavesTheFileAsItIs()
+        public void PersistSetting_MissingFile_CreatesUtf8FileWithoutBomAndLeavesNoStagingFile()
+        {
+            // Arrange
+            var configPath = Path.Combine(_directory, "appsettings.desktop.json");
+
+            // Act
+            TestReflection.InvokeNonPublicStatic(typeof(App), "PersistSetting", configPath, "MainWindowHeight", "812.5");
+
+            // Assert
+            var bytes = File.ReadAllBytes(configPath);
+            Assert.NotEmpty(bytes);
+            Assert.NotEqual(0xEF, bytes[0]);
+            var json = JObject.Parse(Encoding.UTF8.GetString(bytes));
+            Assert.Equal("812.5", json.Value<string>("MainWindowHeight"));
+            Assert.Single(json.Properties());
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
+        }
+
+        [Fact]
+        public void PersistSetting_ExistingFileIsNotValidJson_LogsAWarningDoesNotThrowAndLeavesTheFileAsItIs()
         {
             // Arrange
             var configPath = Path.Combine(_directory, "appsettings.desktop.json");
@@ -76,9 +96,10 @@ namespace Servy.UnitTests
             File.WriteAllText(configPath, torn);
 
             // Act
-            TestReflection.InvokeNonPublicStatic(typeof(App), "PersistSetting", configPath, "MainWindowHeight", "812.5");
+            var log = LogCapture.Run(() => { TestReflection.InvokeNonPublicStatic(typeof(App), "PersistSetting", configPath, "MainWindowHeight", "812.5"); });
 
             // Assert
+            Assert.Contains("Failed to save MainWindowHeight setting", log);
             Assert.Equal(torn, File.ReadAllText(configPath));
             Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
         }
