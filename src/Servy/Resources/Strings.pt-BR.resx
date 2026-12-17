@@ -432,6 +432,12 @@ Esta opção se aplica somente a este serviço. Os serviços dependentes não s�
   <data name="Menu_ClearAll" xml:space="preserve">
     <value>Limpar Tudo...</value>
   </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>Exibir</value>
+  </data>
+  <data name="Menu_ResetWindowLayout" xml:space="preserve">
+    <value>Redefinir layout da janela</value>
+  </data>
   <data name="Confirm_ClearAll" xml:space="preserve">
     <value>Tem certeza de que deseja limpar todos os valores de configuração?</value>
   </data>
@@ -574,6 +580,12 @@ Se o serviço estiver desativado e marcado para exclusão, a instalação falhar
   </data>
   <data name="Automation_MenuClearAll_HelpText" xml:space="preserve">
     <value>Limpar todos os campos do formulário de configuração.</value>
+  </data>
+  <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
+    <value>Abrir um menu com opções de layout da janela.</value>
+  </data>
+  <data name="Automation_ResetWindowLayoutMenuItem_HelpText" xml:space="preserve">
+    <value>Restaurar a altura e a posição padrão da janela.</value>
   </data>
 
   <data name="Automation_MenuHelp_HelpText" xml:space="preserve">

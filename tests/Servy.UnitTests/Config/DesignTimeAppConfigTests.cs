@@ -21,6 +21,9 @@ namespace Servy.UnitTests.Config
 
             // Assert - Language: not known at design time, so no --lang is passed on
             Assert.Null(config.LanguageCode);
+
+            // Assert - Window height: nothing is persisted at design time, so the default height applies
+            Assert.Equal(string.Empty, config.MainWindowHeight);
         }
 
         [Fact]

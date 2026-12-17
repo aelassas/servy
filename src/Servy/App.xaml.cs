@@ -19,6 +19,7 @@ using Servy.ViewModels;
 using Servy.Views;
 using System;
 using System.ComponentModel;
+using System.Configuration;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
@@ -41,6 +42,11 @@ namespace Servy
         /// Used for locating and extracting files such as the service executable.
         /// </summary>
         public const string ResourcesNamespace = "Servy.Resources";
+
+        /// <summary>
+        /// The configuration key that holds the persisted height of the main window.
+        /// </summary>
+        private const string MainWindowHeightKey = "MainWindowHeight";
 
         #endregion
 
@@ -109,6 +115,9 @@ namespace Servy
         /// <inheritdoc />
         public string LanguageCode => LocalizationCulture.Serialize(
             StartupCulture.ReadLanguage(AppDomain.CurrentDomain.SetupInformation.ConfigurationFile));
+
+        /// <inheritdoc />
+        public string MainWindowHeight { get; private set; } = string.Empty;
 
         #endregion
 
@@ -208,7 +217,7 @@ namespace Servy
                     );
 
                     // 5. Inject dependencies into the View and initialize
-                    var mainWindow = new MainWindow(viewModel, processKiller);
+                    var mainWindow = new MainWindow(viewModel, processKiller, this);
                     mainWindow.Show();
 
                     if (!string.IsNullOrWhiteSpace(serviceName))
@@ -246,6 +255,8 @@ namespace Servy
                         // Perform diagnostic ACL check on target executable directory
                         PathSecurityGuard.WarnIfDirectoryAclNotHardened(ManagerAppPublishPath);
                     }
+
+                    MainWindowHeight = config[MainWindowHeightKey] ?? string.Empty;
                 }
             };
 
@@ -321,6 +332,70 @@ namespace Servy
                 {
                     try { Logger.Shutdown(); } catch { /* fail-silent */ }
                 }
+            }
+        }
+
+        #endregion
+
+        #region Settings Persistence
+
+        /// <summary>
+        /// Updates the persisted height of the main window and writes it to AppSettings in the application configuration file.
+        /// </summary>
+        /// <param name="mainWindowHeight">
+        /// The new <see cref="MainWindowHeight"/>, or an empty string to forget it so the default height applies at the next start.
+        /// </param>
+        /// <remarks>
+        /// The file is not touched when the value did not change, so closing the window without resizing it costs no write.
+        /// </remarks>
+        public void SaveMainWindowHeight(string mainWindowHeight)
+        {
+            var value = mainWindowHeight ?? string.Empty;
+            if (string.Equals(value, MainWindowHeight, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            MainWindowHeight = value;
+            PersistAppSetting(MainWindowHeightKey, value);
+        }
+
+        /// <summary>
+        /// Writes a key-value setting into AppSettings in the application configuration file.
+        /// </summary>
+        /// <param name="key">The AppSettings key to update or create.</param>
+        /// <param name="value">The string value to store.</param>
+        /// <remarks>
+        /// Failures are logged as warnings and never thrown.
+        /// </remarks>
+        private static void PersistAppSetting(string key, string value)
+        {
+            try
+            {
+                // Open the app.config / exe.config file associated with the executable
+                Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+
+                // Update or add the key under <appSettings>
+                if (config.AppSettings.Settings[key] != null)
+                {
+                    config.AppSettings.Settings[key].Value = value;
+                }
+                else
+                {
+                    config.AppSettings.Settings.Add(key, value);
+                }
+
+                // Save the configuration file changes
+                config.Save(ConfigurationSaveMode.Modified);
+
+                // Refresh the AppSettings section so ConfigurationManager reads the updated value in memory
+                ConfigurationManager.RefreshSection("appSettings");
+
+                Logger.Info($"Saved {key} setting to AppSettings: {(string.IsNullOrWhiteSpace(value) ? "<empty>" : value)}");
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Failed to save {key} setting to AppSettings: {ex.Message}");
             }
         }
 

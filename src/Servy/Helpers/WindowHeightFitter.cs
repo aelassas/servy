@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace Servy.Helpers
 {
@@ -36,6 +37,11 @@ namespace Servy.Helpers
         /// The safety margin in DIPs that keeps the window borders clear of the taskbar and work-area edges.
         /// </summary>
         public const double WorkAreaVerticalMargin = 16;
+
+        /// <summary>
+        /// The format applied to a persisted window height: at most two decimals, no trailing zeros.
+        /// </summary>
+        private const string PersistedHeightFormat = "0.##";
 
         /// <summary>
         /// Returns the height the window would like to have on a monitor, before it is fitted to the work area.
@@ -97,6 +103,98 @@ namespace Servy.Helpers
         {
             var lowestTop = workAreaTop + workAreaHeight - height;
             return Math.Max(workAreaTop, Math.Min(top, lowestTop));
+        }
+
+        /// <summary>
+        /// Parses the window height persisted by a previous session.
+        /// </summary>
+        /// <param name="value">
+        /// The persisted height in DIPs, written with the invariant culture, or <see langword="null"/> or empty when nothing is persisted.
+        /// </param>
+        /// <param name="height">The parsed height when the method returns <see langword="true"/>; otherwise 0.</param>
+        /// <returns>
+        /// <see langword="true"/> when <paramref name="value"/> is a finite number of at least <see cref="MinimumFallbackWindowHeight"/>;
+        /// <see langword="false"/> when it is missing, not a number, not finite, or smaller, for example in a corrupted settings file.
+        /// </returns>
+        public static bool TryParseSavedHeight(string value, out double height)
+        {
+            height = 0;
+
+            double parsed;
+            if (string.IsNullOrWhiteSpace(value)
+                || !double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed)
+                || double.IsNaN(parsed)
+                || double.IsInfinity(parsed)
+                || parsed < MinimumFallbackWindowHeight)
+            {
+                return false;
+            }
+
+            height = parsed;
+            return true;
+        }
+
+        /// <summary>
+        /// Returns the height the window would like to have when it opens, before it is fitted to the work area.
+        /// </summary>
+        /// <param name="savedHeight">The height persisted by a previous session, see <see cref="TryParseSavedHeight(string, out double)"/>.</param>
+        /// <param name="monitorHeight">The total vertical height of the monitor in DIPs.</param>
+        /// <param name="currentHeight">The current height of the window in DIPs.</param>
+        /// <returns>
+        /// The persisted height when it is valid; otherwise the default from <see cref="GetPreferredHeight(double, double)"/>.
+        /// </returns>
+        public static double GetStartupPreferredHeight(string savedHeight, double monitorHeight, double currentHeight)
+        {
+            double height;
+            return TryParseSavedHeight(savedHeight, out height)
+                ? height
+                : GetPreferredHeight(monitorHeight, currentHeight);
+        }
+
+        /// <summary>
+        /// Returns the window height to persist when the window closes, in its persisted form.
+        /// </summary>
+        /// <param name="height">The current height of the window in DIPs.</param>
+        /// <param name="restoreBoundsHeight">The height of the window's restore bounds in DIPs, its height in the normal state.</param>
+        /// <param name="isNormalState">
+        /// <see langword="true"/> when the window is neither minimized nor maximized, so <paramref name="height"/> is its normal height.
+        /// </param>
+        /// <returns>
+        /// <paramref name="height"/> in the normal state, otherwise <paramref name="restoreBoundsHeight"/>, written with the invariant
+        /// culture and at most two decimals; <see langword="null"/> when that value is not a finite positive number, in which case
+        /// nothing is persisted.
+        /// </returns>
+        public static string FormatHeightToSave(double height, double restoreBoundsHeight, bool isNormalState)
+        {
+            var value = isNormalState ? height : restoreBoundsHeight;
+            if (double.IsNaN(value) || double.IsInfinity(value) || value <= 0)
+            {
+                return null;
+            }
+
+            return value.ToString(PersistedHeightFormat, CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
+        /// Computes the default layout the "Reset window layout" menu item restores on a monitor.
+        /// </summary>
+        /// <param name="monitorHeight">The total vertical height of the monitor in DIPs.</param>
+        /// <param name="defaultHeight">The height the window is declared with, in DIPs.</param>
+        /// <param name="workAreaTop">The top coordinate of the usable work area in DIPs.</param>
+        /// <param name="workAreaHeight">The usable vertical height of the work area in DIPs.</param>
+        /// <returns>
+        /// The default preferred height fitted to the work area (see <see cref="FitHeight(double, double)"/>), the minimum height for it
+        /// (see <see cref="FitMinHeight(double)"/>), and the top coordinate that centers the window vertically in the work area, moved by
+        /// <see cref="FitTop(double, double, double, double)"/> so the window stays inside it, or pinned to <paramref name="workAreaTop"/>
+        /// when the window is taller than the work area.
+        /// </returns>
+        public static (double Height, double MinHeight, double Top) GetResetLayout(
+            double monitorHeight, double defaultHeight, double workAreaTop, double workAreaHeight)
+        {
+            var height = FitHeight(GetPreferredHeight(monitorHeight, defaultHeight), workAreaHeight);
+            var centeredTop = workAreaTop + ((workAreaHeight - height) / 2);
+
+            return (height, FitMinHeight(height), FitTop(centeredTop, height, workAreaTop, workAreaHeight));
         }
     }
 }

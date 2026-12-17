@@ -32,5 +32,15 @@ namespace Servy.Config
         /// even when their settings files are not in the same folder.
         /// </remarks>
         string LanguageCode { get; }
+
+        /// <summary>
+        /// Gets the persisted height of the main window in DIPs, written with the invariant culture, or an empty string
+        /// when the default height applies.
+        /// </summary>
+        /// <remarks>
+        /// Only the height is persisted: the width of the window is fixed, and a persisted position would open every
+        /// Service Editor that Servy Manager launches at the same time on top of the previous one.
+        /// </remarks>
+        string MainWindowHeight { get; }
     }
 }
