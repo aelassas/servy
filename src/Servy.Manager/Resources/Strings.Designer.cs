@@ -1321,7 +1321,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Select All Services Column.
+        ///   Looks up a localized string similar to Select All Services.
         /// </summary>
         public static string Automation_SelectAllColumnHeader_Name {
             get {
