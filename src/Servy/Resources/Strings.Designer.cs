@@ -916,6 +916,15 @@ namespace Servy.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Restore the default window height and position..
+        /// </summary>
+        public static string Automation_ResetWindowLayoutMenuItem_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_ResetWindowLayoutMenuItem_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Configure environment variables and service dependencies..
         /// </summary>
         public static string Automation_TabItemAdvanced_HelpText {
@@ -1596,6 +1605,15 @@ namespace Servy.Resources {
         public static string Automation_TextBoxUserAccount_Name {
             get {
                 return ResourceManager.GetString("Automation_TextBoxUserAccount_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open a menu containing window layout options..
+        /// </summary>
+        public static string Automation_ViewMenu_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_ViewMenu_HelpText", resourceCulture);
             }
         }
         
@@ -2622,6 +2640,24 @@ namespace Servy.Resources {
         public static string Menu_Manager {
             get {
                 return ResourceManager.GetString("Menu_Manager", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset window layout.
+        /// </summary>
+        public static string Menu_ResetWindowLayout {
+            get {
+                return ResourceManager.GetString("Menu_ResetWindowLayout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to View.
+        /// </summary>
+        public static string Menu_View {
+            get {
+                return ResourceManager.GetString("Menu_View", resourceCulture);
             }
         }
         

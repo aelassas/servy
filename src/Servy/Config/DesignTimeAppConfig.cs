@@ -17,6 +17,9 @@ namespace Servy.Config
         /// <inheritdoc />
         public string? LanguageCode => null;
 
+        /// <inheritdoc />
+        public string MainWindowHeight => string.Empty;
+
         public event PropertyChangedEventHandler? PropertyChanged
         {
             add { }

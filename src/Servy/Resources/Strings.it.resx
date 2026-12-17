@@ -432,6 +432,12 @@ Questa opzione si applica solo a questo servizio. I servizi dipendenti non vengo
   <data name="Menu_ClearAll" xml:space="preserve">
     <value>Cancella tutto...</value>
   </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>Visualizza</value>
+  </data>
+  <data name="Menu_ResetWindowLayout" xml:space="preserve">
+    <value>Ripristina layout finestra</value>
+  </data>
   <data name="Confirm_ClearAll" xml:space="preserve">
     <value>Cancellare tutti i valori di configurazione?</value>
   </data>
@@ -574,6 +580,12 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   </data>
   <data name="Automation_MenuClearAll_HelpText" xml:space="preserve">
     <value>Cancella tutti i campi del modulo di configurazione.</value>
+  </data>
+  <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
+    <value>Apre un menu con le opzioni di layout della finestra.</value>
+  </data>
+  <data name="Automation_ResetWindowLayoutMenuItem_HelpText" xml:space="preserve">
+    <value>Ripristina l'altezza e la posizione predefinite della finestra.</value>
   </data>
 
   <data name="Automation_MenuHelp_HelpText" xml:space="preserve">

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json.Linq;
 using Servy.Config;
 using Servy.Core.Data;
 using Servy.Core.DTOs;
@@ -21,6 +22,7 @@ using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Windows;
 using AppConfig = Servy.Core.Config.AppConfig;
 
@@ -44,6 +46,11 @@ namespace Servy
         /// The name of the JSON configuration file specific to the Servy Desktop application.
         /// </summary>
         internal const string AppSettingsFileName = "appsettings.desktop.json";
+
+        /// <summary>
+        /// The configuration key that holds the persisted height of the main window.
+        /// </summary>
+        private const string MainWindowHeightKey = "MainWindowHeight";
 
         #endregion
 
@@ -112,6 +119,9 @@ namespace Servy
         /// <inheritdoc />
         public string? LanguageCode => LocalizationCulture.Serialize(
             StartupCulture.ReadLanguage(Path.Combine(AppFoldersHelper.GetAppDirectory(), AppSettingsFileName)));
+
+        /// <inheritdoc />
+        public string MainWindowHeight { get; private set; } = string.Empty;
 
         #endregion
 
@@ -212,7 +222,7 @@ namespace Servy
                     );
 
                     // 5. Inject dependencies into the View and initialize
-                    var mainWindow = new MainWindow(viewModel, processKiller);
+                    var mainWindow = new MainWindow(viewModel, processKiller, this);
                     mainWindow.Show();
 
                     if (!string.IsNullOrWhiteSpace(serviceName))
@@ -250,6 +260,8 @@ namespace Servy
                         // Perform diagnostic ACL check on target executable directory
                         PathSecurityGuard.WarnIfDirectoryAclNotHardened(ManagerAppPublishPath);
                     }
+
+                    MainWindowHeight = config[MainWindowHeightKey] ?? string.Empty;
                 }
             };
 
@@ -325,6 +337,62 @@ namespace Servy
                 {
                     try { Logger.Shutdown(); } catch { /* fail-silent */ }
                 }
+            }
+        }
+
+        #endregion
+
+        #region Settings Persistence
+
+        /// <summary>
+        /// Updates the persisted height of the main window and writes it to <c>appsettings.desktop.json</c>.
+        /// </summary>
+        /// <param name="mainWindowHeight">
+        /// The new <see cref="MainWindowHeight"/>, or an empty string to forget it so the default height applies at the next start.
+        /// </param>
+        /// <remarks>
+        /// The file is not touched when the value did not change, so closing the window without resizing it costs no write.
+        /// </remarks>
+        public void SaveMainWindowHeight(string mainWindowHeight)
+        {
+            var value = mainWindowHeight ?? string.Empty;
+            if (string.Equals(value, MainWindowHeight, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            MainWindowHeight = value;
+            PersistSetting(Path.Combine(AppFoldersHelper.GetAppDirectory(), AppSettingsFileName), MainWindowHeightKey, value);
+        }
+
+        /// <summary>
+        /// Writes a key-value setting into the JSON configuration file at <paramref name="configPath"/>,
+        /// creating the file if needed. The file is replaced atomically through
+        /// <see cref="Helper.WriteFileAtomic(string, Action{Stream}, System.Threading.CancellationToken)"/>, so an
+        /// interrupted write never leaves a truncated or half-written file behind.
+        /// </summary>
+        /// <param name="configPath">The full path of the JSON configuration file to update.</param>
+        /// <param name="key">The JSON property name to set.</param>
+        /// <param name="value">The string value to store.</param>
+        /// <remarks>
+        /// Seam for unit testing: <see cref="SaveMainWindowHeight(string)"/> calls it with the path of
+        /// <c>appsettings.desktop.json</c> next to the executable. Every other key of the file is kept. The content is
+        /// written as UTF-8 without a byte order mark. Failures are logged as warnings and never thrown.
+        /// </remarks>
+        internal static void PersistSetting(string configPath, string key, string value)
+        {
+            try
+            {
+                var jsonObject = File.Exists(configPath) ? JObject.Parse(File.ReadAllText(configPath)) : new JObject();
+                jsonObject[key] = value;
+
+                var bytes = new UTF8Encoding(false).GetBytes(jsonObject.ToString(Newtonsoft.Json.Formatting.Indented));
+                Helper.WriteFileAtomic(configPath, stream => stream.Write(bytes, 0, bytes.Length));
+                Logger.Info($"Saved {key} setting to {AppSettingsFileName}: {(string.IsNullOrWhiteSpace(value) ? "<empty>" : value)}");
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Failed to save {key} setting to {AppSettingsFileName}", ex);
             }
         }
 

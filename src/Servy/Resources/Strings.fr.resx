@@ -432,6 +432,12 @@ Cette option s'applique uniquement à ce service. Ses services dépendants ne so
   <data name="Menu_ClearAll" xml:space="preserve">
     <value>Tout effacer...</value>
   </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>Affichage</value>
+  </data>
+  <data name="Menu_ResetWindowLayout" xml:space="preserve">
+    <value>Réinitialiser la disposition de la fenêtre</value>
+  </data>
   <data name="Confirm_ClearAll" xml:space="preserve">
     <value>Voulez-vous vraiment effacer toutes les valeurs de configuration ?</value>
   </data>
@@ -574,6 +580,12 @@ Si le service est désactivé et marqué pour suppression, l'installation échou
   </data>
   <data name="Automation_MenuClearAll_HelpText" xml:space="preserve">
     <value>Effacer tous les champs du formulaire de configuration.</value>
+  </data>
+  <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
+    <value>Ouvrir un menu contenant les options de disposition de la fenêtre.</value>
+  </data>
+  <data name="Automation_ResetWindowLayoutMenuItem_HelpText" xml:space="preserve">
+    <value>Rétablir la hauteur et la position par défaut de la fenêtre.</value>
   </data>
 
   <data name="Automation_MenuHelp_HelpText" xml:space="preserve">
