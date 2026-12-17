@@ -417,5 +417,92 @@ namespace Servy.UnitTests.Helpers
             Assert.Equal(expectedMinHeight, layout.MinHeight);
             Assert.Equal(expectedTop, layout.Top);
         }
+
+        [Theory]
+        [InlineData(700, null, null)]
+        [InlineData(700, 810.0, null)]
+        [InlineData(700, null, 810.0)]
+        [InlineData(700.5, 700.0, 700.0)]
+        public void ShouldScheduleSave_NormalStateHeightTheUserChose_ReturnsTrue(double height, double? programmaticHeight, double? resetHeight)
+        {
+            // Arrange
+            // Last case: the user resized the window after a reset that gave it 700.
+            const bool isNormalState = true;
+
+            // Act
+            var shouldSave = WindowHeightFitter.ShouldScheduleSave(height, isNormalState, programmaticHeight, resetHeight);
+
+            // Assert
+            Assert.True(shouldSave);
+        }
+
+        [Fact]
+        public void ShouldScheduleSave_MinimizedOrMaximized_ReturnsFalse()
+        {
+            // Arrange
+            const double height = 1040;
+            const bool isNormalState = false;
+            double? programmaticHeight = null;
+            double? resetHeight = null;
+
+            // Act
+            var shouldSave = WindowHeightFitter.ShouldScheduleSave(height, isNormalState, programmaticHeight, resetHeight);
+
+            // Assert
+            Assert.False(shouldSave);
+        }
+
+        [Fact]
+        public void ShouldScheduleSave_HeightTheWindowCodeGaveTheWindow_ReturnsFalse()
+        {
+            // Arrange
+            // For example the height fitted at startup or after a DPI change.
+            const double height = 677;
+            const bool isNormalState = true;
+            double? programmaticHeight = 677;
+            double? resetHeight = null;
+
+            // Act
+            var shouldSave = WindowHeightFitter.ShouldScheduleSave(height, isNormalState, programmaticHeight, resetHeight);
+
+            // Assert
+            Assert.False(shouldSave);
+        }
+
+        [Fact]
+        public void ShouldScheduleSave_HeightTheResetGaveTheWindow_ReturnsFalse()
+        {
+            // Arrange
+            // The user resized the window since the reset (no programmatic height), then brought it back to the reset height.
+            const double height = 810;
+            const bool isNormalState = true;
+            double? programmaticHeight = null;
+            double? resetHeight = 810;
+
+            // Act
+            var shouldSave = WindowHeightFitter.ShouldScheduleSave(height, isNormalState, programmaticHeight, resetHeight);
+
+            // Assert
+            Assert.False(shouldSave);
+        }
+
+        [Theory]
+        [InlineData(double.NaN)]
+        [InlineData(double.PositiveInfinity)]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void ShouldScheduleSave_HeightThatCannotBePersisted_ReturnsFalse(double height)
+        {
+            // Arrange
+            const bool isNormalState = true;
+            double? programmaticHeight = null;
+            double? resetHeight = null;
+
+            // Act
+            var shouldSave = WindowHeightFitter.ShouldScheduleSave(height, isNormalState, programmaticHeight, resetHeight);
+
+            // Assert
+            Assert.False(shouldSave);
+        }
     }
 }
