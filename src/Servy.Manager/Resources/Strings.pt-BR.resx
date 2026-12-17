@@ -577,7 +577,7 @@ Se o serviço estiver desativado e marcado para exclusão, a instalação falhar
   </data>
 
   <data name="Automation_SelectAllColumnHeader_Name" xml:space="preserve">
-    <value>Coluna Selecionar Todos os Serviços</value>
+    <value>Selecionar Todos os Serviços</value>
   </data>
   <data name="Automation_SelectAllServicesCheckBox_Name" xml:space="preserve">
     <value>Selecionar Todos os Serviços</value>

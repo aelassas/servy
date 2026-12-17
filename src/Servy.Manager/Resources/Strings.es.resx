@@ -577,7 +577,7 @@ Si el servicio está deshabilitado y marcado para eliminación, la instalación 
   </data>
 
   <data name="Automation_SelectAllColumnHeader_Name" xml:space="preserve">
-    <value>Columna Seleccionar todos los servicios</value>
+    <value>Seleccionar todos los servicios</value>
   </data>
   <data name="Automation_SelectAllServicesCheckBox_Name" xml:space="preserve">
     <value>Seleccionar todos los servicios</value>

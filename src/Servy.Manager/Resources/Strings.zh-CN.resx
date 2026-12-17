@@ -577,7 +577,7 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
   </data>
 
   <data name="Automation_SelectAllColumnHeader_Name" xml:space="preserve">
-    <value>全选服务列</value>
+    <value>全选服务</value>
   </data>
   <data name="Automation_SelectAllServicesCheckBox_Name" xml:space="preserve">
     <value>全选服务</value>

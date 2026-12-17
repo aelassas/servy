@@ -118,6 +118,46 @@ namespace Servy.Manager.UnitTests.Views
         }
 
         /// <summary>
+        /// Verifies that no column header automation name in the given culture carries the role word "column", because
+        /// a screen reader already announces the control type ("Name, column header"). Issue #8471 removed the word from
+        /// 14 of the 15 headers and issue #8473 from the select-all header.
+        /// </summary>
+        /// <param name="resxFile">The resource file under <c>src/Servy.Manager/Resources</c>.</param>
+        /// <param name="roleWord">The culture's word for "column", as the translations used it.</param>
+        [Theory]
+        [InlineData("Strings.resx", "Column")]
+        [InlineData("Strings.de.resx", "Spalte")]
+        [InlineData("Strings.es.resx", "Columna")]
+        [InlineData("Strings.fr.resx", "Colonne")]
+        [InlineData("Strings.it.resx", "Colonna")]
+        [InlineData("Strings.ja.resx", "列")]
+        [InlineData("Strings.ko.resx", "열")]
+        [InlineData("Strings.pt-BR.resx", "Coluna")]
+        [InlineData("Strings.pt-PT.resx", "Coluna")]
+        [InlineData("Strings.zh-CN.resx", "列")]
+        public void ColumnHeaderAutomationNames_DoNotCarryTheRoleWord(string resxFile, string roleWord)
+        {
+            // Arrange
+            var resx = XDocument.Load(Path.Combine(
+                AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.Manager", "Resources", resxFile));
+
+            // Act
+            var names = resx.Descendants("data")
+                .Select(e => new { Key = e.Attribute("name")?.Value ?? string.Empty, Value = e.Element("value")?.Value ?? string.Empty })
+                .Where(d => d.Key.StartsWith("Automation_", StringComparison.Ordinal)
+                    && d.Key.EndsWith("ColumnHeader_Name", StringComparison.Ordinal))
+                .ToDictionary(d => d.Key, d => d.Value);
+            var withRoleWord = names
+                .Where(kv => kv.Value.IndexOf(roleWord, StringComparison.OrdinalIgnoreCase) >= 0)
+                .Select(kv => kv.Key + " = " + kv.Value)
+                .ToArray();
+
+            // Assert
+            Assert.Equal(15, names.Count);
+            Assert.Empty(withRoleWord);
+        }
+
+        /// <summary>
         /// Verifies that the column header context menu item that shows or hides the given column has a stable
         /// <c>AutomationId</c> and the shared help text.
         /// </summary>
