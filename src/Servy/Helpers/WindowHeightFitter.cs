@@ -38,6 +38,12 @@ namespace Servy.Helpers
         public const double WorkAreaVerticalMargin = 16;
 
         /// <summary>
+        /// The delay in milliseconds between the last height change caused by the user and the save of the new height,
+        /// so dragging a window border writes the settings once instead of on every pixel change.
+        /// </summary>
+        public const int ResizeSaveDebounceMilliseconds = 400;
+
+        /// <summary>
         /// The format applied to a persisted window height: at most two decimals, no trailing zeros.
         /// </summary>
         private const string PersistedHeightFormat = "0.##";
@@ -195,6 +201,34 @@ namespace Servy.Helpers
         {
             var normalHeight = isNormalState ? height : restoreBoundsHeight;
             return resetHeight.HasValue && resetHeight.Value.Equals(normalHeight);
+        }
+
+        /// <summary>
+        /// Tells whether a height change of the window must schedule the debounced save of its height, so a height the user
+        /// gives the window survives an abrupt end of the process.
+        /// </summary>
+        /// <param name="height">The new height of the window in DIPs.</param>
+        /// <param name="isNormalState">
+        /// <see langword="true"/> when the window is neither minimized nor maximized, so <paramref name="height"/> is its normal height.
+        /// </param>
+        /// <param name="programmaticHeight">
+        /// The height the window code itself last gave the window (at startup, after a DPI change, or from the "Reset window layout"
+        /// menu item), or <see langword="null"/> when the user has resized the window since.
+        /// </param>
+        /// <param name="resetHeight">
+        /// The height the "Reset window layout" menu item last gave the window, or <see langword="null"/> when it was not used.
+        /// </param>
+        /// <returns>
+        /// <see langword="true"/> when the window is in the normal state, <paramref name="height"/> differs from
+        /// <paramref name="programmaticHeight"/>, <see cref="IsResetHeight(double, double, bool, double?)"/> is <see langword="false"/>
+        /// for it, and <see cref="FormatHeightToSave(double, double, bool)"/> would persist it; otherwise <see langword="false"/>.
+        /// </returns>
+        public static bool ShouldScheduleSave(double height, bool isNormalState, double? programmaticHeight, double? resetHeight)
+        {
+            return isNormalState
+                && !(programmaticHeight.HasValue && programmaticHeight.Value.Equals(height))
+                && !IsResetHeight(height, height, isNormalState, resetHeight)
+                && FormatHeightToSave(height, height, isNormalState) != null;
         }
 
         /// <summary>

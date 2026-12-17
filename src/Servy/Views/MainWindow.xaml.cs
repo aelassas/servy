@@ -52,6 +52,22 @@ namespace Servy.Views
         private double? _resetHeight;
 
         /// <summary>
+        /// The height the window code itself last gave the window, at startup, after a DPI change, or from the "Reset window layout"
+        /// menu item, or <see langword="null"/> once the user has resized the window. The size change that height causes does not
+        /// schedule a save.
+        /// </summary>
+        private double? _programmaticHeight;
+
+        /// <summary>
+        /// The debounce timer that persists the window height <see cref="WindowHeightFitter.ResizeSaveDebounceMilliseconds"/> after
+        /// the last height change caused by the user, so the height survives an abrupt end of the process.
+        /// </summary>
+        private readonly DispatcherTimer _saveHeightTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(WindowHeightFitter.ResizeSaveDebounceMilliseconds),
+        };
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="MainWindow"/> class using constructor injection.
         /// </summary>
         /// <param name="mainViewModel">The primary <see cref="FrameworkElement.DataContext"/> for the application.</param>
@@ -73,6 +89,8 @@ namespace Servy.Views
                 SystemParameters.WorkArea.Top,
                 SystemParameters.WorkArea.Height,
                 clampTop: true);
+            _programmaticHeight = Height;
+            _saveHeightTimer.Tick += SaveHeightTimer_Tick;
 
             _mainViewModel = mainViewModel ?? throw new ArgumentNullException(nameof(mainViewModel));
             _processKiller = processKiller ?? throw new ArgumentNullException(nameof(processKiller));
@@ -116,6 +134,9 @@ namespace Servy.Views
         /// <param name="e">Event arguments containing event data.</param>
         private void ResetWindowLayout_Click(object sender, RoutedEventArgs e)
         {
+            // A save queued by an earlier resize must not overwrite the cleared height
+            _saveHeightTimer.Stop();
+
             if (Application.Current is App app)
             {
                 app.SaveMainWindowHeight(string.Empty);
@@ -139,6 +160,44 @@ namespace Servy.Views
             Top = layout.Top;
 
             _resetHeight = Height;
+            _programmaticHeight = Height;
+        }
+
+        /// <summary>
+        /// Raises the <see cref="FrameworkElement.SizeChanged"/> event and, when the user changed the height of the window,
+        /// restarts the debounce timer that persists it.
+        /// </summary>
+        /// <param name="sizeInfo">Details of the old and new size.</param>
+        /// <remarks>
+        /// The decision is <see cref="WindowHeightFitter.ShouldScheduleSave(double, bool, double?, double?)"/>: nothing is scheduled
+        /// for a minimized or maximized window, for the height the window code itself gave the window, or for the height the
+        /// "Reset window layout" menu item gave it.
+        /// </remarks>
+        protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+        {
+            base.OnRenderSizeChanged(sizeInfo);
+
+            if (!sizeInfo.HeightChanged
+                || !WindowHeightFitter.ShouldScheduleSave(Height, WindowState == WindowState.Normal, _programmaticHeight, _resetHeight))
+            {
+                return;
+            }
+
+            _programmaticHeight = null;
+            _saveHeightTimer.Stop();
+            _saveHeightTimer.Start();
+        }
+
+        /// <summary>
+        /// Handles the <see cref="DispatcherTimer.Tick"/> event of the debounce timer and persists the window height once
+        /// the user has stopped resizing the window.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">Event arguments containing event data.</param>
+        private void SaveHeightTimer_Tick(object? sender, EventArgs e)
+        {
+            _saveHeightTimer.Stop();
+            SaveWindowHeight();
         }
 
         /// <summary>
@@ -233,6 +292,7 @@ namespace Servy.Views
 
             MinHeight = WindowHeightFitter.FitMinHeight(targetHeight);
             Height = targetHeight;
+            _programmaticHeight = Height;
 
             if (clampTop && !double.IsNaN(Top))
             {
@@ -417,6 +477,8 @@ namespace Servy.Views
             // No handler currently sets e.Cancel, so the guard is a placeholder for a future "confirm before closing" feature rather than an active check today.
             if (!e.Cancel)
             {
+                // Saving now also flushes a resize whose debounced save is still pending
+                _saveHeightTimer.Stop();
                 SaveWindowHeight();
                 Application.Current.Shutdown();
             }
