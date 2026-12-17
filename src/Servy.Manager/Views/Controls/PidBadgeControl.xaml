@@ -39,7 +39,7 @@
               AutomationProperties.AutomationId="CopyPidButton"
               AutomationProperties.HelpText="{x:Static resx:Strings.Automation_CopyPidButton_HelpText}">
         <Button.Style>
-          <Style TargetType="Button">
+          <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Opacity" Value="0.5" />
             <Style.Triggers>
               <Trigger Property="IsMouseOver" Value="True">

@@ -44,7 +44,7 @@
       <!-- Remaps the built-in SystemColors selection keys so every DataGrid gets consistent
            selection colors instead of the native Windows highlight color.
            Apply via Style="{StaticResource DataGridSelectionColorsStyle}". -->
-      <Style x:Key="DataGridSelectionColorsStyle" TargetType="DataGrid">
+      <Style x:Key="DataGridSelectionColorsStyle" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
         <Style.Resources>
           <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="{DynamicResource SelectionHighlightColor}" />
           <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="{DynamicResource SelectionHighlightColor}" />
@@ -55,7 +55,7 @@
 
       <!-- Same remap as DataGridSelectionColorsStyle above, for TreeViewItem-based surfaces
            (e.g. DependenciesView). Consume via BasedOn="{StaticResource TreeViewItemSelectionColorsStyle}". -->
-      <Style x:Key="TreeViewItemSelectionColorsStyle" TargetType="TreeViewItem">
+      <Style x:Key="TreeViewItemSelectionColorsStyle" TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
         <Style.Resources>
           <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="{DynamicResource SelectionHighlightColor}" />
           <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="{DynamicResource SelectionHighlightColor}" />

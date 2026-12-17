@@ -34,18 +34,18 @@
 
     <!-- Button Dimensions -->
     <sys:Double x:Key="ActionButtonWidth">90</sys:Double>
-    <sys:Double x:Key="ActionButtonHeight">22</sys:Double>
+    <sys:Double x:Key="ActionButtonHeight">26</sys:Double>
     <sys:Double x:Key="BottomButtonWidth">80</sys:Double>
-    <sys:Double x:Key="BottomButtonHeight">22</sys:Double>
+    <sys:Double x:Key="BottomButtonHeight">26</sys:Double>
 
     <!-- Implicit Action/Browse Button Style for Grid columns -->
-    <Style TargetType="Button">
+    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
       <Setter Property="Width" Value="{StaticResource ActionButtonWidth}" />
       <Setter Property="Height" Value="{StaticResource ActionButtonHeight}" />
     </Style>
 
     <!-- Bottom Panel Button Style -->
-    <Style x:Key="BottomButtonStyle" TargetType="Button">
+    <Style x:Key="BottomButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
       <Setter Property="Width" Value="{StaticResource BottomButtonWidth}" />
       <Setter Property="Height" Value="{StaticResource BottomButtonHeight}" />
       <Setter Property="Margin" Value="5" />
@@ -89,7 +89,7 @@
     </Style>
 
     <!-- Wrapped CheckBox Content Style -->
-    <Style TargetType="CheckBox">
+    <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="ContentTemplate">
         <Setter.Value>
@@ -101,7 +101,7 @@
     </Style>
 
     <!-- Wrapped RadioButton Content Style -->
-    <Style TargetType="RadioButton">
+    <Style TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="ContentTemplate">
         <Setter.Value>
@@ -113,10 +113,10 @@
     </Style>
 
     <!-- Default Single-Line Field Style -->
-    <Style TargetType="TextBox">
-      <Setter Property="Height" Value="22" />
-      <Setter Property="MinHeight" Value="22" />
-      <Setter Property="MaxHeight" Value="22" />
+    <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+      <Setter Property="Height" Value="26" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="MaxHeight" Value="26" />
       <Setter Property="MaxLines" Value="1" />
       <Setter Property="TextWrapping" Value="NoWrap" />
       <Setter Property="AcceptsReturn" Value="False" />
@@ -130,8 +130,8 @@
     </Style>
 
     <!-- Default PasswordBox Field Style -->
-    <Style TargetType="PasswordBox">
-      <Setter Property="Height" Value="22" />
+    <Style TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
+      <Setter Property="Height" Value="26" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="SnapsToDevicePixels" Value="False" />
       <Setter Property="UseLayoutRounding" Value="False" />

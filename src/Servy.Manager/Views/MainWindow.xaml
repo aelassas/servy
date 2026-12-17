@@ -361,13 +361,13 @@
             </DataGrid.Resources>
 
             <DataGrid.ColumnHeaderStyle>
-              <Style TargetType="DataGridColumnHeader">
+              <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                 <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
               </Style>
             </DataGrid.ColumnHeaderStyle>
 
             <DataGrid.RowStyle>
-              <Style TargetType="DataGridRow">
+              <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
                 <Setter Property="Height" Value="32" />
                 <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
                 <Setter Property="IsSelected" Value="{Binding IsSelected}" />
@@ -465,7 +465,7 @@
             </DataGrid.RowStyle>
 
             <DataGrid.CellStyle>
-              <Style TargetType="DataGridCell">
+              <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
                 <EventSetter Event="PreviewMouseLeftButtonDown" Handler="CheckBoxCell_PreviewMouseLeftButtonDown" />
               </Style>
             </DataGrid.CellStyle>
@@ -476,7 +476,7 @@
                                       CanUserResize="False"
                                       CanUserReorder="False">
                 <DataGridTemplateColumn.HeaderStyle>
-                  <Style TargetType="DataGridColumnHeader">
+                  <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_SelectAllColumnHeader_Name}" />
                     <Setter Property="AutomationProperties.AutomationId" Value="SelectAllColumnHeader" />
                   </Style>
@@ -509,7 +509,7 @@
                                       CanUserReorder="False"
                                       SortMemberPath="Name">
                 <DataGridTemplateColumn.HeaderStyle>
-                  <Style TargetType="DataGridColumnHeader">
+                  <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_NameColumnHeader_Name}" />
                     <Setter Property="AutomationProperties.AutomationId" Value="NameColumnHeader" />
@@ -538,7 +538,7 @@
                                       CanUserReorder="False"
                                       SortMemberPath="DisplayName">
                 <DataGridTemplateColumn.HeaderStyle>
-                  <Style TargetType="DataGridColumnHeader">
+                  <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_DisplayNameColumnHeader_Name}" />
                     <Setter Property="AutomationProperties.AutomationId" Value="DisplayNameColumnHeader" />
@@ -566,7 +566,7 @@
                         CanUserReorder="False"
                         SortMemberPath="Description">
                 <DataGridTemplateColumn.HeaderStyle>
-                  <Style TargetType="DataGridColumnHeader">
+                  <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_DescriptionColumnHeader_Name}" />
                     <Setter Property="AutomationProperties.AutomationId" Value="DescriptionColumnHeader" />
@@ -592,7 +592,7 @@
                                       CanUserReorder="False"
                                       SortMemberPath="Status">
                 <DataGridTemplateColumn.HeaderStyle>
-                  <Style TargetType="DataGridColumnHeader">
+                  <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_StatusColumnHeader_Name}" />
                     <Setter Property="AutomationProperties.AutomationId" Value="StatusColumnHeader" />
@@ -615,7 +615,7 @@
                                       CanUserReorder="False"
                                       SortMemberPath="StartupType">
                 <DataGridTemplateColumn.HeaderStyle>
-                  <Style TargetType="DataGridColumnHeader">
+                  <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_StartupTypeColumnHeader_Name}" />
                     <Setter Property="AutomationProperties.AutomationId" Value="StartupTypeColumnHeader" />
@@ -639,7 +639,7 @@
                                       CanUserReorder="False"
                                       SortMemberPath="LogOnAs">
                 <DataGridTemplateColumn.HeaderStyle>
-                  <Style TargetType="DataGridColumnHeader">
+                  <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_LogOnAsColumnHeader_Name}" />
                     <Setter Property="AutomationProperties.AutomationId" Value="LogOnAsColumnHeader" />
@@ -666,7 +666,7 @@
                                       CanUserReorder="False"
                                       SortMemberPath="Pid">
                 <DataGridTemplateColumn.HeaderStyle>
-                  <Style TargetType="DataGridColumnHeader">
+                  <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_PidColumnHeader_Name}" />
                     <Setter Property="AutomationProperties.AutomationId" Value="PidColumnHeader" />
@@ -689,7 +689,7 @@
                                       CanUserReorder="False"
                                       SortMemberPath="CpuUsage">
                 <DataGridTemplateColumn.HeaderStyle>
-                  <Style TargetType="DataGridColumnHeader">
+                  <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_CpuColumnHeader_Name}" />
                     <Setter Property="AutomationProperties.AutomationId" Value="CpuColumnHeader" />
@@ -712,7 +712,7 @@
                                       CanUserReorder="False"
                                       SortMemberPath="RamUsage">
                 <DataGridTemplateColumn.HeaderStyle>
-                  <Style TargetType="DataGridColumnHeader">
+                  <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                     <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_RamColumnHeader_Name}" />
                     <Setter Property="AutomationProperties.AutomationId" Value="RamColumnHeader" />
@@ -733,7 +733,7 @@
                                       CanUserResize="False"
                                       CanUserReorder="False">
                 <DataGridTemplateColumn.HeaderStyle>
-                  <Style TargetType="DataGridColumnHeader">
+                  <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_ActionsColumnHeader_Name}" />
                     <Setter Property="AutomationProperties.AutomationId" Value="ActionsColumnHeader" />
                   </Style>

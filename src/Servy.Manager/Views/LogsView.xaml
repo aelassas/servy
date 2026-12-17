@@ -51,7 +51,7 @@
           </DataTemplate>
         </ComboBox.ItemTemplate>
         <ComboBox.ItemContainerStyle>
-          <Style TargetType="ComboBoxItem">
+          <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
             <Setter Property="AutomationProperties.Name" Value="{Binding Converter={StaticResource LogLevelConverter}}" />
           </Style>
         </ComboBox.ItemContainerStyle>
@@ -166,12 +166,12 @@
       </DataGrid.Resources>
 
       <DataGrid.ColumnHeaderStyle>
-        <Style TargetType="DataGridColumnHeader">
+        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
           <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
         </Style>
       </DataGrid.ColumnHeaderStyle>
       <DataGrid.RowStyle>
-        <Style TargetType="DataGridRow">
+        <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
           <Setter Property="Height" Value="26" />
           <Setter Property="AutomationProperties.Name" Value="{Binding Message}" />
           <Style.Triggers>
@@ -191,7 +191,7 @@
                                 CanUserResize="True"
                                 SortMemberPath="Time">
           <DataGridTemplateColumn.HeaderStyle>
-            <Style TargetType="DataGridColumnHeader">
+            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
               <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
               <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_LogsTimeColumnHeader_Name}" />
               <Setter Property="AutomationProperties.AutomationId" Value="LogsTimeColumnHeader" />
@@ -217,7 +217,7 @@
                                 CanUserResize="True"
                                 SortMemberPath="Level">
           <DataGridTemplateColumn.HeaderStyle>
-            <Style TargetType="DataGridColumnHeader">
+            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
               <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
               <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_LogsLevelColumnHeader_Name}" />
               <Setter Property="AutomationProperties.AutomationId" Value="LogsLevelColumnHeader" />
@@ -250,7 +250,7 @@
                                 CanUserResize="True"
                                 SortMemberPath="EventId">
           <DataGridTemplateColumn.HeaderStyle>
-            <Style TargetType="DataGridColumnHeader">
+            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
               <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
               <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_LogsEventIdColumnHeader_Name}" />
               <Setter Property="AutomationProperties.AutomationId" Value="LogsEventIdColumnHeader" />
@@ -275,7 +275,7 @@
                                 CanUserResize="True"
                                 SortMemberPath="Message">
           <DataGridTemplateColumn.HeaderStyle>
-            <Style TargetType="DataGridColumnHeader">
+            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
               <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
               <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_LogsMessageColumnHeader_Name}" />
               <Setter Property="AutomationProperties.AutomationId" Value="LogsMessageColumnHeader" />
