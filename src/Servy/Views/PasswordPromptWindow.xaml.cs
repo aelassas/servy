@@ -34,7 +34,9 @@ namespace Servy.Views
 
         /// <summary>
         /// Validates both fields; closes the prompt with a <c>true</c> dialog result when they are valid,
-        /// otherwise shows the validation message and moves the focus back to the Password field.
+        /// otherwise shows the validation message, announces it to screen readers through
+        /// <see cref="LiveRegionAnnouncer.Show(System.Windows.Controls.TextBlock, string)"/> and moves the focus back to the
+        /// Password field.
         /// </summary>
         /// <param name="sender">The OK button.</param>
         /// <param name="e">The event data.</param>
@@ -43,8 +45,7 @@ namespace Servy.Views
             var error = PasswordPromptValidator.Validate(PasswordInput.Password, ConfirmPasswordInput.Password);
             if (error != null)
             {
-                ValidationText.Text = error;
-                ValidationText.Visibility = Visibility.Visible;
+                LiveRegionAnnouncer.Show(ValidationText, error);
                 PasswordInput.Focus();
                 return;
             }

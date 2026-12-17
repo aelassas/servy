@@ -75,9 +75,9 @@
               BorderBrush="{StaticResource GraphBorderBrush}"
               BorderThickness="1"
               Margin="0,0,0,5">
-        <Grid AutomationProperties.Name="{x:Static resx:Strings.Automation_CpuGraphGrid_Name}"
-              AutomationProperties.AutomationId="CpuGraphGrid"
-              AutomationProperties.HelpText="{x:Static resx:Strings.Automation_CpuGraphGrid_HelpText}">
+        <controls:AutomationGrid AutomationProperties.Name="{x:Static resx:Strings.Automation_CpuGraphGrid_Name}"
+                                 AutomationProperties.AutomationId="CpuGraphGrid"
+                                 AutomationProperties.HelpText="{x:Static resx:Strings.Automation_CpuGraphGrid_HelpText}">
           <Viewbox Stretch="Fill" HorizontalAlignment="Left">
             <Canvas Width="{Binding GraphWidth}"
                     Height="{Binding GraphHeight}"
@@ -112,7 +112,7 @@
                      AutomationProperties.Name="{Binding CpuUsage}"
                      AutomationProperties.AutomationId="CpuUsageLabel"
                      AutomationProperties.HelpText="{x:Static resx:Strings.Automation_CpuUsageLabel_HelpText}" />
-        </Grid>
+        </controls:AutomationGrid>
       </Border>
 
       <Border Grid.Row="2"
@@ -120,9 +120,9 @@
               BorderBrush="{StaticResource GraphBorderBrush}"
               BorderThickness="1"
               Margin="0,0,0,5">
-        <Grid AutomationProperties.Name="{x:Static resx:Strings.Automation_RamGraphGrid_Name}"
-              AutomationProperties.AutomationId="RamGraphGrid"
-              AutomationProperties.HelpText="{x:Static resx:Strings.Automation_RamGraphGrid_HelpText}">
+        <controls:AutomationGrid AutomationProperties.Name="{x:Static resx:Strings.Automation_RamGraphGrid_Name}"
+                                 AutomationProperties.AutomationId="RamGraphGrid"
+                                 AutomationProperties.HelpText="{x:Static resx:Strings.Automation_RamGraphGrid_HelpText}">
           <Viewbox Stretch="Fill" HorizontalAlignment="Left">
             <Canvas Width="{Binding GraphWidth}"
                     Height="{Binding GraphHeight}"
@@ -157,7 +157,7 @@
                      AutomationProperties.Name="{Binding RamUsage}"
                      AutomationProperties.AutomationId="RamUsageLabel"
                      AutomationProperties.HelpText="{x:Static resx:Strings.Automation_RamUsageLabel_HelpText}" />
-        </Grid>
+        </controls:AutomationGrid>
       </Border>
     </Grid>
   </Grid>
