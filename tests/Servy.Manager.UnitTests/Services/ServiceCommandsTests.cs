@@ -1885,24 +1885,6 @@ namespace Servy.Manager.UnitTests.Services
             var sut = CreateServiceCommands();
             var service = new Service { Name = "TestService" };
 
-            string? debugDir = null;
-            bool directoryCreatedByTest = false;
-
-#if DEBUG
-            // Ensure the debug directory exists to satisfy the #if DEBUG validation check in InstallServiceAsync
-            debugDir = Path.GetFullPath(AppConfig.ServyServiceManagerDebugFolder);
-
-            try
-            {
-                if (!Directory.Exists(debugDir))
-                {
-                    Directory.CreateDirectory(debugDir);
-                    directoryCreatedByTest = true;
-                }
-            }
-            catch { /* Ignore creation errors if running in restricted environments */ }
-#endif
-
             // 1. Bypass Service Exists check
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(service.Name, It.IsAny<CancellationToken>())).Returns(false);
 
@@ -1910,7 +1892,7 @@ namespace Servy.Manager.UnitTests.Services
             _serviceRepositoryMock.Setup(r => r.GetByNameAsync(service.Name, true, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new ServiceDto { Name = service.Name, ExecutablePath = "C:\\test.exe" });
 
-            try
+            await WithDebugWrapperFolderAsync(async () =>
             {
                 // Act
                 var result = await sut.InstallServiceAsync(service, cancellationToken: TestContext.Current.CancellationToken);
@@ -1925,19 +1907,7 @@ namespace Servy.Manager.UnitTests.Services
                 // The success tail: the UI model is flipped and the user is told
                 Assert.True(service.IsInstalled);
                 _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(string.Format(Core.Resources.Strings.Msg_ServiceInstalled, service.Name), UiAppConfig.Caption), Times.Once);
-            }
-            finally
-            {
-                // Teardown - Clean up created diagnostic folder artifacts explicitly to maintain sandbox safety boundaries
-                if (directoryCreatedByTest && !string.IsNullOrEmpty(debugDir) && Directory.Exists(debugDir))
-                {
-                    try
-                    {
-                        Directory.Delete(debugDir, recursive: true);
-                    }
-                    catch { /* Prevent teardown exceptions from hiding primary assertion faults */ }
-                }
-            }
+            });
         }
 
         [Fact]
@@ -1977,31 +1947,12 @@ namespace Servy.Manager.UnitTests.Services
             // Arrange
             var sut = CreateServiceCommands();
             var service = new Service { Name = "AlreadyHereService" };
-
-            string? debugDir = null;
-            bool directoryCreatedByTest = false;
-
-#if DEBUG
-            // Ensure the debug directory exists to satisfy the #if DEBUG validation check in InstallServiceAsync
-            debugDir = Path.GetFullPath(AppConfig.ServyServiceManagerDebugFolder);
-
-            try
-            {
-                if (!Directory.Exists(debugDir))
-                {
-                    Directory.CreateDirectory(debugDir);
-                    directoryCreatedByTest = true;
-                }
-            }
-            catch { /* Ignore creation errors if running in restricted environments */ }
-#endif
-
             _serviceManagerMock.Setup(m => m.IsServiceInstalled(service.Name, It.IsAny<CancellationToken>())).Returns(true);
             _messageBoxServiceMock.Setup(m => m.ShowConfirmAsync(string.Format(Strings.Msg_ServiceAlreadyExists, service.Name), UiAppConfig.Caption)).ReturnsAsync(true);
             _serviceRepositoryMock.Setup(r => r.GetByNameAsync(service.Name, true, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new ServiceDto { Name = service.Name, ExecutablePath = "C:\\test.exe" });
 
-            try
+            await WithDebugWrapperFolderAsync(async () =>
             {
                 // Act
                 var result = await sut.InstallServiceAsync(service, TestContext.Current.CancellationToken);
@@ -2010,19 +1961,7 @@ namespace Servy.Manager.UnitTests.Services
                 Assert.True(result, "InstallServiceAsync returned false. The Directory.Exists validation likely failed.");
                 _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(string.Format(Strings.Msg_ServiceAlreadyExists, service.Name), UiAppConfig.Caption), Times.Once);
                 _serviceManagerMock.Verify(m => m.InstallServiceAsync(It.Is<InstallServiceOptions>(o => o.ServiceName == service.Name), It.IsAny<CancellationToken>()), Times.Once);
-            }
-            finally
-            {
-                // Teardown - Clean up created diagnostic folder artifacts explicitly to maintain sandbox safety boundaries
-                if (directoryCreatedByTest && !string.IsNullOrEmpty(debugDir) && Directory.Exists(debugDir))
-                {
-                    try
-                    {
-                        Directory.Delete(debugDir, recursive: true);
-                    }
-                    catch { /* Prevent teardown exceptions from hiding primary assertion faults */ }
-                }
-            }
+            });
         }
 
         [Fact]
