@@ -1,7 +1,5 @@
 using Servy.Core.Config;
 using Servy.UI.Localization;
-using System.IO;
-using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace Servy.UnitTests.Localization

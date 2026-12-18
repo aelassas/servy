@@ -1,7 +1,5 @@
 using Servy.Core.Config;
 using Servy.Manager.Views.Controls;
-using System.IO;
-using System.Linq;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Xml.Linq;
