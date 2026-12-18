@@ -1320,6 +1320,46 @@ namespace Servy.Manager.UnitTests.Services
             });
         }
 
+        /// <summary>
+        /// Install must hand the caller's token to its repository lookup and, when configured paths do not exist,
+        /// to the path-skipping validation, not <c>default</c> (residual of #8076).
+        /// </summary>
+        [Fact]
+        public async Task InstallServiceAsync_PathsDoNotExist_ForwardsTheCallersTokenToTheLookupAndTheValidation()
+        {
+            // Arrange
+            var sut = CreateServiceCommands();
+            var dto = new ServiceDto { Name = "TokenService", ExecutablePath = NotDeployedExe, StartupDirectory = NotDeployedDir };
+            var service = ArrangeInstallableService(dto.Name, dto);
+            _processHelperMock.Setup(p => p.ValidatePath(It.IsAny<string>(), It.IsAny<bool>())).Returns(false);
+            _serviceConfigurationValidatorMock
+                .Setup(v => v.ValidateAsync(dto, null, null, true, true, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+            _messageBoxServiceMock
+                .Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption))
+                .ReturnsAsync(true);
+            _serviceManagerMock
+                .Setup(m => m.InstallServiceAsync(It.IsAny<InstallServiceOptions>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(OperationResult.Success());
+
+            // A token of its own, so a hand-over that passes default matches nothing.
+            using (var cts = new CancellationTokenSource())
+            {
+                var token = cts.Token;
+
+                await WithDebugWrapperFolderAsync(async () =>
+                {
+                    // Act
+                    var result = await sut.InstallServiceAsync(service, token);
+
+                    // Assert - an exact token, not It.IsAny: a hand-over that passes default matches none of these.
+                    Assert.True(result);
+                    _serviceRepositoryMock.Verify(r => r.GetByNameAsync(dto.Name, true, token), Times.Once);
+                    _serviceConfigurationValidatorMock.Verify(v => v.ValidateAsync(dto, null, null, true, true, token), Times.Once);
+                });
+            }
+        }
+
         [Fact]
         public async Task InstallServiceAsync_AllPathsExist_InstallsWithoutAskingOrValidating()
         {
