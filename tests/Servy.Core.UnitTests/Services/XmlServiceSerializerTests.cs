@@ -432,9 +432,9 @@ namespace Servy.Core.UnitTests.Services
 
     /// <summary>
     /// Covers the <see cref="XmlServiceSerializer"/> failure cases that are only observable through the static
-    /// <c>Logger</c>: the two <see cref="XmlServiceSerializer.Deserialize"/> failures (the <see cref="XmlException"/>
+    /// <c>Logger</c>: the two <see cref="ServiceDtoSerializer.Deserialize"/> failures (the <see cref="XmlException"/>
     /// path, which appends coordinates, and the <see cref="FormatException"/> path, which cannot and must still carry
-    /// the same greppable phrase) and the <see cref="XmlServiceSerializer.Serialize"/> failure, whose entry names the
+    /// the same greppable phrase) and the <see cref="ServiceDtoSerializer.Serialize"/> failure, whose entry names the
     /// format and the service.
     /// </summary>
     /// <remarks>
