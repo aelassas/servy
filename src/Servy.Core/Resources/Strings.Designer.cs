@@ -1045,7 +1045,7 @@ namespace Servy.Core.Resources {
         ///1. Do NOT delete or replace aes_key.dat or aes_iv.dat: a new key can never decrypt the existing database.
         ///2. Restore %ProgramData%\Servy\security\aes_key.dat and aes_iv.dat from a backup of THIS machine, then restart Servy.
         ///3. Otherwise, copy %ProgramData%\Servy\db\Servy.db back to the original machine (the one whose aes_key.dat encrypted it) and export the service configurations to XML or JSON there.
-        ///4. Only then, on this machine, back up and delete %ProgramData%\Servy\security and %ProgramData%\Servy\db, and import the exported configurations via the CLI, PowerShell, or Manager. Usernames and passwords of services that run under specific accounts are not exported and must be re-entered..
+        ///4. Only then, on this machine, back up and delete %ProgramData%\Servy\security and %Program [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Msg_KeyUnprotectWhatToDo {
             get {
@@ -1153,20 +1153,20 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Security Alert: Path validation failed in the kernel probe (size allocation)..
-        /// </summary>
-        public static string Msg_SecurityHandleSizeProbeFailed {
-            get {
-                return ResourceManager.GetString("Msg_SecurityHandleSizeProbeFailed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to the target file must have exactly one hard link.
         /// </summary>
         public static string Msg_SecurityHandleReasonHardLink {
             get {
                 return ResourceManager.GetString("Msg_SecurityHandleReasonHardLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Security Alert: Path validation failed in the kernel probe (size allocation)..
+        /// </summary>
+        public static string Msg_SecurityHandleSizeProbeFailed {
+            get {
+                return ResourceManager.GetString("Msg_SecurityHandleSizeProbeFailed", resourceCulture);
             }
         }
         
@@ -1558,20 +1558,20 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The &apos;{0}&apos; service did not reach the &apos;Stopped&apos; state within {1:0} seconds..
-        /// </summary>
-        public static string Msg_ServyHostStopTimeout {
-            get {
-                return ResourceManager.GetString("Msg_ServyHostStopTimeout", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The &apos;{0}&apos; service stopped during its start..
         /// </summary>
         public static string Msg_ServyHostStoppedDuringStart {
             get {
                 return ResourceManager.GetString("Msg_ServyHostStoppedDuringStart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The &apos;{0}&apos; service did not reach the &apos;Stopped&apos; state within {1:0} seconds..
+        /// </summary>
+        public static string Msg_ServyHostStopTimeout {
+            get {
+                return ResourceManager.GetString("Msg_ServyHostStopTimeout", resourceCulture);
             }
         }
         
