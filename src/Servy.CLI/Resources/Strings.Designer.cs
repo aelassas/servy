@@ -29,7 +29,7 @@ namespace Servy.CLI.Resources {
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal Strings() {
+        public Strings() {
         }
         
         /// <summary>
@@ -160,8 +160,7 @@ namespace Servy.CLI.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Warning: the following paths do not exist on this machine. They were imported as they are, because --skipPathValidation is set. The service can be installed, but it does not start until they exist.
-        ///{0}.
+        ///   Looks up a localized string similar to Warning: the following paths do not exist on this machine. They were imported as they are, because --skipPathValidation is set. The service can be installed, but it does not start until they exist. {0}.
         /// </summary>
         public static string Msg_ImportPathsNotFound {
             get {
@@ -773,20 +772,20 @@ namespace Servy.CLI.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Preserve Service State.
-        /// </summary>
-        public static string Msg_Show_Label_PreserveServiceState {
-            get {
-                return ResourceManager.GetString("Msg_Show_Label_PreserveServiceState", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Preserved Startup Type.
         /// </summary>
         public static string Msg_Show_Label_PreservedStartupType {
             get {
                 return ResourceManager.GetString("Msg_Show_Label_PreservedStartupType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preserve Service State.
+        /// </summary>
+        public static string Msg_Show_Label_PreserveServiceState {
+            get {
+                return ResourceManager.GetString("Msg_Show_Label_PreserveServiceState", resourceCulture);
             }
         }
         
