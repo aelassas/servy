@@ -404,6 +404,35 @@ namespace Servy.UI.UnitTests.Validation
             _validationRulesMock.Verify(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never);
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task ValidateAsync_SkipPathExistenceOverload_CancelledToken_ThrowsBeforeValidating(bool skipPathExistenceChecks)
+        {
+            // Arrange
+            var dto = new ServiceDto();
+
+            using (var cts = new CancellationTokenSource())
+            {
+                cts.Cancel();
+
+                // Act & Assert
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                    _validator.ValidateAsync(dto, null, null, importMode: false, skipPathExistenceChecks: skipPathExistenceChecks, cancellationToken: cts.Token));
+
+                // Neither rules overload may run once the caller has cancelled: true pins the guard's position
+                // ahead of the Validate call, false pins that the delegation forwards the caller's token.
+                _validationRulesMock.Verify(
+                    r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()),
+                    Times.Never);
+                _validationRulesMock.Verify(
+                    r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()),
+                    Times.Never);
+                _messageBoxServiceMock.Verify(
+                    m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            }
+        }
+
         [Fact]
         public async Task ValidateAsync_SkipPathExistenceChecks_RealRules_AcceptAnExecutableThatDoesNotExist()
         {
