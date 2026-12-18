@@ -2331,7 +2331,7 @@ namespace Servy.Service.UnitTests
         /// <summary>
         /// A <see cref="Hook"/> whose disposal always fails, so a test can drive the catch arm of
         /// <c>CleanupTrackedHooks</c> without depending on a real process handle being in a state
-        /// that makes <see cref="Process.Dispose()"/> throw.
+        /// that makes <see cref="System.ComponentModel.Component.Dispose()"/> throw.
         /// </summary>
         private sealed class ThrowingHook : Hook
         {
@@ -3171,7 +3171,7 @@ namespace Servy.Service.UnitTests
         private const int UnrelatedControlCode = 200;
 
         /// <summary>
-        /// How long a deliberately hung <see cref="IServyLogger.Dispose"/> stays blocked. It outlasts
+        /// How long a deliberately hung <see cref="IServyLogger"/> <see cref="IDisposable.Dispose"/> stays blocked. It outlasts
         /// <see cref="TestTimeouts.CiGenerous"/> so the hang cannot end by itself while a test is still
         /// observing it; the test releases it in its own finally.
         /// </summary>
