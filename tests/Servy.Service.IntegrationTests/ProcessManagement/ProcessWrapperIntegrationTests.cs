@@ -947,7 +947,7 @@ namespace Servy.Service.IntegrationTests.ProcessManagement
 
             private int _disposeCount;
 
-            /// <summary>Gets the number of explicit <see cref="Process.Dispose()"/> calls this instance has seen.</summary>
+            /// <summary>Gets the number of explicit <see cref="Component.Dispose()"/> calls this instance has seen.</summary>
             public int DisposeCount => _disposeCount;
 
             /// <summary>Gets or sets whether explicit disposal throws.</summary>
