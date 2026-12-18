@@ -29,7 +29,7 @@ namespace Servy.Manager.Resources {
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal Strings() {
+        public Strings() {
         }
         
         /// <summary>
@@ -2383,10 +2383,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A service named &apos;{0}&apos; already exists. Would you like to replace it?
-        ///
-        ///You need to click Install after importing and restart the service for changes to take effect.
-        ///If the service is disabled and marked for deletion, the installation will fail until you restart the computer..
+        ///   Looks up a localized string similar to A service named &apos;{0}&apos; already exists. Would you like to replace it?  You need to click Install after importing and restart the service for changes to take effect. If the service is disabled and marked for deletion, the installation will fail until you restart the computer..
         /// </summary>
         public static string Msg_ImportServiceConfirmation {
             get {
@@ -2449,9 +2446,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Are you sure you want to remove the service &apos;{0}&apos;?
-        ///
-        ///All service configuration will be permanently lost and cannot be recovered..
+        ///   Looks up a localized string similar to Are you sure you want to remove the service &apos;{0}&apos;?  All service configuration will be permanently lost and cannot be recovered..
         /// </summary>
         public static string Msg_RemoveServiceConfirm {
             get {
@@ -2478,9 +2473,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A service named &apos;{0}&apos; already exists. Would you like to replace it?
-        ///
-        ///If the service is disabled and marked for deletion, the installation will fail until you restart the computer..
+        ///   Looks up a localized string similar to A service named &apos;{0}&apos; already exists. Would you like to replace it?  If the service is disabled and marked for deletion, the installation will fail until you restart the computer..
         /// </summary>
         public static string Msg_ServiceAlreadyExists {
             get {
@@ -2516,9 +2509,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Are you sure you want to uninstall the service &apos;{0}&apos;?
-        ///
-        ///All service configuration will be permanently lost and cannot be recovered..
+        ///   Looks up a localized string similar to Are you sure you want to uninstall the service &apos;{0}&apos;?  All service configuration will be permanently lost and cannot be recovered..
         /// </summary>
         public static string Msg_UninstallServiceConfirm {
             get {
@@ -2680,16 +2671,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 
-        ///Servy Manager {0}
-        ///
-        ///Servy Manager provides a clean and simple interface for managing Windows services created with Servy. Start, stop, configure, and monitor services with ease.
-        ///
-        ///Built with {1}
-        ///
-        ///Licensed under the MIT License.
-        ///
-        ///Copyright © {2} Akram El Assas. All rights reserved..
+        ///   Looks up a localized string similar to  Servy Manager {0}  Servy Manager provides a clean and simple interface for managing Windows services created with Servy. Start, stop, configure, and monitor services with ease.  Built with {1}  Licensed under the MIT License.  Copyright © {2} Akram El Assas. All rights reserved..
         /// </summary>
         public static string Text_About {
             get {
