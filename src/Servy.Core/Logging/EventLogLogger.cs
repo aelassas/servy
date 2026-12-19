@@ -541,8 +541,8 @@ namespace Servy.Core.Logging
             /// <returns>The formatted message with structural prefixes if available.</returns>
             private string Format(string message)
             {
-                // Prefix is now pre-wrapped safely in its own bracket sets (e.g., "[A]" or "[A] [B]")
-                // so Format simply appends it directly without performing outer re-wrapping logic.
+                // Prefix is already wrapped in its own brackets (e.g., "[A]" or "[A] [B]"),
+                // so Format puts it in front of the message as is, without wrapping it again.
                 return $"{Prefix} {message}";
             }
         }
