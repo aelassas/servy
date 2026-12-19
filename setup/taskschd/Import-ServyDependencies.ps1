@@ -45,8 +45,9 @@ foreach ($dep in $RequiredDependencies) {
             Write-Error $errorMsg
         }
 
-        # 3. Exit with error code
-        exit 1
+        # 3. Stop the caller: 'exit' would end only this dot-sourced script, and the caller would run on
+        #    without the dependency. The Warning entry above is already written, so throw adds no Level 2 event.
+        throw $errorMsg
     }
 
     # File exists, proceed with dot-sourcing or importing into the caller's immediate scope pipeline context
