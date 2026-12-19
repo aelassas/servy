@@ -628,8 +628,8 @@ namespace Servy.Core.IntegrationTests.Security
                 Assert.IsType<TimeoutException>(wrapped.InnerException);
 
                 // The provider waited out the whole timeout before giving up, and wrote nothing outside the lock
-                Assert.True(stopwatch.Elapsed >= TimeSpan.FromSeconds(AppConfig.KeyProviderMutexTimeoutSeconds),
-                    $"GetKey gave up after {stopwatch.Elapsed}, before the {AppConfig.KeyProviderMutexTimeoutSeconds} s lock timeout.");
+                Assert.True(stopwatch.Elapsed >= TimeSpan.FromSeconds(AppConfig.KeyProviderLockTimeoutSeconds),
+                    $"GetKey gave up after {stopwatch.Elapsed}, before the {AppConfig.KeyProviderLockTimeoutSeconds} s lock timeout.");
                 Assert.False(File.Exists(keyPath));
             }
         }
