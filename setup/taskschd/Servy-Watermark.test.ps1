@@ -180,6 +180,35 @@ try {
     Write-Host "  [OK] Write-FallbackError writes message to local fallback log." -ForegroundColor Gray
 
     # ----------------------------------------------------
+    # Test 5b: Write-FallbackError reports at Warning level with event ID 3103, and on the console
+    # ----------------------------------------------------
+    # Arrange: a global Write-EventLog stub (the module resolves commands through the global scope),
+    # recording each write instead of touching the real Application log
+    $global:WatermarkTestFallbackWrites = New-Object System.Collections.ArrayList
+    function global:Write-EventLog {
+        param($LogName, $Source, $EventId, $EntryType, $Message)
+        [void]$global:WatermarkTestFallbackWrites.Add([PSCustomObject]@{ LogName = $LogName; Source = $Source; EventId = $EventId; EntryType = $EntryType; Message = $Message })
+    }
+    $eventMsg = "Test fallback event message"
+
+    # Act: capture the warning stream alongside the call
+    $warnings = @(Write-FallbackError -Message $eventMsg -ScriptDir $tempDir -FallbackFileName "CustomFallback.log" 3>&1)
+    Remove-Item -Path Function:\global:Write-EventLog
+
+    # Assert: exactly one Warning-level (never Error, which re-triggers the Level 2 task subscription, #3160)
+    # Application / Servy / 3103 entry carrying the message, and one console warning
+    $w = $global:WatermarkTestFallbackWrites
+    if ($w.Count -ne 1 -or $w[0].EntryType -ne 'Warning' -or $w[0].EventId -ne 3103 -or $w[0].LogName -ne 'Application' -or $w[0].Source -ne 'Servy' -or $w[0].Message -ne $eventMsg) {
+        Write-Host "FAIL: Write-FallbackError wrote $($w.Count) event(s); expected one Application/Servy Warning entry with ID 3103 and the message." -ForegroundColor Red
+        exit 1
+    }
+    if ($warnings.Count -ne 1 -or "$($warnings[0])" -ne "Servy Notification Error: $eventMsg") {
+        Write-Host "FAIL: Write-FallbackError emitted $($warnings.Count) console warning(s); expected 'Servy Notification Error: $eventMsg'." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "  [OK] Write-FallbackError writes one Warning-level 3103 event and one console warning." -ForegroundColor Gray
+
+    # ----------------------------------------------------
     # Test 6: Get-EventsToProcess
     # ----------------------------------------------------
     # Arrange: stub returns events in a deliberately non-chronological order. The events travel
@@ -464,6 +493,7 @@ finally {
     Remove-Variable -Name WatermarkTestQueries -Scope Global -ErrorAction SilentlyContinue
     Remove-Variable -Name WatermarkTestWinEventErrorId -Scope Global -ErrorAction SilentlyContinue
     Remove-Variable -Name WatermarkTestEventLogWrites -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable -Name WatermarkTestFallbackWrites -Scope Global -ErrorAction SilentlyContinue
     if (Test-Path $tempDir) {
         Remove-Item $tempDir -Recurse -Force -ErrorAction SilentlyContinue
     }
