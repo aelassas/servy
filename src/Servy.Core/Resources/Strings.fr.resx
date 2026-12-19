@@ -593,6 +593,9 @@ Voulez-vous quand même installer le service ? Il ne démarrera pas tant que les
   <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
     <value>Impossible d'acquérir le verrou inter-processus nécessaire pour créer le fichier de {0} « {1} ». Un autre processus Servy le détient peut-être, ou le fichier de verrou n'a pas pu être ouvert.</value>
   </data>
+  <data name="Msg_MachineGuidUnreadable" xml:space="preserve">
+    <value>Impossible de lire la valeur « MachineGuid » sous HKLM\SOFTWARE\Microsoft\Cryptography : {0} Servy a besoin de cette valeur pour protéger et déprotéger sa clé de chiffrement et son IV, et s'arrête au lieu de se rabattre sur le nom de l'ordinateur. Accordez au compte qui exécute Servy l'accès en lecture à HKLM\SOFTWARE\Microsoft\Cryptography, puis redémarrez Servy.</value>
+  </data>
   <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
     <value>Impossible de garantir l'existence de la source du journal des événements « {0} » dans le journal « {1} ».</value>
   </data>

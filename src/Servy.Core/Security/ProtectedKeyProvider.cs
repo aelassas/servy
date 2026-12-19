@@ -42,7 +42,7 @@ namespace Servy.Core.Security
         /// shared. Caching this value avoids redundant registry I/O operations and string-to-byte conversions
         /// during subsequent calls to <see cref="GetKey"/> or <see cref="GetIV"/>.
         /// </remarks>
-        private static readonly Lazy<byte[]> MachineEntropy = new Lazy<byte[]>(GetMachineEntropy, LazyThreadSafetyMode.PublicationOnly);
+        private static readonly Lazy<byte[]> MachineEntropy = new Lazy<byte[]>(() => GetMachineEntropy(ReadMachineGuid), LazyThreadSafetyMode.PublicationOnly);
 
         /// <summary>
         /// Tracks consecutive migration failures per file path to escalate visibility on persistent issues.
@@ -69,6 +69,13 @@ namespace Servy.Core.Security
         /// The pause, in milliseconds, between two attempts to open a lock file that another process or thread holds.
         /// </summary>
         private const int LockRetryDelayMs = 50;
+
+        /// <summary>
+        /// The <see cref="Exception.Data"/> key under which <see cref="RunUnderLock"/> marks the exceptions it throws
+        /// when the cross-process lock cannot be taken, so that <see cref="IsLockFailure"/> can tell them apart from a
+        /// <see cref="System.Security.SecurityException"/> raised by any other step of key loading.
+        /// </summary>
+        private const string LockFailureDataKey = "Servy.KeyLockFailure";
 
         #endregion
 
@@ -204,8 +211,13 @@ namespace Servy.Core.Security
         /// <summary>
         /// Retrieves a machine-unique entropy value for use as an additional protection layer in DPAPI operations.
         /// </summary>
+        /// <param name="readMachineGuid">
+        /// Reads the <c>MachineGuid</c> value; <see cref="MachineEntropy"/> passes <see cref="ReadMachineGuid"/>, and a test
+        /// passes a reader that returns a value or throws, so the fallback and the access-denied arm run without the registry.
+        /// </param>
         /// <returns>
-        /// A byte array derived from the Windows <c>MachineGuid</c> or the local <see cref="Environment.MachineName"/> as a fallback.
+        /// A byte array derived from the Windows <c>MachineGuid</c>, or from the local <see cref="Environment.MachineName"/>
+        /// as a fallback when the value is missing or blank.
         /// </returns>
         /// <remarks>
         /// <para>
@@ -217,9 +229,57 @@ namespace Servy.Core.Security
         /// This ensures that even if an attacker gains access to the encrypted data and the application source code,
         /// they cannot decrypt the material on a different machine, effectively making the protected files non-portable.
         /// </para>
+        /// <para>
+        /// A value that the registry refuses to read is not treated as missing: falling back to
+        /// <see cref="Environment.MachineName"/> there would bind a newly generated key to predictable entropy, which
+        /// could no longer be unprotected once the registry permissions are fixed (#8493).
+        /// </para>
         /// </remarks>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when <paramref name="readMachineGuid"/> throws a <see cref="System.Security.SecurityException"/> or an
+        /// <see cref="UnauthorizedAccessException"/>; the message names <c>HKLM\SOFTWARE\Microsoft\Cryptography</c> and the
+        /// reason, and the original exception is the <see cref="Exception.InnerException"/>.
+        /// </exception>
+        internal static byte[] GetMachineEntropy(Func<string> readMachineGuid)
+        {
+            string guid;
+            try
+            {
+                guid = readMachineGuid();
+            }
+            catch (Exception ex) when (ex is System.Security.SecurityException || ex is UnauthorizedAccessException)
+            {
+                // Fail fast with the real cause instead of falling back to MachineName (#8493)
+                var failure = NativeMethodsHelpers.WithEnglishLogMessage(
+                    new InvalidOperationException(string.Format(Strings.Msg_MachineGuidUnreadable, ex.Message), ex),
+                    nameof(Strings.Msg_MachineGuidUnreadable), ex.Message);
+                Logger.Error(failure.Data[NativeMethodsHelpers.LogMessageDataKey] as string, ex);
+                throw failure;
+            }
+
+            if (!string.IsNullOrWhiteSpace(guid))
+            {
+                return Encoding.UTF8.GetBytes(guid);
+            }
+
+            // Log a loud error when the fallback is triggered.
+            // MachineName is highly predictable, making this a significant degradation of the entropy layer.
+            Logger.Error("CRITICAL SECURITY DEGRADATION: 'MachineGuid' registry key is missing or blank. " +
+                         "Falling back to predictable Environment.MachineName for DPAPI entropy. " +
+                         "This reduces protection against offline attacks.");
+
+            return Encoding.UTF8.GetBytes(Environment.MachineName);
+        }
+
+        /// <summary>
+        /// Reads the <c>MachineGuid</c> value under <c>HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Cryptography</c> from the
+        /// 64-bit registry view.
+        /// </summary>
+        /// <returns>The value as a string, or <see langword="null"/> when the key or the value is missing or not a string.</returns>
+        /// <exception cref="System.Security.SecurityException">Thrown when the registry permissions deny reading the key.</exception>
+        /// <exception cref="UnauthorizedAccessException">Thrown when the registry permissions deny reading the value.</exception>
         [ExcludeFromCodeCoverage]
-        private static byte[] GetMachineEntropy()
+        private static string ReadMachineGuid()
         {
             // ROBUSTNESS: Force the 64-bit registry view to prevent WoW64 redirection.
             // On 64-bit Windows, the Cryptography key is not present in the WoW6432Node,
@@ -227,20 +287,7 @@ namespace Servy.Core.Security
             using (var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
             using (var key = hklm.OpenSubKey(@"SOFTWARE\Microsoft\Cryptography"))
             {
-                var guid = key?.GetValue("MachineGuid") as string;
-
-                if (!string.IsNullOrWhiteSpace(guid))
-                {
-                    return Encoding.UTF8.GetBytes(guid);
-                }
-
-                // Log a loud error when the fallback is triggered.
-                // MachineName is highly predictable, making this a significant degradation of the entropy layer.
-                Logger.Error("CRITICAL SECURITY DEGRADATION: 'MachineGuid' registry key is missing or inaccessible. " +
-                             "Falling back to predictable Environment.MachineName for DPAPI entropy. " +
-                             "This reduces protection against offline attacks.");
-
-                return Encoding.UTF8.GetBytes(Environment.MachineName);
+                return key?.GetValue("MachineGuid") as string;
             }
         }
 
@@ -264,8 +311,8 @@ namespace Servy.Core.Security
         /// while holding it, so a crashed holder never leaves the lock taken, and an existing lock file is simply opened again.
         /// </para>
         /// </remarks>
-        /// <exception cref="System.Security.SecurityException">Thrown when the key directory cannot be secured or the lock file cannot be created or opened.</exception>
-        /// <exception cref="TimeoutException">Thrown when the lock is not acquired within <see cref="AppConfig.KeyProviderMutexTimeoutSeconds"/>.</exception>
+        /// <exception cref="System.Security.SecurityException">Thrown when the key directory cannot be secured or the lock file cannot be created or opened; marked by <see cref="MarkLockFailure{TException}"/>.</exception>
+        /// <exception cref="TimeoutException">Thrown when the lock is not acquired within <see cref="AppConfig.KeyProviderMutexTimeoutSeconds"/>; marked by <see cref="MarkLockFailure{TException}"/>.</exception>
         private void RunUnderLock(string path, Action action)
         {
             var directory = Path.GetDirectoryName(path);
@@ -297,14 +344,14 @@ namespace Servy.Core.Security
             }
             catch (IOException ex) when (IsSharingViolation(ex))
             {
-                throw new TimeoutException($"Timed out waiting for cross-process lock on {path}", ex);
+                throw MarkLockFailure(new TimeoutException($"Timed out waiting for cross-process lock on {path}", ex));
             }
             catch (Exception ex)
             {
                 // Fail fast: the key file must never be written outside the cross-process lock,
                 // as doing so risks two processes generating conflicting keys.
                 Logger.Error($"CRITICAL: Failed to open the cross-process lock file '{lockPath}'. Cross-process execution aborted.", ex);
-                throw new System.Security.SecurityException($"Could not establish cross-session lock boundary: {ex.Message}", ex);
+                throw MarkLockFailure(new System.Security.SecurityException($"Could not establish cross-session lock boundary: {ex.Message}", ex));
             }
 
             using (lockFile)
@@ -329,6 +376,35 @@ namespace Servy.Core.Security
         }
 
         /// <summary>
+        /// Marks an exception as a failure to take the cross-process lock, by setting <see cref="LockFailureDataKey"/>
+        /// in its <see cref="Exception.Data"/>.
+        /// </summary>
+        /// <typeparam name="TException">The type of the exception.</typeparam>
+        /// <param name="exception">The exception <see cref="RunUnderLock"/> is about to throw.</param>
+        /// <returns><paramref name="exception"/>, so that the caller can throw it in the same statement.</returns>
+        internal static TException MarkLockFailure<TException>(TException exception)
+            where TException : Exception
+        {
+            exception.Data[LockFailureDataKey] = true;
+            return exception;
+        }
+
+        /// <summary>
+        /// Determines whether an exception reports that the cross-process lock could not be taken, as opposed to a
+        /// <see cref="System.Security.SecurityException"/> or <see cref="TimeoutException"/> raised by another step of
+        /// key loading, such as the work that runs while the lock is held.
+        /// </summary>
+        /// <param name="ex">The exception caught while the key material was loaded or generated.</param>
+        /// <returns>
+        /// <see langword="true"/> for a <see cref="TimeoutException"/> or <see cref="System.Security.SecurityException"/>
+        /// that <see cref="MarkLockFailure{TException}"/> marked; otherwise <see langword="false"/>.
+        /// </returns>
+        internal static bool IsLockFailure(Exception ex)
+        {
+            return (ex is TimeoutException || ex is System.Security.SecurityException) && ex.Data.Contains(LockFailureDataKey);
+        }
+
+        /// <summary>
         /// Retrieves the protected bytes from the specified file path, or generates new ones if the file is missing.
         /// Supports backward compatibility by falling back to no-entropy decryption.
         /// </summary>
@@ -344,7 +420,9 @@ namespace Servy.Core.Security
         /// </remarks>
         /// <exception cref="InvalidOperationException">
         /// Thrown when the data cannot be unprotected. This usually occurs if the file was created
-        /// on a different machine or under a different security context that DPAPI cannot resolve.
+        /// on a different machine or under a different security context that DPAPI cannot resolve. Also thrown when the
+        /// cross-process lock cannot be taken, and, with the message of <see cref="GetMachineEntropy"/>, when the
+        /// <c>MachineGuid</c> registry value cannot be read.
         /// </exception>
         private byte[] GetOrGenerate(string path, int length, string materialName)
         {
@@ -493,8 +571,10 @@ namespace Servy.Core.Security
                 failure.Data[NativeMethodsHelpers.LogMessageDataKey] = msg;
                 throw failure;
             }
-            catch (Exception ex) when (ex is TimeoutException || ex is System.Security.SecurityException)
+            catch (Exception ex) when (IsLockFailure(ex))
             {
+                // Only a failure of RunUnderLock to take the lock is reported as a lock failure: an unreadable
+                // MachineGuid or a denied step inside the locked work keeps its own message (#8493).
                 var failure = NativeMethodsHelpers.WithEnglishLogMessage(
                     new InvalidOperationException(string.Format(Strings.Msg_KeyLockAcquireFailed, DisplayMaterialName(materialName), path), ex),
                     nameof(Strings.Msg_KeyLockAcquireFailed), materialName, path);

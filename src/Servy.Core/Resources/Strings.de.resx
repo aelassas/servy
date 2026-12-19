@@ -593,6 +593,9 @@ Möchten Sie den Dienst trotzdem installieren? Er startet erst, wenn die Dateien
   <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
     <value>Die prozessübergreifende Sperre, die zum Erstellen der Datei mit dem {0} ("{1}") erforderlich ist, konnte nicht abgerufen werden. Möglicherweise hält ein anderer Servy-Prozess die Sperre, oder die Sperrdatei konnte nicht geöffnet werden.</value>
   </data>
+  <data name="Msg_MachineGuidUnreadable" xml:space="preserve">
+    <value>Der Wert "MachineGuid" unter HKLM\SOFTWARE\Microsoft\Cryptography konnte nicht gelesen werden: {0} Servy benötigt diesen Wert, um den Verschlüsselungsschlüssel und den IV zu schützen und zu entschlüsseln, und bricht ab, statt auf den Computernamen auszuweichen. Erteilen Sie dem Konto, unter dem Servy ausgeführt wird, Lesezugriff auf HKLM\SOFTWARE\Microsoft\Cryptography, und starten Sie Servy anschließend neu.</value>
+  </data>
   <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
     <value>Die Ereignisprotokollquelle "{0}" im Protokoll "{1}" konnte nicht sichergestellt werden.</value>
   </data>

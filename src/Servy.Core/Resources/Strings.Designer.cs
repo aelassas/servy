@@ -1072,6 +1072,15 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Could not read the &apos;MachineGuid&apos; value under HKLM\SOFTWARE\Microsoft\Cryptography: {0} Servy needs this value to protect and unprotect its encryption key and IV, and stops instead of falling back to the computer name. Grant the account that runs Servy read access to HKLM\SOFTWARE\Microsoft\Cryptography, then restart Servy..
+        /// </summary>
+        public static string Msg_MachineGuidUnreadable {
+            get {
+                return ResourceManager.GetString("Msg_MachineGuidUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Passwords do not match..
         /// </summary>
         public static string Msg_PasswordsDontMatch {

@@ -593,6 +593,9 @@ Deseja instalar o serviço mesmo assim? Ele não será iniciado até que os arqu
   <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
     <value>Não foi possível adquirir o bloqueio entre processos necessário para criar o arquivo de {0} '{1}'. Outro processo do Servy pode estar mantendo o bloqueio, ou o arquivo de bloqueio não pôde ser aberto.</value>
   </data>
+  <data name="Msg_MachineGuidUnreadable" xml:space="preserve">
+    <value>Não foi possível ler o valor 'MachineGuid' em HKLM\SOFTWARE\Microsoft\Cryptography: {0} O Servy precisa desse valor para proteger e desproteger sua chave de criptografia e seu IV, e para em vez de recorrer ao nome do computador. Conceda à conta que executa o Servy acesso de leitura a HKLM\SOFTWARE\Microsoft\Cryptography e reinicie o Servy.</value>
+  </data>
   <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
     <value>Falha ao garantir a origem do Log de Eventos '{0}' no log '{1}'.</value>
   </data>
