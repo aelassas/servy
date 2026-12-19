@@ -5,8 +5,9 @@
     Centralized macro runner to validate and import script dependencies into the caller's active scope.
 
 .DESCRIPTION
-    Loops through required assets, checks filesystem paths, writes warning errors to the
-    Windows Application Event Log on failure, and handles dot-sourcing or module imports dynamically.
+    Loops through required assets, checks filesystem paths, and handles dot-sourcing or module imports
+    dynamically. When a dependency is missing, it writes a Warning to the Windows Application Event Log
+    (or to the error stream if that fails) and throws a terminating error, so the caller stops too.
 
 .NOTES
     Required Caller-Scope Variables:
