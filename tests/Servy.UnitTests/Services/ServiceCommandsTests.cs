@@ -2387,7 +2387,8 @@ namespace Servy.UnitTests.Services
 
         /// <summary>
         /// A never-started <see cref="Process"/> that counts explicit disposals.
-        /// <see cref="System.ComponentModel.Component.Disposed"/> is not raised by <see cref="System.ComponentModel.Component.Dispose()"/> on .NET,
+        /// <see cref="Process"/> overrides <c>Dispose(bool)</c> without calling the base, so <see cref="System.ComponentModel.Component.Disposed"/>
+        /// is never raised for it on .NET, even by <see cref="System.ComponentModel.Component.Dispose()"/>,
         /// so overriding <c>Dispose(bool)</c> is the only way to observe it.
         /// </summary>
         private sealed class DisposeCountingProcess : Process
