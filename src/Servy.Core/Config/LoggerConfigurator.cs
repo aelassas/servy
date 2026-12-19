@@ -67,13 +67,13 @@ namespace Servy.Core.Config
 
             // Centralized debug logging prevents asymmetric log outputs
             Logger.Report(LogLevel.Debug, "Servy Logger Configuration Loaded:",
-                $"  LogLevel: {logLevel}" + Environment.NewLine +
-                $"  EnableSizeRotation: {enableSizeRotation}" + Environment.NewLine +
-                $"  LogRotationSizeMB: {logRotationSizeMB}" + Environment.NewLine +
-                $"  LogRollingInterval: {dateRotationType.ToString("D")} ({dateRotationType})" + Environment.NewLine +
-                $"  MaxBackupLogFiles: {maxBackupLogFiles}" + Environment.NewLine +
-                $"  UseLocalTimeForRotation: {useLocalTimeForRotation}" + Environment.NewLine +
-                $"  EnableEventLog: {eventLogStatus}"
+                $"LogLevel: {logLevel}" + Environment.NewLine +
+                $"EnableSizeRotation: {enableSizeRotation}" + Environment.NewLine +
+                $"LogRotationSizeMB: {logRotationSizeMB}" + Environment.NewLine +
+                $"LogRollingInterval: {dateRotationType.ToString("D")} ({dateRotationType})" + Environment.NewLine +
+                $"MaxBackupLogFiles: {maxBackupLogFiles}" + Environment.NewLine +
+                $"UseLocalTimeForRotation: {useLocalTimeForRotation}" + Environment.NewLine +
+                $"EnableEventLog: {eventLogStatus}"
                 );
         }
     }
