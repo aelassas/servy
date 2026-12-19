@@ -3,8 +3,10 @@ using System;
 namespace Servy.Core.DTOs
 {
     /// <summary>
-    /// Specifies that a property represents an existing system path (an executable file or startup directory)
-    /// that must already exist and pass existence/permission checks during service creation, import, or startup.
+    /// Specifies that a property represents a system path (an executable file or startup directory) that must
+    /// exist when the service starts. Service creation and import check that it exists as well, unless a path
+    /// that does not exist is let through on purpose: the CLI import's <c>--skipPathValidation</c> option, or a
+    /// confirmation in the desktop app or Servy Manager. A required path that is empty is rejected either way.
     /// </summary>
     /// <remarks>
     /// Destination output paths (such as stdout/stderr log files) that are created dynamically at runtime
