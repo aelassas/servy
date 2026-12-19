@@ -309,12 +309,12 @@ namespace Servy.Core.Security
         /// </para>
         /// </remarks>
         /// <exception cref="System.Security.SecurityException">Thrown when the key directory cannot be secured or the lock file cannot be created or opened; marked by <see cref="MarkLockFailure{TException}"/>.</exception>
-        /// <exception cref="TimeoutException">Thrown when the lock is not acquired within <see cref="AppConfig.KeyProviderMutexTimeoutSeconds"/>; marked by <see cref="MarkLockFailure{TException}"/>.</exception>
+        /// <exception cref="TimeoutException">Thrown when the lock is not acquired within <see cref="AppConfig.KeyProviderLockTimeoutSeconds"/>; marked by <see cref="MarkLockFailure{TException}"/>.</exception>
         private void RunUnderLock(string path, Action action)
         {
             var directory = Path.GetDirectoryName(path);
             var lockPath = path + LockFileSuffix;
-            var timeout = TimeSpan.FromSeconds(AppConfig.KeyProviderMutexTimeoutSeconds);
+            var timeout = TimeSpan.FromSeconds(AppConfig.KeyProviderLockTimeoutSeconds);
             var waited = Stopwatch.StartNew();
 
             FileStream? lockFile = null;
