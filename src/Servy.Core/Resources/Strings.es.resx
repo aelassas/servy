@@ -590,6 +590,9 @@
   <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
     <value>No se pudo adquirir el bloqueo entre procesos necesario para crear el archivo de {0} '{1}'. Es posible que otro proceso de Servy lo tenga, o no se pudo abrir el archivo de bloqueo.</value>
   </data>
+  <data name="Msg_MachineGuidUnreadable" xml:space="preserve">
+    <value>No se pudo leer el valor 'MachineGuid' en HKLM\SOFTWARE\Microsoft\Cryptography: {0} Servy necesita este valor para proteger y desproteger su clave de cifrado y su IV, y se detiene en lugar de recurrir al nombre del equipo. Conceda a la cuenta que ejecuta Servy acceso de lectura a HKLM\SOFTWARE\Microsoft\Cryptography y reinicie Servy.</value>
+  </data>
   <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
     <value>No se pudo asegurar el origen del Registro de eventos '{0}' en el registro '{1}'.</value>
   </data>

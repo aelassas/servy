@@ -590,6 +590,9 @@
   <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
     <value>无法获取创建位于 '{1}' 的{0}所需的跨进程锁。可能有另一个 Servy 进程正持有该锁，或者无法打开锁文件。</value>
   </data>
+  <data name="Msg_MachineGuidUnreadable" xml:space="preserve">
+    <value>无法读取 HKLM\SOFTWARE\Microsoft\Cryptography 下的 'MachineGuid' 值: {0} Servy 需要此值来保护和解除保护其加密密钥和 IV，因此会停止运行，而不是改用计算机名称。请向运行 Servy 的帐户授予 HKLM\SOFTWARE\Microsoft\Cryptography 的读取权限，然后重新启动 Servy。</value>
+  </data>
   <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
     <value>无法确保日志 '{1}' 中的事件日志源 '{0}' 存在。</value>
   </data>
