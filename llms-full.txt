@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-17T23:35:38Z
+> Generated on: 2026-12-19T18:13:28Z
 
 ---
 
@@ -6436,14 +6436,16 @@ Servy uses the Windows Data Protection API (DPAPI) with an added security layer.
 * **Why it is safe:** Encryption entropy is derived at runtime from your Windows Registry rather than hardcoded in the application binary.
 * **Non-Portable:** Because every computer has a different ID, your `aes_key.dat` file is useless if copied to another machine.
 
-If `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Cryptography\MachineGuid` is missing, unreadable, or restricted by registry permissions, Servy logs a critical security degradation error and falls back to deriving entropy from the host's `Environment.MachineName`. Under this fallback mode, renaming the host computer alters the entropy calculation and permanently breaks decryption for all protected configuration fields.
+If `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Cryptography\MachineGuid` is missing or blank, Servy logs a critical security degradation error and falls back to deriving entropy from the host's `Environment.MachineName`. Under this fallback mode, renaming the host computer alters the entropy calculation and permanently breaks decryption for all protected configuration fields. If registry permissions prevent Servy from reading `MachineGuid`, Servy does not fall back: key loading stops with an error that names `HKLM\SOFTWARE\Microsoft\Cryptography` and the reason, so that a new key is never bound to the predictable host name.
 
 > [!CAUTION]
 > **DYNAMIC ENTROPY DEPENDENCY & REGISTRY SENSITIVITY**
 >
-> Servy binds its DPAPI master key (`%ProgramData%\Servy\security\aes_key.dat`) to the system's `MachineGuid`. If `MachineGuid` is modified, deleted, corrupted, or blocked by registry permissions on an active installation, Servy will fail to unprotect its keying material; causing Servy Manager, `servy-cli`, and the background service to immediately fail decryption and halt operations.
+> Servy binds its DPAPI master key (`%ProgramData%\Servy\security\aes_key.dat`) to the system's `MachineGuid`. If `MachineGuid` is modified, deleted, or corrupted on an active installation, Servy will fail to unprotect its keying material; causing Servy Manager, `servy-cli`, and the background service to immediately fail decryption and halt operations.
 >
-> If `MachineGuid` is missing or unreadable during initial key generation, Servy falls back to using the machine's hostname (`Environment.MachineName`) as its dynamic entropy source and logs a critical security degradation event. If the host is subsequently renamed while running under this fallback state, DPAPI decryption will also fail.
+> If registry permissions block reading `MachineGuid`, Servy stops loading its keying material with an error that names `HKLM\SOFTWARE\Microsoft\Cryptography` and the reason, during initial key generation as well as on an active installation.
+>
+> If `MachineGuid` is missing or blank during initial key generation, Servy falls back to using the machine's hostname (`Environment.MachineName`) as its dynamic entropy source and logs a critical security degradation event. If the host is subsequently renamed while running under this fallback state, DPAPI decryption will also fail.
 >
 > To recover from a decryption failure without re-importing service configurations:
 > * Restore the original `MachineGuid` string in `HKLM\SOFTWARE\Microsoft\Cryptography`.
