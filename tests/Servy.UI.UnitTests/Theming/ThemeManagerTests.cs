@@ -3,6 +3,7 @@ using Servy.UI.Theming;
 
 namespace Servy.UI.UnitTests.Theming
 {
+    [Collection("StaticLogger")]
     public class ThemeManagerTests : IDisposable
     {
         private readonly string _directory;
@@ -117,6 +118,32 @@ namespace Servy.UI.UnitTests.Theming
             // Assert
             Assert.Equal(AppTheme.System, theme);
             Assert.Equal(expected, ThemeManager.LastUnknownValue);
+        }
+
+        [Theory]
+        [InlineData("{\"Theme\": \"dark\"}")]
+        [InlineData("{\"LogLevel\": \"INFO\"}")]
+        [InlineData(null)]
+        public void ReadTheme_AfterAnUnknownValue_AcceptedOrAbsentValueClearsLastUnknownValue(string? nextContent)
+        {
+            // Arrange
+            File.WriteAllText(_configPath, "{\"Theme\": \"sepia\"}");
+            ThemeManager.ReadTheme(_configPath);
+            Assert.Equal("sepia", ThemeManager.LastUnknownValue);
+            if (nextContent == null)
+            {
+                File.Delete(_configPath);
+            }
+            else
+            {
+                File.WriteAllText(_configPath, nextContent);
+            }
+
+            // Act
+            ThemeManager.ReadTheme(_configPath);
+
+            // Assert
+            Assert.Null(ThemeManager.LastUnknownValue);
         }
 
         [Fact]
