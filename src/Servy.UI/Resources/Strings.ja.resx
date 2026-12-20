@@ -123,7 +123,7 @@
     <value>ダーク</value>
   </data>
   <data name="Msg_ThemeRestartConfirm" xml:space="preserve">
-    <value>{1} はテーマを {0} に切り替えるために再起動します。保存されていない入力は失われます。今すぐ再起動しますか？</value>
+    <value>テーマを {0} に切り替えるため、{1} を再起動します。保存されていない入力内容は失われます。今すぐ再起動しますか?</value>
   </data>
   <data name="Msg_ThemeSaveFailed" xml:space="preserve">
     <value>テーマ設定を保存できませんでした: {0}</value>

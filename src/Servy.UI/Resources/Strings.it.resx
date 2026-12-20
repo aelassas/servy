@@ -123,7 +123,7 @@ I servizi Servy non possono avviarsi finché non è in esecuzione. Per i dettagl
     <value>Scuro</value>
   </data>
   <data name="Msg_ThemeRestartConfirm" xml:space="preserve">
-    <value>{1} verrà riavviato per passare al tema {0}. Eventuali dati non salvati andranno persi. Riavviare ora?</value>
+    <value>{1} verrà riavviato per passare al tema {0}. Tutti i dati non salvati andranno persi. Riavviare ora?</value>
   </data>
   <data name="Msg_ThemeSaveFailed" xml:space="preserve">
     <value>Impossibile salvare l'impostazione del tema: {0}</value>

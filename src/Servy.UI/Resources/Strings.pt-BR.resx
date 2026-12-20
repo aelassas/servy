@@ -123,10 +123,10 @@ Os serviços do Servy não podem ser iniciados até que ele esteja em execução
     <value>Escuro</value>
   </data>
   <data name="Msg_ThemeRestartConfirm" xml:space="preserve">
-    <value>{1} será reiniciado para mudar o tema para {0}. Qualquer entrada não salva será perdida. Reiniciar agora?</value>
+    <value>{1} será reiniciado para alterar o tema para {0}. Todos os dados não salvos serão perdidos. Reiniciar agora?</value>
   </data>
   <data name="Msg_ThemeSaveFailed" xml:space="preserve">
-    <value>Não foi possível salvar a configuração do tema: {0}</value>
+    <value>Falha ao salvar a configuração de tema: {0}</value>
   </data>
   <data name="Automation_ThemeMenu_HelpText" xml:space="preserve">
     <value>Selecionar o tema de cores do aplicativo</value>
