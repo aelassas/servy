@@ -251,7 +251,7 @@
   <!-- Implicit Aero-style TextBox Style (supports both single-line and multi-line fields) -->
   <Style TargetType="TextBox">
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="Padding" Value="2,0" />
+    <Setter Property="Padding" Value="2" />
     <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
     <Setter Property="CaretBrush" Value="{DynamicResource PrimaryTextBrush}" />
@@ -281,6 +281,15 @@
                     SnapsToDevicePixels="True" />
           </Grid>
           <ControlTemplate.Triggers>
+            <!-- Declared before IsKeyboardFocused so a focused box keeps full opacity when hovered -->
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsMouseOver" Value="True" />
+                <Condition Property="IsReadOnly" Value="False" />
+              </MultiTrigger.Conditions>
+              <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="RootBorder" Property="Opacity" Value="0.6" />
+            </MultiTrigger>
             <!-- Only an editable box takes the accent focus border; a read-only box keeps its plain border -->
             <MultiTrigger>
               <MultiTrigger.Conditions>
@@ -305,7 +314,7 @@
 
   <!-- Implicit Aero-style PasswordBox Style -->
   <Style TargetType="PasswordBox">
-    <Setter Property="Height" Value="32" />
+    <Setter Property="Height" Value="28" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Padding" Value="2,0" />
     <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
@@ -337,6 +346,11 @@
                     SnapsToDevicePixels="True" />
           </Grid>
           <ControlTemplate.Triggers>
+            <!-- Declared before IsKeyboardFocused so a focused box keeps full opacity when hovered -->
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="RootBorder" Property="Opacity" Value="0.6" />
+            </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
               <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
               <Setter TargetName="RootBorder" Property="Opacity" Value="1" />

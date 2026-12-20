@@ -1,3 +1,4 @@
+using Castle.Components.DictionaryAdapter.Xml;
 using Servy.Core.Config;
 using Servy.Testing;
 using Servy.UI.Theming;
@@ -236,10 +237,16 @@ namespace Servy.UI.UnitTests.Theming
             Assert.NotEmpty(accentSetters);
             Assert.All(accentSetters, setter =>
             {
-                var conditions = setter.Parent!.Descendants(Presentation + "Condition")
-                    .ToDictionary(condition => condition.Attribute("Property")!.Value, condition => condition.Attribute("Value")?.Value);
-                Assert.Equal("True", conditions.GetValueOrDefault("IsKeyboardFocused"));
+                var conditions = setter.Parent!
+                    .Descendants(setter.Name.Namespace + "Condition")
+                    .ToDictionary(
+                        c => (string)c.Attribute("Property")!,
+                        c => (string)c.Attribute("Value")!);
+
                 Assert.Equal("False", conditions.GetValueOrDefault("IsReadOnly"));
+                Assert.True(
+                    conditions.GetValueOrDefault("IsKeyboardFocused") == "True" ||
+                    conditions.GetValueOrDefault("IsMouseOver") == "True");
             });
         }
 

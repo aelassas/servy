@@ -111,11 +111,10 @@ namespace Servy.UI.UnitTests.Views
         }
 
         /// <summary>
-        /// Verifies that the caption is the title and the message sits in a read-only text box, so it can be
-        /// selected and copied but not edited.
+        /// Verifies that the caption is the title and the message is shown in the read-only <see cref="TextBlock"/>.
         /// </summary>
         [Fact]
-        public void Constructor_CaptionAndMessage_SetTitleAndReadOnlyMessageText()
+        public void Constructor_CaptionAndMessage_SetTitleAndMessageText()
         {
             // Arrange
             const string message = "Failed to start the service.";
@@ -124,13 +123,11 @@ namespace Servy.UI.UnitTests.Views
             // Act
             var state = OnWindow(MessageBoxButton.OK, MessageBoxImage.Error, (w, _) => (
                 w.Title,
-                w.MessageText.Text,
-                w.MessageText.IsReadOnly), message, caption);
+                w.MessageText.Text), message, caption);
 
             // Assert
             Assert.Equal(caption, state.Title);
             Assert.Equal(message, state.Text);
-            Assert.True(state.IsReadOnly);
         }
 
         /// <summary>

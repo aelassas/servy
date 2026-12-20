@@ -2,6 +2,7 @@ using Servy.UI.Services;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 
@@ -14,8 +15,8 @@ namespace Servy.UI.Views
     /// </summary>
     /// <remarks>
     /// It supports the OK and YesNo button sets and the Information, Warning, Error and Question icons;
-    /// <see cref="MessageBoxLayout"/> decides what each one shows. The message is a read-only, borderless text box,
-    /// so it can be selected and copied with <c>Ctrl+C</c>.
+    /// <see cref="MessageBoxLayout"/> decides what each one shows. Pressing <c>Ctrl+C</c> copies the message text
+    /// to the clipboard, matching the native Win32 message box.
     /// </remarks>
     public partial class MessageBoxWindow : Window
     {
@@ -110,6 +111,16 @@ namespace Servy.UI.Views
                 MessageBoxResult.No => NoButton,
                 _ => throw new ArgumentOutOfRangeException(nameof(result), result, "Only the OK, Yes and No buttons are supported."),
             };
+        }
+
+        /// <summary>
+        /// Copies the message text to the clipboard when the user presses <c>Ctrl+C</c>.
+        /// </summary>
+        /// <param name="sender">The window.</param>
+        /// <param name="e">The command event data.</param>
+        private void OnCopyCommand(object sender, ExecutedRoutedEventArgs e)
+        {
+            Clipboard.SetText(MessageText.Text);
         }
 
         /// <summary>

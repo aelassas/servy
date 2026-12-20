@@ -11,8 +11,8 @@
         Background="{DynamicResource WindowBackgroundBrush}"
         Foreground="{DynamicResource PrimaryTextBrush}"
         Title="Servy"
-        MinWidth="850"
-        MaxWidth="850"
+        MinWidth="840"
+        MaxWidth="840"
         MinHeight="480"
         Height="680"
         ResizeMode="CanResize"
@@ -28,13 +28,13 @@
 
     <!-- Tab Grid Dimensions -->
     <sys:Double x:Key="TabGridMinHeight">380</sys:Double>
-    <GridLength x:Key="ColumnWidthLabel">180</GridLength>
-    <GridLength x:Key="ColumnWidthMain">460</GridLength>
+    <GridLength x:Key="ColumnWidthLabel">140</GridLength>
+    <GridLength x:Key="ColumnWidthMain">480</GridLength>
     <GridLength x:Key="ColumnWidthAction">100</GridLength>
 
     <!-- Button Dimensions -->
     <sys:Double x:Key="ActionButtonWidth">92</sys:Double>
-    <sys:Double x:Key="ActionButtonHeight">32</sys:Double>
+    <sys:Double x:Key="ActionButtonHeight">28</sys:Double>
     <sys:Double x:Key="BottomButtonWidth">82</sys:Double>
     <sys:Double x:Key="BottomButtonHeight">32</sys:Double>
 
@@ -91,9 +91,9 @@
 
     <!-- Default Single-Line Field Style (inherits Aero template from SharedStyles.xaml) -->
     <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-      <Setter Property="Height" Value="32" />
-      <Setter Property="MinHeight" Value="32" />
-      <Setter Property="MaxHeight" Value="32" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="MaxHeight" Value="28" />
       <Setter Property="MaxLines" Value="1" />
       <Setter Property="TextWrapping" Value="NoWrap" />
       <Setter Property="AcceptsReturn" Value="False" />

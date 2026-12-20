@@ -90,7 +90,7 @@
 
       <TextBox Text="{Binding Keyword, UpdateSourceTrigger=PropertyChanged}"
                Width="200"
-               Height="32"
+               Height="28"
                Margin="0,0,10,0"
                AutomationProperties.Name="{x:Static resx:Strings.Automation_LogsKeywordTextBox_Name}"
                AutomationProperties.AutomationId="LogsKeywordTextBox"
@@ -103,7 +103,7 @@
       <Button Content="{Binding SearchButtonText}"
               Command="{Binding SearchCommand}"
               MinWidth="80"
-              Height="32"
+              Height="28"
               Padding="8,0"
               AutomationProperties.Name="{Binding SearchButtonText}"
               AutomationProperties.AutomationId="LogsSearchButton"

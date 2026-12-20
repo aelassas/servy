@@ -9,10 +9,16 @@
         SizeToContent="WidthAndHeight"
         ShowInTaskbar="False"
         MinWidth="300"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
         Background="{DynamicResource WindowBackgroundBrush}"
         Foreground="{DynamicResource PrimaryTextBrush}"
         AutomationProperties.Name="{Binding Title, RelativeSource={RelativeSource Self}}"
         AutomationProperties.AutomationId="MessageBoxWindow">
+  <Window.CommandBindings>
+    <CommandBinding Command="ApplicationCommands.Copy" Executed="OnCopyCommand" />
+  </Window.CommandBindings>
+
   <Grid>
     <Grid.RowDefinitions>
       <RowDefinition Height="*" />
@@ -34,29 +40,20 @@
              VerticalAlignment="Top"
              AutomationProperties.AutomationId="MessageBoxIcon" />
 
-      <!-- Read-only, borderless TextBox so the message can be selected and copied with Ctrl+C.
-           The local template drops the theme's TextBox chrome (border, background, focus underline). -->
-      <TextBox x:Name="MessageText"
-               Grid.Column="1"
-               MaxWidth="460"
-               MaxHeight="400"
-               VerticalAlignment="Center"
-               IsReadOnly="True"
-               TextWrapping="Wrap"
-               Background="Transparent"
-               Foreground="{DynamicResource PrimaryTextBrush}"
-               BorderThickness="0"
-               AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"
-               AutomationProperties.AutomationId="MessageBoxMessage">
-        <TextBox.Template>
-          <ControlTemplate TargetType="TextBox">
-            <ScrollViewer x:Name="PART_ContentHost"
-                          Focusable="False"
-                          HorizontalScrollBarVisibility="Disabled"
-                          VerticalScrollBarVisibility="Auto" />
-          </ControlTemplate>
-        </TextBox.Template>
-      </TextBox>
+      <ScrollViewer Grid.Column="1"
+                    MaxWidth="460"
+                    MaxHeight="400"
+                    VerticalAlignment="Center"
+                    Focusable="False"
+                    FocusVisualStyle="{x:Null}"
+                    HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto">
+        <TextBlock x:Name="MessageText"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource PrimaryTextBrush}"
+                   AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"
+                   AutomationProperties.AutomationId="MessageBoxMessage" />
+      </ScrollViewer>
     </Grid>
 
     <!-- Button bar, on the menu bar surface like the Aero message box footer -->
