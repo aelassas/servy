@@ -412,32 +412,13 @@ namespace Servy.Core.Services
         }
 
         /// <summary>
-        /// Extracts the executable of a service command line, the way the Service Control Manager and the restarter
-        /// (<c>Program.IsServyWrapperImagePath</c>) read it: the quoted part, or the first space-delimited token.
-        /// </summary>
-        /// <param name="commandLine">The command line.</param>
-        /// <returns>The executable path, or <see langword="null"/> when a quote is not closed.</returns>
-        internal static string? GetExecutable(string commandLine)
-        {
-            var value = commandLine.Trim();
-            if (value.StartsWith("\"", StringComparison.Ordinal))
-            {
-                int end = value.IndexOf('"', 1);
-                return end > 0 ? value.Substring(1, end - 1) : null;
-            }
-
-            int space = value.IndexOf(' ');
-            return space < 0 ? value : value.Substring(0, space);
-        }
-
-        /// <summary>
         /// Determines whether a service command line runs a Servy host executable, of either build.
         /// </summary>
         /// <param name="commandLine">The command line.</param>
         /// <returns><see langword="true"/> when its executable's file name is <c>Servy.Host.exe</c> or <c>Servy.Host.Net48.exe</c>.</returns>
         internal static bool IsServyHostExecutable(string commandLine)
         {
-            var executable = GetExecutable(commandLine);
+            var executable = Helper.GetServiceExecutable(commandLine);
             if (executable == null)
                 return false;
 
@@ -456,7 +437,7 @@ namespace Servy.Core.Services
         {
             try
             {
-                var executable = GetExecutable(commandLine);
+                var executable = Helper.GetServiceExecutable(commandLine);
                 return executable != null
                     && string.Equals(Path.GetFullPath(executable), Path.GetFullPath(exePath), StringComparison.OrdinalIgnoreCase);
             }
