@@ -46,6 +46,100 @@
     </ControlTemplate.Triggers>
   </ControlTemplate>
 
+  <!-- Compact Menu Bar -->
+  <Style TargetType="Menu">
+    <Setter Property="Background" Value="{DynamicResource MenuBarBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+    <Setter Property="Padding" Value="0,0,0,12" />
+  </Style>
+
+  <!-- Top-level MenuItem template (dropdown header) -->
+  <ControlTemplate x:Key="TopLevelHeaderMenuItemTemplate" TargetType="MenuItem">
+    <Grid SnapsToDevicePixels="True">
+      <Border x:Name="templateRoot"
+              Background="Transparent"
+              BorderBrush="Transparent"
+              BorderThickness="1"
+              Padding="{TemplateBinding Padding}">
+        <ContentPresenter ContentSource="Header"
+                          RecognizesAccessKey="True"
+                          VerticalAlignment="Center"
+                          HorizontalAlignment="Center" />
+      </Border>
+      <Popup x:Name="PART_Popup"
+             AllowsTransparency="True"
+             Focusable="False"
+             IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+             Placement="Bottom"
+             PopupAnimation="None">
+        <Border Background="{DynamicResource WindowBackgroundBrush}"
+                BorderBrush="{DynamicResource TabItemBorderBrush}"
+                BorderThickness="1"
+                Padding="1"
+                SnapsToDevicePixels="True">
+          <ScrollViewer CanContentScroll="True"
+                        VerticalScrollBarVisibility="Auto">
+            <StackPanel IsItemsHost="True"
+                        KeyboardNavigation.DirectionalNavigation="Cycle" />
+          </ScrollViewer>
+        </Border>
+      </Popup>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsHighlighted" Value="True">
+        <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
+        <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      </Trigger>
+      <Trigger Property="IsSubmenuOpen" Value="True">
+        <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
+        <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+  <!-- Top-level MenuItem template (direct command, e.g., Manager / Clear All) -->
+  <ControlTemplate x:Key="TopLevelItemMenuItemTemplate" TargetType="MenuItem">
+    <Border x:Name="templateRoot"
+            Background="Transparent"
+            BorderBrush="Transparent"
+            BorderThickness="1"
+            Padding="{TemplateBinding Padding}"
+            SnapsToDevicePixels="True">
+      <ContentPresenter ContentSource="Header"
+                        RecognizesAccessKey="True"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center" />
+    </Border>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsHighlighted" Value="True">
+        <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
+        <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+  <!-- Compact MenuItem -->
+  <Style TargetType="MenuItem">
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Style.Triggers>
+      <Trigger Property="Role" Value="TopLevelHeader">
+        <Setter Property="Padding" Value="6,2,6,4" />
+        <Setter Property="Template" Value="{StaticResource TopLevelHeaderMenuItemTemplate}" />
+      </Trigger>
+      <Trigger Property="Role" Value="TopLevelItem">
+        <Setter Property="Padding" Value="6,2,6,4" />
+        <Setter Property="Template" Value="{StaticResource TopLevelItemMenuItemTemplate}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
   <!-- Implicit Aero-style Button Style -->
   <Style TargetType="Button">
     <Setter Property="Padding" Value="4,2" />

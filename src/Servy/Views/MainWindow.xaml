@@ -36,7 +36,7 @@
     <sys:Double x:Key="ActionButtonWidth">92</sys:Double>
     <sys:Double x:Key="ActionButtonHeight">28</sys:Double>
     <sys:Double x:Key="BottomButtonWidth">82</sys:Double>
-    <sys:Double x:Key="BottomButtonHeight">32</sys:Double>
+    <sys:Double x:Key="BottomButtonHeight">28</sys:Double>
 
     <!-- Implicit Action/Browse Button Style for Grid columns -->
     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
