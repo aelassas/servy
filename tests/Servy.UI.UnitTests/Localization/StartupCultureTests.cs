@@ -372,6 +372,20 @@ namespace Servy.UI.UnitTests.Localization
             Assert.Null(noneValue);
         }
 
+        [Fact]
+        public void TryGetLanguageArg_NullElementBeforeTheOption_SkipsItAndReturnsTheValue()
+        {
+            // Arrange
+            var args = new string[] { null!, "--lang", "en" };
+
+            // Act
+            var found = StartupCulture.TryGetLanguageArg(args, out var value);
+
+            // Assert
+            Assert.True(found);
+            Assert.Equal("en", value);
+        }
+
         [Theory]
         [InlineData(new[] { "--lang", "zh-CN", "false", "MyService" }, new[] { "false", "MyService" })]
         [InlineData(new[] { "false", "--lang=en", "MyService" }, new[] { "false", "MyService" })]
@@ -395,6 +409,19 @@ namespace Servy.UI.UnitTests.Localization
 
             // Assert
             Assert.Empty(remaining);
+        }
+
+        [Fact]
+        public void StripLanguageArg_NullElement_KeepsItInPlaceAndStillRemovesTheOption()
+        {
+            // Arrange
+            var args = new string[] { "MyService", null!, "--lang", "en", "false" };
+
+            // Act
+            var remaining = StartupCulture.StripLanguageArg(args);
+
+            // Assert
+            Assert.Equal(new string[] { "MyService", null!, "false" }, remaining);
         }
 
         #endregion
