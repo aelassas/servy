@@ -47,7 +47,12 @@
   <!-- Implicit Aero-style CheckBox Style (centers wrapped content and borderless DataGrid checkboxes) -->
   <Style TargetType="CheckBox">
     <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+    <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="UseLayoutRounding" Value="True" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="CheckBox">
@@ -59,38 +64,61 @@
 
             <Border x:Name="CheckBoxBorder"
                     Grid.Column="0"
-                    Width="18"
-                    Height="18"
+                    Width="15"
+                    Height="15"
                     VerticalAlignment="Center"
-                    Margin="0,0,8,0"
-                    Background="{DynamicResource PanelBackgroundBrush}"
-                    BorderBrush="{DynamicResource ControlBorderBrush}"
-                    BorderThickness="1"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
                     SnapsToDevicePixels="True">
-              <Path x:Name="CheckMark"
-                    Data="M 2,6 L 5,9 L 11,3"
-                    Stroke="{DynamicResource OnAccentTextBrush}"
-                    StrokeThickness="1.8"
-                    Visibility="Collapsed"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center" />
+              <Grid>
+                <!-- Checked mark -->
+                <Path x:Name="CheckMark"
+                      Data="M 1,5 L 4.5,8.5 L 10,2"
+                      Stroke="{DynamicResource OnAccentTextBrush}"
+                      StrokeThickness="1.75"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      StrokeLineJoin="Round"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Visibility="Collapsed" />
+
+                <!-- Indeterminate (middle state) mark -->
+                <Rectangle x:Name="IndeterminateMark"
+                           Width="7"
+                           Height="7"
+                           Fill="{DynamicResource OnAccentTextBrush}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           SnapsToDevicePixels="True"
+                           Visibility="Collapsed" />
+              </Grid>
             </Border>
 
-            <ContentPresenter x:Name="ContentHost"
+            <ContentPresenter x:Name="ContentSite"
                               Grid.Column="1"
+                              Margin="6,0,0,0"
                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                               RecognizesAccessKey="True" />
           </Grid>
+
           <ControlTemplate.Triggers>
             <Trigger Property="HasContent" Value="False">
-              <Setter TargetName="CheckBoxBorder" Property="Margin" Value="0" />
-              <Setter TargetName="ContentHost" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="CheckBoxBorder" Property="Grid.ColumnSpan" Value="2" />
+              <Setter TargetName="CheckBoxBorder" Property="HorizontalAlignment" Value="Center" />
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="CheckBoxBorder" Property="Background" Value="{DynamicResource AccentBrush}" />
               <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
               <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="{x:Null}">
+              <Setter TargetName="CheckBoxBorder" Property="Background" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="IndeterminateMark" Property="Visibility" Value="Visible" />
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
@@ -100,15 +128,6 @@
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-    <Setter Property="ContentTemplate">
-      <Setter.Value>
-        <DataTemplate>
-          <TextBlock Text="{Binding}"
-                     TextWrapping="Wrap"
-                     VerticalAlignment="Center" />
-        </DataTemplate>
       </Setter.Value>
     </Setter>
   </Style>
