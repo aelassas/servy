@@ -82,6 +82,28 @@ namespace Servy.UI.UnitTests.Theming
         }
 
         /// <summary>
+        /// Verifies that the high-contrast palette draws standard-error lines in the Console tab with
+        /// <see cref="SystemColors.ControlTextBrush"/>, the system partner of their
+        /// <see cref="SystemColors.ControlBrush"/> background, so they stay readable in every contrast theme (issue #8507).
+        /// </summary>
+        [Fact]
+        public void HighContrastDictionary_ConsoleErrorText_UsesTheControlTextColor()
+        {
+            // Arrange
+            var expected = Helper.RunOnSTA(() => SystemColors.ControlTextColor);
+
+            // Act
+            var actual = Helper.RunOnSTA(() =>
+            {
+                var dictionary = (ResourceDictionary)TestReflection.InvokeNonPublicStatic(typeof(ThemeManager), "CreateHighContrastDictionary")!;
+                return ((System.Windows.Media.SolidColorBrush)dictionary["ConsoleErrorTextBrush"]).Color;
+            });
+
+            // Assert
+            Assert.Equal(expected, actual);
+        }
+
+        /// <summary>
         /// Verifies that the light palette defines the menu bar, tab header and progress bar surfaces of issue #8506,
         /// which the two other tests then require in the dark and high-contrast palettes too.
         /// </summary>

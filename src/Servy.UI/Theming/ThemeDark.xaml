@@ -74,6 +74,7 @@
   <SolidColorBrush x:Key="ConsoleTextBrush" Color="#DDDDDD" />
   <SolidColorBrush x:Key="ConsoleMutedTextBrush" Color="#9A9A9A" />
   <SolidColorBrush x:Key="ConsoleErrorBackgroundBrush" Color="#600000" />
+  <SolidColorBrush x:Key="ConsoleErrorTextBrush" Color="#FFFFFF" />
   <SolidColorBrush x:Key="ConsoleSelectionBackgroundBrush" Color="#264F78" />
   <SolidColorBrush x:Key="ConsoleHoverBackgroundBrush" Color="#1E1E1E" />
 </ResourceDictionary>

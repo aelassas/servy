@@ -149,11 +149,12 @@
               <Style.Triggers>
                 <DataTrigger Binding="{Binding Type}" Value="{x:Static models:LogType.StdErr}">
                   <Setter Property="Background" Value="{DynamicResource ConsoleErrorBackgroundBrush}" />
-                  <Setter Property="Foreground" Value="{DynamicResource SelectionHighlightTextBrush}" />
+                  <Setter Property="Foreground" Value="{DynamicResource ConsoleErrorTextBrush}" />
                 </DataTrigger>
 
                 <Trigger Property="IsSelected" Value="True">
                   <Setter Property="Background" Value="{DynamicResource ConsoleSelectionBackgroundBrush}" />
+                  <Setter Property="Foreground" Value="{DynamicResource SelectionHighlightTextBrush}" />
                 </Trigger>
 
                 <MultiTrigger>

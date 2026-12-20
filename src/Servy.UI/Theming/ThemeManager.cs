@@ -315,6 +315,7 @@ namespace Servy.UI.Theming
                 ["ConsoleTextBrush"] = SystemColors.WindowTextBrush,
                 ["ConsoleMutedTextBrush"] = SystemColors.GrayTextBrush,
                 ["ConsoleErrorBackgroundBrush"] = SystemColors.ControlBrush,
+                ["ConsoleErrorTextBrush"] = SystemColors.ControlTextBrush,
                 ["ConsoleSelectionBackgroundBrush"] = SystemColors.HighlightBrush,
                 ["ConsoleHoverBackgroundBrush"] = SystemColors.ControlBrush,
                 ["SplitterBrush"] = SystemColors.ControlDarkBrush
