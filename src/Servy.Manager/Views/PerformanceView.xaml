@@ -47,8 +47,7 @@
               BorderBrush="{DynamicResource GraphBorderBrush}"
               BorderThickness="1"
               Margin="0,0,0,5"
-              SnapsToDevicePixels="True"
-              UseLayoutRounding="True">
+              SnapsToDevicePixels="True">
         <controls:AutomationGrid ClipToBounds="True"
                                  AutomationProperties.Name="{x:Static resx:Strings.Automation_CpuGraphGrid_Name}"
                                  AutomationProperties.AutomationId="CpuGraphGrid"
@@ -94,9 +93,8 @@
               Background="{DynamicResource GraphBackgroundBrush}"
               BorderBrush="{DynamicResource GraphBorderBrush}"
               BorderThickness="1"
-              Margin="0,5,0,0"
-              SnapsToDevicePixels="True"
-              UseLayoutRounding="True">
+              Margin="0,5,0,1"
+              SnapsToDevicePixels="True">
         <controls:AutomationGrid ClipToBounds="True"
                                  AutomationProperties.Name="{x:Static resx:Strings.Automation_RamGraphGrid_Name}"
                                  AutomationProperties.AutomationId="RamGraphGrid"

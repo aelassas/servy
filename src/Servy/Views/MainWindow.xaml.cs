@@ -149,7 +149,10 @@ namespace Servy.Views
         {
             if (msg == WmGetMinMaxInfo && lParam != IntPtr.Zero)
             {
-                ApplyMaximizedBounds(hwnd, lParam);
+                if (ApplyMaximizedBounds(hwnd, lParam))
+                {
+                    handled = true;
+                }
             }
 
             return IntPtr.Zero;
@@ -166,20 +169,21 @@ namespace Servy.Views
         /// The structure is left as Windows filled it when the monitor cannot be queried. Failures are logged and never
         /// thrown, because an exception must not escape a window procedure.
         /// </remarks>
-        private void ApplyMaximizedBounds(IntPtr hwnd, IntPtr lParam)
+        /// <returns><see langword="true"/> if the maximized bounds were applied; otherwise <see langword="false"/>.</returns>
+        private bool ApplyMaximizedBounds(IntPtr hwnd, IntPtr lParam)
         {
             try
             {
                 var monitor = MonitorFromWindow(hwnd, MonitorDefaultToNearest);
                 if (monitor == IntPtr.Zero)
                 {
-                    return;
+                    return false;
                 }
 
                 var monitorInfo = new MONITORINFO { cbSize = Marshal.SizeOf(typeof(MONITORINFO)) };
                 if (!GetMonitorInfo(monitor, ref monitorInfo))
                 {
-                    return;
+                    return false;
                 }
 
                 var dpiScaleX = _hwndSource?.CompositionTarget?.TransformToDevice.M11 ?? 1.0;
@@ -194,7 +198,7 @@ namespace Servy.Views
                     dpiScaleX);
                 if (bounds == null)
                 {
-                    return;
+                    return false;
                 }
 
                 var minMaxInfo = Marshal.PtrToStructure<MINMAXINFO>(lParam);
@@ -202,11 +206,30 @@ namespace Servy.Views
                 minMaxInfo.ptMaxPosition.Y = bounds.Value.Y;
                 minMaxInfo.ptMaxSize.X = bounds.Value.Width;
                 minMaxInfo.ptMaxSize.Y = bounds.Value.Height;
+
+                if (!double.IsNaN(MinWidth) && !double.IsInfinity(MinWidth) && MinWidth > 0)
+                {
+                    minMaxInfo.ptMinTrackSize.X = (int)Math.Ceiling(MinWidth * dpiScaleX);
+                }
+
+                if (!double.IsNaN(MinHeight) && !double.IsInfinity(MinHeight) && MinHeight > 0)
+                {
+                    var dpiScaleY = _hwndSource?.CompositionTarget?.TransformToDevice.M22 ?? dpiScaleX;
+                    minMaxInfo.ptMinTrackSize.Y = (int)Math.Ceiling(MinHeight * dpiScaleY);
+                }
+
+                if (!double.IsNaN(MaxWidth) && !double.IsInfinity(MaxWidth) && MaxWidth > 0)
+                {
+                    minMaxInfo.ptMaxTrackSize.X = bounds.Value.Width;
+                }
+
                 Marshal.StructureToPtr(minMaxInfo, lParam, false);
+                return true;
             }
             catch (Exception ex)
             {
                 Logger.Warn($"Failed to fit the maximized window to the work area: {ex.Message}");
+                return false;
             }
         }
 
