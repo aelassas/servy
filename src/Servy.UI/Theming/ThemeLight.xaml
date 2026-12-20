@@ -33,9 +33,6 @@
   <SolidColorBrush x:Key="SelectionHighlightTextBrush" Color="#FFFFFF" />
 
   <!-- Performance graphs -->
-  <SolidColorBrush x:Key="AccentFillBrush" Color="#80C3ECFA" />
-  <SolidColorBrush x:Key="AccentGridPenBrush" Color="#EBEBEB" />
-  <SolidColorBrush x:Key="AccentBackgroundBrush" Color="#FFFFFF" />
   <SolidColorBrush x:Key="GraphStrokeBrush" Color="#1B7F9F" />
   <SolidColorBrush x:Key="GraphFillBrush" Color="#80C3ECFA" />
   <SolidColorBrush x:Key="GraphBorderBrush" Color="#757575" />

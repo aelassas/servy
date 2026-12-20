@@ -275,7 +275,6 @@ namespace Servy.UI.Theming
             {
                 ["WindowBackgroundBrush"] = SystemColors.WindowBrush,
                 ["PanelBackgroundBrush"] = SystemColors.WindowBrush,
-                ["AccentBackgroundBrush"] = SystemColors.WindowBrush,
                 ["AccentBrush"] = SystemColors.HighlightBrush,
                 ["AccentHoverBrush"] = SystemColors.HotTrackBrush,
                 ["AccentPressedBrush"] = SystemColors.HighlightBrush,
@@ -283,8 +282,6 @@ namespace Servy.UI.Theming
                 ["OnAccentTextBrush"] = SystemColors.HighlightTextBrush,
                 ["SelectionHighlightTextBrush"] = SystemColors.HighlightTextBrush,
                 ["ControlBorderBrush"] = SystemColors.ControlDarkBrush,
-                ["AccentFillBrush"] = SystemColors.HighlightBrush,
-                ["AccentGridPenBrush"] = SystemColors.ControlLightBrush,
                 ["RowHoverBrush"] = SystemColors.ControlBrush,
                 ["CheckedRowBackgroundBrush"] = SystemColors.ControlBrush,
                 ["GraphGridBrush"] = Brushes.Transparent,

@@ -135,7 +135,8 @@ where they fit and semantic custom keys for brand/special surfaces:
 - `RowHoverBrush`
 - `ControlBorderBrush`
 - `AccentBrush`, `AccentHoverBrush`, `AccentPressedBrush`
-- `AccentFillBrush`, `AccentGridPenBrush`, `AccentBackgroundBrush`
+- `GraphStrokeBrush`, `GraphFillBrush`, `GraphBorderBrush`, `GraphGridPenBrush`,
+  `GraphGridBrush`, `GraphBackgroundBrush`
 - selection highlight and selected-text colors
 - page/card background, primary/secondary text, error text
 - dependency status colors (running, cyclic, unavailable)
