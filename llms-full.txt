@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-20T15:18:29Z
+> Generated on: 2026-12-20T15:51:57Z
 
 ---
 
@@ -887,7 +887,7 @@ The choice is stored in the `Language` setting (`system`, `en`, `zh-CN`, `fr`, `
 
 In the .NET 10 build, the Servy Desktop App can show a light or a dark theme. The .NET Framework 4.8 build keeps its current look and has no **Theme** menu.
 
-Choose the theme from the **Theme** menu, next to the **Language** menu: **System**, **Light** or **Dark**. **System**, the default, follows the Windows app mode (light or dark). When Windows High Contrast is on, it takes precedence over the chosen theme. Windows dialogs such as message boxes and the open, save and folder dialogs follow the Windows app mode, not this setting.
+Choose the theme from the **Theme** menu, next to the **Language** menu: **System**, **Light** or **Dark**. **System**, the default, follows the Windows app mode (light or dark). When Windows High Contrast is on, it takes precedence over the chosen theme. Message boxes follow this setting. The open, save and folder dialogs, and the error and warning messages the app shows while it starts or after an unexpected error, are Windows dialogs and do not follow it.
 
 Picking a different theme asks for confirmation, because the Servy Desktop App restarts to apply it and any input that is not saved is lost. If you decline, nothing changes. The theme is shared with Servy Manager: the choice is saved for both apps. If the setting cannot be saved for the other app, a warning is written to the log and only this app changes. If it cannot be saved at all, an error is shown and the theme stays as it was.
 
@@ -1031,7 +1031,7 @@ The choice is stored in the `Language` setting (`system`, `en`, `zh-CN`, `fr`, `
 
 In the .NET 10 build, Servy Manager can show a light or a dark theme. The .NET Framework 4.8 build keeps its current look and has no **Theme** menu.
 
-Choose the theme from the **Theme** menu, next to the **Language** menu: **System**, **Light** or **Dark**. **System**, the default, follows the Windows app mode (light or dark). When Windows High Contrast is on, it takes precedence over the chosen theme. Windows dialogs such as message boxes and the open, save and folder dialogs follow the Windows app mode, not this setting.
+Choose the theme from the **Theme** menu, next to the **Language** menu: **System**, **Light** or **Dark**. **System**, the default, follows the Windows app mode (light or dark). When Windows High Contrast is on, it takes precedence over the chosen theme. Message boxes follow this setting. The open, save and folder dialogs, and the error and warning messages the app shows while it starts or after an unexpected error, are Windows dialogs and do not follow it.
 
 Picking a different theme asks for confirmation, because Servy Manager restarts to apply it and any input that is not saved is lost. If you decline, nothing changes. The theme is shared with the Servy Desktop App: the choice is saved for both apps. If the setting cannot be saved for the other app, a warning is written to the log and only this app changes. If it cannot be saved at all, an error is shown and the theme stays as it was.
 
