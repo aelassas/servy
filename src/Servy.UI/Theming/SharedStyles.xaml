@@ -473,6 +473,161 @@
     </Setter>
   </Style>
 
+  <!-- Implicit Aero-style ComboBoxItem Style -->
+  <Style TargetType="ComboBoxItem">
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="6,4" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBoxItem">
+          <Border x:Name="ItemBorder"
+                Background="{TemplateBinding Background}"
+                Padding="{TemplateBinding Padding}"
+                SnapsToDevicePixels="True">
+            <ContentPresenter VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource TabItemHoverForegroundBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource RowHoverBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.55" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ToggleButton template used by the implicit ComboBox Style -->
+  <ControlTemplate x:Key="ComboBoxToggleButtonTemplate" TargetType="ToggleButton">
+    <Grid SnapsToDevicePixels="True">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="24" />
+      </Grid.ColumnDefinitions>
+      <!-- Opaque control background covers the entire ComboBox so clicks anywhere open it -->
+      <Border x:Name="ComboBoxBackground"
+            Grid.ColumnSpan="2"
+            Background="{TemplateBinding Background}"
+            CornerRadius="2"
+            SnapsToDevicePixels="True" />
+      <Path Grid.Column="1"
+          Data="M 0,0 L 4,4 L 8,0"
+          Stroke="{DynamicResource PrimaryTextBrush}"
+          StrokeThickness="1.25"
+          StrokeStartLineCap="Round"
+          StrokeEndLineCap="Round"
+          StrokeLineJoin="Round"
+          HorizontalAlignment="Center"
+          VerticalAlignment="Center"
+          IsHitTestVisible="False" />
+    </Grid>
+  </ControlTemplate>
+
+  <!-- Implicit Aero-style ComboBox Style (matches TextBox border and PasswordBox height) -->
+  <Style TargetType="ComboBox">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="Padding" Value="6,0" />
+    <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBox">
+          <Grid x:Name="MainGrid" SnapsToDevicePixels="True">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="24" />
+            </Grid.ColumnDefinitions>
+
+            <ToggleButton x:Name="ToggleButton"
+                        Grid.ColumnSpan="2"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        OverridesDefaultStyle="True"
+                        Template="{StaticResource ComboBoxToggleButtonTemplate}"
+                        Background="{TemplateBinding Background}"
+                        Focusable="False"
+                        IsTabStop="False"
+                        ClickMode="Press"
+                        IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+
+            <ContentPresenter x:Name="ContentSite"
+                            Grid.Column="0"
+                            IsHitTestVisible="False"
+                            Content="{TemplateBinding SelectionBoxItem}"
+                            ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                            ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                            Margin="{TemplateBinding Padding}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+
+            <Border x:Name="ComboBoxBorder"
+                  Grid.ColumnSpan="2"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="2"
+                  Opacity="{DynamicResource ControlBorderIdleOpacity}"
+                  IsHitTestVisible="False"
+                  SnapsToDevicePixels="True" />
+
+            <Popup x:Name="PART_Popup"
+                 Placement="Bottom"
+                 IsOpen="{TemplateBinding IsDropDownOpen}"
+                 AllowsTransparency="True"
+                 Focusable="False"
+                 PopupAnimation="None">
+              <Border x:Name="DropDownBorder"
+                    MinWidth="{Binding ActualWidth, ElementName=MainGrid}"
+                    MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                    Background="{DynamicResource WindowBackgroundBrush}"
+                    BorderBrush="{DynamicResource TabItemBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="2"
+                    SnapsToDevicePixels="True">
+                <ScrollViewer SnapsToDevicePixels="True">
+                  <StackPanel IsItemsHost="True"
+                            KeyboardNavigation.DirectionalNavigation="Contained" />
+                </ScrollViewer>
+              </Border>
+            </Popup>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="ComboBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="ComboBoxBorder" Property="Opacity" Value="{DynamicResource ControlBorderHoverOpacity}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="ComboBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="ComboBoxBorder" Property="Opacity" Value="1" />
+            </Trigger>
+            <Trigger Property="IsDropDownOpen" Value="True">
+              <Setter TargetName="ComboBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="ComboBoxBorder" Property="Opacity" Value="1" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.55" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- Aero-style square tab strip with a continuous bottom border except under the selected tab -->
   <Style TargetType="TabControl">
     <Setter Property="Padding" Value="0" />

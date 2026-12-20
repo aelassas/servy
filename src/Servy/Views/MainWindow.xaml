@@ -28,7 +28,7 @@
 
     <!-- Tab Grid Dimensions -->
     <sys:Double x:Key="TabGridMinHeight">380</sys:Double>
-    <GridLength x:Key="ColumnWidthLabel">140</GridLength>
+    <GridLength x:Key="ColumnWidthLabel">150</GridLength>
     <GridLength x:Key="ColumnWidthMain">480</GridLength>
     <GridLength x:Key="ColumnWidthAction">100</GridLength>
 
