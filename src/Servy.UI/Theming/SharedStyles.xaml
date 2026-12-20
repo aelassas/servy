@@ -6,34 +6,42 @@
 
   <!-- Shared Aero-style Button Template -->
   <ControlTemplate x:Key="FlatButtonTemplate" TargetType="Button">
-    <Border x:Name="RootBorder"
-            Background="{TemplateBinding Background}"
-            BorderBrush="{TemplateBinding BorderBrush}"
-            BorderThickness="{TemplateBinding BorderThickness}"
-            SnapsToDevicePixels="True">
+    <Grid x:Name="RootGrid"
+          Background="{TemplateBinding Background}"
+          SnapsToDevicePixels="True">
       <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                         VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                         Margin="{TemplateBinding Padding}"
                         RecognizesAccessKey="True" />
-    </Border>
+      <Border x:Name="RootBorder"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              Opacity="0.7"
+              IsHitTestVisible="False"
+              SnapsToDevicePixels="True" />
+    </Grid>
     <ControlTemplate.Triggers>
       <!-- Declared before IsMouseOver and IsPressed so hover and press keep their own visuals on a default or focused button -->
       <Trigger Property="IsDefaulted" Value="True">
         <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
       </Trigger>
       <Trigger Property="IsKeyboardFocused" Value="True">
         <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
       </Trigger>
       <Trigger Property="IsMouseOver" Value="True">
-        <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
+        <Setter TargetName="RootGrid" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
         <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
       </Trigger>
       <Trigger Property="IsPressed" Value="True">
-        <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource RowHoverBrush}" />
+        <Setter TargetName="RootGrid" Property="Background" Value="{DynamicResource RowHoverBrush}" />
         <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
       </Trigger>
       <Trigger Property="IsEnabled" Value="False">
-        <Setter TargetName="RootBorder" Property="Opacity" Value="0.55" />
+        <Setter TargetName="RootGrid" Property="Opacity" Value="0.55" />
       </Trigger>
     </ControlTemplate.Triggers>
   </ControlTemplate>
@@ -69,39 +77,42 @@
               <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border x:Name="CheckBoxBorder"
-                    Grid.Column="0"
-                    Width="15"
-                    Height="15"
-                    VerticalAlignment="Center"
-                    Background="{TemplateBinding Background}"
-                    BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="{TemplateBinding BorderThickness}"
-                    SnapsToDevicePixels="True">
-              <Grid>
-                <!-- Checked mark -->
-                <Path x:Name="CheckMark"
-                      Data="M 1,5 L 4.5,8.5 L 10,2"
-                      Stroke="{DynamicResource OnAccentTextBrush}"
-                      StrokeThickness="1.75"
-                      StrokeStartLineCap="Round"
-                      StrokeEndLineCap="Round"
-                      StrokeLineJoin="Round"
-                      HorizontalAlignment="Center"
-                      VerticalAlignment="Center"
-                      Visibility="Collapsed" />
+            <Grid x:Name="CheckBoxGrid"
+                  Grid.Column="0"
+                  Width="15"
+                  Height="15"
+                  VerticalAlignment="Center"
+                  Background="{TemplateBinding Background}"
+                  SnapsToDevicePixels="True">
+              <Border x:Name="CheckBoxBorder"
+                      BorderBrush="{TemplateBinding BorderBrush}"
+                      BorderThickness="{TemplateBinding BorderThickness}"
+                      Opacity="0.7"
+                      IsHitTestVisible="False"
+                      SnapsToDevicePixels="True" />
 
-                <!-- Indeterminate (middle state) mark -->
-                <Rectangle x:Name="IndeterminateMark"
-                           Width="7"
-                           Height="7"
-                           Fill="{DynamicResource OnAccentTextBrush}"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           SnapsToDevicePixels="True"
-                           Visibility="Collapsed" />
-              </Grid>
-            </Border>
+              <!-- Checked mark -->
+              <Path x:Name="CheckMark"
+                    Data="M 1,5 L 4.5,8.5 L 10,2"
+                    Stroke="{DynamicResource OnAccentTextBrush}"
+                    StrokeThickness="1.75"
+                    StrokeStartLineCap="Round"
+                    StrokeEndLineCap="Round"
+                    StrokeLineJoin="Round"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Visibility="Collapsed" />
+
+              <!-- Indeterminate (middle state) mark -->
+              <Rectangle x:Name="IndeterminateMark"
+                         Width="7"
+                         Height="7"
+                         Fill="{DynamicResource OnAccentTextBrush}"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         SnapsToDevicePixels="True"
+                         Visibility="Collapsed" />
+            </Grid>
 
             <ContentPresenter x:Name="ContentSite"
                               Grid.Column="1"
@@ -124,24 +135,28 @@
           <ControlTemplate.Triggers>
             <Trigger Property="HasContent" Value="False">
               <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed" />
-              <Setter TargetName="CheckBoxBorder" Property="Grid.ColumnSpan" Value="2" />
-              <Setter TargetName="CheckBoxBorder" Property="HorizontalAlignment" Value="Center" />
+              <Setter TargetName="CheckBoxGrid" Property="Grid.ColumnSpan" Value="2" />
+              <Setter TargetName="CheckBoxGrid" Property="HorizontalAlignment" Value="Center" />
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="CheckBoxBorder" Property="Background" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="CheckBoxGrid" Property="Background" Value="{DynamicResource AccentBrush}" />
               <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="CheckBoxBorder" Property="Opacity" Value="1" />
               <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
             </Trigger>
             <Trigger Property="IsChecked" Value="{x:Null}">
-              <Setter TargetName="CheckBoxBorder" Property="Background" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="CheckBoxGrid" Property="Background" Value="{DynamicResource AccentBrush}" />
               <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="CheckBoxBorder" Property="Opacity" Value="1" />
               <Setter TargetName="IndeterminateMark" Property="Visibility" Value="Visible" />
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="CheckBoxBorder" Property="Opacity" Value="1" />
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
               <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="CheckBoxBorder" Property="Opacity" Value="1" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="0.55" />
@@ -171,10 +186,14 @@
                   Height="18"
                   VerticalAlignment="Center"
                   Margin="0,0,8,0">
-              <Ellipse x:Name="OuterCircle"
+              <Ellipse x:Name="OuterCircleFill"
                        Fill="{DynamicResource PanelBackgroundBrush}"
+                       SnapsToDevicePixels="True" />
+              <Ellipse x:Name="OuterCircleBorder"
                        Stroke="{DynamicResource ControlBorderBrush}"
                        StrokeThickness="1"
+                       Opacity="0.7"
+                       IsHitTestVisible="False"
                        SnapsToDevicePixels="True" />
               <Ellipse x:Name="InnerDot"
                        Width="8"
@@ -207,15 +226,18 @@
               <Setter TargetName="ContentHost" Property="Visibility" Value="Collapsed" />
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="OuterCircle" Property="Fill" Value="{DynamicResource AccentBrush}" />
-              <Setter TargetName="OuterCircle" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="OuterCircleFill" Property="Fill" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="OuterCircleBorder" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="OuterCircleBorder" Property="Opacity" Value="1" />
               <Setter TargetName="InnerDot" Property="Visibility" Value="Visible" />
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="OuterCircle" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="OuterCircleBorder" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="OuterCircleBorder" Property="Opacity" Value="1" />
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="OuterCircle" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="OuterCircleBorder" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="OuterCircleBorder" Property="Opacity" Value="1" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="0.55" />
@@ -242,18 +264,22 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TextBox">
-          <Border x:Name="RootBorder"
-                  Background="{TemplateBinding Background}"
-                  BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}"
-                  SnapsToDevicePixels="True">
+          <Grid x:Name="RootGrid"
+                Background="{TemplateBinding Background}"
+                SnapsToDevicePixels="True">
             <ScrollViewer x:Name="PART_ContentHost"
                           Margin="{TemplateBinding Padding}"
                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                           Focusable="False"
                           HorizontalScrollBarVisibility="{TemplateBinding HorizontalScrollBarVisibility}"
                           VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}" />
-          </Border>
+            <Border x:Name="RootBorder"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    Opacity="0.7"
+                    IsHitTestVisible="False"
+                    SnapsToDevicePixels="True" />
+          </Grid>
           <ControlTemplate.Triggers>
             <!-- Only an editable box takes the accent focus border; a read-only box keeps its plain border -->
             <MultiTrigger>
@@ -262,13 +288,14 @@
                 <Condition Property="IsReadOnly" Value="False" />
               </MultiTrigger.Conditions>
               <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
             </MultiTrigger>
             <!-- A read-only box sits on the control surface, like a read-only Windows edit box -->
             <Trigger Property="IsReadOnly" Value="True">
-              <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource TabItemBackgroundBrush}" />
+              <Setter TargetName="RootGrid" Property="Background" Value="{DynamicResource TabItemBackgroundBrush}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="RootBorder" Property="Opacity" Value="0.55" />
+              <Setter TargetName="RootGrid" Property="Opacity" Value="0.55" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -293,24 +320,29 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="PasswordBox">
-          <Border x:Name="RootBorder"
-                  Background="{TemplateBinding Background}"
-                  BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}"
-                  SnapsToDevicePixels="True">
+          <Grid x:Name="RootGrid"
+                Background="{TemplateBinding Background}"
+                SnapsToDevicePixels="True">
             <ScrollViewer x:Name="PART_ContentHost"
                           Margin="{TemplateBinding Padding}"
                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                           Focusable="False"
                           HorizontalScrollBarVisibility="Hidden"
                           VerticalScrollBarVisibility="Hidden" />
-          </Border>
+            <Border x:Name="RootBorder"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    Opacity="0.7"
+                    IsHitTestVisible="False"
+                    SnapsToDevicePixels="True" />
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsKeyboardFocused" Value="True">
               <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="RootBorder" Property="Opacity" Value="0.55" />
+              <Setter TargetName="RootGrid" Property="Opacity" Value="0.55" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -336,7 +368,8 @@
             <Border Grid.Row="0"
                     Height="1"
                     VerticalAlignment="Bottom"
-                    Background="{DynamicResource TabItemBorderBrush}" />
+                    Background="{DynamicResource TabItemBorderBrush}"
+                    Opacity="0.7" />
 
             <TabPanel Grid.Row="0"
                       Panel.ZIndex="1"
@@ -370,27 +403,31 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TabItem">
-          <Border x:Name="HeaderBorder"
-                  Background="{TemplateBinding Background}"
-                  BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}"
-                  CornerRadius="0"
-                  Padding="{TemplateBinding Padding}"
-                  SnapsToDevicePixels="True">
+          <Grid x:Name="HeaderGrid"
+                Background="{TemplateBinding Background}"
+                SnapsToDevicePixels="True">
+            <Border x:Name="HeaderBorder"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="0"
+                    Opacity="0.7"
+                    IsHitTestVisible="False"
+                    SnapsToDevicePixels="True" />
             <ContentPresenter x:Name="ContentSite"
                               ContentSource="Header"
+                              Margin="{TemplateBinding Padding}"
                               HorizontalAlignment="Center"
                               VerticalAlignment="Center"
                               RecognizesAccessKey="True" />
-          </Border>
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
+              <Setter TargetName="HeaderGrid" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
               <Setter Property="Foreground" Value="{DynamicResource TabItemHoverForegroundBrush}" />
             </Trigger>
             <!-- Declared after IsMouseOver so a hovered selected tab keeps the content surface and its text color -->
             <Trigger Property="IsSelected" Value="True">
-              <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+              <Setter TargetName="HeaderGrid" Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
               <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
               <Setter TargetName="HeaderBorder" Property="BorderThickness" Value="1,1,1,0" />
               <Setter Property="Panel.ZIndex" Value="2" />

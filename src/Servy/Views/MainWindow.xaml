@@ -1616,56 +1616,63 @@
         </TabItem>
       </TabControl>
 
-      <Grid Grid.Row="1" Margin="0,10" VerticalAlignment="Bottom">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
+      <Border Grid.Row="1"
+              BorderBrush="{DynamicResource TabItemBorderBrush}"
+              BorderThickness="0,1,0,0"
+              Padding="0,10"
+              VerticalAlignment="Bottom"
+              SnapsToDevicePixels="True">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
 
-        <TextBlock Grid.Column="0"
-                   Text="{x:Static resx:Strings.Label_RequiredFields}"
-                   Foreground="{DynamicResource SecondaryTextBrush}"
-                   VerticalAlignment="Center"
-                   TextWrapping="Wrap"
-                   Margin="10,0,10,0"
-                   AutomationProperties.Name="{x:Static resx:Strings.Automation_RequiredFieldsNote_Name}"
-                   AutomationProperties.AutomationId="RequiredFieldsNote" />
+          <TextBlock Grid.Column="0"
+                     Text="{x:Static resx:Strings.Label_RequiredFields}"
+                     Foreground="{DynamicResource SecondaryTextBrush}"
+                     VerticalAlignment="Center"
+                     TextWrapping="Wrap"
+                     Margin="10,0,10,0"
+                     AutomationProperties.Name="{x:Static resx:Strings.Automation_RequiredFieldsNote_Name}"
+                     AutomationProperties.AutomationId="RequiredFieldsNote" />
 
-        <UniformGrid Grid.Column="1"
-                     Rows="1" Columns="5"
-                     Margin="0,0,10,0">
-          <Button Content="{x:Static resx:Strings.Button_Install}"
-                  Style="{StaticResource BottomButtonStyle}"
-                  Command="{Binding InstallCommand}"
-                  AutomationProperties.Name="{x:Static resx:Strings.Button_Install}"
-                  AutomationProperties.AutomationId="ButtonInstall"
-                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ButtonInstall_HelpText}" />
-          <Button Content="{x:Static resx:Strings.Button_Uninstall}"
-                  Style="{StaticResource BottomButtonStyle}"
-                  Command="{Binding UninstallCommand}"
-                  AutomationProperties.Name="{x:Static resx:Strings.Button_Uninstall}"
-                  AutomationProperties.AutomationId="ButtonUninstall"
-                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ButtonUninstall_HelpText}" />
-          <Button Content="{x:Static resx:Strings.Button_Start}"
-                  Style="{StaticResource BottomButtonStyle}"
-                  Command="{Binding StartCommand}"
-                  AutomationProperties.Name="{x:Static resx:Strings.Button_Start}"
-                  AutomationProperties.AutomationId="ButtonStart"
-                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ButtonStart_HelpText}" />
-          <Button Content="{x:Static resx:Strings.Button_Stop}"
-                  Style="{StaticResource BottomButtonStyle}"
-                  Command="{Binding StopCommand}"
-                  AutomationProperties.Name="{x:Static resx:Strings.Button_Stop}"
-                  AutomationProperties.AutomationId="ButtonStop"
-                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ButtonStop_HelpText}" />
-          <Button Content="{x:Static resx:Strings.Button_Restart}"
-                  Style="{StaticResource BottomButtonStyle}"
-                  Command="{Binding RestartCommand}"
-                  AutomationProperties.Name="{x:Static resx:Strings.Button_Restart}"
-                  AutomationProperties.AutomationId="ButtonRestart"
-                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ButtonRestart_HelpText}" />
-        </UniformGrid>
-      </Grid>
+          <UniformGrid Grid.Column="1"
+                       Rows="1" Columns="5"
+                       Margin="0,0,10,0">
+            <Button Content="{x:Static resx:Strings.Button_Install}"
+                    Style="{StaticResource BottomButtonStyle}"
+                    Command="{Binding InstallCommand}"
+                    AutomationProperties.Name="{x:Static resx:Strings.Button_Install}"
+                    AutomationProperties.AutomationId="ButtonInstall"
+                    AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ButtonInstall_HelpText}" />
+            <Button Content="{x:Static resx:Strings.Button_Uninstall}"
+                    Style="{StaticResource BottomButtonStyle}"
+                    Command="{Binding UninstallCommand}"
+                    AutomationProperties.Name="{x:Static resx:Strings.Button_Uninstall}"
+                    AutomationProperties.AutomationId="ButtonUninstall"
+                    AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ButtonUninstall_HelpText}" />
+            <Button Content="{x:Static resx:Strings.Button_Start}"
+                    Style="{StaticResource BottomButtonStyle}"
+                    Command="{Binding StartCommand}"
+                    AutomationProperties.Name="{x:Static resx:Strings.Button_Start}"
+                    AutomationProperties.AutomationId="ButtonStart"
+                    AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ButtonStart_HelpText}" />
+            <Button Content="{x:Static resx:Strings.Button_Stop}"
+                    Style="{StaticResource BottomButtonStyle}"
+                    Command="{Binding StopCommand}"
+                    AutomationProperties.Name="{x:Static resx:Strings.Button_Stop}"
+                    AutomationProperties.AutomationId="ButtonStop"
+                    AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ButtonStop_HelpText}" />
+            <Button Content="{x:Static resx:Strings.Button_Restart}"
+                    Style="{StaticResource BottomButtonStyle}"
+                    Command="{Binding RestartCommand}"
+                    AutomationProperties.Name="{x:Static resx:Strings.Button_Restart}"
+                    AutomationProperties.AutomationId="ButtonRestart"
+                    AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ButtonRestart_HelpText}" />
+          </UniformGrid>
+        </Grid>
+      </Border>
     </Grid>
   </DockPanel>
 </Window>
