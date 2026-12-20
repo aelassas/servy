@@ -98,13 +98,30 @@
                      CaretBrush="{DynamicResource ConsoleTextBrush}"
                      BorderThickness="0"
                      Padding="3"
+                     VerticalContentAlignment="Center"
                      SnapsToDevicePixels="False"
                      UseLayoutRounding="False"
                      TextOptions.TextFormattingMode="Display"
                      TextOptions.TextRenderingMode="ClearType"
                      AutomationProperties.Name="{x:Static resx:Strings.Automation_ConsoleFilterTextBox_Name}"
                      AutomationProperties.AutomationId="ConsoleFilterTextBox"
-                     AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ConsoleFilterTextBox_HelpText}" />
+                     AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ConsoleFilterTextBox_HelpText}">
+              <TextBox.Template>
+                <ControlTemplate TargetType="TextBox">
+                  <Border Background="{TemplateBinding Background}"
+                          BorderBrush="{TemplateBinding BorderBrush}"
+                          BorderThickness="{TemplateBinding BorderThickness}"
+                          SnapsToDevicePixels="True">
+                    <ScrollViewer x:Name="PART_ContentHost"
+                                  Margin="{TemplateBinding Padding}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  Focusable="False"
+                                  HorizontalScrollBarVisibility="Hidden"
+                                  VerticalScrollBarVisibility="Hidden" />
+                  </Border>
+                </ControlTemplate>
+              </TextBox.Template>
+            </TextBox>
           </DockPanel>
         </Border>
 
