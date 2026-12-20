@@ -1,8 +1,9 @@
 # Spec: Dark Mode and Theme Support for Servy Desktop and Servy Manager
 
-Status: Draft
+Status: Implemented
 Date: 2026-12-17
-Scope: `src/Servy`, `src/Servy.Manager`, `src/Servy.UI`
+Updated: 2026-12-20
+Scope: `src/Servy`, `src/Servy.Manager`, `src/Servy.UI` (.NET 10 build only)
 
 ## 1. Problem
 
@@ -35,6 +36,12 @@ the Console tab is already dark.
   value and restarts the application, matching the existing Language menu behavior.
 - CLI, PowerShell module, installer and documentation website changes, beyond
   updating user-facing docs/changelog if requested separately.
+- `net48` support: the .NET Framework 4.8 branch stays on Aero2 with no Theme menu.
+  `ThemeMode` and the Fluent theme are .NET 9+ only; custom dark `ControlTemplate`s
+  are not maintained for Aero2. The `net48` build reads its `.config` files rather
+  than `appsettings.desktop.json` / `appsettings.manager.json`, so a `Theme` key
+  written by the .NET 10 build needs no special handling there. Theme support and
+  the Theme menu are documented as .NET 10 build features only.
 
 ## 4. User Experience
 
@@ -88,23 +95,36 @@ unknown values fall back to `system` and log a warning for unknown values.
 Create a shared theming module in `Servy.UI` (namespace `Servy.UI.Theming`):
 
 - `AppTheme` enum: `System`, `Light`, `Dark`.
-- `ThemeManager` / `StartupTheme`:
-  - `Parse` / `ReadTheme(configPath)` reading the `Theme` key, same JSON/atomic
-    write approach as `StartupCulture`.
+- `ThemeManager`:
+  - `Parse` / `ReadTheme(configPath)` reading the `Theme` key in any casing. Writing
+    replaces an existing key case-insensitively (for example `theme` or `THEME`) so
+    no duplicate key can be created. Non-string and unknown values fall back to
+    `System` and are recorded for a startup warning.
+  - JSON settings are updated through the same atomic write helper as
+    `StartupCulture` (UTF-8 without BOM).
   - `Apply(Application app, AppTheme theme)` maps to WPF `ThemeMode`
     (`System`/`Light`/`Dark`), called before the splash or main window is created.
   - `WriteThemeToAll(configPath, theme)` mirrors `StartupCulture.WriteLanguageToAll`
     to keep `appsettings.desktop.json` and `appsettings.manager.json` in sync.
+    Failures are logged using the English exception text (`StartupCulture.LogText`
+    or a shared helper), never a localized exception message.
+  - Runtime theme tracking handles Windows High Contrast transitions for all
+    requested themes: enabling High Contrast while `Light` or `Dark` is selected
+    still switches to the system High Contrast palette. Only Windows app-mode
+    resolution (`ResolveEffectiveTheme`) is gated on `AppTheme.System`.
+  - System preference events reload the palette only when the effective theme or
+    High Contrast state actually changed.
 - `ThemeSwitcher` mirrors `LanguageSwitcher.ChangeAsync` (confirmation, persist,
   restart through `AppRestarter`).
 - If `ThemeMode.System` shows .NET 10 Fluent defects (for example DatePicker or
   DataGrid issues), load `PresentationFramework.Fluent;component/Themes/Fluent.xaml`
   explicitly and track Windows theme changes via `SystemEvents` as the fallback.
-  `ThemeMode` is experimental (`WPF0001`); suppress the warning narrowly in the
-  projects that use it or use the explicit Fluent resource dictionary.
+  `ThemeMode` is experimental (`WPF0001`); suppress the warning only around the
+  single `app.ThemeMode` assignment with `#pragma warning disable/restore WPF0001`.
+  Do not add a project-wide `NoWarn` for `WPF0001`.
 
 Both `src/Servy/App.xaml.cs` and `src/Servy.Manager/App.xaml.cs` call
-`StartupTheme.Apply` during startup before any window is instantiated.
+`ThemeManager.Apply` during startup before any window is instantiated.
 
 ### 5.2 Shared semantic colors
 
@@ -169,7 +189,8 @@ Add shared strings to `Servy.UI/Resources/Strings.resx` and all translated
 `Strings.*.resx` files, plus `Strings.Designer.cs`:
 
 - `Menu_Theme` ("Theme")
-- `Theme_System` ("System")
+- `Theme_System` ("System" — noun form, not "Use system theme", so confirmation
+  text reads naturally)
 - `Theme_Light` ("Light")
 - `Theme_Dark` ("Dark")
 - `Msg_ThemeRestartConfirm`
@@ -205,16 +226,20 @@ In both `MainViewModel` classes:
 7. Light mode is visually equivalent to the current release (no layout shifts
    beyond small Fluent metric differences, all current automation tests pass).
 8. Windows High Contrast mode remains readable and is not overridden by custom
-   colors.
-9. Existing test suites pass; new unit tests cover theme parsing, invalid values,
-   settings sync/persistence, switch confirmation/decline/failure, menu selection
-   properties, and resource parity.
+   colors, including when High Contrast is toggled live while an explicit `Light`
+   or `Dark` theme is selected.
+9. Existing test suites pass; new unit tests cover theme parsing (including
+   non-string invalid values), settings sync/persistence, switch
+   confirmation/decline/failure, menu selection properties, and resource parity.
+10. Theme setting changes are documented as .NET 10 build features only; `net48`
+    remains on Aero2 with no Theme menu.
 
 ## 7. Test Plan
 
 Automated:
 
-- `Servy.UI.UnitTests`: `StartupTheme` parsing, `WriteTheme`, `WriteThemeToAll`,
+- `Servy.UI.UnitTests`: `ThemeManager` parsing (including non-string and invalid
+  values), `WriteTheme`, `WriteThemeToAll` (including English exception logging),
   `ThemeSwitcher` confirm/decline/save-failure/restart, case-insensitive values,
   unknown value fallback.
 - `Servy.Manager.UnitTests` / existing Desktop tests: ViewModel selected-state
@@ -247,9 +272,10 @@ Manual visual QA matrix (Windows 11, 100% and 150% DPI):
   alter metrics or have DataGrid/DatePicker defects. Mitigation: apply to one app
   first, test all surfaces, override only broken templates, fallback to explicit
   Fluent resource dictionary if `ThemeMode.System` misbehaves.
-- **Layout drift**: fixed 740px desktop form and 22px inputs may need small
-  spacing tweaks under Fluent. Mitigation: keep original metrics where required
-  and visually diff light mode against the current build.
+- **Layout drift**: fixed desktop form widths and Fluent control padding may need
+  spacing tweaks; single-line text/password fields use 32px and buttons 26px so
+  text is not clipped. Mitigation: keep original metrics where required and
+  visually verify Light mode at 100% and 150% DPI against the current build.
 - **StaticResource traps**: leftover StaticResource references to palette keys
   won't update. Mitigation: grep for theme keys and convert to DynamicResource;
   review all hardcoded color literals.
