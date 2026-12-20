@@ -93,8 +93,10 @@
       <Border Grid.Row="2"
               Background="{DynamicResource GraphBackgroundBrush}"
               BorderBrush="{DynamicResource GraphBorderBrush}"
+              BorderThickness="1"
               Margin="0,5,0,0"
-              SnapsToDevicePixels="True">
+              SnapsToDevicePixels="True"
+              UseLayoutRounding="True">
         <controls:AutomationGrid ClipToBounds="True"
                                  AutomationProperties.Name="{x:Static resx:Strings.Automation_RamGraphGrid_Name}"
                                  AutomationProperties.AutomationId="RamGraphGrid"
@@ -133,12 +135,6 @@
                      AutomationProperties.Name="{Binding RamUsage}"
                      AutomationProperties.AutomationId="RamUsageLabel"
                      AutomationProperties.HelpText="{x:Static resx:Strings.Automation_RamUsageLabel_HelpText}" />
-
-          <!-- Overlay border so nothing inside the cell can cover or clip the bottom line -->
-          <Border BorderBrush="{DynamicResource GraphBorderBrush}"
-                  BorderThickness="1"
-                  IsHitTestVisible="False"
-                  SnapsToDevicePixels="True" />
         </controls:AutomationGrid>
       </Border>
     </Grid>
