@@ -80,5 +80,41 @@ namespace Servy.UI.UnitTests
             Assert.Equal("dark", managerTheme.Value.Value<string>());
             Assert.Equal(7, manager.Value<int>("RefreshIntervalInSeconds"));
         }
+
+        /// <summary>
+        /// Verifies that a null settings list is refused with the <see cref="ArgumentNullException"/> the XML doc
+        /// promises, before anything is read or written.
+        /// </summary>
+        [Fact]
+        public void SetValues_NullSettings_ThrowsArgumentNullExceptionAndCreatesNoFile()
+        {
+            // Arrange
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+
+            // Act
+            var ex = Assert.Throws<ArgumentNullException>(() => SettingsFile.SetValues(configPath, null!));
+
+            // Assert
+            Assert.Equal("settings", ex.ParamName);
+            Assert.False(File.Exists(configPath));
+        }
+
+        /// <summary>
+        /// Verifies that an empty settings list still writes the file, as the remarks of
+        /// <see cref="SettingsFile.SetValues"/> say, so a missing file becomes an empty JSON object.
+        /// </summary>
+        [Fact]
+        public void SetValues_EmptySettingsAndNoFile_CreatesAnEmptyJsonObject()
+        {
+            // Arrange
+            var configPath = Path.Combine(_directory, "appsettings.desktop.json");
+
+            // Act
+            SettingsFile.SetValues(configPath, Array.Empty<KeyValuePair<string, string>>());
+
+            // Assert
+            Assert.True(File.Exists(configPath));
+            Assert.Empty(JObject.Parse(File.ReadAllText(configPath)).Properties());
+        }
     }
 }
