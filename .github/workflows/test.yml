@@ -20,6 +20,19 @@ on:
       - '.github/workflows/publish.yml'
       - '.github/workflows/sbom.yml'
       - '.github/workflows/sonar.yml'
+  pull_request:
+    branches:
+      - net48
+    paths-ignore:
+      - '**.md'
+      - '**.iss'
+      - 'LICENSE.txt'
+      - '.gitignore'
+      - '.gitattributes'
+      - '.github/azure-pipelines.yml'
+      - '.github/workflows/publish.yml'
+      - '.github/workflows/sbom.yml'
+      - '.github/workflows/sonar.yml'      
   workflow_dispatch:
     inputs:
       upload_coverage:
