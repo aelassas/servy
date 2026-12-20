@@ -114,7 +114,7 @@ Les services Servy ne peuvent pas démarrer tant qu'il n'est pas en cours d'exé
     <value>Thème</value>
   </data>
   <data name="Theme_System" xml:space="preserve">
-    <value>Utiliser le thème du système</value>
+    <value>Système</value>
   </data>
   <data name="Theme_Light" xml:space="preserve">
     <value>Clair</value>

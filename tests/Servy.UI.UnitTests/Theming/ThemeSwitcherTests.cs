@@ -46,14 +46,17 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public async Task ChangeAsync_UserConfirms_StoresTheThemeForBothApplicationsAndRestarts()
         {
+            // Arrange
             File.WriteAllText(_configPath, "{\"LogLevel\": \"INFO\"}");
             var managerPath = Path.Combine(_directory, "appsettings.manager.json");
             File.WriteAllText(managerPath, "{\"RefreshIntervalInSeconds\": 7}");
             var expectedText = string.Format(Strings.Msg_ThemeRestartConfirm, Strings.Theme_Dark, Caption);
             _messageBox.Setup(m => m.ShowConfirmAsync(expectedText, Caption)).ReturnsAsync(true);
 
+            // Act
             var selected = await ThemeSwitcher.ChangeAsync(_configPath, AppTheme.System, AppTheme.Dark, _messageBox.Object, Caption, Restart);
 
+            // Assert
             Assert.Equal(AppTheme.Dark, selected);
             var desktop = JObject.Parse(File.ReadAllText(_configPath));
             Assert.Equal("dark", desktop.Value<string>("Theme"));
@@ -71,12 +74,15 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public async Task ChangeAsync_UserDeclines_StoresNothingAndDoesNotRestart()
         {
+            // Arrange
             const string content = "{\"Theme\": \"light\"}";
             File.WriteAllText(_configPath, content);
             _messageBox.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), Caption)).ReturnsAsync(false);
 
+            // Act
             var selected = await ThemeSwitcher.ChangeAsync(_configPath, AppTheme.Light, AppTheme.Dark, _messageBox.Object, Caption, Restart);
 
+            // Assert
             Assert.Equal(AppTheme.Light, selected);
             Assert.Equal(content, File.ReadAllText(_configPath));
             Assert.Equal(new[] { _configPath }, Directory.GetFiles(_directory));
@@ -87,8 +93,10 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public async Task ChangeAsync_SameTheme_AsksNothingWritesNothingAndDoesNotRestart()
         {
+            // Act
             var selected = await ThemeSwitcher.ChangeAsync(_configPath, AppTheme.Dark, AppTheme.Dark, _messageBox.Object, Caption, Restart);
 
+            // Assert
             Assert.Equal(AppTheme.Dark, selected);
             Assert.False(File.Exists(_configPath));
             Assert.Equal(0, _restarts);
@@ -101,8 +109,10 @@ namespace Servy.UI.UnitTests.Theming
         [InlineData(2)]
         public async Task ChangeAsync_ParameterIsNotATheme_KeepsTheCurrentTheme(object? parameter)
         {
+            // Act
             var selected = await ThemeSwitcher.ChangeAsync(_configPath, AppTheme.Light, parameter, _messageBox.Object, Caption, Restart);
 
+            // Assert
             Assert.Equal(AppTheme.Light, selected);
             Assert.False(File.Exists(_configPath));
             Assert.Equal(0, _restarts);
@@ -112,6 +122,7 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public async Task ChangeAsync_SettingsFileCannotBeWritten_ShowsTheReasonKeepsTheCurrentThemeAndDoesNotRestart()
         {
+            // Arrange
             const string content = "{ this is not json";
             File.WriteAllText(_configPath, content);
             string? shown = null;
@@ -120,8 +131,10 @@ namespace Servy.UI.UnitTests.Theming
                 .Callback<string, string>((message, _) => shown = message)
                 .Returns(Task.CompletedTask);
 
+            // Act
             var selected = await ThemeSwitcher.ChangeAsync(_configPath, AppTheme.System, AppTheme.Dark, _messageBox.Object, Caption, Restart);
 
+            // Assert
             Assert.Equal(AppTheme.System, selected);
             Assert.Equal(content, File.ReadAllText(_configPath));
             Assert.NotNull(shown);
@@ -134,12 +147,15 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public async Task ChangeAsync_OtherApplicationsFileCannotBeWritten_StillStoresTheOwnThemeAndRestarts()
         {
+            // Arrange
             var managerPath = Path.Combine(_directory, "appsettings.manager.json");
             File.WriteAllText(managerPath, "{ this is not json");
             _messageBox.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), Caption)).ReturnsAsync(true);
 
+            // Act
             var selected = await ThemeSwitcher.ChangeAsync(_configPath, AppTheme.System, AppTheme.Dark, _messageBox.Object, Caption, Restart);
 
+            // Assert
             Assert.Equal(AppTheme.Dark, selected);
             Assert.Equal(AppTheme.Dark, ThemeManager.ReadTheme(_configPath));
             Assert.Equal("{ this is not json", File.ReadAllText(managerPath));
@@ -150,14 +166,17 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public async Task ChangeAsync_LogsTheOtherApplicationFileThatWasNotUpdated()
         {
+            // Arrange
             File.WriteAllText(Path.Combine(_directory, "appsettings.manager.json"), "{ this is not json");
             _messageBox.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), Caption)).ReturnsAsync(true);
 
+            // Act
             var log = await LogCapture.RunAsync(async () =>
             {
                 await ThemeSwitcher.ChangeAsync(_configPath, AppTheme.System, AppTheme.Dark, _messageBox.Object, Caption, Restart);
             });
 
+            // Assert
             Assert.Contains("Failed to save the Theme setting to appsettings.manager.json: ", log);
             Assert.Equal(1, _restarts);
         }
@@ -165,22 +184,28 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public async Task ChangeAsync_NullMessageBoxServiceOrRestart_ThrowsArgumentNullException()
         {
+            // Act
             var noMessageBox = await Assert.ThrowsAsync<ArgumentNullException>(
                 () => ThemeSwitcher.ChangeAsync(_configPath, AppTheme.System, AppTheme.Dark, null!, Caption, Restart));
             var noRestart = await Assert.ThrowsAsync<ArgumentNullException>(
                 () => ThemeSwitcher.ChangeAsync(_configPath, AppTheme.System, AppTheme.Dark, _messageBox.Object, Caption, null!));
 
+            // Assert
             Assert.Equal("messageBoxService", noMessageBox.ParamName);
             Assert.Equal("restart", noRestart.ParamName);
         }
 
         [Theory]
-        [InlineData(AppTheme.System, "Use system theme")]
+        [InlineData(AppTheme.System, "System")]
         [InlineData(AppTheme.Light, "Light")]
         [InlineData(AppTheme.Dark, "Dark")]
         public void DisplayName_English_ReturnsTheLocalizedThemeName(AppTheme theme, string expected)
         {
-            Assert.Equal(expected, ThemeSwitcher.DisplayName(theme));
+            // Act
+            var actual = ThemeSwitcher.DisplayName(theme);
+
+            // Assert
+            Assert.Equal(expected, actual);
         }
     }
 }

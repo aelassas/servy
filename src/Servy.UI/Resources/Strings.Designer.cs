@@ -367,7 +367,7 @@ namespace Servy.UI.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Always use the dark theme.
+        ///   Looks up a localized string similar to Dark.
         /// </summary>
         public static string Theme_Dark {
             get {
@@ -385,7 +385,7 @@ namespace Servy.UI.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Use system theme.
+        ///   Looks up a localized string similar to System.
         /// </summary>
         public static string Theme_System {
             get {

@@ -2759,6 +2759,7 @@ namespace Servy.Manager.UnitTests.ViewModels
         [Fact]
         public async Task SetThemeCommand_UserConfirmsTheRestart_StoresTheThemeChecksItsMenuItemAndRestarts()
         {
+            // Arrange
             await Helper.RunOnSTA(async () =>
             {
                 var currentDispatcher = Dispatcher.CurrentDispatcher;
@@ -2777,11 +2778,13 @@ namespace Servy.Manager.UnitTests.ViewModels
                     var raised = new List<string?>();
                     vm.PropertyChanged += (sender, e) => raised.Add(e.PropertyName);
 
+                    // Act
                     RunOnPump(currentDispatcher, async () =>
                     {
                         await vm.SetThemeCommand.ExecuteAsync(AppTheme.Dark);
                     });
 
+                    // Assert
                     Assert.Equal(AppTheme.Dark, vm.Theme);
                     Assert.True(vm.IsDarkThemeSelected);
                     Assert.False(vm.IsLightThemeSelected);
@@ -2810,6 +2813,7 @@ namespace Servy.Manager.UnitTests.ViewModels
         [Fact]
         public async Task SetThemeCommand_UserDeclines_KeepsTheThemeRaisesTheMenuStateAndDoesNotRestart()
         {
+            // Arrange
             await Helper.RunOnSTA(async () =>
             {
                 var currentDispatcher = Dispatcher.CurrentDispatcher;
@@ -2828,11 +2832,13 @@ namespace Servy.Manager.UnitTests.ViewModels
                     var raised = new List<string?>();
                     vm.PropertyChanged += (sender, e) => raised.Add(e.PropertyName);
 
+                    // Act
                     RunOnPump(currentDispatcher, async () =>
                     {
                         await vm.SetThemeCommand.ExecuteAsync(target);
                     });
 
+                    // Assert
                     Assert.Equal(before, vm.Theme);
                     Assert.False(File.Exists(settingsPath));
                     Assert.Equal(0, restarts);

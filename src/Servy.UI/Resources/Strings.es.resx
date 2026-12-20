@@ -114,7 +114,7 @@ Los servicios de Servy no pueden iniciarse hasta que se ejecute. Consulte el arc
     <value>Tema</value>
   </data>
   <data name="Theme_System" xml:space="preserve">
-    <value>Usar el tema del sistema</value>
+    <value>Sistema</value>
   </data>
   <data name="Theme_Light" xml:space="preserve">
     <value>Claro</value>

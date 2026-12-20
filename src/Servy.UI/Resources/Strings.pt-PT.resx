@@ -114,7 +114,7 @@ Os serviços Servy não podem ser iniciados enquanto este não estiver em execu�
     <value>Tema</value>
   </data>
   <data name="Theme_System" xml:space="preserve">
-    <value>Usar o tema do sistema</value>
+    <value>Sistema</value>
   </data>
   <data name="Theme_Light" xml:space="preserve">
     <value>Claro</value>

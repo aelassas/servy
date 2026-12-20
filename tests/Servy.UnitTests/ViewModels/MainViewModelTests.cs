@@ -2028,14 +2028,20 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public void Constructor_ThemeSettingsPath_PointsAtTheDesktopSettingsFile()
         {
-            Assert.Equal("appsettings.desktop.json", Path.GetFileName(_viewModel.ThemeSettingsPath));
-            Assert.True(Path.IsPathRooted(_viewModel.ThemeSettingsPath));
-            Assert.Equal(ThemeManager.ReadTheme(_viewModel.ThemeSettingsPath), _viewModel.Theme);
+            // Act
+            var path = _viewModel.ThemeSettingsPath;
+            var expectedTheme = ThemeManager.ReadTheme(path);
+
+            // Assert
+            Assert.Equal("appsettings.desktop.json", Path.GetFileName(path));
+            Assert.True(Path.IsPathRooted(path));
+            Assert.Equal(expectedTheme, _viewModel.Theme);
         }
 
         [Fact]
         public async Task SetThemeCommand_UserConfirmsTheRestart_StoresTheThemeChecksItsMenuItemAndRestarts()
         {
+            // Arrange
             var directory = Path.Combine(Path.GetTempPath(), "ServyThemeMenuTests_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
             try
@@ -2049,8 +2055,10 @@ namespace Servy.UnitTests.ViewModels
                 var raised = new List<string?>();
                 _viewModel.PropertyChanged += (sender, e) => raised.Add(e.PropertyName);
 
+                // Act
                 await _viewModel.SetThemeCommand.ExecuteAsync(AppTheme.Dark);
 
+                // Assert
                 Assert.Equal(AppTheme.Dark, _viewModel.Theme);
                 Assert.True(_viewModel.IsDarkThemeSelected);
                 Assert.False(_viewModel.IsLightThemeSelected);
@@ -2075,6 +2083,7 @@ namespace Servy.UnitTests.ViewModels
         [Fact]
         public async Task SetThemeCommand_UserDeclines_KeepsTheThemeRaisesTheMenuStateAndDoesNotRestart()
         {
+            // Arrange
             var directory = Path.Combine(Path.GetTempPath(), "ServyThemeMenuTests_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
             try
@@ -2089,8 +2098,10 @@ namespace Servy.UnitTests.ViewModels
                 var raised = new List<string?>();
                 _viewModel.PropertyChanged += (sender, e) => raised.Add(e.PropertyName);
 
+                // Act
                 await _viewModel.SetThemeCommand.ExecuteAsync(target);
 
+                // Assert
                 Assert.Equal(before, _viewModel.Theme);
                 Assert.False(File.Exists(settingsPath));
                 Assert.Equal(0, restarts);

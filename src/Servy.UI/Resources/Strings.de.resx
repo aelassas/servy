@@ -114,7 +114,7 @@ Servy-Dienste können erst starten, wenn er ausgeführt wird. Details finden Sie
     <value>Design</value>
   </data>
   <data name="Theme_System" xml:space="preserve">
-    <value>Systemdesign verwenden</value>
+    <value>System</value>
   </data>
   <data name="Theme_Light" xml:space="preserve">
     <value>Hell</value>

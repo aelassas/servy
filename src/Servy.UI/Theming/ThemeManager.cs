@@ -24,9 +24,13 @@ namespace Servy.UI.Theming
         private static AppTheme _requestedTheme = AppTheme.System;
         private static ResourceDictionary? _activeDictionary;
         private static bool _systemEventsAttached;
+        private static Application? _appliedApplication;
+        private static AppTheme? _appliedEffectiveTheme;
+        private static bool _appliedHighContrast;
 
         /// <summary>
-        /// Gets whether an unknown value was encountered by the last <see cref="ReadTheme(string)"/> call.
+        /// Gets the unknown value encountered by the last <see cref="ReadTheme(string)"/> call, or
+        /// <see langword="null"/> when the stored value was accepted or absent.
         /// </summary>
         public static string? LastUnknownValue { get; private set; }
 
@@ -83,8 +87,18 @@ namespace Servy.UI.Theming
 
                 var root = JObject.Parse(File.ReadAllText(configPath));
                 var token = root.GetValue(ThemeSettingKey, StringComparison.OrdinalIgnoreCase);
-                var raw = token?.Type == JTokenType.String ? token.ToString() : null;
+                if (token == null || token.Type == JTokenType.Null)
+                {
+                    return AppTheme.System;
+                }
 
+                if (token.Type != JTokenType.String)
+                {
+                    LastUnknownValue = token.ToString();
+                    return AppTheme.System;
+                }
+
+                var raw = token.ToString();
                 if (!string.IsNullOrWhiteSpace(raw) &&
                     !raw.Trim().Equals("system", StringComparison.OrdinalIgnoreCase) &&
                     !raw.Trim().Equals("light", StringComparison.OrdinalIgnoreCase) &&
@@ -145,7 +159,7 @@ namespace Servy.UI.Theming
                 }
                 catch (Exception ex)
                 {
-                    failures.Add($"{Path.GetFileName(other)}: {ex.Message}");
+                    failures.Add($"{Path.GetFileName(other)}: {StartupCulture.LogText(ex)}");
                 }
             }
 
@@ -215,6 +229,13 @@ namespace Servy.UI.Theming
 
         private static void ApplyPalette(Application app, AppTheme effective, bool highContrast)
         {
+            if (ReferenceEquals(_appliedApplication, app) &&
+                _appliedEffectiveTheme == effective &&
+                _appliedHighContrast == highContrast)
+            {
+                return;
+            }
+
             var dictionary = highContrast
                 ? CreateHighContrastDictionary()
                 : new ResourceDictionary
@@ -224,6 +245,9 @@ namespace Servy.UI.Theming
 
             ReplaceThemeDictionary(app, dictionary);
             _activeDictionary = dictionary;
+            _appliedApplication = app;
+            _appliedEffectiveTheme = effective;
+            _appliedHighContrast = highContrast;
         }
 
         private static void ReplaceThemeDictionary(Application app, ResourceDictionary dictionary)
@@ -315,6 +339,10 @@ namespace Servy.UI.Theming
                 if (ReferenceEquals(_application, app))
                 {
                     _application = null;
+                    _activeDictionary = null;
+                    _appliedApplication = null;
+                    _appliedEffectiveTheme = null;
+                    _appliedHighContrast = false;
                 }
             };
         }
@@ -336,13 +364,9 @@ namespace Servy.UI.Theming
 
             app.Dispatcher.BeginInvoke(() =>
             {
-                if (_requestedTheme != AppTheme.System)
-                {
-                    return;
-                }
-
                 var highContrast = SystemParameters.HighContrast;
-                ApplyPalette(app, highContrast ? AppTheme.Light : ResolveEffectiveTheme(_requestedTheme), highContrast);
+                var effective = highContrast ? AppTheme.Light : ResolveEffectiveTheme(_requestedTheme);
+                ApplyPalette(app, effective, highContrast);
             });
         }
     }

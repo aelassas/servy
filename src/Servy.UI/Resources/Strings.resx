@@ -118,7 +118,7 @@ Servy services cannot start until it runs. See the file log for details.</value>
     <value>Theme</value>
   </data>
   <data name="Theme_System" xml:space="preserve">
-    <value>Use system theme</value>
+    <value>System</value>
   </data>
   <data name="Theme_Light" xml:space="preserve">
     <value>Light</value>

@@ -38,7 +38,11 @@ namespace Servy.UI.UnitTests.Theming
         [InlineData("sepia", AppTheme.System)]
         public void Parse_ReturnsTheMatchingThemeAndFallsBackToSystem(string? value, AppTheme expected)
         {
-            Assert.Equal(expected, ThemeManager.Parse(value));
+            // Act
+            var actual = ThemeManager.Parse(value);
+
+            // Assert
+            Assert.Equal(expected, actual);
         }
 
         [Theory]
@@ -47,14 +51,22 @@ namespace Servy.UI.UnitTests.Theming
         [InlineData(AppTheme.Dark, "dark")]
         public void Serialize_RoundTripsThroughParse(AppTheme theme, string expected)
         {
-            Assert.Equal(expected, ThemeManager.Serialize(theme));
-            Assert.Equal(theme, ThemeManager.Parse(ThemeManager.Serialize(theme)));
+            // Act
+            var serialized = ThemeManager.Serialize(theme);
+
+            // Assert
+            Assert.Equal(expected, serialized);
+            Assert.Equal(theme, ThemeManager.Parse(serialized));
         }
 
         [Fact]
         public void ReadTheme_MissingFile_ReturnsSystem()
         {
-            Assert.Equal(AppTheme.System, ThemeManager.ReadTheme(_configPath));
+            // Act
+            var theme = ThemeManager.ReadTheme(_configPath);
+
+            // Assert
+            Assert.Equal(AppTheme.System, theme);
         }
 
         [Theory]
@@ -67,29 +79,56 @@ namespace Servy.UI.UnitTests.Theming
         [InlineData("{ this is not json", AppTheme.System)]
         public void ReadTheme_FileContent_ReadsTheKeyInAnyCasingAndNeverThrows(string content, AppTheme expected)
         {
+            // Arrange
             File.WriteAllText(_configPath, content);
 
-            Assert.Equal(expected, ThemeManager.ReadTheme(_configPath));
+            // Act
+            var theme = ThemeManager.ReadTheme(_configPath);
+
+            // Assert
+            Assert.Equal(expected, theme);
         }
 
         [Fact]
         public void ReadTheme_UnknownValue_RecordsItForTheWarningLog()
         {
+            // Arrange
             File.WriteAllText(_configPath, "{\"Theme\": \"sepia\"}");
 
+            // Act
             var theme = ThemeManager.ReadTheme(_configPath);
 
+            // Assert
             Assert.Equal(AppTheme.System, theme);
             Assert.Equal("sepia", ThemeManager.LastUnknownValue);
+        }
+
+        [Theory]
+        [InlineData("{\"Theme\": 7}", "7")]
+        [InlineData("{\"Theme\": true}", "True")]
+        public void ReadTheme_NonStringValue_RecordsItForTheWarningLog(string content, string expected)
+        {
+            // Arrange
+            File.WriteAllText(_configPath, content);
+
+            // Act
+            var theme = ThemeManager.ReadTheme(_configPath);
+
+            // Assert
+            Assert.Equal(AppTheme.System, theme);
+            Assert.Equal(expected, ThemeManager.LastUnknownValue);
         }
 
         [Fact]
         public void WriteTheme_ExistingFile_StoresTheThemeKeepsOtherKeysAndLeavesNoStagingFile()
         {
+            // Arrange
             File.WriteAllText(_configPath, "{\"LogLevel\": \"DEBUG\", \"Theme\": \"light\"}");
 
+            // Act
             ThemeManager.WriteTheme(_configPath, AppTheme.Dark);
 
+            // Assert
             var json = JObject.Parse(File.ReadAllText(_configPath));
             Assert.Equal("dark", json.Value<string>("Theme"));
             Assert.Equal("DEBUG", json.Value<string>("LogLevel"));
@@ -100,10 +139,13 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public void WriteTheme_KeyStoredInAnotherCasing_ReplacesItInsteadOfAddingASecondKey()
         {
+            // Arrange
             File.WriteAllText(_configPath, "{\"theme\": \"light\"}");
 
+            // Act
             ThemeManager.WriteTheme(_configPath, AppTheme.Dark);
 
+            // Assert
             var json = JObject.Parse(File.ReadAllText(_configPath));
             var property = Assert.Single(json.Properties(), property => property.Name.Equals("Theme", StringComparison.OrdinalIgnoreCase));
             Assert.Equal("dark", property.Value.Value<string>());
@@ -112,9 +154,11 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public void WriteTheme_ExistingFileIsNotValidJson_ThrowsAndLeavesTheFileAsItIs()
         {
+            // Arrange
             const string torn = "{\"Theme\": \"li";
             File.WriteAllText(_configPath, torn);
 
+            // Act & Assert
             Assert.ThrowsAny<Exception>(() => ThemeManager.WriteTheme(_configPath, AppTheme.Dark));
             Assert.Equal(torn, File.ReadAllText(_configPath));
         }
@@ -122,12 +166,15 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public void WriteThemeToAll_WritesBothApplicationsFilesAndKeepsTheirOtherKeys()
         {
+            // Arrange
             var managerPath = Path.Combine(_directory, "appsettings.manager.json");
             File.WriteAllText(_configPath, "{\"LogLevel\": \"INFO\"}");
             File.WriteAllText(managerPath, "{\"RefreshIntervalInSeconds\": 7}");
 
+            // Act
             var failures = ThemeManager.WriteThemeToAll(_configPath, AppTheme.Dark);
 
+            // Assert
             Assert.Empty(failures);
             Assert.Equal("dark", JObject.Parse(File.ReadAllText(_configPath)).Value<string>("Theme"));
             Assert.Equal("INFO", JObject.Parse(File.ReadAllText(_configPath)).Value<string>("LogLevel"));
@@ -138,11 +185,14 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public void WriteThemeToAll_OtherApplicationsFileIsInvalid_StillStoresOwnThemeAndReportsFailure()
         {
+            // Arrange
             var managerPath = Path.Combine(_directory, "appsettings.manager.json");
             File.WriteAllText(managerPath, "{ this is not json");
 
+            // Act
             var failures = ThemeManager.WriteThemeToAll(_configPath, AppTheme.Light);
 
+            // Assert
             Assert.Equal(AppTheme.Light, ThemeManager.ReadTheme(_configPath));
             Assert.Single(failures);
             Assert.StartsWith("appsettings.manager.json: ", failures[0]);
