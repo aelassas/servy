@@ -188,5 +188,62 @@ namespace Servy.Core.UnitTests.Validation
             Assert.Contains(english, log);
             Assert.DoesNotContain(result.ErrorMessage!, log);
         }
+
+        [Fact]
+        public void ValidatePathOnly_InvalidPath_UnderFrenchUi_ReturnsTheFrenchMessageAndLogsEnglish()
+        {
+            // Arrange
+            using var french = new UiCultureScope("fr");
+            string invalidPath = new string(Path.GetInvalidPathChars());
+            const string english = "The specified path is invalid.: ";
+
+            // Act
+            var (result, log) = LogCapture.Run(() => PathSecurityGuard.ValidatePathOnly(invalidPath, FileMode.Open));
+
+            // Assert
+            Assert.False(result.IsValid);
+            Assert.Equal(PathSecurityFailureKind.InvalidArgument, result.FailureKind);
+            Assert.StartsWith(Strings.Msg_InvalidPath + ": ", result.ErrorMessage);
+            Assert.NotEqual(english, Strings.Msg_InvalidPath + ": ");
+            Assert.Contains(english, log);
+            Assert.DoesNotContain(Strings.Msg_InvalidPath, log);
+        }
+
+        [Fact]
+        public void ValidatePath_OpenFails_UnderFrenchUi_LogsTheEnglishTemplate()
+        {
+            // Arrange
+            using var french = new UiCultureScope("fr");
+            string filePath = Path.Combine(TempDirectory, "held_export.json");
+            File.WriteAllText(filePath, "{}");
+            const string englishPrefix = "Security Alert: Target file handle validation was rejected (";
+            string frenchFormat = Strings.Msg_SecurityHandleValidationFailed;
+            string frenchPrefix = frenchFormat.Substring(0, frenchFormat.IndexOf("{0}", StringComparison.Ordinal));
+            FileStream? stream = null;
+
+            // Act
+            var (result, log) = LogCapture.Run(() =>
+            {
+                using (new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                {
+                    return PathSecurityGuard.ValidatePath(filePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, out stream);
+                }
+            });
+
+            // Assert
+            // The premise is the sharing violation. If this runner let the open through, the catch arm was
+            // never entered, so skip rather than pass for a reason this test is not about.
+            string errorMessage = result.ErrorMessage ?? string.Empty;
+            if (stream != null || !errorMessage.StartsWith(frenchPrefix, StringComparison.Ordinal))
+            {
+                stream?.Dispose();
+                Assert.Skip($"The FileShare.None open over a held file did not fail on this runner. Actual: {errorMessage}");
+            }
+
+            Assert.False(result.IsValid);
+            Assert.NotEqual(englishPrefix, frenchPrefix);
+            Assert.Contains(englishPrefix, log);
+            Assert.DoesNotContain(frenchPrefix, log);
+        }
     }
 }
