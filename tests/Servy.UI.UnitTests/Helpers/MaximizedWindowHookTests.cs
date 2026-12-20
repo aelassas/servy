@@ -1,0 +1,182 @@
+using Servy.Testing;
+using Servy.UI.Helpers;
+using System.Runtime.InteropServices;
+using System.Windows;
+
+namespace Servy.UI.UnitTests.Helpers
+{
+    /// <summary>
+    /// Covers <c>MaximizedWindowHook.WriteMinMaxInfo</c>, which fills the Win32 <c>MINMAXINFO</c> structure of a
+    /// <c>WM_GETMINMAXINFO</c> message for both the Servy Desktop App and Servy Manager main windows (#8526). The structure is
+    /// a native buffer of ten 32-bit integers: <c>ptReserved</c>, <c>ptMaxSize</c>, <c>ptMaxPosition</c>,
+    /// <c>ptMinTrackSize</c> and <c>ptMaxTrackSize</c>, each an X and a Y.
+    /// </summary>
+    public class MaximizedWindowHookTests
+    {
+        /// <summary>
+        /// The number of 32-bit integers in a <c>MINMAXINFO</c> structure.
+        /// </summary>
+        private const int MinMaxInfoInts = 10;
+
+        /// <summary>
+        /// Allocates a native <c>MINMAXINFO</c> buffer whose integer at index <c>i</c> holds <c>9000 + i</c>, standing in
+        /// for the values Windows writes before it sends the message.
+        /// </summary>
+        /// <returns>The pointer to the buffer, to be freed with <see cref="Marshal.FreeHGlobal(IntPtr)"/>.</returns>
+        private static IntPtr AllocateMinMaxInfo()
+        {
+            var lParam = Marshal.AllocHGlobal(MinMaxInfoInts * sizeof(int));
+            for (var i = 0; i < MinMaxInfoInts; i++)
+            {
+                Marshal.WriteInt32(lParam, i * sizeof(int), 9000 + i);
+            }
+
+            return lParam;
+        }
+
+        /// <summary>
+        /// Reads the native <c>MINMAXINFO</c> buffer back as ten integers.
+        /// </summary>
+        /// <param name="lParam">The pointer to the buffer.</param>
+        /// <returns>The ten integers of the buffer, in declaration order.</returns>
+        private static int[] ReadMinMaxInfo(IntPtr lParam)
+        {
+            var values = new int[MinMaxInfoInts];
+            Marshal.Copy(lParam, values, 0, MinMaxInfoInts);
+            return values;
+        }
+
+        [Fact]
+        public void WriteMinMaxInfo_MinimumSizeAndNoMaxWidth_WritesMaximizedBoundsAndMinimumTrackSizeOnly()
+        {
+            // Arrange
+            // Servy Manager: MinWidth 1000, MinHeight 500, no MaxWidth, 1920x1080 monitor at 150% with a 48-pixel taskbar at the bottom
+            var lParam = AllocateMinMaxInfo();
+            try
+            {
+                // Act
+                var written = (bool)TestReflection.InvokeNonPublicStatic(
+                    typeof(MaximizedWindowHook),
+                    "WriteMinMaxInfo",
+                    lParam,
+                    new Int32Rect(0, 0, 1920, 1080),
+                    new Int32Rect(0, 0, 1920, 1032),
+                    1000.0,
+                    500.0,
+                    double.PositiveInfinity,
+                    1.5,
+                    1.5)!;
+
+                // Assert
+                Assert.True(written);
+                Assert.Equal(
+                    new[] { 9000, 9001, 1920, 1032, 0, 0, 1500, 750, 9008, 9009 },
+                    ReadMinMaxInfo(lParam));
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(lParam);
+            }
+        }
+
+        [Fact]
+        public void WriteMinMaxInfo_MaxWidthSet_CapsMaximumTrackWidthAtMaximizedWidth()
+        {
+            // Arrange
+            // Servy Desktop App: MinWidth = MaxWidth = 840, MinHeight 480, 1920x1080 monitor at 125% with a 48-pixel taskbar at the top
+            var lParam = AllocateMinMaxInfo();
+            try
+            {
+                // Act
+                var written = (bool)TestReflection.InvokeNonPublicStatic(
+                    typeof(MaximizedWindowHook),
+                    "WriteMinMaxInfo",
+                    lParam,
+                    new Int32Rect(0, 0, 1920, 1080),
+                    new Int32Rect(0, 48, 1920, 1032),
+                    840.0,
+                    480.0,
+                    840.0,
+                    1.25,
+                    1.25)!;
+
+                // Assert
+                Assert.True(written);
+                Assert.Equal(
+                    new[] { 9000, 9001, 1050, 1032, 0, 48, 1050, 600, 1050, 9009 },
+                    ReadMinMaxInfo(lParam));
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(lParam);
+            }
+        }
+
+        [Theory]
+        [InlineData(double.NaN)]
+        [InlineData(0)]
+        [InlineData(double.PositiveInfinity)]
+        public void WriteMinMaxInfo_MinimumSizeNotAFinitePositiveNumber_LeavesMinimumTrackSize(double minSize)
+        {
+            // Arrange
+            var lParam = AllocateMinMaxInfo();
+            try
+            {
+                // Act
+                var written = (bool)TestReflection.InvokeNonPublicStatic(
+                    typeof(MaximizedWindowHook),
+                    "WriteMinMaxInfo",
+                    lParam,
+                    new Int32Rect(0, 0, 1920, 1080),
+                    new Int32Rect(0, 0, 1920, 1032),
+                    minSize,
+                    minSize,
+                    double.PositiveInfinity,
+                    1.0,
+                    1.0)!;
+
+                // Assert
+                Assert.True(written);
+                Assert.Equal(
+                    new[] { 9000, 9001, 1920, 1032, 0, 0, 9006, 9007, 9008, 9009 },
+                    ReadMinMaxInfo(lParam));
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(lParam);
+            }
+        }
+
+        [Fact]
+        public void WriteMinMaxInfo_EmptyWorkArea_ReturnsFalseAndLeavesTheStructure()
+        {
+            // Arrange
+            var lParam = AllocateMinMaxInfo();
+            try
+            {
+                // Act
+                var written = (bool)TestReflection.InvokeNonPublicStatic(
+                    typeof(MaximizedWindowHook),
+                    "WriteMinMaxInfo",
+                    lParam,
+                    new Int32Rect(0, 0, 1920, 1080),
+                    new Int32Rect(0, 0, 0, 1032),
+                    1000.0,
+                    500.0,
+                    840.0,
+                    1.0,
+                    1.0)!;
+
+                // Assert
+                Assert.False(written);
+                Assert.Equal(
+                    new[] { 9000, 9001, 9002, 9003, 9004, 9005, 9006, 9007, 9008, 9009 },
+                    ReadMinMaxInfo(lParam));
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(lParam);
+            }
+        }
+    }
+}
