@@ -481,7 +481,7 @@ namespace Servy.Core.IO
                 // A reparse-point or final-path refusal disabled capture to this file for good.
                 if (_captureDisabled) return;
 
-                // 1. Lazy Initialize if null (either first run or just rotated)
+                // 1. Lazy Initialize if null (first run, just rotated, or the file was deleted or renamed by another process)
                 if (_writer == null)
                 {
                     InitializeWriter();
