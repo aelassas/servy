@@ -140,4 +140,13 @@ Servy-Dienste können erst starten, wenn er ausgeführt wird. Details finden Sie
   <data name="Automation_ThemeDarkMenuItem_HelpText" xml:space="preserve">
     <value>Immer das dunkle Design verwenden</value>
   </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Button_Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="Button_No" xml:space="preserve">
+    <value>Nein</value>
+  </data>
 </root>

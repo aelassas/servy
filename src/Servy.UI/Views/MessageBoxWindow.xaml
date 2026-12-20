@@ -1,0 +1,94 @@
+<Window x:Class="Servy.UI.Views.MessageBoxWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        ShowInTaskbar="False"
+        MinWidth="300"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource PrimaryTextBrush}"
+        AutomationProperties.Name="{Binding Title, RelativeSource={RelativeSource Self}}"
+        AutomationProperties.AutomationId="MessageBoxWindow">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <!-- Icon and message -->
+    <Grid Grid.Row="0" Margin="20,20,20,24">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+
+      <Image x:Name="IconImage"
+             Grid.Column="0"
+             Width="32"
+             Height="32"
+             Margin="0,0,12,0"
+             VerticalAlignment="Top"
+             AutomationProperties.AutomationId="MessageBoxIcon" />
+
+      <!-- Read-only, borderless TextBox so the message can be selected and copied with Ctrl+C.
+           The local template drops the theme's TextBox chrome (border, background, focus underline). -->
+      <TextBox x:Name="MessageText"
+               Grid.Column="1"
+               MaxWidth="460"
+               MaxHeight="400"
+               VerticalAlignment="Center"
+               IsReadOnly="True"
+               TextWrapping="Wrap"
+               Background="Transparent"
+               Foreground="{DynamicResource PrimaryTextBrush}"
+               BorderThickness="0"
+               AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"
+               AutomationProperties.AutomationId="MessageBoxMessage">
+        <TextBox.Template>
+          <ControlTemplate TargetType="TextBox">
+            <ScrollViewer x:Name="PART_ContentHost"
+                          Focusable="False"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto" />
+          </ControlTemplate>
+        </TextBox.Template>
+      </TextBox>
+    </Grid>
+
+    <!-- Button bar, on the menu bar surface like the Aero message box footer -->
+    <Border Grid.Row="1"
+            Background="{DynamicResource MenuBarBackgroundBrush}"
+            Padding="12,10">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="YesButton"
+                MinWidth="75"
+                MinHeight="23"
+                Margin="8,0,0,0"
+                Visibility="Collapsed"
+                Click="OnButtonClick"
+                AutomationProperties.Name="{Binding Content, RelativeSource={RelativeSource Self}}"
+                AutomationProperties.AutomationId="MessageBoxYesButton" />
+        <Button x:Name="NoButton"
+                MinWidth="75"
+                MinHeight="23"
+                Margin="8,0,0,0"
+                Visibility="Collapsed"
+                Click="OnButtonClick"
+                AutomationProperties.Name="{Binding Content, RelativeSource={RelativeSource Self}}"
+                AutomationProperties.AutomationId="MessageBoxNoButton" />
+        <Button x:Name="OkButton"
+                MinWidth="75"
+                MinHeight="23"
+                Margin="8,0,0,0"
+                Visibility="Collapsed"
+                Click="OnButtonClick"
+                AutomationProperties.Name="{Binding Content, RelativeSource={RelativeSource Self}}"
+                AutomationProperties.AutomationId="MessageBoxOkButton" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

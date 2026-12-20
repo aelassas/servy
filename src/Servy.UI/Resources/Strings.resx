@@ -144,4 +144,13 @@ Servy services cannot start until it runs. See the file log for details.</value>
   <data name="Automation_ThemeDarkMenuItem_HelpText" xml:space="preserve">
     <value>Always use the dark theme</value>
   </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Button_Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="Button_No" xml:space="preserve">
+    <value>No</value>
+  </data>
 </root>

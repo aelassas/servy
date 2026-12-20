@@ -140,4 +140,13 @@
   <data name="Automation_ThemeDarkMenuItem_HelpText" xml:space="preserve">
     <value>항상 다크 테마 사용</value>
   </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>확인</value>
+  </data>
+  <data name="Button_Yes" xml:space="preserve">
+    <value>예</value>
+  </data>
+  <data name="Button_No" xml:space="preserve">
+    <value>아니요</value>
+  </data>
 </root>

@@ -140,4 +140,13 @@ Los servicios de Servy no pueden iniciarse hasta que se ejecute. Consulte el arc
   <data name="Automation_ThemeDarkMenuItem_HelpText" xml:space="preserve">
     <value>Usar siempre el tema oscuro</value>
   </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>Aceptar</value>
+  </data>
+  <data name="Button_Yes" xml:space="preserve">
+    <value>Sí</value>
+  </data>
+  <data name="Button_No" xml:space="preserve">
+    <value>No</value>
+  </data>
 </root>

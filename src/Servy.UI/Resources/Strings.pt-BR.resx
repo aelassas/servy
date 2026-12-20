@@ -140,4 +140,13 @@ Os serviços do Servy não podem ser iniciados até que ele esteja em execução
   <data name="Automation_ThemeDarkMenuItem_HelpText" xml:space="preserve">
     <value>Usar sempre o tema escuro</value>
   </data>
+  <data name="Button_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Button_Yes" xml:space="preserve">
+    <value>Sim</value>
+  </data>
+  <data name="Button_No" xml:space="preserve">
+    <value>Não</value>
+  </data>
 </root>

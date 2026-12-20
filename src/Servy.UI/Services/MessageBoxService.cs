@@ -1,3 +1,4 @@
+using Servy.UI.Views;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 
@@ -51,7 +52,7 @@ namespace Servy.UI.Services
         }
 
         /// <summary>
-        /// Marshals and displays an interactive WPF message box on the UI thread, owned by the window
+        /// Marshals and displays an interactive, theme-aware <see cref="MessageBoxWindow"/> on the UI thread, owned by the window
         /// <see cref="DialogOwner.Resolve"/> returns (the active window, else the visible main window).
         /// Excluded from automatic code coverage as it requires an active desktop session.
         /// </summary>
@@ -69,7 +70,7 @@ namespace Servy.UI.Services
         {
             return _dispatcher.InvokeAsync(() =>
             {
-                var result = DialogOwner.ShowMessageBox(message, caption, buttons, image);
+                var result = MessageBoxWindow.ShowModal(message, caption, buttons, image);
                 return buttons != MessageBoxButton.YesNo || result == MessageBoxResult.Yes;
             });
         }
