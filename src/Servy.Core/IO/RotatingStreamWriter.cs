@@ -562,6 +562,8 @@ namespace Servy.Core.IO
         /// Determines whether the current log file should be rotated,
         /// based on enabled rotation modes (size and/or date).
         /// If rotation is required, detaches the writer and returns the target paths.
+        /// If the file no longer exists at its path (deleted or renamed by another process), detaches the writer
+        /// so that the next write recreates the file there, and returns no paths.
         /// </summary>
         private (string? oldPath, string? newPath) CheckRotation()
         {
@@ -595,7 +597,14 @@ namespace Servy.Core.IO
             if (now < _rotationCooldownUntil) return (null, null);
 
             _file.Refresh();
-            if (!_file.Exists) return (null, null);
+            if (!_file.Exists)
+            {
+                // Another process deleted or renamed the file while we held it open (FileShare.Delete), so the handle
+                // now writes to an unnamed or renamed file. Drop it so the next write recreates the file at the configured path.
+                CloseWriter();
+                Logger.Warn($"Log file '{_file.FullName}' no longer exists; it will be recreated on the next write.");
+                return (null, null);
+            }
 
             long currentLength = _file.Length;
 

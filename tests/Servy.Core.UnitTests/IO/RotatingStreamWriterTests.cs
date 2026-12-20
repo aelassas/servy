@@ -2490,5 +2490,69 @@ namespace Servy.Core.UnitTests.IO
             Assert.Contains("Log rotation critical failure", log, StringComparison.Ordinal);
             Assert.Contains($"Rotation will be disabled for {minutes} minutes", log, StringComparison.Ordinal);
         }
+
+        /// <summary>
+        /// The log is opened with <c>FileShare.Delete</c>, so another process can delete it while the writer
+        /// holds it open. The writer must notice and recreate the file at its configured path on the next write
+        /// instead of writing to a handle with no name (#8524).
+        /// </summary>
+        [Fact]
+        public void WriteLine_FileDeletedByAnotherProcess_RecreatesTheFileOnTheNextWrite()
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "deleted.log");
+            string log;
+
+            using (var writer = new RotatingStreamWriter(baseLog, true, 1024, false, DateRotationType.Daily, 0, false))
+            {
+                writer.WriteLine("first line");
+                File.Delete(baseLog);
+
+                // Act: the first write after the delete still goes to the old handle and detects the missing file
+                log = LogCapture.Run(() =>
+                {
+                    writer.WriteLine("lost line");
+                });
+                writer.WriteLine("second line");
+            }
+
+            // Assert
+            Assert.True(File.Exists(baseLog));
+            string content = File.ReadAllText(baseLog);
+            Assert.Contains("second line", content, StringComparison.Ordinal);
+            Assert.DoesNotContain("first line", content, StringComparison.Ordinal);
+            Assert.DoesNotContain("lost line", content, StringComparison.Ordinal);
+            Assert.Contains("deleted.log' no longer exists", log, StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// A rename by another process (an external rotation tool) is allowed by <c>FileShare.Delete</c> and the
+        /// handle follows it. The writer must recreate the file at its configured path instead of writing every
+        /// later line into the renamed file, where size rotation never sees it (#8524).
+        /// </summary>
+        [Fact]
+        public void WriteLine_FileRenamedByAnotherProcess_RecreatesTheFileAtTheConfiguredPath()
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "renamed.log");
+            string movedLog = Path.Combine(TempDirectory, "renamed.log.1");
+
+            using (var writer = new RotatingStreamWriter(baseLog, true, 1024, false, DateRotationType.Daily, 0, false))
+            {
+                writer.WriteLine("first line");
+                File.Move(baseLog, movedLog);
+
+                // Act: the first write after the rename still follows the handle and detects the missing path
+                writer.WriteLine("last line for the renamed file");
+                writer.WriteLine("second line");
+            }
+
+            // Assert
+            Assert.True(File.Exists(baseLog));
+            Assert.Equal("second line" + Environment.NewLine, File.ReadAllText(baseLog));
+            string moved = File.ReadAllText(movedLog);
+            Assert.Contains("first line", moved, StringComparison.Ordinal);
+            Assert.DoesNotContain("second line", moved, StringComparison.Ordinal);
+        }
     }
 }
