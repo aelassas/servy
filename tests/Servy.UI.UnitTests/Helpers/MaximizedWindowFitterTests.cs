@@ -50,6 +50,22 @@ namespace Servy.UI.UnitTests.Helpers
             Assert.Equal<(int X, int Y, int Width, int Height)?>((60, 0, 1063, 1080), bounds);
         }
 
+        [Theory]
+        [InlineData(850, 1063)]
+        [InlineData(double.PositiveInfinity, 1860)]
+        public void GetMaximizedBounds_TaskbarAtRight_FitsWithinWorkAreaWidth(double maxWidth, int expectedWidth)
+        {
+            // Arrange
+            // 1920x1080 monitor with a 60-pixel taskbar at the right edge
+            const double dpiScale = 1.25;
+
+            // Act
+            var bounds = MaximizedWindowFitter.GetMaximizedBounds(0, 0, 0, 0, 1860, 1080, maxWidth, dpiScale);
+
+            // Assert
+            Assert.Equal<(int X, int Y, int Width, int Height)?>((0, 0, expectedWidth, 1080), bounds);
+        }
+
         [Fact]
         public void GetMaximizedBounds_SecondaryMonitorWithNegativeCoordinates_ReturnsPositionRelativeToThatMonitor()
         {
@@ -96,6 +112,7 @@ namespace Servy.UI.UnitTests.Helpers
 
         [Theory]
         [InlineData(double.PositiveInfinity)]
+        [InlineData(double.NegativeInfinity)]
         [InlineData(double.NaN)]
         [InlineData(0)]
         [InlineData(-1)]
@@ -116,6 +133,7 @@ namespace Servy.UI.UnitTests.Helpers
         [InlineData(-1.25)]
         [InlineData(double.NaN)]
         [InlineData(double.PositiveInfinity)]
+        [InlineData(double.NegativeInfinity)]
         public void GetMaximizedBounds_DpiScaleNotAFinitePositiveNumber_TreatsItAsOne(double dpiScale)
         {
             // Arrange
@@ -132,6 +150,7 @@ namespace Servy.UI.UnitTests.Helpers
         [InlineData(100, 0, 100, 1040)]
         [InlineData(0, 100, 1920, 100)]
         [InlineData(200, 0, 100, 1040)]
+        [InlineData(0, 200, 1920, 100)]
         public void GetMaximizedBounds_EmptyWorkArea_ReturnsNull(int workLeft, int workTop, int workRight, int workBottom)
         {
             // Arrange
