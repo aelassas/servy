@@ -14,8 +14,6 @@
 
   <views:ServiceSearchUserControl.Resources>
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-    <SolidColorBrush x:Key="DependencyCycleBrush" Color="#F39C12" />
-    <SolidColorBrush x:Key="DependencyUnavailableBrush" Color="#E67E22" />
   </views:ServiceSearchUserControl.Resources>
 
   <Grid>
@@ -69,7 +67,7 @@
                 AutomationProperties.HelpText="{x:Static resx:Strings.Automation_DependenciesRefreshButton_HelpText}">
           <StackPanel Orientation="Horizontal">
             <Path Data="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"
-                  Fill="White"
+                  Fill="{DynamicResource OnAccentTextBrush}"
                   Width="10"
                   Height="10"
                   Stretch="Uniform"
@@ -111,7 +109,7 @@
         <TextBlock Grid.Column="4"
                    Text="{x:Static resx:Strings.Dependencies_Info}"
                    FontSize="11"
-                   Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
+                   Foreground="{DynamicResource SecondaryTextBrush}"
                    VerticalAlignment="Center"
                    HorizontalAlignment="Right"
                    Margin="0,0,0,6"
@@ -127,10 +125,11 @@
         </Grid.RowDefinitions>
 
         <Border Grid.Row="0"
-                BorderBrush="#A0A0A0"
+                BorderBrush="{DynamicResource ControlBorderBrush}"
                 BorderThickness="1"
-                Background="White">
+                Background="{DynamicResource PanelBackgroundBrush}">
           <TreeView ItemsSource="{Binding DependencyTree}"
+                    Foreground="{DynamicResource PrimaryTextBrush}"
                     BorderThickness="0"
                     Background="Transparent"
                     Padding="5"
@@ -154,7 +153,7 @@
                         VerticalAlignment="Center">
                     <Path.Style>
                       <Style TargetType="Path">
-                        <Setter Property="Fill" Value="#E74C3C" />
+                        <Setter Property="Fill" Value="{DynamicResource DependencyStoppedBrush}" />
                         <Style.Triggers>
                           <DataTrigger Binding="{Binding IsCyclic}" Value="True">
                             <Setter Property="Visibility" Value="Collapsed" />
@@ -163,10 +162,10 @@
                             <Setter Property="Visibility" Value="Collapsed" />
                           </DataTrigger>
                           <DataTrigger Binding="{Binding IsRunning}" Value="True">
-                            <Setter Property="Fill" Value="#2ECC71" />
+                            <Setter Property="Fill" Value="{DynamicResource DependencyRunningBrush}" />
                           </DataTrigger>
                           <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=TreeViewItem}}" Value="True">
-                            <Setter Property="Fill" Value="White" />
+                            <Setter Property="Fill" Value="{DynamicResource SelectionHighlightTextBrush}" />
                           </DataTrigger>
                         </Style.Triggers>
                       </Style>
@@ -182,14 +181,14 @@
                         Stretch="Uniform">
                     <Path.Style>
                       <Style TargetType="Path">
-                        <Setter Property="Fill" Value="{StaticResource DependencyCycleBrush}" />
+                        <Setter Property="Fill" Value="{DynamicResource DependencyCycleBrush}" />
                         <Setter Property="Visibility" Value="Collapsed" />
                         <Style.Triggers>
                           <DataTrigger Binding="{Binding IsCyclic}" Value="True">
                             <Setter Property="Visibility" Value="Visible" />
                           </DataTrigger>
                           <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=TreeViewItem}}" Value="True">
-                            <Setter Property="Fill" Value="White" />
+                            <Setter Property="Fill" Value="{DynamicResource SelectionHighlightTextBrush}" />
                           </DataTrigger>
                         </Style.Triggers>
                       </Style>
@@ -205,14 +204,14 @@
                         Stretch="Uniform">
                     <Path.Style>
                       <Style TargetType="Path">
-                        <Setter Property="Fill" Value="{StaticResource DependencyUnavailableBrush}" />
+                        <Setter Property="Fill" Value="{DynamicResource DependencyUnavailableBrush}" />
                         <Setter Property="Visibility" Value="Collapsed" />
                         <Style.Triggers>
                           <DataTrigger Binding="{Binding IsUnavailable}" Value="True">
                             <Setter Property="Visibility" Value="Visible" />
                           </DataTrigger>
                           <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=TreeViewItem}}" Value="True">
-                            <Setter Property="Fill" Value="White" />
+                            <Setter Property="Fill" Value="{DynamicResource SelectionHighlightTextBrush}" />
                           </DataTrigger>
                         </Style.Triggers>
                       </Style>
@@ -224,7 +223,7 @@
                              VerticalAlignment="Center">
                     <TextBlock.Style>
                       <Style TargetType="TextBlock">
-                        <Setter Property="Foreground" Value="Black" />
+                        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                         <Style.Triggers>
                           <DataTrigger Binding="{Binding IsRunning}" Value="True">
                             <Setter Property="ToolTip" Value="{x:Static resx:Strings.Tooltip_ServiceRunning}" />
@@ -234,17 +233,17 @@
                           </DataTrigger>
 
                           <DataTrigger Binding="{Binding IsCyclic}" Value="True">
-                            <Setter Property="Foreground" Value="{StaticResource DependencyCycleBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource DependencyCycleBrush}" />
                             <Setter Property="ToolTip" Value="{x:Static resx:Strings.Tooltip_Cycle}" />
                           </DataTrigger>
 
                           <DataTrigger Binding="{Binding IsUnavailable}" Value="True">
-                            <Setter Property="Foreground" Value="{StaticResource DependencyUnavailableBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource DependencyUnavailableBrush}" />
                             <Setter Property="ToolTip" Value="{x:Static resx:Strings.Tooltip_DependencyUnavailable}" />
                           </DataTrigger>
 
                           <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=TreeViewItem}}" Value="True">
-                            <Setter Property="Foreground" Value="White" />
+                            <Setter Property="Foreground" Value="{DynamicResource SelectionHighlightTextBrush}" />
                           </DataTrigger>
                         </Style.Triggers>
                       </Style>
@@ -257,18 +256,18 @@
                              Margin="2,0,0,0">
                     <TextBlock.Style>
                       <Style TargetType="TextBlock">
-                        <Setter Property="Foreground" Value="#6D6D6D" />
+                        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
                         <Style.Triggers>
                           <DataTrigger Binding="{Binding IsCyclic}" Value="True">
-                            <Setter Property="Foreground" Value="{StaticResource DependencyCycleBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource DependencyCycleBrush}" />
                             <Setter Property="Opacity" Value="0.8" />
                           </DataTrigger>
                           <DataTrigger Binding="{Binding IsUnavailable}" Value="True">
-                            <Setter Property="Foreground" Value="{StaticResource DependencyUnavailableBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource DependencyUnavailableBrush}" />
                             <Setter Property="Opacity" Value="0.8" />
                           </DataTrigger>
                           <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=TreeViewItem}}" Value="True">
-                            <Setter Property="Foreground" Value="White" />
+                            <Setter Property="Foreground" Value="{DynamicResource SelectionHighlightTextBrush}" />
                             <Setter Property="Opacity" Value="1.0" />
                           </DataTrigger>
                         </Style.Triggers>
@@ -318,7 +317,7 @@
           <TextBlock Grid.Column="0"
                      Margin="10,3,0,0"
                      Text="{x:Static resx:Strings.Label_Dependencies_Gear_Info}"
-                     Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
+                     Foreground="{DynamicResource SecondaryTextBrush}"
                      TextWrapping="Wrap"
                      AutomationProperties.Name="{x:Static resx:Strings.Label_Dependencies_Gear_Info}"
                      AutomationProperties.AutomationId="DependenciesUsageInfo"
@@ -327,7 +326,7 @@
           <TextBlock Grid.Column="1"
                      Margin="10,3,0,0"
                      Text="{x:Static resx:Strings.Label_F5_Shortcut_Dependencies}"
-                     Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
+                     Foreground="{DynamicResource SecondaryTextBrush}"
                      TextWrapping="Wrap"
                      AutomationProperties.Name="{x:Static resx:Strings.Label_F5_Shortcut_Dependencies}"
                      AutomationProperties.AutomationId="DependenciesShortcutInfo"

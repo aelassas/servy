@@ -9,12 +9,13 @@
         WindowStartupLocation="CenterScreen"
         ShowInTaskbar="False"
         Width="300" Height="150"
-        Background="White"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource PrimaryTextBrush}"
         Cursor="Wait"
         AutomationProperties.Name="{Binding SplashText, RelativeSource={RelativeSource Self}}"
         AutomationProperties.AutomationId="SplashWindow">
   <Grid>
-    <Border BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
+    <Border BorderBrush="{DynamicResource ControlBorderBrush}"
             BorderThickness="1"
             Padding="10">
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">

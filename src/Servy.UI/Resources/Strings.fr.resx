@@ -110,4 +110,34 @@ Les services Servy ne peuvent pas démarrer tant qu'il n'est pas en cours d'exé
   <data name="Unit_MillisecondsShort" xml:space="preserve">
     <value>{0} ms</value>
   </data>
+  <data name="Menu_Theme" xml:space="preserve">
+    <value>Thème</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Système</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Clair</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Sombre</value>
+  </data>
+  <data name="Msg_ThemeRestartConfirm" xml:space="preserve">
+    <value>{1} va redémarrer pour basculer vers le thème {0}. Toute saisie non enregistrée sera perdue. Redémarrer maintenant ?</value>
+  </data>
+  <data name="Msg_ThemeSaveFailed" xml:space="preserve">
+    <value>Impossible d'enregistrer le paramètre de thème : {0}</value>
+  </data>
+  <data name="Automation_ThemeMenu_HelpText" xml:space="preserve">
+    <value>Sélectionner le thème de couleur de l'application</value>
+  </data>
+  <data name="Automation_ThemeSystemMenuItem_HelpText" xml:space="preserve">
+    <value>Suivre le mode application de Windows</value>
+  </data>
+  <data name="Automation_ThemeLightMenuItem_HelpText" xml:space="preserve">
+    <value>Toujours utiliser le thème clair</value>
+  </data>
+  <data name="Automation_ThemeDarkMenuItem_HelpText" xml:space="preserve">
+    <value>Toujours utiliser le thème sombre</value>
+  </data>
 </root>

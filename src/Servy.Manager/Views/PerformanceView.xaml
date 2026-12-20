@@ -11,34 +11,6 @@
                                 AutomationProperties.AutomationId="PerformanceView"
                                 AutomationProperties.HelpText="{x:Static resx:Strings.Automation_PerformanceView_HelpText}">
 
-  <views:ServiceSearchUserControl.Resources>
-    <SolidColorBrush x:Key="GraphStrokeBrush" Color="{Binding Color, Source={StaticResource AccentBrush}}" />
-    <SolidColorBrush x:Key="GraphFillBrush" Color="{Binding Color, Source={StaticResource AccentFillBrush}}" />
-    <SolidColorBrush x:Key="GraphBorderBrush" Color="{Binding Color, Source={StaticResource ControlBorderBrush}}" />
-    <SolidColorBrush x:Key="GraphGridPenBrush" Color="{Binding Color, Source={StaticResource AccentGridPenBrush}}" />
-    <SolidColorBrush x:Key="GraphBackgroundBrush" Color="{Binding Color, Source={StaticResource AccentBackgroundBrush}}" />
-
-    <DrawingBrush x:Key="GraphGridBrush"
-                  TileMode="Tile"
-                  Viewport="0,0,40,20"
-                  ViewportUnits="Absolute"
-                  Stretch="None">
-      <DrawingBrush.Drawing>
-        <GeometryDrawing>
-          <GeometryDrawing.Geometry>
-            <GeometryGroup>
-              <LineGeometry StartPoint="0,20" EndPoint="40,20" />
-              <LineGeometry StartPoint="40,0" EndPoint="40,20" />
-            </GeometryGroup>
-          </GeometryDrawing.Geometry>
-          <GeometryDrawing.Pen>
-            <Pen Brush="{StaticResource GraphGridPenBrush}" Thickness="1" />
-          </GeometryDrawing.Pen>
-        </GeometryDrawing>
-      </DrawingBrush.Drawing>
-    </DrawingBrush>
-  </views:ServiceSearchUserControl.Resources>
-
   <Grid>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="300" />
@@ -71,8 +43,8 @@
                                 AutomationProperties.AutomationId="PidBadge" />
 
       <Border Grid.Row="1"
-              Background="{StaticResource GraphBackgroundBrush}"
-              BorderBrush="{StaticResource GraphBorderBrush}"
+              Background="{DynamicResource GraphBackgroundBrush}"
+              BorderBrush="{DynamicResource GraphBorderBrush}"
               BorderThickness="1"
               Margin="0,0,0,5">
         <controls:AutomationGrid AutomationProperties.Name="{x:Static resx:Strings.Automation_CpuGraphGrid_Name}"
@@ -81,14 +53,14 @@
           <Viewbox Stretch="Fill" HorizontalAlignment="Left">
             <Canvas Width="{Binding GraphWidth}"
                     Height="{Binding GraphHeight}"
-                    Background="{StaticResource GraphGridBrush}"
+                    Background="{DynamicResource GraphGridBrush}"
                     IsHitTestVisible="False">
               <Polygon Points="{Binding CpuFillPoints}"
-                       Fill="{StaticResource GraphFillBrush}"
+                       Fill="{DynamicResource GraphFillBrush}"
                        StrokeThickness="0" />
 
               <Polyline Points="{Binding CpuPointCollection}"
-                        Stroke="{StaticResource GraphStrokeBrush}"
+                        Stroke="{DynamicResource GraphStrokeBrush}"
                         StrokeThickness="1" />
             </Canvas>
           </Viewbox>
@@ -97,7 +69,7 @@
                      Margin="10"
                      VerticalAlignment="Top"
                      HorizontalAlignment="Left"
-                     Foreground="{StaticResource GraphStrokeBrush}"
+                     Foreground="{DynamicResource GraphStrokeBrush}"
                      FontSize="14"
                      IsHitTestVisible="False"
                      AutomationProperties.Name="{x:Static resx:Strings.Label_CPU}" />
@@ -106,7 +78,7 @@
                      Margin="10"
                      VerticalAlignment="Top"
                      HorizontalAlignment="Right"
-                     Foreground="{StaticResource GraphStrokeBrush}"
+                     Foreground="{DynamicResource GraphStrokeBrush}"
                      FontSize="14"
                      IsHitTestVisible="False"
                      AutomationProperties.Name="{Binding CpuUsage}"
@@ -116,8 +88,8 @@
       </Border>
 
       <Border Grid.Row="2"
-              Background="{StaticResource GraphBackgroundBrush}"
-              BorderBrush="{StaticResource GraphBorderBrush}"
+              Background="{DynamicResource GraphBackgroundBrush}"
+              BorderBrush="{DynamicResource GraphBorderBrush}"
               BorderThickness="1"
               Margin="0,0,0,5">
         <controls:AutomationGrid AutomationProperties.Name="{x:Static resx:Strings.Automation_RamGraphGrid_Name}"
@@ -126,14 +98,14 @@
           <Viewbox Stretch="Fill" HorizontalAlignment="Left">
             <Canvas Width="{Binding GraphWidth}"
                     Height="{Binding GraphHeight}"
-                    Background="{StaticResource GraphGridBrush}"
+                    Background="{DynamicResource GraphGridBrush}"
                     IsHitTestVisible="False">
               <Polygon Points="{Binding RamFillPoints}"
-                       Fill="{StaticResource GraphFillBrush}"
+                       Fill="{DynamicResource GraphFillBrush}"
                        StrokeThickness="0" />
 
               <Polyline Points="{Binding RamPointCollection}"
-                        Stroke="{StaticResource GraphStrokeBrush}"
+                        Stroke="{DynamicResource GraphStrokeBrush}"
                         StrokeThickness="1" />
             </Canvas>
           </Viewbox>
@@ -142,7 +114,7 @@
                      Margin="10"
                      VerticalAlignment="Top"
                      HorizontalAlignment="Left"
-                     Foreground="{StaticResource GraphStrokeBrush}"
+                     Foreground="{DynamicResource GraphStrokeBrush}"
                      FontSize="14"
                      IsHitTestVisible="False"
                      AutomationProperties.Name="{x:Static resx:Strings.Label_RAM}" />
@@ -151,7 +123,7 @@
                      Margin="10"
                      VerticalAlignment="Top"
                      HorizontalAlignment="Right"
-                     Foreground="{StaticResource GraphStrokeBrush}"
+                     Foreground="{DynamicResource GraphStrokeBrush}"
                      FontSize="14"
                      IsHitTestVisible="False"
                      AutomationProperties.Name="{Binding RamUsage}"

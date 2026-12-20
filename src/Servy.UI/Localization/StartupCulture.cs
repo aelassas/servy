@@ -366,7 +366,7 @@ namespace Servy.UI.Localization
         /// <see cref="Helper.WriteFileAtomic(string, Action{Stream}, System.Threading.CancellationToken)"/>, follows the
         /// display language; log entries stay in English.
         /// </remarks>
-        private static string LogText(Exception ex)
+        internal static string LogText(Exception ex)
         {
             return ex.Data[NativeMethodsHelpers.LogMessageDataKey] as string ?? ex.Message;
         }

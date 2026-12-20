@@ -22,7 +22,7 @@
                  Focusable="True">
         <Button MinWidth="92"
                 Padding="8,0"
-                Height="24"
+                Height="32"
                 DockPanel.Dock="Right"
                 AutomationProperties.AutomationId="SidebarSearchButton"
                 AutomationProperties.Name="{Binding SearchButtonText, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -31,7 +31,7 @@
                 Content="{Binding SearchButtonText, RelativeSource={RelativeSource AncestorType=UserControl}}"
                 IsEnabled="{Binding IsBusy, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBooleanConverter}}" />
 
-        <TextBox Height="24"
+        <TextBox Height="32"
                  Margin="0,0,6,0"
                  MinWidth="120"
                  VerticalContentAlignment="Center"
@@ -54,8 +54,9 @@
                 AutomationProperties.AutomationId="SidebarServicesDataGrid"
                 AutomationProperties.Name="{x:Static resx:Strings.Automation_SidebarServicesDataGrid_Name}"
                 AutomationProperties.HelpText="{x:Static resx:Strings.Automation_SidebarServicesDataGrid_HelpText}"
-                Background="Transparent"
-                BorderBrush="#757575"
+                Background="{DynamicResource PanelBackgroundBrush}"
+                Foreground="{DynamicResource PrimaryTextBrush}"
+                BorderBrush="{DynamicResource ControlBorderBrush}"
                 BorderThickness="1"
                 CanUserAddRows="False"
                 CanUserDeleteRows="False"
@@ -80,22 +81,22 @@
                 VirtualizingStackPanel.VirtualizationMode="Recycling"
                 Style="{StaticResource DataGridSelectionColorsStyle}">
         <DataGrid.Resources>
-          <Style TargetType="DataGridColumnHeader">
+          <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
             <Setter Property="Padding" Value="10,7" />
           </Style>
 
-          <Style TargetType="DataGridRow">
+          <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
             <Setter Property="SnapsToDevicePixels" Value="True" />
             <Style.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource RowHoverBrush}" />
+                <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
               </Trigger>
             </Style.Triggers>
           </Style>
 
-          <Style TargetType="DataGridCell">
+          <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
@@ -125,7 +126,7 @@
               <DataTemplate>
                 <Border Padding="10,6"
                         Background="Transparent"
-                        BorderBrush="#F0F0F0"
+                        BorderBrush="{DynamicResource SeparatorBrush}"
                         BorderThickness="0,0,0,1">
                   <TextBlock VerticalAlignment="Center"
                              AutomationProperties.Name="{Binding Name}"

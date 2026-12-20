@@ -110,4 +110,34 @@ Los servicios de Servy no pueden iniciarse hasta que se ejecute. Consulte el arc
   <data name="Unit_MillisecondsShort" xml:space="preserve">
     <value>{0} ms</value>
   </data>
+  <data name="Menu_Theme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Oscuro</value>
+  </data>
+  <data name="Msg_ThemeRestartConfirm" xml:space="preserve">
+    <value>{1} se reiniciará para cambiar el tema a {0}. Se perderá cualquier entrada no guardada. ¿Reiniciar ahora?</value>
+  </data>
+  <data name="Msg_ThemeSaveFailed" xml:space="preserve">
+    <value>No se pudo guardar la configuración del tema: {0}</value>
+  </data>
+  <data name="Automation_ThemeMenu_HelpText" xml:space="preserve">
+    <value>Seleccionar el tema de color de la aplicación</value>
+  </data>
+  <data name="Automation_ThemeSystemMenuItem_HelpText" xml:space="preserve">
+    <value>Seguir el modo de aplicación de Windows</value>
+  </data>
+  <data name="Automation_ThemeLightMenuItem_HelpText" xml:space="preserve">
+    <value>Usar siempre el tema claro</value>
+  </data>
+  <data name="Automation_ThemeDarkMenuItem_HelpText" xml:space="preserve">
+    <value>Usar siempre el tema oscuro</value>
+  </data>
 </root>

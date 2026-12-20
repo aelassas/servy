@@ -15,6 +15,7 @@ using Servy.Testing;
 using Servy.UI;
 using Servy.UI.Localization;
 using Servy.UI.Services;
+using Servy.UI.Theming;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
@@ -2745,6 +2746,105 @@ namespace Servy.Manager.UnitTests.ViewModels
                     // Assert
                     Assert.Equal(new[] { nameof(MainViewModel.IsEnglishSelected) }, afterEnglish.Where(item => item.Value).Select(item => item.Key));
                     Assert.Equal(new[] { nameof(MainViewModel.IsSystemLanguageSelected) }, afterSystem.Where(item => item.Value).Select(item => item.Key));
+                }
+                finally
+                {
+                    Directory.Delete(directory, true);
+                }
+
+                await Task.CompletedTask;
+            }, createApp: true);
+        }
+
+        [Fact]
+        public async Task SetThemeCommand_UserConfirmsTheRestart_StoresTheThemeChecksItsMenuItemAndRestarts()
+        {
+            // Arrange
+            await Helper.RunOnSTA(async () =>
+            {
+                var currentDispatcher = Dispatcher.CurrentDispatcher;
+                var vm = CreateViewModel(currentDispatcher);
+                var directory = Path.Combine(Path.GetTempPath(), "ServyManagerThemeMenuTests_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(directory);
+                try
+                {
+                    var settingsPath = Path.Combine(directory, "appsettings.manager.json");
+                    File.WriteAllText(settingsPath, "{\"Theme\": \"light\", \"RefreshIntervalInSeconds\": 7}");
+                    Assert.Equal("appsettings.manager.json", Path.GetFileName(vm.ThemeSettingsPath));
+                    vm.ThemeSettingsPath = settingsPath;
+                    var restarts = 0;
+                    vm.RestartApplication = () => restarts++;
+                    _messageBoxServiceMock.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption)).ReturnsAsync(true);
+                    var raised = new List<string?>();
+                    vm.PropertyChanged += (sender, e) => raised.Add(e.PropertyName);
+
+                    // Act
+                    RunOnPump(currentDispatcher, async () =>
+                    {
+                        await vm.SetThemeCommand.ExecuteAsync(AppTheme.Dark);
+                    });
+
+                    // Assert
+                    Assert.Equal(AppTheme.Dark, vm.Theme);
+                    Assert.True(vm.IsDarkThemeSelected);
+                    Assert.False(vm.IsLightThemeSelected);
+                    Assert.False(vm.IsSystemThemeSelected);
+                    Assert.Equal(AppTheme.Dark, ThemeManager.ReadTheme(settingsPath));
+                    Assert.Contains("\"RefreshIntervalInSeconds\": 7", File.ReadAllText(settingsPath));
+                    Assert.Contains(nameof(MainViewModel.Theme), raised);
+                    Assert.Contains(nameof(MainViewModel.IsSystemThemeSelected), raised);
+                    Assert.Contains(nameof(MainViewModel.IsLightThemeSelected), raised);
+                    Assert.Contains(nameof(MainViewModel.IsDarkThemeSelected), raised);
+                    Assert.Equal(1, restarts);
+                    Assert.Equal(AppTheme.Dark, ThemeManager.ReadTheme(Path.Combine(directory, "appsettings.desktop.json")));
+                    _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(
+                        It.Is<string>(text => text.Contains(ThemeSwitcher.DisplayName(AppTheme.Dark)) && text.Contains(UiAppConfig.Caption)),
+                        UiAppConfig.Caption), Times.Once);
+                }
+                finally
+                {
+                    Directory.Delete(directory, true);
+                }
+
+                await Task.CompletedTask;
+            }, createApp: true);
+        }
+
+        [Fact]
+        public async Task SetThemeCommand_UserDeclines_KeepsTheThemeRaisesTheMenuStateAndDoesNotRestart()
+        {
+            // Arrange
+            await Helper.RunOnSTA(async () =>
+            {
+                var currentDispatcher = Dispatcher.CurrentDispatcher;
+                var vm = CreateViewModel(currentDispatcher);
+                var directory = Path.Combine(Path.GetTempPath(), "ServyManagerThemeMenuTests_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(directory);
+                try
+                {
+                    var settingsPath = Path.Combine(directory, "appsettings.manager.json");
+                    vm.ThemeSettingsPath = settingsPath;
+                    var restarts = 0;
+                    vm.RestartApplication = () => restarts++;
+                    var before = vm.Theme;
+                    var target = before == AppTheme.Dark ? AppTheme.Light : AppTheme.Dark;
+                    _messageBoxServiceMock.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption)).ReturnsAsync(false);
+                    var raised = new List<string?>();
+                    vm.PropertyChanged += (sender, e) => raised.Add(e.PropertyName);
+
+                    // Act
+                    RunOnPump(currentDispatcher, async () =>
+                    {
+                        await vm.SetThemeCommand.ExecuteAsync(target);
+                    });
+
+                    // Assert
+                    Assert.Equal(before, vm.Theme);
+                    Assert.False(File.Exists(settingsPath));
+                    Assert.Equal(0, restarts);
+                    Assert.Contains(nameof(MainViewModel.IsSystemThemeSelected), raised);
+                    Assert.Contains(nameof(MainViewModel.IsLightThemeSelected), raised);
+                    Assert.Contains(nameof(MainViewModel.IsDarkThemeSelected), raised);
                 }
                 finally
                 {

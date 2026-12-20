@@ -110,4 +110,34 @@
   <data name="Unit_MillisecondsShort" xml:space="preserve">
     <value>{0} 毫秒</value>
   </data>
+  <data name="Menu_Theme" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>系统</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="Msg_ThemeRestartConfirm" xml:space="preserve">
+    <value>{1} 将重新启动以将主题切换为 {0}。未保存的输入将会丢失。现在重新启动吗？</value>
+  </data>
+  <data name="Msg_ThemeSaveFailed" xml:space="preserve">
+    <value>无法保存主题设置：{0}</value>
+  </data>
+  <data name="Automation_ThemeMenu_HelpText" xml:space="preserve">
+    <value>选择应用程序配色主题</value>
+  </data>
+  <data name="Automation_ThemeSystemMenuItem_HelpText" xml:space="preserve">
+    <value>跟随 Windows 应用模式</value>
+  </data>
+  <data name="Automation_ThemeLightMenuItem_HelpText" xml:space="preserve">
+    <value>始终使用浅色主题</value>
+  </data>
+  <data name="Automation_ThemeDarkMenuItem_HelpText" xml:space="preserve">
+    <value>始终使用深色主题</value>
+  </data>
 </root>

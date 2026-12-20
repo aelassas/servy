@@ -110,4 +110,34 @@ I servizi Servy non possono avviarsi finché non è in esecuzione. Per i dettagl
   <data name="Unit_MillisecondsShort" xml:space="preserve">
     <value>{0} ms</value>
   </data>
+  <data name="Menu_Theme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Chiaro</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Scuro</value>
+  </data>
+  <data name="Msg_ThemeRestartConfirm" xml:space="preserve">
+    <value>{1} verrà riavviato per passare al tema {0}. Eventuali dati non salvati andranno persi. Riavviare ora?</value>
+  </data>
+  <data name="Msg_ThemeSaveFailed" xml:space="preserve">
+    <value>Impossibile salvare l'impostazione del tema: {0}</value>
+  </data>
+  <data name="Automation_ThemeMenu_HelpText" xml:space="preserve">
+    <value>Seleziona il tema colori dell'applicazione</value>
+  </data>
+  <data name="Automation_ThemeSystemMenuItem_HelpText" xml:space="preserve">
+    <value>Segui la modalità app di Windows</value>
+  </data>
+  <data name="Automation_ThemeLightMenuItem_HelpText" xml:space="preserve">
+    <value>Usa sempre il tema chiaro</value>
+  </data>
+  <data name="Automation_ThemeDarkMenuItem_HelpText" xml:space="preserve">
+    <value>Usa sempre il tema scuro</value>
+  </data>
 </root>
