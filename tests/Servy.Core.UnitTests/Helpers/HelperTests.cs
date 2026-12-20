@@ -206,13 +206,13 @@ namespace Servy.Core.UnitTests.Helpers
         [InlineData("\"C:\\Program Files\\Servy\\Servy.Service.exe\" \"svc\"", "C:\\Program Files\\Servy\\Servy.Service.exe")] // quoted path with a space, then arguments
         [InlineData("C:\\Servy\\Servy.Host.exe", "C:\\Servy\\Servy.Host.exe")] // unquoted, no arguments
         [InlineData("C:\\Servy\\Servy.Host.exe --debug", "C:\\Servy\\Servy.Host.exe")] // unquoted, cut at the first space
-        [InlineData("C:\\Program Files\\Servy\\Servy.Service.exe svc", "C:\\Program")] // unquoted path with a space is cut at the space
+        [InlineData("C:\\Program Files\\Servy\\Servy.Service.exe svc", "C:\\Program")] // unquoted path with a space is cut at the space (where the method is stricter than the SCM)
         [InlineData("  \"C:\\Servy\\Servy.Host.exe\" --debug  ", "C:\\Servy\\Servy.Host.exe")] // surrounding white space ignored
         [InlineData("\"\" svc", "")] // empty quoted executable
         [InlineData("", "")] // empty command line
         [InlineData("\"C:\\Unterminated\\Servy.Service.exe svc", null)] // unclosed quote
         [InlineData("\"", null)] // lone quote
-        public void GetServiceExecutable_ExtractsTheExecutableTheWayTheScmDoes(string commandLine, string expected)
+        public void GetServiceExecutable_ReturnsTheQuotedTextOrTheFirstSpaceDelimitedToken(string commandLine, string expected)
         {
             // Arrange & Act
             var result = Helper.GetServiceExecutable(commandLine);
