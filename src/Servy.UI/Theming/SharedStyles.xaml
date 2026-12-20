@@ -33,6 +33,7 @@
       </Trigger>
       <Trigger Property="IsMouseOver" Value="True">
         <Setter TargetName="ButtonRoot" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TabItemHoverForegroundBrush}" />
         <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
         <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
       </Trigger>
@@ -90,10 +91,12 @@
       <Trigger Property="IsHighlighted" Value="True">
         <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
         <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TabItemHoverForegroundBrush}" />
       </Trigger>
       <Trigger Property="IsSubmenuOpen" Value="True">
         <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
         <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TabItemHoverForegroundBrush}" />
       </Trigger>
       <Trigger Property="IsEnabled" Value="False">
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
@@ -118,6 +121,7 @@
       <Trigger Property="IsHighlighted" Value="True">
         <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
         <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TabItemHoverForegroundBrush}" />
       </Trigger>
       <Trigger Property="IsEnabled" Value="False">
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />

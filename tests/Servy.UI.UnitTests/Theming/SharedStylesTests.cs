@@ -13,7 +13,8 @@ namespace Servy.UI.UnitTests.Theming
     /// dictionary instead of keeping their own copy (issue #8511), and that the shared control templates keep access
     /// keys, wrapping, read-only, default and keyboard-focus visuals (issue #8518), and that the idle control outlines
     /// take their opacity from the palette, so the high-contrast palette draws them fully opaque (issue #8525), and that the
-    /// hover triggers do the same for the hovered outlines (issue #8529).
+    /// hover triggers do the same for the hovered outlines (issue #8529), and that every hover background is paired
+    /// with the hover foreground (issue #8532).
     /// </summary>
     public class SharedStylesTests
     {
@@ -136,6 +137,33 @@ namespace Servy.UI.UnitTests.Theming
             // Assert
             Assert.Equal("{DynamicResource TabItemHoverBackgroundBrush}", hoverSetters["Background"]);
             Assert.Equal("{DynamicResource TabItemHoverForegroundBrush}", hoverSetters["Foreground"]);
+        }
+
+        /// <summary>
+        /// Verifies that every trigger that sets a <c>TabItemHoverBackgroundBrush</c> background also sets the
+        /// <c>TabItemHoverForegroundBrush</c> foreground, so the high-contrast palette never draws the window text color on
+        /// the hot-track color of a hovered button or a hovered or open top-level menu item (issue #8532).
+        /// </summary>
+        [Fact]
+        public void SharedStyles_HoverBackground_IsAlwaysPairedWithTheHoverForeground()
+        {
+            // Arrange
+            var document = LoadXaml("src", "Servy.UI", "Theming", "SharedStyles.xaml");
+
+            // Act
+            var triggers = document.Descendants(Presentation + "Setter")
+                .Where(setter => setter.Attribute("Property")?.Value == "Background"
+                                 && setter.Attribute("Value")?.Value == "{DynamicResource TabItemHoverBackgroundBrush}")
+                .Select(setter => setter.Parent!)
+                .ToArray();
+
+            // Assert
+            Assert.NotEmpty(triggers);
+            Assert.All(triggers, trigger => Assert.Contains(
+                trigger.Elements(Presentation + "Setter"),
+                setter => setter.Attribute("Property")?.Value == "Foreground"
+                          && setter.Attribute("TargetName") == null
+                          && setter.Attribute("Value")?.Value == "{DynamicResource TabItemHoverForegroundBrush}"));
         }
 
         /// <summary>
