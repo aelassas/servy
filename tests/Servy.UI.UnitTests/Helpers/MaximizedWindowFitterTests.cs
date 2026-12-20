@@ -1,7 +1,7 @@
-using Servy.Helpers;
+using Servy.UI.Helpers;
 using Xunit;
 
-namespace Servy.UnitTests.Helpers
+namespace Servy.UI.UnitTests.Helpers
 {
     public class MaximizedWindowFitterTests
     {

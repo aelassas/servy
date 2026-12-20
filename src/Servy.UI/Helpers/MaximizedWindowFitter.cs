@@ -1,10 +1,11 @@
 using System;
 
-namespace Servy.Helpers
+namespace Servy.UI.Helpers
 {
     /// <summary>
-    /// Computes the size and position Windows gives the Service Editor window when it is maximized, so the maximized
-    /// window fits the usable work area of the monitor that hosts it and still respects the window's maximum width.
+    /// Computes the size and position Windows gives a main window of the Servy Desktop App or Servy Manager when it is
+    /// maximized, so the maximized window fits the usable work area of the monitor that hosts it and still respects the
+    /// window's maximum width.
     /// </summary>
     /// <remarks>
     /// Every coordinate is in physical pixels, as reported by the Win32 <c>GetMonitorInfo</c> function, and the results

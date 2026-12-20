@@ -4,6 +4,7 @@ using Servy.Manager.Config;
 using Servy.Manager.Resources;
 using Servy.Manager.Utils;
 using Servy.Manager.ViewModels;
+using Servy.UI.Helpers;
 using Servy.UI.Services;
 using System;
 using System.Collections.Generic;
@@ -12,11 +13,13 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Threading;
@@ -88,6 +91,23 @@ namespace Servy.Manager.Views
         /// exists, so the window maximizes on the monitor its restored bounds are on.
         /// </summary>
         private bool _restoreMaximized;
+
+        /// <summary>
+        /// Flag passed to <see cref="MonitorFromWindow"/> to select the monitor nearest to the window.
+        /// </summary>
+        private const uint MonitorDefaultToNearest = 2;
+
+        /// <summary>
+        /// The Win32 <c>WM_GETMINMAXINFO</c> message, sent to the window when its maximized size and position or its
+        /// tracking size limits are about to change.
+        /// </summary>
+        private const int WmGetMinMaxInfo = 0x0024;
+
+        /// <summary>
+        /// The window source that <see cref="WindowProc(IntPtr, int, IntPtr, IntPtr, ref bool)"/> is attached to, or
+        /// <see langword="null"/> before <see cref="OnSourceInitialized(EventArgs)"/> and after <see cref="OnClosed(EventArgs)"/>.
+        /// </summary>
+        private HwndSource _hwndSource;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MainWindow"/> class using constructor injection.
@@ -214,18 +234,225 @@ namespace Servy.Manager.Views
         }
 
         /// <summary>
-        /// Raises the <see cref="Window.SourceInitialized"/> event and maximizes the window when the
-        /// persisted placement asks for it.
+        /// Raises the <see cref="Window.SourceInitialized"/> event, attaches the <c>WM_GETMINMAXINFO</c> hook that fits
+        /// the maximized window to the work area of its monitor, and maximizes the window when the persisted placement
+        /// asks for it.
         /// </summary>
         /// <param name="e">An <see cref="EventArgs"/> object that contains the event data.</param>
         protected override void OnSourceInitialized(EventArgs e)
         {
             base.OnSourceInitialized(e);
 
+            // Fit the maximized window to the work area of its monitor, so the bottom edge stays above the taskbar
+            _hwndSource = PresentationSource.FromVisual(this) as HwndSource;
+            _hwndSource?.AddHook(WindowProc);
+
             if (_restoreMaximized)
             {
                 WindowState = WindowState.Maximized;
             }
+        }
+
+        /// <summary>
+        /// Handles the window messages of the window and, for <see cref="WmGetMinMaxInfo"/>, sets the maximized size and
+        /// position to the work area of the monitor hosting the window, capped at <see cref="FrameworkElement.MaxWidth"/>.
+        /// </summary>
+        /// <param name="hwnd">The handle of the window.</param>
+        /// <param name="msg">The window message.</param>
+        /// <param name="wParam">The first message parameter.</param>
+        /// <param name="lParam">The second message parameter; a pointer to a <see cref="MINMAXINFO"/> structure for <see cref="WmGetMinMaxInfo"/>.</param>
+        /// <param name="handled">
+        /// Left unchanged, so WPF still applies <see cref="FrameworkElement.MinWidth"/>, <see cref="FrameworkElement.MaxWidth"/>
+        /// and the other size limits to the tracking size.
+        /// </param>
+        /// <returns><see cref="IntPtr.Zero"/>.</returns>
+        private IntPtr WindowProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg == WmGetMinMaxInfo && lParam != IntPtr.Zero)
+            {
+                ApplyMaximizedBounds(hwnd, lParam);
+            }
+
+            return IntPtr.Zero;
+        }
+
+        /// <summary>
+        /// Writes the maximized size and position computed by
+        /// <see cref="MaximizedWindowFitter.GetMaximizedBounds(int, int, int, int, int, int, double, double)"/> for the monitor
+        /// hosting the window into the <see cref="MINMAXINFO"/> structure of a <see cref="WmGetMinMaxInfo"/> message.
+        /// </summary>
+        /// <param name="hwnd">The handle of the window.</param>
+        /// <param name="lParam">A pointer to the <see cref="MINMAXINFO"/> structure of the message.</param>
+        /// <remarks>
+        /// The structure is left as Windows filled it when the monitor cannot be queried. Failures are logged and never
+        /// thrown, because an exception must not escape a window procedure.
+        /// </remarks>
+        private void ApplyMaximizedBounds(IntPtr hwnd, IntPtr lParam)
+        {
+            try
+            {
+                var monitor = MonitorFromWindow(hwnd, MonitorDefaultToNearest);
+                if (monitor == IntPtr.Zero)
+                {
+                    return;
+                }
+
+                var monitorInfo = new MONITORINFO { cbSize = Marshal.SizeOf(typeof(MONITORINFO)) };
+                if (!GetMonitorInfo(monitor, ref monitorInfo))
+                {
+                    return;
+                }
+
+                var dpiScaleX = _hwndSource?.CompositionTarget?.TransformToDevice.M11 ?? 1.0;
+                var bounds = MaximizedWindowFitter.GetMaximizedBounds(
+                    monitorInfo.rcMonitor.Left,
+                    monitorInfo.rcMonitor.Top,
+                    monitorInfo.rcWork.Left,
+                    monitorInfo.rcWork.Top,
+                    monitorInfo.rcWork.Right,
+                    monitorInfo.rcWork.Bottom,
+                    MaxWidth,
+                    dpiScaleX);
+                if (bounds == null)
+                {
+                    return;
+                }
+
+                var minMaxInfo = Marshal.PtrToStructure<MINMAXINFO>(lParam);
+                minMaxInfo.ptMaxPosition.X = bounds.Value.X;
+                minMaxInfo.ptMaxPosition.Y = bounds.Value.Y;
+                minMaxInfo.ptMaxSize.X = bounds.Value.Width;
+                minMaxInfo.ptMaxSize.Y = bounds.Value.Height;
+                Marshal.StructureToPtr(minMaxInfo, lParam, false);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Failed to fit the maximized window to the work area: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Retrieves a handle to the display monitor that has the largest area of intersection with the specified window.
+        /// </summary>
+        /// <param name="hwnd">A handle to the window of interest.</param>
+        /// <param name="dwFlags">Determines the function's return value if the window does not intersect any display monitor.</param>
+        /// <returns>A handle to the display monitor, or <see cref="IntPtr.Zero"/> on failure.</returns>
+        [DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+
+        /// <summary>
+        /// Retrieves information about a display monitor.
+        /// </summary>
+        /// <param name="hMonitor">A handle to the display monitor of interest.</param>
+        /// <param name="lpmi">A <see cref="MONITORINFO"/> structure that receives information about the specified display monitor.</param>
+        /// <returns><see langword="true"/> if the function succeeds; otherwise, <see langword="false"/>.</returns>
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+
+        /// <summary>
+        /// Defines a rectangle by the coordinates of its upper-left and lower-right corners.
+        /// </summary>
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT
+        {
+            /// <summary>
+            /// The x-coordinate of the upper-left corner of the rectangle.
+            /// </summary>
+            public int Left;
+
+            /// <summary>
+            /// The y-coordinate of the upper-left corner of the rectangle.
+            /// </summary>
+            public int Top;
+
+            /// <summary>
+            /// The x-coordinate of the lower-right corner of the rectangle.
+            /// </summary>
+            public int Right;
+
+            /// <summary>
+            /// The y-coordinate of the lower-right corner of the rectangle.
+            /// </summary>
+            public int Bottom;
+        }
+
+        /// <summary>
+        /// Contains information about a display monitor.
+        /// </summary>
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+        private struct MONITORINFO
+        {
+            /// <summary>
+            /// The size of the structure, in bytes.
+            /// </summary>
+            public int cbSize;
+
+            /// <summary>
+            /// A <see cref="RECT"/> structure that specifies the display monitor rectangle in virtual-screen coordinates.
+            /// </summary>
+            public RECT rcMonitor;
+
+            /// <summary>
+            /// A <see cref="RECT"/> structure that specifies the work area rectangle of the display monitor in virtual-screen coordinates.
+            /// </summary>
+            public RECT rcWork;
+
+            /// <summary>
+            /// A set of flags that represent attributes of the display monitor.
+            /// </summary>
+            public uint dwFlags;
+        }
+
+        /// <summary>
+        /// Defines the x- and y-coordinates of a point.
+        /// </summary>
+        [StructLayout(LayoutKind.Sequential)]
+        private struct POINT
+        {
+            /// <summary>
+            /// The x-coordinate of the point.
+            /// </summary>
+            public int X;
+
+            /// <summary>
+            /// The y-coordinate of the point.
+            /// </summary>
+            public int Y;
+        }
+
+        /// <summary>
+        /// Contains information about the maximized size and position and the minimum and maximum tracking size of a window,
+        /// in physical pixels.
+        /// </summary>
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MINMAXINFO
+        {
+            /// <summary>
+            /// Reserved; do not use.
+            /// </summary>
+            public POINT ptReserved;
+
+            /// <summary>
+            /// The maximized width (<see cref="POINT.X"/>) and height (<see cref="POINT.Y"/>) of the window.
+            /// </summary>
+            public POINT ptMaxSize;
+
+            /// <summary>
+            /// The position of the left side (<see cref="POINT.X"/>) and the top (<see cref="POINT.Y"/>) of the maximized window,
+            /// relative to the top-left corner of the monitor.
+            /// </summary>
+            public POINT ptMaxPosition;
+
+            /// <summary>
+            /// The minimum tracking width (<see cref="POINT.X"/>) and height (<see cref="POINT.Y"/>) of the window.
+            /// </summary>
+            public POINT ptMinTrackSize;
+
+            /// <summary>
+            /// The maximum tracking width (<see cref="POINT.X"/>) and height (<see cref="POINT.Y"/>) of the window.
+            /// </summary>
+            public POINT ptMaxTrackSize;
         }
 
         /// <summary>
@@ -798,6 +1025,9 @@ namespace Servy.Manager.Views
         /// </remarks>
         protected override void OnClosed(EventArgs e)
         {
+            _hwndSource?.RemoveHook(WindowProc);
+            _hwndSource = null;
+
             // 1. Terminate orphaned child processes
             try
             {
