@@ -11,8 +11,8 @@
         Background="{DynamicResource WindowBackgroundBrush}"
         Foreground="{DynamicResource PrimaryTextBrush}"
         Title="Servy"
-        MinWidth="800"
-        MaxWidth="800"
+        MinWidth="850"
+        MaxWidth="850"
         MinHeight="480"
         Height="680"
         ResizeMode="CanResize"
@@ -28,15 +28,15 @@
 
     <!-- Tab Grid Dimensions -->
     <sys:Double x:Key="TabGridMinHeight">380</sys:Double>
-    <GridLength x:Key="ColumnWidthLabel">160</GridLength>
-    <GridLength x:Key="ColumnWidthMain">390</GridLength>
+    <GridLength x:Key="ColumnWidthLabel">180</GridLength>
+    <GridLength x:Key="ColumnWidthMain">460</GridLength>
     <GridLength x:Key="ColumnWidthAction">100</GridLength>
 
     <!-- Button Dimensions -->
-    <sys:Double x:Key="ActionButtonWidth">90</sys:Double>
-    <sys:Double x:Key="ActionButtonHeight">26</sys:Double>
-    <sys:Double x:Key="BottomButtonWidth">80</sys:Double>
-    <sys:Double x:Key="BottomButtonHeight">26</sys:Double>
+    <sys:Double x:Key="ActionButtonWidth">92</sys:Double>
+    <sys:Double x:Key="ActionButtonHeight">32</sys:Double>
+    <sys:Double x:Key="BottomButtonWidth">82</sys:Double>
+    <sys:Double x:Key="BottomButtonHeight">32</sys:Double>
 
     <!-- Implicit Action/Browse Button Style for Grid columns -->
     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
