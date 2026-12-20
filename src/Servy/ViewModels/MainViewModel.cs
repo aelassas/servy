@@ -960,7 +960,7 @@ namespace Servy.ViewModels
         public string ThemeSettingsPath { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the action that restarts the application after the language was changed.
+        /// Gets or sets the action that restarts the application after the language or the theme was changed.
         /// </summary>
         public Action RestartApplication { get; set; } = Servy.UI.Helpers.AppRestarter.Restart;
 
