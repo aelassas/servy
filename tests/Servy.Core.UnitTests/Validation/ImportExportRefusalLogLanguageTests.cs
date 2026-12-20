@@ -5,7 +5,9 @@ using Servy.Core.Services;
 using Servy.Core.UnitTests.Logging;
 using Servy.Core.Validation;
 using Servy.Testing;
+using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using Xunit;
 
 namespace Servy.Core.UnitTests.Validation
@@ -37,6 +39,15 @@ namespace Servy.Core.UnitTests.Validation
             /// Gets the payload limit, in UTF-8 bytes, that this validator enforces.
             /// </summary>
             protected override long MaxPayloadBytes { get; }
+        }
+
+        /// <summary>
+        /// Native helpers used to build the hard-link fixture.
+        /// </summary>
+        private static class NativeTestMethods
+        {
+            [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+            public static extern bool CreateHardLink(string lpFileName, string lpExistingFileName, IntPtr lpSecurityAttributes);
         }
 
         [Fact]
@@ -122,6 +133,93 @@ namespace Servy.Core.UnitTests.Validation
                 Assert.Equal(string.Format(Strings.Msg_ImportPayloadTooLarge, "JSON", AppConfig.MaxConfigFileSizeMB), valid);
                 Assert.Contains("JSON import blocked: payload of 33 bytes exceeds 32.", log);
                 Assert.DoesNotContain(valid, log);
+            }
+        }
+
+        [Theory]
+        [InlineData("unc-export")]
+        // No "reserved" row on net48: .NET Framework expands a reserved device name to \\.\CON in Path.GetFullPath, so it is
+        // refused by the UNC arm before the reserved-name arm is reached (see ValidatePathOnly_ReservedDeviceName_ReturnsFail).
+        [InlineData("protected-import")]
+        [InlineData("protected-export")]
+        [InlineData("not-found")]
+        public void ValidatePathOnly_OtherRefusalArms_UnderFrenchUi_LogTheEnglishOfTheReturnedResource(string arm)
+        {
+            // Arrange
+            string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            string missing = Path.Combine(TempDirectory, "missing.json");
+            string path;
+            FileMode mode;
+            string english;
+            switch (arm)
+            {
+                case "unc-export":
+                    path = @"\\server\share\export.json";
+                    mode = FileMode.OpenOrCreate;
+                    english = "Security Alert: Exporting to UNC paths is prohibited to prevent configuration exfiltration.";
+                    break;
+                case "protected-import":
+                    path = Path.Combine(windows, "servy-config.json");
+                    mode = FileMode.Open;
+                    english = $"Security Alert: The resolved path targets protected system directory '{windows}'. Import prohibited.";
+                    break;
+                case "protected-export":
+                    path = Path.Combine(windows, "servy-config.json");
+                    mode = FileMode.OpenOrCreate;
+                    english = $"Security Alert: The resolved path targets protected system directory '{windows}'. Export prohibited.";
+                    break;
+                default:
+                    path = missing;
+                    mode = FileMode.Open;
+                    english = $"File not found: {missing}";
+                    break;
+            }
+
+            using (new UiCultureScope("fr"))
+            {
+                // Act
+                var (result, log) = LogCapture.Run(() => PathSecurityGuard.ValidatePathOnly(path, mode));
+
+                // Assert
+                Assert.False(result.IsValid);
+                Assert.NotEqual(english, result.ErrorMessage);
+                Assert.Contains(english, log);
+                Assert.DoesNotContain(result.ErrorMessage, log);
+            }
+        }
+
+        [Fact]
+        public void ValidatePath_SecondHardLink_UnderFrenchUi_LogsTheEnglishReasonInsideTheEnglishMessage()
+        {
+            // Arrange
+            string filePath = Path.Combine(TempDirectory, "linked_export.json");
+            string linkPath = Path.Combine(TempDirectory, "second_name.json");
+            File.WriteAllText(filePath, "{}");
+            if (!NativeTestMethods.CreateHardLink(linkPath, filePath, IntPtr.Zero))
+            {
+                // xUnit v2 has no Assert.Skip: return early when the volume refuses hard links
+                return;
+            }
+            const string english = "Security Alert: Target file handle validation was rejected (the target file must have exactly one hard link).";
+
+            using (new UiCultureScope("fr"))
+            {
+                // Act
+                var (result, log) = LogCapture.Run(() =>
+                {
+                    var r = PathSecurityGuard.ValidatePath(filePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, out var stream);
+                    if (stream != null)
+                    {
+                        stream.Dispose();
+                    }
+                    return r;
+                });
+
+                // Assert
+                Assert.False(result.IsValid);
+                Assert.NotEqual(english, result.ErrorMessage);
+                Assert.Contains(english, log);
+                Assert.DoesNotContain(result.ErrorMessage, log);
             }
         }
     }
