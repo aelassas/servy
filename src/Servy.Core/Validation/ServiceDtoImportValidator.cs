@@ -142,7 +142,7 @@ namespace Servy.Core.Validation
             if (byteLength > MaxPayloadBytes)
             {
                 errorMessage = string.Format(Strings.Msg_ImportPayloadTooLarge, FormatName, AppConfig.MaxConfigFileSizeMB);
-                Logger.Error(errorMessage);
+                Logger.Error($"{FormatName} import blocked: payload of {byteLength} bytes exceeds {MaxPayloadBytes}.");
                 return false;
             }
 

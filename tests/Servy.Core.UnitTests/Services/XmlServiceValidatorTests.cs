@@ -583,9 +583,9 @@ namespace Servy.Core.UnitTests.Services
             Assert.Contains("[WARN] | XML import blocked: input was empty or whitespace.", log);
         }
 
-        /// <summary>The size-gate arm logs the user message at error level.</summary>
+        /// <summary>The size-gate arm logs its own English line at error level, not the user message (#8497).</summary>
         [Fact]
-        public void TryValidate_PayloadOverTheLimit_LogsTheUserMessageAsAnError()
+        public void TryValidate_PayloadOverTheLimit_LogsTheEnglishSizeLineAsAnError()
         {
             // Arrange
             string? error = null;
@@ -595,7 +595,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Assert
             Assert.NotNull(error);
-            Assert.Contains("[ERROR] | " + error, log);
+            Assert.Contains("[ERROR] | XML import blocked: payload of 33 bytes exceeds 32.", log);
         }
 
         /// <summary>The structural parse failure logs its own line and not the unexpected-exception line.</summary>

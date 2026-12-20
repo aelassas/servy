@@ -37,6 +37,34 @@ on:
       - '.github/workflows/sonar.yml'
       - '.github/workflows/wiki.yml'
       - '.github/workflows/winget.yml'
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+      - '**.iss'
+      - 'LICENSE.txt'
+      - 'llms.txt'
+      - 'llms-full.txt'
+      - '.gitignore'
+      - '.gitattributes'
+      - '.gitleaks.toml'
+      - '.gitleaksignore'
+      - '.github/FUNDING.yml'
+      - '.github/dependabot.yml'
+      - '.github/workflows/bump-version.yml'
+      - '.github/workflows/changelog.yml'
+      - '.github/workflows/choco.yml'
+      - '.github/workflows/llms.yml'
+      - '.github/workflows/loc.yml'
+      - '.github/workflows/publish.yml'
+      - '.github/workflows/release.yml'
+      - '.github/workflows/sbom.yml'
+      - '.github/workflows/scoop.yml'
+      - '.github/workflows/security.yml'
+      - '.github/workflows/sonar.yml'
+      - '.github/workflows/wiki.yml'
+      - '.github/workflows/winget.yml'
   workflow_dispatch:
     inputs:
       upload_coverage:
@@ -68,9 +96,9 @@ jobs:
 
     env:
       MAX_RETRIES: 5 # Maximum retry attempts for resilient network down-stream downloads
-      # One gate for every coverage step below: only the matrix leg that uploads, and on a manual
-      # workflow_dispatch only when the upload_coverage input opted in (it defaults to false)
-      UPLOAD_COVERAGE: ${{ matrix.upload_coverage == true && (github.event_name != 'workflow_dispatch' || inputs.upload_coverage) }}
+      # One gate for every coverage step below: only the matrix leg that uploads, never on pull requests,
+      # and on a manual workflow_dispatch only when the upload_coverage input opted in (it defaults to false)
+      UPLOAD_COVERAGE: ${{ matrix.upload_coverage == true && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.upload_coverage)) }}
 
     steps:
       - name: Checkout repository
