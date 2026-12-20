@@ -5,6 +5,7 @@ using Servy.Core.Services;
 using Servy.Core.UnitTests.Logging;
 using Servy.Core.Validation;
 using Servy.Testing;
+using System.Runtime.InteropServices;
 
 namespace Servy.Core.UnitTests.Validation
 {
@@ -35,6 +36,15 @@ namespace Servy.Core.UnitTests.Validation
             /// Gets the payload limit, in UTF-8 bytes, that this validator enforces.
             /// </summary>
             protected override long MaxPayloadBytes { get; }
+        }
+
+        /// <summary>
+        /// Native helpers used to build the hard-link fixture.
+        /// </summary>
+        private static class NativeTestMethods
+        {
+            [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+            public static extern bool CreateHardLink(string lpFileName, string lpExistingFileName, IntPtr lpSecurityAttributes);
         }
 
         [Fact]
@@ -113,6 +123,70 @@ namespace Servy.Core.UnitTests.Validation
             Assert.Equal(string.Format(Strings.Msg_ImportPayloadTooLarge, "JSON", AppConfig.MaxConfigFileSizeMB), valid);
             Assert.Contains("JSON import blocked: payload of 33 bytes exceeds 32.", log);
             Assert.DoesNotContain(valid!, log);
+        }
+
+        [Theory]
+        [InlineData("unc-export")]
+        [InlineData("reserved")]
+        [InlineData("protected-import")]
+        [InlineData("protected-export")]
+        [InlineData("not-found")]
+        public void ValidatePathOnly_OtherRefusalArms_UnderFrenchUi_LogTheEnglishOfTheReturnedResource(string arm)
+        {
+            // Arrange
+            using var french = new UiCultureScope("fr");
+            string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            string missing = Path.Combine(TempDirectory, "missing.json");
+            (string path, FileMode mode, string english) = arm switch
+            {
+                "unc-export" => (@"\\server\share\export.json", FileMode.OpenOrCreate,
+                    "Security Alert: Exporting to UNC paths is prohibited to prevent configuration exfiltration."),
+                "reserved" => (Path.Combine(TempDirectory, "CON.json"), FileMode.Open,
+                    "Security Alert: 'CON' is a reserved Windows device name and cannot be used."),
+                "protected-import" => (Path.Combine(windows, "servy-config.json"), FileMode.Open,
+                    $"Security Alert: The resolved path targets protected system directory '{windows}'. Import prohibited."),
+                "protected-export" => (Path.Combine(windows, "servy-config.json"), FileMode.OpenOrCreate,
+                    $"Security Alert: The resolved path targets protected system directory '{windows}'. Export prohibited."),
+                _ => (missing, FileMode.Open, $"File not found: {missing}"),
+            };
+
+            // Act
+            var (result, log) = LogCapture.Run(() => PathSecurityGuard.ValidatePathOnly(path, mode));
+
+            // Assert
+            Assert.False(result.IsValid);
+            Assert.NotEqual(english, result.ErrorMessage);
+            Assert.Contains(english, log);
+            Assert.DoesNotContain(result.ErrorMessage!, log);
+        }
+
+        [Fact]
+        public void ValidatePath_SecondHardLink_UnderFrenchUi_LogsTheEnglishReasonInsideTheEnglishMessage()
+        {
+            // Arrange
+            using var french = new UiCultureScope("fr");
+            string filePath = Path.Combine(TempDirectory, "linked_export.json");
+            string linkPath = Path.Combine(TempDirectory, "second_name.json");
+            File.WriteAllText(filePath, "{}");
+            if (!NativeTestMethods.CreateHardLink(linkPath, filePath, IntPtr.Zero))
+            {
+                Assert.Skip($"Failed to create a hard link. Win32 Error: {Marshal.GetLastWin32Error()}");
+            }
+            const string english = "Security Alert: Target file handle validation was rejected (the target file must have exactly one hard link).";
+
+            // Act
+            var (result, log) = LogCapture.Run(() =>
+            {
+                var r = PathSecurityGuard.ValidatePath(filePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, out var stream);
+                stream?.Dispose();
+                return r;
+            });
+
+            // Assert
+            Assert.False(result.IsValid);
+            Assert.NotEqual(english, result.ErrorMessage);
+            Assert.Contains(english, log);
+            Assert.DoesNotContain(result.ErrorMessage!, log);
         }
     }
 }
