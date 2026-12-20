@@ -71,6 +71,8 @@ namespace Servy.UI.Theming
         /// <summary>
         /// Parses a stored theme value. Missing or unknown values fall back to <see cref="AppTheme.System"/>.
         /// </summary>
+        /// <param name="value">The stored value: <c>system</c>, <c>light</c> or <c>dark</c>, in any casing and with surrounding whitespace.</param>
+        /// <returns>The parsed theme; <see cref="AppTheme.System"/> for a missing, blank or unknown value.</returns>
         public static AppTheme Parse(string? value)
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -94,6 +96,8 @@ namespace Servy.UI.Theming
         /// <summary>
         /// Serializes a theme for the settings file.
         /// </summary>
+        /// <param name="theme">The theme to serialize.</param>
+        /// <returns><c>light</c>, <c>dark</c>, or <c>system</c> for any other value.</returns>
         public static string Serialize(AppTheme theme)
         {
             return theme switch
@@ -108,6 +112,11 @@ namespace Servy.UI.Theming
         /// Reads the theme stored in a settings file. Never throws; a missing or invalid value yields
         /// <see cref="AppTheme.System"/>.
         /// </summary>
+        /// <param name="configPath">The full path of the settings file.</param>
+        /// <returns>
+        /// The stored theme. A missing or unreadable file, a missing key and an unsupported value all yield
+        /// <see cref="AppTheme.System"/>; an unsupported value is also kept in <see cref="LastUnknownValue"/>.
+        /// </returns>
         public static AppTheme ReadTheme(string configPath)
         {
             LastUnknownValue = null;
@@ -152,6 +161,12 @@ namespace Servy.UI.Theming
         /// <summary>
         /// Stores the theme in a settings file, keeping every other key, in one atomic replacement.
         /// </summary>
+        /// <param name="configPath">The full path of the settings file; it is created when missing.</param>
+        /// <param name="theme">The theme to store.</param>
+        /// <exception cref="ArgumentException">Thrown when <paramref name="configPath"/> is null or blank.</exception>
+        /// <exception cref="Newtonsoft.Json.JsonException">Thrown when the existing file is not valid JSON; it is left untouched.</exception>
+        /// <exception cref="IOException">Thrown when the file cannot be read or replaced.</exception>
+        /// <exception cref="UnauthorizedAccessException">Thrown when the file cannot be read or replaced.</exception>
         public static void WriteTheme(string configPath, AppTheme theme)
         {
             SettingsFile.SetValues(configPath, new[] { new KeyValuePair<string, string>(ThemeSettingKey, Serialize(theme)) });
@@ -161,6 +176,16 @@ namespace Servy.UI.Theming
         /// Stores the theme in the running application's settings file and in the settings file of the other
         /// application in the same directory, so both applications use the same theme.
         /// </summary>
+        /// <param name="configPath">The full path of the settings file of the running application.</param>
+        /// <param name="theme">The theme to store.</param>
+        /// <returns>
+        /// One message per other settings file that could not be written, for the log. Empty when every file was
+        /// written. The file of the running application is written first and its failure is thrown.
+        /// </returns>
+        /// <exception cref="ArgumentException">Thrown when <paramref name="configPath"/> is null or blank.</exception>
+        /// <exception cref="Newtonsoft.Json.JsonException">Thrown when the running application's file is not valid JSON; it is left untouched.</exception>
+        /// <exception cref="IOException">Thrown when the running application's file cannot be read or replaced.</exception>
+        /// <exception cref="UnauthorizedAccessException">Thrown when the running application's file cannot be read or replaced.</exception>
         public static IReadOnlyList<string> WriteThemeToAll(string configPath, AppTheme theme)
         {
             return SettingsFile.SetValueInAll(configPath, ThemeSettingKey, Serialize(theme));
@@ -169,6 +194,9 @@ namespace Servy.UI.Theming
         /// <summary>
         /// Applies the Fluent theme and the shared Servy palette to the application before any window is shown.
         /// </summary>
+        /// <param name="app">The application whose theme mode and resources are set.</param>
+        /// <param name="theme">The requested theme. In Windows High Contrast the high-contrast palette is applied instead.</param>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="app"/> is <see langword="null"/>.</exception>
         public static void Apply(Application app, AppTheme theme)
         {
             if (app == null) throw new ArgumentNullException(nameof(app));
@@ -196,6 +224,7 @@ namespace Servy.UI.Theming
         /// <summary>
         /// Logs an invalid stored theme value once the logger is configured.
         /// </summary>
+        /// <param name="value">The unsupported value read from the settings file; nothing is logged when it is null or blank.</param>
         public static void LogUnknownValue(string? value)
         {
             if (!string.IsNullOrWhiteSpace(value))
