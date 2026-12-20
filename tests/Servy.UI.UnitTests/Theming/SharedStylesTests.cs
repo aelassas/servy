@@ -167,7 +167,7 @@ namespace Servy.UI.UnitTests.Theming
         /// <param name="property">The indicator property that draws its border.</param>
         [Theory]
         [InlineData("CheckBox", "CheckBoxBorder", "BorderBrush")]
-        [InlineData("RadioButton", "OuterCircle", "Stroke")]
+        [InlineData("RadioButton", "OuterCircleBorder", "Stroke")]
         public void ToggleStyle_HighlightsTheIndicatorOnKeyboardFocus(string targetType, string targetName, string property)
         {
             // Arrange
@@ -222,8 +222,8 @@ namespace Servy.UI.UnitTests.Theming
                 .ToArray();
 
             // Assert
-            Assert.NotNull(readOnlySetters.GetValueOrDefault("RootBorder.Background"));
-            Assert.NotEqual(editableBackground, readOnlySetters["RootBorder.Background"]);
+            Assert.NotNull(readOnlySetters.GetValueOrDefault("RootGrid.Background"));
+            Assert.NotEqual(editableBackground, readOnlySetters["RootGrid.Background"]);
             Assert.NotEmpty(accentSetters);
             Assert.All(accentSetters, setter =>
             {
