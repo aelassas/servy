@@ -6,7 +6,7 @@
 
   <!-- Shared Aero-style Button Template -->
   <ControlTemplate x:Key="FlatButtonTemplate" TargetType="Button">
-    <Grid x:Name="RootGrid"
+    <Grid x:Name="ButtonRoot"
           Background="{TemplateBinding Background}"
           SnapsToDevicePixels="True">
       <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -32,17 +32,17 @@
         <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
       </Trigger>
       <Trigger Property="IsMouseOver" Value="True">
-        <Setter TargetName="RootGrid" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
+        <Setter TargetName="ButtonRoot" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
         <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
         <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
       </Trigger>
       <Trigger Property="IsPressed" Value="True">
-        <Setter TargetName="RootGrid" Property="Background" Value="{DynamicResource RowHoverBrush}" />
+        <Setter TargetName="ButtonRoot" Property="Background" Value="{DynamicResource RowHoverBrush}" />
         <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
         <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
       </Trigger>
       <Trigger Property="IsEnabled" Value="False">
-        <Setter TargetName="RootGrid" Property="Opacity" Value="0.55" />
+        <Setter TargetName="ButtonRoot" Property="Opacity" Value="0.55" />
       </Trigger>
     </ControlTemplate.Triggers>
   </ControlTemplate>
@@ -406,7 +406,7 @@
               <Setter TargetName="RootGrid" Property="Background" Value="{DynamicResource TabItemBackgroundBrush}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="RootGrid" Property="Opacity" Value="0.55" />
+              <Setter Property="Opacity" Value="0.55" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -461,7 +461,7 @@
               <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="RootGrid" Property="Opacity" Value="0.55" />
+              <Setter Property="Opacity" Value="0.55" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
