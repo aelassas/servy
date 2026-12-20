@@ -16,6 +16,11 @@ namespace Servy.UI.UnitTests.Views
         private const string ProgressTrackBorderBrush = "{DynamicResource ProgressTrackBorderBrush}";
 
         /// <summary>
+        /// The palette resource that gives an idle outline its opacity: 0.7 in Light and Dark, 1.0 in High Contrast.
+        /// </summary>
+        private const string ControlBorderIdleOpacity = "{DynamicResource ControlBorderIdleOpacity}";
+
+        /// <summary>
         /// Verifies that only the <c>ProgressBar</c> itself references the progress track border brush, that its template
         /// draws exactly one overlay <c>Border</c> from the control's <c>BorderBrush</c>, and that the bar sits directly in
         /// the window's <c>StackPanel</c> with no wrapping <c>Grid</c>.
@@ -49,6 +54,32 @@ namespace Servy.UI.UnitTests.Views
             Assert.Equal(new[] { "ProgressBar" }, trackBorderBrushUsers);
             Assert.Single(templateOverlays);
             Assert.Equal("StackPanel", progressBar.Parent?.Name.LocalName);
+        }
+
+        /// <summary>
+        /// Verifies that no <c>Border</c> in the splash window carries a literal <c>Opacity</c>, and that both outlines (the
+        /// window outline and the <c>ProgressBar</c> template's overlay) take theirs from the <c>ControlBorderIdleOpacity</c>
+        /// palette resource, so High Contrast draws them fully opaque like every shared control outline (issue #8533).
+        /// </summary>
+        [Fact]
+        public void SplashOutlines_TakeTheirOpacityFromThePalette()
+        {
+            // Arrange
+            var path = Path.Combine(
+                AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.UI", "Views", "SplashWindow.xaml");
+            var xaml = XDocument.Load(path);
+
+            // Act
+            var borderOpacities = xaml.Descendants()
+                .Where(e => e.Name.LocalName == "Border")
+                .Select(e => e.Attribute("Opacity")?.Value)
+                .Where(v => v != null)
+                .ToArray();
+            var literalOpacities = borderOpacities.Where(v => v != ControlBorderIdleOpacity).ToArray();
+
+            // Assert
+            Assert.Empty(literalOpacities);
+            Assert.Equal(2, borderOpacities.Length);
         }
     }
 }

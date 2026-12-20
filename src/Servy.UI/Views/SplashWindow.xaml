@@ -20,7 +20,7 @@
     <Border BorderBrush="{DynamicResource ControlBorderBrush}"
             BorderThickness="1"
             CornerRadius="2"
-            Opacity="0.7"
+            Opacity="{DynamicResource ControlBorderIdleOpacity}"
             IsHitTestVisible="False"
             SnapsToDevicePixels="True" />
 
@@ -62,7 +62,7 @@
               <Border BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
                     CornerRadius="2"
-                    Opacity="0.7"
+                    Opacity="{DynamicResource ControlBorderIdleOpacity}"
                     IsHitTestVisible="False"
                     SnapsToDevicePixels="True" />
             </Grid>
