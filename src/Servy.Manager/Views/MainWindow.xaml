@@ -281,6 +281,7 @@
           <DataGrid x:Name="ServicesDataGrid"
                     Grid.Row="1"
                     ItemsSource="{Binding ServicesView}"
+                    HeadersVisibility="Column"
                     Background="{DynamicResource PanelBackgroundBrush}"
                     Foreground="{DynamicResource PrimaryTextBrush}"
                     BorderBrush="{DynamicResource ControlBorderBrush}"
