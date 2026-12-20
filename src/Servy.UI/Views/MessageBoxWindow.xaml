@@ -15,10 +15,6 @@
         Foreground="{DynamicResource PrimaryTextBrush}"
         AutomationProperties.Name="{Binding Title, RelativeSource={RelativeSource Self}}"
         AutomationProperties.AutomationId="MessageBoxWindow">
-  <Window.CommandBindings>
-    <CommandBinding Command="ApplicationCommands.Copy" Executed="OnCopyCommand" />
-  </Window.CommandBindings>
-
   <Grid>
     <Grid.RowDefinitions>
       <RowDefinition Height="*" />
