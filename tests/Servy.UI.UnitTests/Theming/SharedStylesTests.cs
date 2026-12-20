@@ -1,4 +1,7 @@
 using Servy.Core.Config;
+using Servy.Testing;
+using Servy.UI.Theming;
+using System.Windows;
 using System.Xml.Linq;
 
 namespace Servy.UI.UnitTests.Theming
@@ -7,7 +10,8 @@ namespace Servy.UI.UnitTests.Theming
     /// Tests that the implicit <c>TabControl</c> and <c>TabItem</c> styles live once, in
     /// <c>src/Servy.UI/Theming/SharedStyles.xaml</c>, and that the desktop app and Servy Manager both merge that
     /// dictionary instead of keeping their own copy (issue #8511), and that the shared control templates keep access
-    /// keys, wrapping, read-only, default and keyboard-focus visuals (issue #8518).
+    /// keys, wrapping, read-only, default and keyboard-focus visuals (issue #8518), and that the idle control outlines
+    /// take their opacity from the palette, so the high-contrast palette draws them fully opaque (issue #8525).
     /// </summary>
     public class SharedStylesTests
     {
@@ -30,6 +34,11 @@ namespace Servy.UI.UnitTests.Theming
         /// The value of a setter that switches a border to the theme accent.
         /// </summary>
         private const string AccentBrush = "{DynamicResource AccentBrush}";
+
+        /// <summary>
+        /// The value of an <c>Opacity</c> attribute that takes the idle control outline opacity from the palette.
+        /// </summary>
+        private const string IdleOpacity = "{DynamicResource ControlBorderIdleOpacity}";
 
         /// <summary>
         /// Loads a XAML file of the repository.
@@ -254,6 +263,50 @@ namespace Servy.UI.UnitTests.Theming
             Assert.Null(checkBox.Attribute("Content"));
             Assert.NotNull(label);
             Assert.Equal("{x:Static resx:Strings.Label_AllowOverriddenRuntimeVars}", label.Attribute("Text")?.Value);
+        }
+
+        /// <summary>
+        /// Verifies that every border and ellipse of the shared templates that sets its own opacity takes it from the
+        /// <c>ControlBorderIdleOpacity</c> palette resource, instead of a literal that would also soften the outlines in
+        /// the high-contrast palette (issue #8525).
+        /// </summary>
+        [Fact]
+        public void SharedStyles_IdleOutlines_TakeTheirOpacityFromThePalette()
+        {
+            // Arrange
+            var document = LoadXaml("src", "Servy.UI", "Theming", "SharedStyles.xaml");
+
+            // Act
+            var opacities = document.Descendants()
+                .Where(element => element.Name == Presentation + "Border" || element.Name == Presentation + "Ellipse")
+                .Select(element => element.Attribute("Opacity")?.Value)
+                .Where(opacity => opacity != null)
+                .ToArray();
+
+            // Assert
+            Assert.NotEmpty(opacities);
+            Assert.All(opacities, opacity => Assert.Equal(IdleOpacity, opacity));
+        }
+
+        /// <summary>
+        /// Verifies that the high-contrast palette draws the idle control outlines fully opaque, so they keep the system
+        /// border color the user picked instead of a blend of it with the background (issue #8525).
+        /// </summary>
+        [Fact]
+        public void HighContrastDictionary_ControlBorderIdleOpacity_IsFullyOpaque()
+        {
+            // Arrange
+            const double expected = 1.0;
+
+            // Act
+            var actual = Helper.RunOnSTA(() =>
+            {
+                var dictionary = (ResourceDictionary)TestReflection.InvokeNonPublicStatic(typeof(ThemeManager), "CreateHighContrastDictionary")!;
+                return dictionary["ControlBorderIdleOpacity"];
+            });
+
+            // Assert
+            Assert.Equal(expected, Assert.IsType<double>(actual));
         }
 
         /// <summary>

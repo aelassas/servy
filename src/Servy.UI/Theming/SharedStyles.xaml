@@ -16,7 +16,7 @@
       <Border x:Name="RootBorder"
               BorderBrush="{TemplateBinding BorderBrush}"
               BorderThickness="{TemplateBinding BorderThickness}"
-              Opacity="0.7"
+              Opacity="{DynamicResource ControlBorderIdleOpacity}"
               IsHitTestVisible="False"
               SnapsToDevicePixels="True" />
     </Grid>
@@ -87,7 +87,7 @@
               <Border x:Name="CheckBoxBorder"
                       BorderBrush="{TemplateBinding BorderBrush}"
                       BorderThickness="{TemplateBinding BorderThickness}"
-                      Opacity="0.7"
+                      Opacity="{DynamicResource ControlBorderIdleOpacity}"
                       IsHitTestVisible="False"
                       SnapsToDevicePixels="True" />
 
@@ -192,7 +192,7 @@
               <Ellipse x:Name="OuterCircleBorder"
                        Stroke="{DynamicResource ControlBorderBrush}"
                        StrokeThickness="1"
-                       Opacity="0.7"
+                       Opacity="{DynamicResource ControlBorderIdleOpacity}"
                        IsHitTestVisible="False"
                        SnapsToDevicePixels="True" />
               <Ellipse x:Name="InnerDot"
@@ -276,7 +276,7 @@
             <Border x:Name="RootBorder"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
-                    Opacity="0.7"
+                    Opacity="{DynamicResource ControlBorderIdleOpacity}"
                     IsHitTestVisible="False"
                     SnapsToDevicePixels="True" />
           </Grid>
@@ -332,7 +332,7 @@
             <Border x:Name="RootBorder"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
-                    Opacity="0.7"
+                    Opacity="{DynamicResource ControlBorderIdleOpacity}"
                     IsHitTestVisible="False"
                     SnapsToDevicePixels="True" />
           </Grid>
@@ -369,7 +369,7 @@
                     Height="1"
                     VerticalAlignment="Bottom"
                     Background="{DynamicResource TabItemBorderBrush}"
-                    Opacity="0.7" />
+                    Opacity="{DynamicResource ControlBorderIdleOpacity}" />
 
             <TabPanel Grid.Row="0"
                       Panel.ZIndex="1"
@@ -410,7 +410,7 @@
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
                     CornerRadius="0"
-                    Opacity="0.7"
+                    Opacity="{DynamicResource ControlBorderIdleOpacity}"
                     IsHitTestVisible="False"
                     SnapsToDevicePixels="True" />
             <ContentPresenter x:Name="ContentSite"
