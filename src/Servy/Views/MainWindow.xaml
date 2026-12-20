@@ -42,7 +42,6 @@
     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
       <Setter Property="Width" Value="{StaticResource ActionButtonWidth}" />
       <Setter Property="Height" Value="{StaticResource ActionButtonHeight}" />
-      <Setter Property="Padding" Value="4,2" />
     </Style>
 
     <!-- Bottom Panel Button Style -->
@@ -90,31 +89,7 @@
       <Setter Property="Margin" Value="0,5,10,5" />
     </Style>
 
-    <!-- Wrapped CheckBox Content Style -->
-    <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="ContentTemplate">
-        <Setter.Value>
-          <DataTemplate>
-            <TextBlock Text="{Binding}" TextWrapping="Wrap" />
-          </DataTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <!-- Wrapped RadioButton Content Style -->
-    <Style TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="ContentTemplate">
-        <Setter.Value>
-          <DataTemplate>
-            <TextBlock Text="{Binding}" TextWrapping="Wrap" />
-          </DataTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <!-- Default Single-Line Field Style -->
+    <!-- Default Single-Line Field Style (inherits Aero template from SharedStyles.xaml) -->
     <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
       <Setter Property="Height" Value="32" />
       <Setter Property="MinHeight" Value="32" />
@@ -124,21 +99,6 @@
       <Setter Property="AcceptsReturn" Value="False" />
       <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
       <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="SnapsToDevicePixels" Value="False" />
-      <Setter Property="UseLayoutRounding" Value="False" />
-      <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
-      <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
-    </Style>
-
-    <!-- Default PasswordBox Field Style -->
-    <Style TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
-      <Setter Property="Height" Value="32" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="SnapsToDevicePixels" Value="False" />
-      <Setter Property="UseLayoutRounding" Value="False" />
-      <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
-      <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
     </Style>
 
     <!-- Default ComboBox Style to prevent stretching in multi-line label rows -->
