@@ -19,6 +19,7 @@
   <Grid>
     <Border BorderBrush="{DynamicResource ControlBorderBrush}"
             BorderThickness="1"
+            CornerRadius="2"
             Opacity="0.7"
             IsHitTestVisible="False"
             SnapsToDevicePixels="True" />
@@ -46,7 +47,7 @@
             <Grid SnapsToDevicePixels="True">
               <Border x:Name="PART_Track"
                     Background="{TemplateBinding Background}"
-                    CornerRadius="0"
+                    CornerRadius="2"
                     ClipToBounds="True">
                 <Rectangle x:Name="IndeterminateBar"
                          Width="80"
@@ -60,7 +61,7 @@
               </Border>
               <Border BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="0"
+                    CornerRadius="2"
                     Opacity="0.7"
                     IsHitTestVisible="False"
                     SnapsToDevicePixels="True" />

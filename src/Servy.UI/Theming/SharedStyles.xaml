@@ -17,6 +17,7 @@
               BorderBrush="{TemplateBinding BorderBrush}"
               BorderThickness="{TemplateBinding BorderThickness}"
               Opacity="{DynamicResource ControlBorderIdleOpacity}"
+              CornerRadius="2"
               IsHitTestVisible="False"
               SnapsToDevicePixels="True" />
     </Grid>
@@ -171,16 +172,20 @@
               <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Grid x:Name="CheckBoxGrid"
+            <Grid x:Name="CheckBoxContainer"
                   Grid.Column="0"
                   Width="15"
                   Height="15"
                   VerticalAlignment="Center"
-                  Background="{TemplateBinding Background}"
                   SnapsToDevicePixels="True">
+              <Border x:Name="CheckBoxGrid"
+                      Background="{TemplateBinding Background}"
+                      CornerRadius="2"
+                      SnapsToDevicePixels="True" />
               <Border x:Name="CheckBoxBorder"
                       BorderBrush="{TemplateBinding BorderBrush}"
                       BorderThickness="{TemplateBinding BorderThickness}"
+                      CornerRadius="2"
                       Opacity="{DynamicResource ControlBorderIdleOpacity}"
                       IsHitTestVisible="False"
                       SnapsToDevicePixels="True" />
@@ -229,8 +234,8 @@
           <ControlTemplate.Triggers>
             <Trigger Property="HasContent" Value="False">
               <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed" />
-              <Setter TargetName="CheckBoxGrid" Property="Grid.ColumnSpan" Value="2" />
-              <Setter TargetName="CheckBoxGrid" Property="HorizontalAlignment" Value="Center" />
+              <Setter TargetName="CheckBoxContainer" Property="Grid.ColumnSpan" Value="2" />
+              <Setter TargetName="CheckBoxContainer" Property="HorizontalAlignment" Value="Center" />
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="CheckBoxGrid" Property="Background" Value="{DynamicResource AccentBrush}" />
@@ -358,9 +363,11 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TextBox">
-          <Grid x:Name="RootGrid"
-                Background="{TemplateBinding Background}"
-                SnapsToDevicePixels="True">
+          <Grid SnapsToDevicePixels="True">
+            <Border x:Name="RootGrid"
+                    Background="{TemplateBinding Background}"
+                    CornerRadius="2"
+                    SnapsToDevicePixels="True" />
             <ScrollViewer x:Name="PART_ContentHost"
                           Margin="{TemplateBinding Padding}"
                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -370,6 +377,7 @@
             <Border x:Name="RootBorder"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="2"
                     Opacity="{DynamicResource ControlBorderIdleOpacity}"
                     IsHitTestVisible="False"
                     SnapsToDevicePixels="True" />
@@ -423,9 +431,11 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="PasswordBox">
-          <Grid x:Name="RootGrid"
-                Background="{TemplateBinding Background}"
-                SnapsToDevicePixels="True">
+          <Grid SnapsToDevicePixels="True">
+            <Border x:Name="RootGrid"
+                    Background="{TemplateBinding Background}"
+                    CornerRadius="2"
+                    SnapsToDevicePixels="True" />
             <ScrollViewer x:Name="PART_ContentHost"
                           Margin="{TemplateBinding Padding}"
                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -435,6 +445,7 @@
             <Border x:Name="RootBorder"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="2"
                     Opacity="{DynamicResource ControlBorderIdleOpacity}"
                     IsHitTestVisible="False"
                     SnapsToDevicePixels="True" />
@@ -511,13 +522,15 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TabItem">
-          <Grid x:Name="HeaderGrid"
-                Background="{TemplateBinding Background}"
-                SnapsToDevicePixels="True">
+          <Grid SnapsToDevicePixels="True">
+            <Border x:Name="HeaderGrid"
+                    Background="{TemplateBinding Background}"
+                    CornerRadius="0,4,0,0"
+                    SnapsToDevicePixels="True" />
             <Border x:Name="HeaderBorder"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="0"
+                    CornerRadius="0,4,0,0"
                     Opacity="{DynamicResource ControlBorderIdleOpacity}"
                     IsHitTestVisible="False"
                     SnapsToDevicePixels="True" />

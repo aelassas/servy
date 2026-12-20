@@ -561,7 +561,7 @@ namespace Servy.UI.Bootstrapping
             {
                 if (splash?.IsVisible == true)
                 {
-                    splash.Close();
+                    //splash.Close();
                 }
             }
         }
