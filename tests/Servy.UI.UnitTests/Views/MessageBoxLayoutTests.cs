@@ -152,5 +152,47 @@ namespace Servy.UI.UnitTests.Views
             // Assert
             Assert.Null(icon);
         }
+
+        /// <summary>
+        /// Verifies that the default-button lookup refuses a button set the dialog never shows.
+        /// </summary>
+        [Fact]
+        public void GetDefaultResult_UnsupportedSet_Throws()
+        {
+            // Arrange
+            var buttons = MessageBoxButton.OKCancel;
+
+            // Act & Assert
+            var ex = Assert.Throws<ArgumentOutOfRangeException>(() => MessageBoxLayout.GetDefaultResult(buttons));
+            Assert.Equal("buttons", ex.ParamName);
+        }
+
+        /// <summary>
+        /// Verifies that the cancel-button lookup refuses a button set the dialog never shows.
+        /// </summary>
+        [Fact]
+        public void GetCancelResult_UnsupportedSet_Throws()
+        {
+            // Arrange
+            var buttons = MessageBoxButton.YesNoCancel;
+
+            // Act & Assert
+            var ex = Assert.Throws<ArgumentOutOfRangeException>(() => MessageBoxLayout.GetCancelResult(buttons));
+            Assert.Equal("buttons", ex.ParamName);
+        }
+
+        /// <summary>
+        /// Verifies that the button-text lookup refuses a result the dialog has no button for.
+        /// </summary>
+        [Fact]
+        public void GetButtonText_UnsupportedResult_Throws()
+        {
+            // Arrange
+            var result = MessageBoxResult.Cancel;
+
+            // Act & Assert
+            var ex = Assert.Throws<ArgumentOutOfRangeException>(() => MessageBoxLayout.GetButtonText(result));
+            Assert.Equal("result", ex.ParamName);
+        }
     }
 }

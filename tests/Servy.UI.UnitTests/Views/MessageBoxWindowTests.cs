@@ -189,5 +189,50 @@ namespace Servy.UI.UnitTests.Views
             Assert.Equal(MessageBoxResult.Yes, state.Result);
             Assert.True(state.Closed);
         }
+
+        /// <summary>
+        /// Verifies that clicking the cancel button (No in a YesNo dialog) records No and does not close the dialog
+        /// from the handler, leaving that to WPF's <see cref="Button.IsCancel"/> handling as the remarks of
+        /// <c>OnButtonClick</c> say.
+        /// </summary>
+        [Fact]
+        public void NoButtonClick_RecordsNoAndLeavesClosingToWpf()
+        {
+            // Arrange
+            var buttons = MessageBoxButton.YesNo;
+
+            // Act
+            var state = OnWindow(buttons, MessageBoxImage.Question, (w, closed) =>
+            {
+                w.NoButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                return (w.Result, Closed: closed());
+            });
+
+            // Assert
+            Assert.Equal(MessageBoxResult.No, state.Result);
+            Assert.False(state.Closed);
+        }
+
+        /// <summary>
+        /// Verifies that clicking OK in an OK dialog, where OK is both the default and the cancel button, records
+        /// OK and does not close the dialog from the handler.
+        /// </summary>
+        [Fact]
+        public void OkButtonClick_RecordsOkAndLeavesClosingToWpf()
+        {
+            // Arrange
+            var buttons = MessageBoxButton.OK;
+
+            // Act
+            var state = OnWindow(buttons, MessageBoxImage.Information, (w, closed) =>
+            {
+                w.OkButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                return (w.Result, Closed: closed());
+            });
+
+            // Assert
+            Assert.Equal(MessageBoxResult.OK, state.Result);
+            Assert.False(state.Closed);
+        }
     }
 }
