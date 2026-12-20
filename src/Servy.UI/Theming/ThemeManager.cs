@@ -1,9 +1,7 @@
 using Microsoft.Win32;
 using Newtonsoft.Json.Linq;
-using Servy.Core.Helpers;
 using Servy.UI.Localization;
 using System.IO;
-using System.Text;
 using System.Windows;
 using System.Windows.Media;
 
@@ -156,26 +154,7 @@ namespace Servy.UI.Theming
         /// </summary>
         public static void WriteTheme(string configPath, AppTheme theme)
         {
-            if (string.IsNullOrWhiteSpace(configPath))
-            {
-                throw new ArgumentException("The configuration path cannot be null or empty.", nameof(configPath));
-            }
-
-            var root = File.Exists(configPath) ? JObject.Parse(File.ReadAllText(configPath)) : new JObject();
-            var value = Serialize(theme);
-            var existing = root.Property(ThemeSettingKey, StringComparison.OrdinalIgnoreCase);
-
-            if (existing != null)
-            {
-                existing.Value = value;
-            }
-            else
-            {
-                root[ThemeSettingKey] = value;
-            }
-
-            var bytes = new UTF8Encoding(false).GetBytes(root.ToString(Newtonsoft.Json.Formatting.Indented));
-            Helper.WriteFileAtomic(configPath, stream => stream.Write(bytes, 0, bytes.Length));
+            SettingsFile.SetValues(configPath, new[] { new KeyValuePair<string, string>(ThemeSettingKey, Serialize(theme)) });
         }
 
         /// <summary>
@@ -184,22 +163,7 @@ namespace Servy.UI.Theming
         /// </summary>
         public static IReadOnlyList<string> WriteThemeToAll(string configPath, AppTheme theme)
         {
-            WriteTheme(configPath, theme);
-
-            var failures = new List<string>();
-            foreach (var other in StartupCulture.GetSettingsFiles(configPath).Skip(1))
-            {
-                try
-                {
-                    WriteTheme(other, theme);
-                }
-                catch (Exception ex)
-                {
-                    failures.Add($"{Path.GetFileName(other)}: {StartupCulture.LogText(ex)}");
-                }
-            }
-
-            return failures;
+            return SettingsFile.SetValueInAll(configPath, ThemeSettingKey, Serialize(theme));
         }
 
         /// <summary>

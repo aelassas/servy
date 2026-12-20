@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Newtonsoft.Json.Linq;
 using Servy.Core.Data;
 using Servy.Core.Helpers;
 using Servy.Core.Logging;
@@ -12,6 +11,7 @@ using Servy.Manager.Resources;
 using Servy.Manager.Services;
 using Servy.Manager.ViewModels;
 using Servy.Manager.Views;
+using Servy.UI;
 using Servy.UI.Bootstrapping;
 using Servy.UI.Localization;
 using Servy.UI.Services;
@@ -22,7 +22,6 @@ using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Windows;
 using AppConfig = Servy.Core.Config.AppConfig;
 
@@ -545,37 +544,7 @@ namespace Servy.Manager
 
             try
             {
-                JObject jsonObject;
-                if (File.Exists(configPath))
-                {
-                    string json = File.ReadAllText(configPath);
-                    jsonObject = JObject.Parse(json);
-                }
-                else
-                {
-                    jsonObject = new JObject();
-                }
-
-                foreach (var setting in settings)
-                {
-                    // Configuration keys are case-insensitive, so a differently cased spelling is replaced, not shadowed
-                    var existing = jsonObject.Property(setting.Key, StringComparison.OrdinalIgnoreCase);
-                    if (existing != null)
-                    {
-                        existing.Value = setting.Value;
-                    }
-                    else
-                    {
-                        jsonObject[setting.Key] = setting.Value;
-                    }
-                }
-
-                var content = jsonObject.ToString(Newtonsoft.Json.Formatting.Indented);
-                Helper.WriteFileAtomic(configPath, stream =>
-                {
-                    var bytes = new UTF8Encoding(false).GetBytes(content);
-                    stream.Write(bytes, 0, bytes.Length);
-                });
+                SettingsFile.SetValues(configPath, settings);
                 foreach (var setting in settings)
                 {
                     Logger.Info($"Saved {setting.Key} setting to {AppSettingsFileName}: {(string.IsNullOrWhiteSpace(setting.Value) ? "<empty>" : setting.Value)}");

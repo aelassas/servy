@@ -4,7 +4,6 @@ using Servy.Core.Logging;
 using Servy.Core.Native;
 using System.Globalization;
 using System.IO;
-using System.Text;
 
 namespace Servy.UI.Localization
 {
@@ -189,26 +188,7 @@ namespace Servy.UI.Localization
         /// <exception cref="UnauthorizedAccessException">Thrown when the file cannot be read or replaced.</exception>
         public static void WriteLanguage(string configPath, AppLanguage language)
         {
-            if (string.IsNullOrWhiteSpace(configPath))
-            {
-                throw new ArgumentException("The configuration path cannot be null or empty.", nameof(configPath));
-            }
-
-            var root = File.Exists(configPath) ? JObject.Parse(File.ReadAllText(configPath)) : new JObject();
-
-            // Configuration keys are case-insensitive, so a differently cased spelling is replaced, not shadowed
-            var existing = root.Property(LanguageSettingKey, StringComparison.OrdinalIgnoreCase);
-            if (existing != null)
-            {
-                existing.Value = LocalizationCulture.Serialize(language);
-            }
-            else
-            {
-                root[LanguageSettingKey] = LocalizationCulture.Serialize(language);
-            }
-
-            var bytes = new UTF8Encoding(false).GetBytes(root.ToString(Newtonsoft.Json.Formatting.Indented));
-            Helper.WriteFileAtomic(configPath, stream => stream.Write(bytes, 0, bytes.Length));
+            SettingsFile.SetValues(configPath, new[] { new KeyValuePair<string, string>(LanguageSettingKey, LocalizationCulture.Serialize(language)) });
         }
 
         /// <summary>
@@ -258,22 +238,7 @@ namespace Servy.UI.Localization
         /// </remarks>
         public static IReadOnlyList<string> WriteLanguageToAll(string configPath, AppLanguage language)
         {
-            WriteLanguage(configPath, language);
-
-            var failures = new List<string>();
-            foreach (var other in GetSettingsFiles(configPath).Skip(1))
-            {
-                try
-                {
-                    WriteLanguage(other, language);
-                }
-                catch (Exception ex)
-                {
-                    failures.Add($"{Path.GetFileName(other)}: {LogText(ex)}");
-                }
-            }
-
-            return failures;
+            return SettingsFile.SetValueInAll(configPath, LanguageSettingKey, LocalizationCulture.Serialize(language));
         }
 
         /// <summary>

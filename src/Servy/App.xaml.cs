@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Newtonsoft.Json.Linq;
 using Servy.Config;
 using Servy.Core.Data;
 using Servy.Core.DTOs;
@@ -11,6 +10,7 @@ using Servy.Core.Services;
 using Servy.Core.Validation;
 using Servy.Resources;
 using Servy.Services;
+using Servy.UI;
 using Servy.UI.Bootstrapping;
 using Servy.UI.Localization;
 using Servy.UI.Services;
@@ -23,7 +23,6 @@ using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Windows;
 using AppConfig = Servy.Core.Config.AppConfig;
 
@@ -392,21 +391,7 @@ namespace Servy
         {
             try
             {
-                var jsonObject = File.Exists(configPath) ? JObject.Parse(File.ReadAllText(configPath)) : new JObject();
-
-                // Configuration keys are case-insensitive, so a differently cased spelling is replaced, not shadowed
-                var existing = jsonObject.Property(key, StringComparison.OrdinalIgnoreCase);
-                if (existing != null)
-                {
-                    existing.Value = value;
-                }
-                else
-                {
-                    jsonObject[key] = value;
-                }
-
-                var bytes = new UTF8Encoding(false).GetBytes(jsonObject.ToString(Newtonsoft.Json.Formatting.Indented));
-                Helper.WriteFileAtomic(configPath, stream => stream.Write(bytes, 0, bytes.Length));
+                SettingsFile.SetValues(configPath, new[] { new KeyValuePair<string, string>(key, value) });
                 Logger.Info($"Saved {key} setting to {AppSettingsFileName}: {(string.IsNullOrWhiteSpace(value) ? "<empty>" : value)}");
             }
             catch (Exception ex)
