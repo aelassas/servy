@@ -166,6 +166,36 @@ namespace Servy.Core.Helpers
         }
 
         /// <summary>
+        /// Extracts the executable from a service command line (a service's <c>ImagePath</c>), the way the
+        /// Service Control Manager reads it: the text between the leading quote and the next quote when the
+        /// command line is quoted, otherwise the first space-delimited token.
+        /// </summary>
+        /// <param name="commandLine">The command line, quoted or not. Leading and trailing white space is ignored.</param>
+        /// <returns>
+        /// The executable path, without quotes or arguments, or <see langword="null"/> when the command line
+        /// starts with a quote that is never closed.
+        /// </returns>
+        /// <remarks>
+        /// An unquoted path that contains a space is cut at the first space:
+        /// <c>C:\Program Files\App.exe</c> yields <c>C:\Program</c>.
+        /// </remarks>
+        /// <exception cref="ArgumentNullException"><paramref name="commandLine"/> is <see langword="null"/>.</exception>
+        public static string GetServiceExecutable(string commandLine)
+        {
+            if (commandLine == null) throw new ArgumentNullException(nameof(commandLine));
+
+            var value = commandLine.Trim();
+            if (value.StartsWith("\"", StringComparison.Ordinal))
+            {
+                int end = value.IndexOf('"', 1);
+                return end > 0 ? value.Substring(1, end - 1) : null;
+            }
+
+            int space = value.IndexOf(' ');
+            return space < 0 ? value : value.Substring(0, space);
+        }
+
+        /// <summary>
         /// Escapes special characters in a command-line argument without surrounding quotes according to the Win32 'CommandLineToArgvW' rules.
         /// </summary>
         /// <param name="input">The argument string to escape. May be <see langword="null"/> or empty.</param>

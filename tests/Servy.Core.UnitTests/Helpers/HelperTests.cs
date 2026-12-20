@@ -202,6 +202,36 @@ namespace Servy.Core.UnitTests.Helpers
         }
 
         [Theory]
+        [InlineData("\"C:\\ProgramData\\Servy\\Servy.Service.exe\"", "C:\\ProgramData\\Servy\\Servy.Service.exe")] // quoted, no arguments
+        [InlineData("\"C:\\Program Files\\Servy\\Servy.Service.exe\" \"svc\"", "C:\\Program Files\\Servy\\Servy.Service.exe")] // quoted path with a space, then arguments
+        [InlineData("C:\\Servy\\Servy.Host.exe", "C:\\Servy\\Servy.Host.exe")] // unquoted, no arguments
+        [InlineData("C:\\Servy\\Servy.Host.exe --debug", "C:\\Servy\\Servy.Host.exe")] // unquoted, cut at the first space
+        [InlineData("C:\\Program Files\\Servy\\Servy.Service.exe svc", "C:\\Program")] // unquoted path with a space is cut at the space
+        [InlineData("  \"C:\\Servy\\Servy.Host.exe\" --debug  ", "C:\\Servy\\Servy.Host.exe")] // surrounding white space ignored
+        [InlineData("\"\" svc", "")] // empty quoted executable
+        [InlineData("", "")] // empty command line
+        [InlineData("\"C:\\Unterminated\\Servy.Service.exe svc", null)] // unclosed quote
+        [InlineData("\"", null)] // lone quote
+        public void GetServiceExecutable_ExtractsTheExecutableTheWayTheScmDoes(string commandLine, string expected)
+        {
+            // Arrange & Act
+            var result = Helper.GetServiceExecutable(commandLine);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        [Fact]
+        public void GetServiceExecutable_Null_Throws()
+        {
+            // Arrange
+            string commandLine = null;
+
+            // Act & Assert
+            Assert.Throws<ArgumentNullException>(() => Helper.GetServiceExecutable(commandLine));
+        }
+
+        [Theory]
         [InlineData(null, "")]                  // null input
         [InlineData("", "")]                    // empty string
         [InlineData("abc", "abc")]              // simple string, no escaping

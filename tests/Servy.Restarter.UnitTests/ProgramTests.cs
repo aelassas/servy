@@ -536,6 +536,7 @@ namespace Servy.Restarter.UnitTests
         [InlineData("\"C:\\Evil\\NotServy.Service.Net48.exe\" svc")]
         [InlineData("\"C:\\Evil\\Servy.Service.Net48.exe.bat\" svc")]
         [InlineData("\"C:\\Unterminated\\Servy.Service.Net48.exe svc")]
+        [InlineData("\"C:\\Unterminated\\Servy.Service.Net48.exe")]
         [InlineData("C:\\Program Files\\Servy\\Servy.Service.Net48.exe svc")]
         [InlineData("\"C:\\ProgramData\\Servy\\Servy.Service.exe\" \"svc\"")]
         public void IsServyWrapperImagePath_OtherExecutable_ReturnsFalse(string imagePath)

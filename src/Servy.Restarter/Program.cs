@@ -171,20 +171,9 @@ namespace Servy.Restarter
             if (string.IsNullOrWhiteSpace(imagePath))
                 return false;
 
-            var commandLine = imagePath.Trim();
-            string executable;
-            if (commandLine.StartsWith("\"", StringComparison.Ordinal))
-            {
-                var closing = commandLine.IndexOf('"', 1);
-                if (closing < 0)
-                    return false;
-                executable = commandLine.Substring(1, closing - 1);
-            }
-            else
-            {
-                var space = commandLine.IndexOf(' ');
-                executable = space < 0 ? commandLine : commandLine.Substring(0, space);
-            }
+            var executable = Helper.GetServiceExecutable(imagePath);
+            if (executable == null)
+                return false;
 
             string fileName;
             try
