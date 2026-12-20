@@ -75,7 +75,7 @@ namespace Servy.Core.Validation
             catch (Exception ex)
             {
                 var errorMsg = $"{Strings.Msg_InvalidPath}: {ex.Message}";
-                Logger.Error(errorMsg);
+                Logger.Error($"{NativeMethodsHelpers.EnglishLogText(nameof(Strings.Msg_InvalidPath))}: {ex.Message}");
                 return PathSecurityResult.Fail(PathSecurityFailureKind.InvalidArgument, errorMsg);
             }
 
@@ -84,7 +84,7 @@ namespace Servy.Core.Validation
             if (fullPath.StartsWith(@"\\", StringComparison.Ordinal) || isUncUri)
             {
                 var errorMsg = Pick(Strings.Msg_SecurityUncPathProhibited, Strings.Msg_SecurityUncPathExportProhibited);
-                Logger.Error(errorMsg);
+                Logger.Error(NativeMethodsHelpers.EnglishLogText(Pick(nameof(Strings.Msg_SecurityUncPathProhibited), nameof(Strings.Msg_SecurityUncPathExportProhibited))));
                 return PathSecurityResult.Fail(PathSecurityFailureKind.Security, errorMsg);
             }
 
@@ -98,7 +98,7 @@ namespace Servy.Core.Validation
                     if (drive.DriveType == DriveType.Network)
                     {
                         var errorMsg = Pick(Strings.Msg_SecurityNetworkDriveProhibited, Strings.Msg_SecurityNetworkDriveExportProhibited);
-                        Logger.Error(errorMsg);
+                        Logger.Error(NativeMethodsHelpers.EnglishLogText(Pick(nameof(Strings.Msg_SecurityNetworkDriveProhibited), nameof(Strings.Msg_SecurityNetworkDriveExportProhibited))));
                         return PathSecurityResult.Fail(PathSecurityFailureKind.Security, errorMsg);
                     }
                 }
@@ -112,7 +112,7 @@ namespace Servy.Core.Validation
             if (Helper.HasAncestorReparsePoint(fullPath))
             {
                 var errorMsg = Pick(Strings.Msg_SecurityDirReparsePointProhibited, Strings.Msg_SecurityDirReparsePointExportProhibited);
-                Logger.Error(errorMsg);
+                Logger.Error(NativeMethodsHelpers.EnglishLogText(Pick(nameof(Strings.Msg_SecurityDirReparsePointProhibited), nameof(Strings.Msg_SecurityDirReparsePointExportProhibited))));
                 return PathSecurityResult.Fail(PathSecurityFailureKind.Security, errorMsg);
             }
 
@@ -122,7 +122,7 @@ namespace Servy.Core.Validation
             if (fileLinkInfo.Exists && (fileLinkInfo.Attributes & FileAttributes.ReparsePoint) == FileAttributes.ReparsePoint)
             {
                 var errorMsg = Pick(Strings.Msg_SecurityFileReparsePointProhibited, Strings.Msg_SecurityFileReparsePointExportProhibited);
-                Logger.Error(errorMsg);
+                Logger.Error(NativeMethodsHelpers.EnglishLogText(Pick(nameof(Strings.Msg_SecurityFileReparsePointProhibited), nameof(Strings.Msg_SecurityFileReparsePointExportProhibited))));
                 return PathSecurityResult.Fail(PathSecurityFailureKind.Security, errorMsg);
             }
 
@@ -140,7 +140,7 @@ namespace Servy.Core.Validation
             if (ReservedNames.IsReservedDeviceName(firstSegment))
             {
                 var errorMsg = string.Format(Strings.Msg_SecurityReservedDeviceName, normalizedSegment);
-                Logger.Error(errorMsg);
+                Logger.Error(NativeMethodsHelpers.EnglishLogText(nameof(Strings.Msg_SecurityReservedDeviceName), normalizedSegment));
                 return PathSecurityResult.Fail(PathSecurityFailureKind.InvalidArgument, errorMsg);
             }
 
@@ -150,7 +150,7 @@ namespace Servy.Core.Validation
             if (violatedFolder != null)
             {
                 var errorMsg = string.Format(Pick(Strings.Msg_SecurityProtectedDirectory, Strings.Msg_SecurityProtectedDirectoryExport), violatedFolder);
-                Logger.Error(errorMsg);
+                Logger.Error(NativeMethodsHelpers.EnglishLogText(Pick(nameof(Strings.Msg_SecurityProtectedDirectory), nameof(Strings.Msg_SecurityProtectedDirectoryExport)), violatedFolder));
                 return PathSecurityResult.Fail(PathSecurityFailureKind.Security, errorMsg);
             }
 
@@ -160,7 +160,7 @@ namespace Servy.Core.Validation
             if (!AppConfig.AllowedConfigFileExtensions.Contains(extension))
             {
                 var errorMsg = string.Format(Strings.Msg_SecurityInvalidFileType, extension);
-                Logger.Error(errorMsg);
+                Logger.Error(NativeMethodsHelpers.EnglishLogText(nameof(Strings.Msg_SecurityInvalidFileType), extension));
                 return PathSecurityResult.Fail(PathSecurityFailureKind.InvalidArgument, errorMsg);
             }
 
@@ -168,7 +168,7 @@ namespace Servy.Core.Validation
             if (isImport && !fileLinkInfo.Exists)
             {
                 var errorMsg = string.Format(Strings.Msg_ImportFileNotFound, fullPath);
-                Logger.Error(errorMsg);
+                Logger.Error(NativeMethodsHelpers.EnglishLogText(nameof(Strings.Msg_ImportFileNotFound), fullPath));
                 return PathSecurityResult.Fail(PathSecurityFailureKind.InvalidArgument, errorMsg);
             }
 
@@ -227,7 +227,7 @@ namespace Servy.Core.Validation
                 if (!TryGetFinalPathByHandle(safeHandle, out string finalPathName))
                 {
                     var errorMsg = Strings.Msg_SecurityHandleSizeProbeFailed;
-                    Logger.Error(errorMsg);
+                    Logger.Error(NativeMethodsHelpers.EnglishLogText(nameof(Strings.Msg_SecurityHandleSizeProbeFailed)));
                     return PathSecurityResult.Fail(PathSecurityFailureKind.Security, errorMsg);
                 }
 
@@ -237,7 +237,7 @@ namespace Servy.Core.Validation
                 if (normalizedPath.StartsWith(@"\\", StringComparison.Ordinal) || finalIsUnc)
                 {
                     var errorMsg = Pick(Strings.Msg_SecurityResolvedUncDestination, Strings.Msg_SecurityResolvedUncDestinationExport);
-                    Logger.Error(errorMsg);
+                    Logger.Error(NativeMethodsHelpers.EnglishLogText(Pick(nameof(Strings.Msg_SecurityResolvedUncDestination), nameof(Strings.Msg_SecurityResolvedUncDestinationExport))));
                     return PathSecurityResult.Fail(PathSecurityFailureKind.Security, errorMsg);
                 }
 
@@ -247,7 +247,7 @@ namespace Servy.Core.Validation
                 if (resolvedViolation != null)
                 {
                     var errorMsg = string.Format(Pick(Strings.Msg_SecurityProtectedDirectory, Strings.Msg_SecurityProtectedDirectoryExport), resolvedViolation);
-                    Logger.Error(errorMsg);
+                    Logger.Error(NativeMethodsHelpers.EnglishLogText(Pick(nameof(Strings.Msg_SecurityProtectedDirectory), nameof(Strings.Msg_SecurityProtectedDirectoryExport)), resolvedViolation));
                     return PathSecurityResult.Fail(PathSecurityFailureKind.Security, errorMsg);
                 }
 
@@ -257,7 +257,7 @@ namespace Servy.Core.Validation
                 if (!HandleNamesValidatedPath(safeHandle, normalizedPath, fullPath))
                 {
                     var errorMsg = Pick(Strings.Msg_SecurityDirReparsePointProhibited, Strings.Msg_SecurityDirReparsePointExportProhibited);
-                    Logger.Error($"{errorMsg} Validated '{fullPath}', opened '{normalizedPath}'.");
+                    Logger.Error($"{NativeMethodsHelpers.EnglishLogText(Pick(nameof(Strings.Msg_SecurityDirReparsePointProhibited), nameof(Strings.Msg_SecurityDirReparsePointExportProhibited)))} Validated '{fullPath}', opened '{normalizedPath}'.");
                     return PathSecurityResult.Fail(PathSecurityFailureKind.Security, errorMsg);
                 }
 
@@ -267,7 +267,7 @@ namespace Servy.Core.Validation
                 if (!NativeMethods.GetFileInformationByHandle(safeHandle, out var handleInfo) || handleInfo.NumberOfLinks != 1)
                 {
                     var errorMsg = string.Format(Strings.Msg_SecurityHandleValidationFailed, Strings.Msg_SecurityHandleReasonHardLink);
-                    Logger.Error(errorMsg);
+                    Logger.Error(NativeMethodsHelpers.EnglishLogText(nameof(Strings.Msg_SecurityHandleValidationFailed), NativeMethodsHelpers.EnglishLogText(nameof(Strings.Msg_SecurityHandleReasonHardLink))));
                     return PathSecurityResult.Fail(PathSecurityFailureKind.Security, errorMsg);
                 }
 
@@ -279,7 +279,7 @@ namespace Servy.Core.Validation
             catch (Exception ex)
             {
                 var errorMsg = string.Format(Strings.Msg_SecurityHandleValidationFailed, ex.Message);
-                Logger.Error(errorMsg);
+                Logger.Error(NativeMethodsHelpers.EnglishLogText(nameof(Strings.Msg_SecurityHandleValidationFailed), ex.Message));
                 return PathSecurityResult.Fail(PathSecurityFailureKind.Security, errorMsg);
             }
             finally

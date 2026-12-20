@@ -1,5 +1,6 @@
 using Servy.Core.Config;
 using Servy.Core.Logging;
+using Servy.Core.Native;
 using Servy.Core.Resources;
 using System.IO;
 
@@ -33,7 +34,7 @@ namespace Servy.Core.Validation
                 {
                     double actualSizeMb = (double)fileStream.Length / AppConfig.BytesInMegabyte;
                     var errorMsg = string.Format(Strings.Msg_ConfigSizeLimitReached, securityCheck.ValidPath.ResolvedPath, actualSizeMb, AppConfig.MaxConfigFileSizeMB);
-                    Logger.Error(errorMsg);
+                    Logger.Error(NativeMethodsHelpers.EnglishLogText(nameof(Strings.Msg_ConfigSizeLimitReached), securityCheck.ValidPath.ResolvedPath, actualSizeMb, AppConfig.MaxConfigFileSizeMB));
                     return PathSecurityResult.Fail(PathSecurityFailureKind.InvalidArgument, errorMsg);
                 }
 

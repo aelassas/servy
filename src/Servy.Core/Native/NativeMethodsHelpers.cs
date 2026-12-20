@@ -64,9 +64,22 @@ namespace Servy.Core.Native
         internal static TException WithEnglishLogMessage<TException>(TException exception, string resourceName, params object[] args)
             where TException : Exception
         {
-            var english = Strings.ResourceManager.GetString(resourceName, CultureInfo.InvariantCulture) ?? resourceName;
-            exception.Data[LogMessageDataKey] = args.Length == 0 ? english : string.Format(CultureInfo.InvariantCulture, english, args);
+            exception.Data[LogMessageDataKey] = EnglishLogText(resourceName, args);
             return exception;
+        }
+
+        /// <summary>
+        /// Formats the English text of a Servy.Core resource for the log, whatever the display language is.
+        /// A caller that returns the same resource in the display language (for example an import or export
+        /// refusal shown in a dialog) writes this text to the log, so the log stays in English.
+        /// </summary>
+        /// <param name="resourceName">The name of the Servy.Core resource.</param>
+        /// <param name="args">The values formatted into the resource, if any.</param>
+        /// <returns>The English message, or <paramref name="resourceName"/> when no such resource exists.</returns>
+        internal static string EnglishLogText(string resourceName, params object[] args)
+        {
+            var english = Strings.ResourceManager.GetString(resourceName, CultureInfo.InvariantCulture) ?? resourceName;
+            return args.Length == 0 ? english : string.Format(CultureInfo.InvariantCulture, english, args);
         }
 
         /// <summary>
