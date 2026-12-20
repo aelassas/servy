@@ -12,7 +12,8 @@ namespace Servy.UI.UnitTests.Theming
     /// <c>src/Servy.UI/Theming/SharedStyles.xaml</c>, and that the desktop app and Servy Manager both merge that
     /// dictionary instead of keeping their own copy (issue #8511), and that the shared control templates keep access
     /// keys, wrapping, read-only, default and keyboard-focus visuals (issue #8518), and that the idle control outlines
-    /// take their opacity from the palette, so the high-contrast palette draws them fully opaque (issue #8525).
+    /// take their opacity from the palette, so the high-contrast palette draws them fully opaque (issue #8525), and that the
+    /// hover triggers do the same for the hovered outlines (issue #8529).
     /// </summary>
     public class SharedStylesTests
     {
@@ -310,6 +311,62 @@ namespace Servy.UI.UnitTests.Theming
             {
                 var dictionary = (ResourceDictionary)TestReflection.InvokeNonPublicStatic(typeof(ThemeManager), "CreateHighContrastDictionary")!;
                 return dictionary["ControlBorderIdleOpacity"];
+            });
+
+            // Assert
+            Assert.Equal(expected, Assert.IsType<double>(actual));
+        }
+
+        /// <summary>
+        /// Verifies that every trigger setter that changes the opacity of a named border or ellipse of the shared templates
+        /// either makes it fully opaque or takes the value from the palette, instead of a literal below 1 that would also
+        /// fade the outline in the high-contrast palette (issue #8529).
+        /// </summary>
+        [Fact]
+        public void SharedStyles_OutlineOpacitySetters_AreOneOrAPaletteResource()
+        {
+            // Arrange
+            var document = LoadXaml("src", "Servy.UI", "Theming", "SharedStyles.xaml");
+            var outlineNames = document.Descendants()
+                .Where(element => element.Name == Presentation + "Border" || element.Name == Presentation + "Ellipse")
+                .Select(element => element.Attribute(Xaml + "Name")?.Value)
+                .Where(name => name != null)
+                .ToArray();
+
+            // Act
+            var values = document.Descendants(Presentation + "Setter")
+                .Where(setter => setter.Attribute("Property")?.Value == "Opacity"
+                                 && outlineNames.Contains(setter.Attribute("TargetName")?.Value))
+                .Select(setter => setter.Attribute("Value")?.Value ?? string.Empty)
+                .ToArray();
+
+            // Assert
+            Assert.NotEmpty(outlineNames);
+            Assert.NotEmpty(values);
+            Assert.All(values, value => Assert.True(
+                value == "1" || value.StartsWith("{DynamicResource ", StringComparison.Ordinal),
+                $"Opacity setter value '{value}' is neither 1 nor a palette resource."));
+        }
+
+        /// <summary>
+        /// Verifies that the high-contrast palette draws the hovered text box and password box outlines and the Servy
+        /// Manager select-all column header dividers fully opaque, so they keep the system color the user picked instead
+        /// of a blend of it with the background (issue #8529).
+        /// </summary>
+        /// <param name="key">The opacity resource key.</param>
+        [Theory]
+        [InlineData("ControlBorderHoverOpacity")]
+        [InlineData("ColumnHeaderDividerOpacity")]
+        public void HighContrastDictionary_HoverAndDividerOpacity_IsFullyOpaque(string key)
+        {
+            // Arrange
+            const double expected = 1.0;
+
+            // Act
+            var actual = Helper.RunOnSTA(() =>
+            {
+                var dictionary = (ResourceDictionary)TestReflection.InvokeNonPublicStatic(typeof(ThemeManager), "CreateHighContrastDictionary")!;
+                return dictionary[key];
             });
 
             // Assert

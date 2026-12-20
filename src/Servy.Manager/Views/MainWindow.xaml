@@ -486,12 +486,12 @@
                             <Border Width="1"
                                     HorizontalAlignment="Right"
                                     Background="{DynamicResource ControlBorderBrush}"
-                                    Opacity="0.5" />
+                                    Opacity="{DynamicResource ColumnHeaderDividerOpacity}" />
                             <Border Height="1"
                                     VerticalAlignment="Bottom"
                                     Margin="0,0,1,0"
                                     Background="{DynamicResource ControlBorderBrush}"
-                                    Opacity="0.5" />
+                                    Opacity="{DynamicResource ColumnHeaderDividerOpacity}" />
                             <ContentPresenter Content="{TemplateBinding Content}"
                                               ContentTemplate="{TemplateBinding ContentTemplate}"
                                               ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"

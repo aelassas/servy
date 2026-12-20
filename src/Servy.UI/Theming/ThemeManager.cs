@@ -312,6 +312,8 @@ namespace Servy.UI.Theming
                 ["SelectionHighlightTextBrush"] = SystemColors.HighlightTextBrush,
                 ["ControlBorderBrush"] = SystemColors.ControlDarkBrush,
                 ["ControlBorderIdleOpacity"] = 1.0,
+                ["ControlBorderHoverOpacity"] = 1.0,
+                ["ColumnHeaderDividerOpacity"] = 1.0,
                 ["RowHoverBrush"] = SystemColors.ControlBrush,
                 ["CheckedRowBackgroundBrush"] = SystemColors.ControlBrush,
                 ["GraphGridBrush"] = Brushes.Transparent,
