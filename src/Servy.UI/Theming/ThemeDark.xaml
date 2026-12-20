@@ -22,6 +22,8 @@
   <SolidColorBrush x:Key="MenuBarBackgroundBrush" Color="#2B2B2B" />
   <SolidColorBrush x:Key="TabItemBackgroundBrush" Color="#333333" />
   <SolidColorBrush x:Key="TabItemBorderBrush" Color="#5A5A5A" />
+  <SolidColorBrush x:Key="TabItemHoverBackgroundBrush" Color="#3D3D3D" />
+  <SolidColorBrush x:Key="TabItemHoverForegroundBrush" Color="#F0F0F0" />
   <SolidColorBrush x:Key="ProgressTrackBackgroundBrush" Color="#2B2B2B" />
   <SolidColorBrush x:Key="ProgressTrackBorderBrush" Color="#5A5A5A" />
 

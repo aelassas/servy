@@ -42,6 +42,24 @@ namespace Servy.UI.UnitTests.Theming
         }
 
         /// <summary>
+        /// Returns the <c>Color</c> attribute of a <c>SolidColorBrush</c> in a palette under <c>src/Servy.UI/Theming</c>.
+        /// </summary>
+        /// <param name="fileName">The palette file name, for example <c>ThemeLight.xaml</c>.</param>
+        /// <param name="key">The <c>x:Key</c> of the brush.</param>
+        /// <returns>The color as written in the palette, for example <c>#F0F0F0</c>.</returns>
+        /// <exception cref="InvalidOperationException">The palette has no brush with that key, or the brush has no color.</exception>
+        private static string PaletteBrushColor(string fileName, string key)
+        {
+            var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.UI", "Theming", fileName);
+            var color = XDocument.Load(path).Root!.Elements()
+                .Where(e => e.Attribute(Xaml + "Key")?.Value == key)
+                .Select(e => e.Attribute("Color")?.Value)
+                .SingleOrDefault();
+
+            return color ?? throw new InvalidOperationException($"No SolidColorBrush {key} with a Color in {path}.");
+        }
+
+        /// <summary>
         /// Verifies that the dark palette defines exactly the keys of the light palette.
         /// </summary>
         [Fact]
@@ -124,6 +142,49 @@ namespace Servy.UI.UnitTests.Theming
 
             // Assert
             Assert.Contains(key, keys);
+        }
+
+        /// <summary>
+        /// Verifies that hovering an unselected tab header changes its background in the light and dark palettes,
+        /// because the hover brush differs from the tab header brush (issue #8512).
+        /// </summary>
+        /// <param name="fileName">The palette file name.</param>
+        [Theory]
+        [InlineData("ThemeLight.xaml")]
+        [InlineData("ThemeDark.xaml")]
+        public void Palette_TabItemHoverBackground_DiffersFromTabItemBackground(string fileName)
+        {
+            // Arrange
+            var tabBackground = PaletteBrushColor(fileName, "TabItemBackgroundBrush");
+
+            // Act
+            var hoverBackground = PaletteBrushColor(fileName, "TabItemHoverBackgroundBrush");
+
+            // Assert
+            Assert.NotEqual(tabBackground, hoverBackground, StringComparer.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Verifies that the high-contrast palette draws a hovered tab header with
+        /// <see cref="SystemColors.HotTrackBrush"/> and its text with <see cref="SystemColors.HighlightTextBrush"/>,
+        /// instead of the <see cref="SystemColors.ControlBrush"/> of an idle tab header (issue #8512).
+        /// </summary>
+        [Fact]
+        public void HighContrastDictionary_TabItemHover_UsesHotTrackWithHighlightText()
+        {
+            // Arrange
+            var expected = Helper.RunOnSTA(() => (SystemColors.HotTrackColor, SystemColors.HighlightTextColor));
+
+            // Act
+            var actual = Helper.RunOnSTA(() =>
+            {
+                var dictionary = (ResourceDictionary)TestReflection.InvokeNonPublicStatic(typeof(ThemeManager), "CreateHighContrastDictionary")!;
+                return (((System.Windows.Media.SolidColorBrush)dictionary["TabItemHoverBackgroundBrush"]).Color,
+                        ((System.Windows.Media.SolidColorBrush)dictionary["TabItemHoverForegroundBrush"]).Color);
+            });
+
+            // Assert
+            Assert.Equal(expected, actual);
         }
     }
 }
