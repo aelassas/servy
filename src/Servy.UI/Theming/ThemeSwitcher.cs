@@ -13,6 +13,24 @@ namespace Servy.UI.Theming
         /// <summary>
         /// Asks for confirmation, stores the requested theme and restarts the application.
         /// </summary>
+        /// <param name="settingsPath">The full path of the application's settings file.</param>
+        /// <param name="current">The theme currently selected in the menu.</param>
+        /// <param name="parameter">The command parameter of the menu item, an <see cref="AppTheme"/> value.</param>
+        /// <param name="messageBoxService">The service that asks for the confirmation and shows a failure.</param>
+        /// <param name="caption">The application name, used as the dialog caption and in the confirmation text.</param>
+        /// <param name="restart">Restarts the application; called only after the theme was stored.</param>
+        /// <returns>
+        /// The theme now selected: the requested one when the user confirmed and it was stored, otherwise
+        /// <paramref name="current"/>.
+        /// </returns>
+        /// <remarks>
+        /// Nothing is asked when <paramref name="parameter"/> is not an <see cref="AppTheme"/> or equals
+        /// <paramref name="current"/>. When the user declines, nothing is stored and nothing changes. The theme is
+        /// stored for the Desktop app and for the Manager (see <see cref="ThemeManager.WriteThemeToAll"/>); a failure
+        /// to store it for the other application is logged and does not stop the change, while a failure to store it
+        /// for the running application is logged and shown, and the application is not restarted.
+        /// </remarks>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="messageBoxService"/> or <paramref name="restart"/> is <see langword="null"/>.</exception>
         public static async Task<AppTheme> ChangeAsync(
             string settingsPath,
             AppTheme current,
@@ -62,6 +80,8 @@ namespace Servy.UI.Theming
         /// <summary>
         /// Returns the localized display name of a theme.
         /// </summary>
+        /// <param name="theme">The theme to name.</param>
+        /// <returns>The menu text of <paramref name="theme"/>; the text of <see cref="AppTheme.System"/> for any other value.</returns>
         public static string DisplayName(AppTheme theme)
         {
             return theme switch
