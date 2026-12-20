@@ -6,6 +6,8 @@
       <ResourceDictionary.MergedDictionaries>
         <!-- Replaced at startup by ThemeManager with ThemeDark.xaml or the high-contrast palette. -->
         <ResourceDictionary Source="pack://application:,,,/Servy.UI;component/Theming/ThemeLight.xaml" />
+        <!-- Implicit TabControl and TabItem styles, shared with Servy Manager. -->
+        <ResourceDictionary Source="pack://application:,,,/Servy.UI;component/Theming/SharedStyles.xaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>

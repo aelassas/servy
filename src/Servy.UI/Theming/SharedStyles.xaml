@@ -1,0 +1,89 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Implicit styles shared by Servy and Servy Manager, merged by both App.xaml files after the palette.
+       Keep this file out of the Theme*.xaml name pattern: ThemeManager swaps any dictionary whose source
+       contains "Servy.UI;component/Theming/Theme", and these styles must survive a theme switch. -->
+
+  <!-- Aero-style square tab strip with a continuous bottom border except under the selected tab -->
+  <Style TargetType="TabControl">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TabControl">
+          <Grid KeyboardNavigation.TabNavigation="Local" SnapsToDevicePixels="True">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Full-width bottom border behind the tab headers (covers empty space on the right/left) -->
+            <Border Grid.Row="0"
+                    Height="1"
+                    VerticalAlignment="Bottom"
+                    Background="{DynamicResource TabItemBorderBrush}" />
+
+            <TabPanel Grid.Row="0"
+                      Panel.ZIndex="1"
+                      IsItemsHost="True"
+                      KeyboardNavigation.TabIndex="1"
+                      Background="Transparent" />
+
+            <Border Grid.Row="1"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}">
+              <ContentPresenter x:Name="PART_SelectedContentHost"
+                                ContentSource="SelectedContent"
+                                Margin="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+            </Border>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="TabItem">
+    <Setter Property="Background" Value="{DynamicResource TabItemBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource TabItemBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1,1,1,1" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+    <Setter Property="Padding" Value="10,5" />
+    <!-- -1 right margin collapses adjacent vertical borders into a single 1px line with zero gap -->
+    <Setter Property="Margin" Value="0,0,-1,0" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TabItem">
+          <Border x:Name="HeaderBorder"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="0"
+                  Padding="{TemplateBinding Padding}"
+                  SnapsToDevicePixels="True">
+            <ContentPresenter x:Name="ContentSite"
+                              ContentSource="Header"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              RecognizesAccessKey="True" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource RowHoverBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+              <Setter TargetName="HeaderBorder" Property="BorderThickness" Value="1,1,1,0" />
+              <Setter Property="Panel.ZIndex" Value="2" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>
