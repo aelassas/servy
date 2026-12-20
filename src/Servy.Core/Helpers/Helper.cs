@@ -166,9 +166,9 @@ namespace Servy.Core.Helpers
         }
 
         /// <summary>
-        /// Extracts the executable from a service command line (a service's <c>ImagePath</c>), the way the
-        /// Service Control Manager reads it: the text between the leading quote and the next quote when the
-        /// command line is quoted, otherwise the first space-delimited token.
+        /// Extracts the executable from a service command line (a service's <c>ImagePath</c>): the text between
+        /// the leading quote and the next quote when the command line is quoted, otherwise the first
+        /// space-delimited token.
         /// </summary>
         /// <param name="commandLine">The command line, quoted or not. Leading and trailing white space is ignored.</param>
         /// <returns>
@@ -177,7 +177,9 @@ namespace Servy.Core.Helpers
         /// </returns>
         /// <remarks>
         /// An unquoted path that contains a space is cut at the first space:
-        /// <c>C:\Program Files\App.exe</c> yields <c>C:\Program</c>.
+        /// <c>C:\Program Files\App.exe</c> yields <c>C:\Program</c>. This is stricter than the Service Control
+        /// Manager, which for such a command line tries each space-delimited prefix in turn (<c>C:\Program.exe</c>,
+        /// then <c>C:\Program Files\App.exe</c>), so the result need not be the executable the SCM runs.
         /// </remarks>
         /// <exception cref="ArgumentNullException"><paramref name="commandLine"/> is <see langword="null"/>.</exception>
         public static string GetServiceExecutable(string commandLine)
