@@ -51,9 +51,9 @@ jobs:
     timeout-minutes: 30
 
     env:
-      # Gate for coverage upload: automatically enabled for push events,
+      # Gate for coverage upload: automatically enabled for push events, never on pull requests,
       # or when manually requested via the upload_coverage input on workflow_dispatch.
-      UPLOAD_COVERAGE: ${{ github.event_name != 'workflow_dispatch' || inputs.upload_coverage }}
+      UPLOAD_COVERAGE: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.upload_coverage) }}
 
     steps:
       - name: Checkout repository
