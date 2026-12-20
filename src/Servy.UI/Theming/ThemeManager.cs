@@ -29,6 +29,42 @@ namespace Servy.UI.Theming
         private static bool _appliedHighContrast;
 
         /// <summary>
+        /// Reads whether Windows High Contrast is on. Replaced by tests through <c>TestReflection</c>.
+        /// </summary>
+        /// <remarks>
+        /// Seam over <see cref="SystemParameters.HighContrast"/>: the production value returns that property unchanged.
+        /// </remarks>
+        private static Func<bool> _highContrastReader = () => SystemParameters.HighContrast;
+
+        /// <summary>
+        /// Opens the Windows personalization key that holds <c>AppsUseLightTheme</c>, or returns <see langword="null"/> when
+        /// it does not exist. Replaced by tests through <c>TestReflection</c>.
+        /// </summary>
+        /// <remarks>
+        /// Seam over <see cref="RegistryKey.OpenSubKey(string)"/> on <see cref="Registry.CurrentUser"/>: the production value
+        /// forwards that call unchanged, and the caller still reads the value and disposes the key.
+        /// </remarks>
+        private static Func<RegistryKey?> _personalizeKeyOpener = () => Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+
+        /// <summary>
+        /// Subscribes a handler to <see cref="SystemEvents.UserPreferenceChanged"/>. Replaced by tests through <c>TestReflection</c>.
+        /// </summary>
+        /// <remarks>
+        /// Seam over the <see cref="SystemEvents.UserPreferenceChanged"/> <c>add</c> accessor: the production value forwards the
+        /// handler to it unchanged.
+        /// </remarks>
+        private static Action<UserPreferenceChangedEventHandler> _userPreferenceChangedSubscriber = handler => SystemEvents.UserPreferenceChanged += handler;
+
+        /// <summary>
+        /// Unsubscribes a handler from <see cref="SystemEvents.UserPreferenceChanged"/>. Replaced by tests through <c>TestReflection</c>.
+        /// </summary>
+        /// <remarks>
+        /// Seam over the <see cref="SystemEvents.UserPreferenceChanged"/> <c>remove</c> accessor: the production value forwards the
+        /// handler to it unchanged.
+        /// </remarks>
+        private static Action<UserPreferenceChangedEventHandler> _userPreferenceChangedUnsubscriber = handler => SystemEvents.UserPreferenceChanged -= handler;
+
+        /// <summary>
         /// Gets the unknown value encountered by the last <see cref="ReadTheme(string)"/> call, or
         /// <see langword="null"/> when the stored value was accepted or absent.
         /// </summary>
@@ -185,7 +221,7 @@ namespace Servy.UI.Theming
             };
 #pragma warning restore WPF0001
 
-            var useHighContrast = SystemParameters.HighContrast;
+            var useHighContrast = _highContrastReader();
             var effective = useHighContrast ? AppTheme.Light : ResolveEffectiveTheme(theme);
             ApplyPalette(app, effective, useHighContrast);
 
@@ -213,7 +249,7 @@ namespace Servy.UI.Theming
 
             try
             {
-                using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+                using var key = _personalizeKeyOpener();
                 if (key?.GetValue("AppsUseLightTheme") is int value)
                 {
                     return value == 0 ? AppTheme.Dark : AppTheme.Light;
@@ -328,14 +364,14 @@ namespace Servy.UI.Theming
                 return;
             }
 
-            SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+            _userPreferenceChangedSubscriber(OnUserPreferenceChanged);
             _systemEventsAttached = true;
 
             app.Exit += (_, _) =>
             {
                 if (_systemEventsAttached)
                 {
-                    SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+                    _userPreferenceChangedUnsubscriber(OnUserPreferenceChanged);
                     _systemEventsAttached = false;
                 }
 
@@ -367,7 +403,7 @@ namespace Servy.UI.Theming
 
             app.Dispatcher.BeginInvoke(() =>
             {
-                var highContrast = SystemParameters.HighContrast;
+                var highContrast = _highContrastReader();
                 var effective = highContrast ? AppTheme.Light : ResolveEffectiveTheme(_requestedTheme);
                 ApplyPalette(app, effective, highContrast);
             });
