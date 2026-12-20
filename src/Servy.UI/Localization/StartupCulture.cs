@@ -48,7 +48,9 @@ namespace Servy.UI.Localization
         /// <remarks>
         /// A valid <c>--lang</c> wins over the settings file and is written to the settings files of both
         /// applications (see <see cref="SettingsFileNames"/>), so the next start of either one without the option
-        /// uses the same language. An unsupported <c>--lang</c> value is ignored.
+        /// uses the same language. An unsupported <c>--lang</c> value is ignored. An unsupported <c>Language</c> value
+        /// in the settings file is treated as <see cref="AppLanguage.System"/> and reported in
+        /// <see cref="StartupCultureResult.RejectedSetting"/>, unless a valid <c>--lang</c> value replaces it.
         /// </remarks>
         public static StartupCultureResult Apply(string configPath, IEnumerable<string> args, CultureInfo systemUiCulture = null)
         {
@@ -68,7 +70,7 @@ namespace Servy.UI.Localization
         {
             if (applyCulture == null) throw new ArgumentNullException(nameof(applyCulture));
 
-            var language = ReadLanguage(configPath);
+            var language = ReadLanguage(configPath, out var rejectedSetting);
             string rejected = null;
             string syncError = null;
 
@@ -93,6 +95,7 @@ namespace Servy.UI.Localization
                     }
 
                     language = requested;
+                    rejectedSetting = null;
                 }
                 else
                 {
@@ -106,7 +109,7 @@ namespace Servy.UI.Localization
                 applyCulture(culture);
             }
 
-            var result = new StartupCultureResult(language, culture, rejected, syncError);
+            var result = new StartupCultureResult(language, culture, rejected, syncError, rejectedSetting);
             Last = result;
             return result;
         }
@@ -140,10 +143,12 @@ namespace Servy.UI.Localization
 
             if (result.RejectedArgument != null)
             {
-                Warn(logger, $"Ignored {LanguageArg} '{result.RejectedArgument}': supported values are "
-                    + $"{LocalizationCulture.SystemCode}, {LocalizationCulture.EnglishCode}, {LocalizationCulture.ChineseSimplifiedCode}, "
-                    + $"{LocalizationCulture.FrenchCode}, {LocalizationCulture.GermanCode}, {LocalizationCulture.SpanishCode}, {LocalizationCulture.JapaneseCode}, "
-                    + $"{LocalizationCulture.ItalianCode}, {LocalizationCulture.PortuguesePortugalCode}, {LocalizationCulture.PortugueseBrazilCode} and {LocalizationCulture.KoreanCode}.");
+                Warn(logger, $"Ignored {LanguageArg} '{result.RejectedArgument}': supported values are {SupportedValues}.");
+            }
+
+            if (result.RejectedSetting != null)
+            {
+                Warn(logger, $"Ignored {LanguageSettingKey} value '{result.RejectedSetting}': supported values are {SupportedValues}.");
             }
 
             if (result.SyncError != null)
@@ -162,6 +167,26 @@ namespace Servy.UI.Localization
         /// </returns>
         public static AppLanguage ReadLanguage(string configPath)
         {
+            return ReadLanguage(configPath, out _);
+        }
+
+        /// <summary>
+        /// Reads the language stored in an application configuration file and reports a stored value that is not
+        /// supported.
+        /// </summary>
+        /// <param name="configPath">The full path of the configuration file, for example <c>Servy.exe.config</c>.</param>
+        /// <param name="unsupportedValue">
+        /// The stored value when <see cref="LocalizationCulture.TryParse"/> rejects it. <see langword="null"/> when the
+        /// value is supported, blank or missing, or when the file is missing or unreadable.
+        /// </param>
+        /// <returns>
+        /// The stored language. A missing or unreadable file, a missing key and an unsupported value all yield
+        /// <see cref="AppLanguage.System"/>; the method never throws.
+        /// </returns>
+        public static AppLanguage ReadLanguage(string configPath, out string unsupportedValue)
+        {
+            unsupportedValue = null;
+
             try
             {
                 if (string.IsNullOrWhiteSpace(configPath) || !File.Exists(configPath))
@@ -170,7 +195,18 @@ namespace Servy.UI.Localization
                 }
 
                 var setting = OpenConfiguration(configPath).AppSettings.Settings[LanguageSettingKey];
-                return LocalizationCulture.ParseOrSystem(setting?.Value);
+                var raw = setting?.Value;
+                if (LocalizationCulture.TryParse(raw, out var language))
+                {
+                    return language;
+                }
+
+                if (!string.IsNullOrWhiteSpace(raw))
+                {
+                    unsupportedValue = raw;
+                }
+
+                return AppLanguage.System;
             }
             catch (Exception)
             {
@@ -360,6 +396,14 @@ namespace Servy.UI.Localization
 
             return remaining;
         }
+
+        /// <summary>
+        /// Gets the language names a log warning lists as supported: the code of every <see cref="AppLanguage"/> value.
+        /// </summary>
+        private static string SupportedValues =>
+            $"{LocalizationCulture.SystemCode}, {LocalizationCulture.EnglishCode}, {LocalizationCulture.ChineseSimplifiedCode}, "
+            + $"{LocalizationCulture.FrenchCode}, {LocalizationCulture.GermanCode}, {LocalizationCulture.SpanishCode}, {LocalizationCulture.JapaneseCode}, "
+            + $"{LocalizationCulture.ItalianCode}, {LocalizationCulture.PortuguesePortugalCode}, {LocalizationCulture.PortugueseBrazilCode} and {LocalizationCulture.KoreanCode}";
 
         private static void Warn(IServyLogger logger, string message)
         {

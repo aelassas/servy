@@ -110,6 +110,26 @@ namespace Servy.UI.UnitTests.Localization
         }
 
         [Theory]
+        [InlineData("Language", "fr_FR", AppLanguage.System, "fr_FR")]
+        [InlineData("Language", "Deutsch", AppLanguage.System, "Deutsch")]
+        [InlineData("Language", " fr ", AppLanguage.French, null)]
+        [InlineData("Language", "system", AppLanguage.System, null)]
+        [InlineData("Language", "  ", AppLanguage.System, null)]
+        [InlineData("LogLevel", "INFO", AppLanguage.System, null)]
+        public void ReadLanguage_StoredSetting_ReportsOnlyAnUnsupportedValue(string key, string value, AppLanguage expected, string expectedUnsupported)
+        {
+            // Arrange
+            File.WriteAllText(_configPath, Config(key, value));
+
+            // Act
+            var language = StartupCulture.ReadLanguage(_configPath, out var unsupported);
+
+            // Assert
+            Assert.Equal(expected, language);
+            Assert.Equal(expectedUnsupported, unsupported);
+        }
+
+        [Theory]
         [InlineData(null)]
         [InlineData("")]
         [InlineData("   ")]
@@ -582,6 +602,41 @@ namespace Servy.UI.UnitTests.Localization
         }
 
         [Fact]
+        public void Apply_UnsupportedStoredValue_FallsBackToTheSystemLanguageAndReportsTheValue()
+        {
+            // Arrange
+            var content = Config("Language", "fr_FR");
+            File.WriteAllText(_configPath, content);
+            var applied = new List<CultureInfo>();
+
+            // Act
+            var result = StartupCulture.Apply(_configPath, null, Culture("de-DE"), applied.Add);
+
+            // Assert
+            Assert.Equal(AppLanguage.System, result.Language);
+            Assert.Equal("fr_FR", result.RejectedSetting);
+            Assert.Null(result.RejectedArgument);
+            Assert.Equal("de", Assert.Single(applied).Name);
+            Assert.Equal(content, File.ReadAllText(_configPath));
+        }
+
+        [Fact]
+        public void Apply_ValidOptionReplacesAnUnsupportedStoredValue_ReportsNoRejectedSetting()
+        {
+            // Arrange
+            File.WriteAllText(_configPath, Config("Language", "fr_FR"));
+            var applied = new List<CultureInfo>();
+
+            // Act
+            var result = StartupCulture.Apply(_configPath, new[] { "--lang", "zh-CN" }, Culture("en-US"), applied.Add);
+
+            // Assert
+            Assert.Equal(AppLanguage.ChineseSimplified, result.Language);
+            Assert.Null(result.RejectedSetting);
+            Assert.Equal(AppLanguage.ChineseSimplified, StartupCulture.ReadLanguage(_configPath));
+        }
+
+        [Fact]
         public void Apply_OptionCannotBeWrittenToTheSettingsFile_StillAppliesItAndReportsTheFailure()
         {
             // Arrange: a file that is not a configuration file cannot be written to
@@ -775,6 +830,22 @@ namespace Servy.UI.UnitTests.Localization
             // Assert
             logger.Verify(l => l.Warn(It.Is<string>(m =>
                 m.Contains("--lang") && m.Contains("'klingon'") && m.Contains("system, en, zh-CN, fr, de, es, ja, it, pt-PT, pt-BR and ko.")), null), Times.Once);
+        }
+
+        [Fact]
+        public void LogOutcome_RejectedSetting_WarnsWithTheValueAndTheSupportedNames()
+        {
+            // Arrange
+            var logger = new Mock<IServyLogger>();
+            var result = new StartupCultureResult(AppLanguage.System, null, null, null, "fr_FR");
+
+            // Act
+            StartupCulture.LogOutcome(result, logger.Object);
+
+            // Assert
+            logger.Verify(l => l.Warn(
+                "Ignored Language value 'fr_FR': supported values are system, en, zh-CN, fr, de, es, ja, it, pt-PT, pt-BR and ko.", null), Times.Once);
+            logger.VerifyNoOtherCalls();
         }
 
         [Fact]
