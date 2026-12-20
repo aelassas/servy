@@ -61,6 +61,42 @@ namespace Servy.UI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Always use the dark theme.
+        /// </summary>
+        public static string Automation_ThemeDarkMenuItem_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_ThemeDarkMenuItem_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Always use the light theme.
+        /// </summary>
+        public static string Automation_ThemeLightMenuItem_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_ThemeLightMenuItem_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select the application color theme.
+        /// </summary>
+        public static string Automation_ThemeMenu_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_ThemeMenu_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Follow the Windows app mode.
+        /// </summary>
+        public static string Automation_ThemeSystemMenuItem_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_ThemeSystemMenuItem_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 简体中文 (Chinese, Simplified).
         /// </summary>
         public static string Language_ChineseSimplified {
@@ -160,6 +196,15 @@ namespace Servy.UI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Theme.
+        /// </summary>
+        public static string Menu_Theme {
+            get {
+                return ResourceManager.GetString("Menu_Theme", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Failed to open the documentation. Please ensure a web browser is installed. Details: {0}.
         /// </summary>
         public static string Msg_DocumentationOpenFailed {
@@ -250,6 +295,24 @@ namespace Servy.UI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {1} will restart to switch the theme to {0}. Any input that is not saved will be lost. Restart now?.
+        /// </summary>
+        public static string Msg_ThemeRestartConfirm {
+            get {
+                return ResourceManager.GetString("Msg_ThemeRestartConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to save the theme setting: {0}.
+        /// </summary>
+        public static string Msg_ThemeSaveFailed {
+            get {
+                return ResourceManager.GetString("Msg_ThemeSaveFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to A new version of Servy is available. Do you want to download it?.
         /// </summary>
         public static string Msg_UpdateAvailablePrompt {
@@ -304,69 +367,6 @@ namespace Servy.UI.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Select the application color theme.
-        /// </summary>
-        public static string Automation_ThemeMenu_HelpText {
-            get {
-                return ResourceManager.GetString("Automation_ThemeMenu_HelpText", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Follow the Windows app mode.
-        /// </summary>
-        public static string Automation_ThemeSystemMenuItem_HelpText {
-            get {
-                return ResourceManager.GetString("Automation_ThemeSystemMenuItem_HelpText", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Always use the light theme.
-        /// </summary>
-        public static string Automation_ThemeLightMenuItem_HelpText {
-            get {
-                return ResourceManager.GetString("Automation_ThemeLightMenuItem_HelpText", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Always use the dark theme.
-        /// </summary>
-        public static string Automation_ThemeDarkMenuItem_HelpText {
-            get {
-                return ResourceManager.GetString("Automation_ThemeDarkMenuItem_HelpText", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Theme.
-        /// </summary>
-        public static string Menu_Theme {
-            get {
-                return ResourceManager.GetString("Menu_Theme", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Failed to save the theme setting: {0}.
-        /// </summary>
-        public static string Msg_ThemeSaveFailed {
-            get {
-                return ResourceManager.GetString("Msg_ThemeSaveFailed", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to {1} will restart to switch the theme to {0}. Any input that is not saved will be lost. Restart now?.
-        /// </summary>
-        public static string Msg_ThemeRestartConfirm {
-            get {
-                return ResourceManager.GetString("Msg_ThemeRestartConfirm", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Dark.
         /// </summary>
         public static string Theme_Dark {
@@ -374,7 +374,7 @@ namespace Servy.UI.Resources {
                 return ResourceManager.GetString("Theme_Dark", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Light.
         /// </summary>
@@ -383,7 +383,7 @@ namespace Servy.UI.Resources {
                 return ResourceManager.GetString("Theme_Light", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to System.
         /// </summary>
@@ -392,7 +392,7 @@ namespace Servy.UI.Resources {
                 return ResourceManager.GetString("Theme_System", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to {0}h.
         /// </summary>
