@@ -25,6 +25,9 @@
                    Margin="0,10,0,10"
                    AutomationProperties.AutomationId="SplashMessage"/>
         <ProgressBar IsIndeterminate="True" Width="200" Height="20"
+                     Background="{DynamicResource ProgressTrackBackgroundBrush}"
+                     BorderBrush="{DynamicResource ProgressTrackBorderBrush}"
+                     BorderThickness="1"
                      AutomationProperties.Name="{Binding SplashText, RelativeSource={RelativeSource AncestorType=Window}}"
                      AutomationProperties.AutomationId="SplashProgressBar"/>
       </StackPanel>

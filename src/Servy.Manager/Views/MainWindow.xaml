@@ -34,10 +34,17 @@
     <managerConverters:CpuUsageConverter x:Key="CpuUsageConverter" />
     <managerConverters:RamUsageConverter x:Key="RamUsageConverter" />
     <converters:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+
+    <!-- Tab headers get their own surface and a border so they stand out from the tab content -->
+    <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+      <Setter Property="Background" Value="{DynamicResource TabItemBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TabItemBorderBrush}" />
+    </Style>
   </Window.Resources>
 
   <DockPanel>
     <Menu DockPanel.Dock="Top"
+          Background="{DynamicResource MenuBarBackgroundBrush}"
           AutomationProperties.Name="{x:Static resx:Strings.Automation_MainMenu_Name}"
           AutomationProperties.AutomationId="MainMenu"
           AutomationProperties.HelpText="{x:Static resx:Strings.Automation_MainMenu_HelpText}">
@@ -479,11 +486,15 @@
                   <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                     <Setter Property="AutomationProperties.Name" Value="{x:Static resx:Strings.Automation_SelectAllColumnHeader_Name}" />
                     <Setter Property="AutomationProperties.AutomationId" Value="SelectAllColumnHeader" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="HorizontalContentAlignment" Value="Center" />
                   </Style>
                 </DataGridTemplateColumn.HeaderStyle>
                 <DataGridTemplateColumn.Header>
                   <CheckBox IsThreeState="True"
-                            Margin="3,0,0,0"
+                            MinWidth="0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
                             IsChecked="{Binding DataContext.SelectAll, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                             AutomationProperties.Name="{x:Static resx:Strings.Automation_SelectAllServicesCheckBox_Name}"
                             AutomationProperties.AutomationId="SelectAllServicesCheckBox"
@@ -493,6 +504,7 @@
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
                     <CheckBox IsChecked="{Binding IsChecked}"
+                              MinWidth="0"
                               HorizontalAlignment="Center"
                               VerticalAlignment="Center"
                               AutomationProperties.Name="{x:Static resx:Strings.Automation_SelectServiceCheckBox_Name}"

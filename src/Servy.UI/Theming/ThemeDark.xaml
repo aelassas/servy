@@ -18,6 +18,13 @@
   <SolidColorBrush x:Key="SplitterBrush" Color="#4A4A4A" />
   <SolidColorBrush x:Key="PidBadgeBackgroundBrush" Color="#22373F" />
 
+  <!-- Menu bar, tab headers and progress bars (distinct from the content surface, as in Aero) -->
+  <SolidColorBrush x:Key="MenuBarBackgroundBrush" Color="#2B2B2B" />
+  <SolidColorBrush x:Key="TabItemBackgroundBrush" Color="#333333" />
+  <SolidColorBrush x:Key="TabItemBorderBrush" Color="#5A5A5A" />
+  <SolidColorBrush x:Key="ProgressTrackBackgroundBrush" Color="#2B2B2B" />
+  <SolidColorBrush x:Key="ProgressTrackBorderBrush" Color="#5A5A5A" />
+
   <!-- Data grids and trees -->
   <SolidColorBrush x:Key="RowHoverBrush" Color="#333333" />
   <SolidColorBrush x:Key="CheckedRowBackgroundBrush" Color="#2B3D44" />

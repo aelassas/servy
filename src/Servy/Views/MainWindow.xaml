@@ -11,8 +11,8 @@
         Background="{DynamicResource WindowBackgroundBrush}"
         Foreground="{DynamicResource PrimaryTextBrush}"
         Title="Servy"
-        MinWidth="740"
-        MaxWidth="740"
+        MinWidth="800"
+        MaxWidth="800"
         MinHeight="480"
         Height="680"
         ResizeMode="CanResize"
@@ -146,10 +146,17 @@
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="Padding" Value="5,4" />
     </Style>
+
+    <!-- Tab headers get their own surface and a border so they stand out from the tab content -->
+    <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+      <Setter Property="Background" Value="{DynamicResource TabItemBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TabItemBorderBrush}" />
+    </Style>
   </Window.Resources>
 
   <DockPanel>
     <Menu DockPanel.Dock="Top"
+          Background="{DynamicResource MenuBarBackgroundBrush}"
           IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBooleanConverter}}"
           AutomationProperties.Name="{x:Static resx:Strings.Automation_MainMenu_Name}"
           AutomationProperties.AutomationId="MainMenu"
