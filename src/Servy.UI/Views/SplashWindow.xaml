@@ -32,65 +32,58 @@
                  Margin="0,10,0,10"
                  AutomationProperties.AutomationId="SplashMessage"/>
 
-      <Grid Width="200" Height="20">
-        <ProgressBar IsIndeterminate="True"
-                   Width="200"
-                   Height="20"
-                   Background="{DynamicResource ProgressTrackBackgroundBrush}"
-                   BorderBrush="{DynamicResource ProgressTrackBorderBrush}"
-                   BorderThickness="1"
-                   Foreground="{DynamicResource AccentBrush}"
-                   AutomationProperties.Name="{Binding SplashText, RelativeSource={RelativeSource AncestorType=Window}}"
-                   AutomationProperties.AutomationId="SplashProgressBar">
-          <ProgressBar.Template>
-            <ControlTemplate TargetType="ProgressBar">
-              <Grid SnapsToDevicePixels="True">
-                <Border x:Name="PART_Track"
-                      Background="{TemplateBinding Background}"
-                      CornerRadius="0"
-                      ClipToBounds="True">
-                  <Rectangle x:Name="IndeterminateBar"
-                           Width="80"
-                           HorizontalAlignment="Left"
-                           Fill="{TemplateBinding Foreground}"
-                           Visibility="Collapsed">
-                    <Rectangle.RenderTransform>
-                      <TranslateTransform x:Name="IndeterminateTransform" X="-80" />
-                    </Rectangle.RenderTransform>
-                  </Rectangle>
-                </Border>
-                <Border BorderBrush="{TemplateBinding BorderBrush}"
-                      BorderThickness="{TemplateBinding BorderThickness}"
-                      CornerRadius="0"
-                      Opacity="0.7"
-                      IsHitTestVisible="False"
-                      SnapsToDevicePixels="True" />
-              </Grid>
-              <ControlTemplate.Triggers>
-                <Trigger Property="IsIndeterminate" Value="True">
-                  <Setter TargetName="IndeterminateBar" Property="Visibility" Value="Visible" />
-                  <Trigger.EnterActions>
-                    <BeginStoryboard>
-                      <Storyboard RepeatBehavior="Forever">
-                        <DoubleAnimation Storyboard.TargetName="IndeterminateTransform"
-                                       Storyboard.TargetProperty="X"
-                                       From="-80"
-                                       To="200"
-                                       Duration="0:0:1.2" />
-                      </Storyboard>
-                    </BeginStoryboard>
-                  </Trigger.EnterActions>
-                </Trigger>
-              </ControlTemplate.Triggers>
-            </ControlTemplate>
-          </ProgressBar.Template>
-        </ProgressBar>
-        <Border BorderBrush="{DynamicResource ProgressTrackBorderBrush}"
-                BorderThickness="1"
-                Opacity="0.7"
-                IsHitTestVisible="False"
-                SnapsToDevicePixels="True" />
-      </Grid>
+      <ProgressBar IsIndeterminate="True"
+                 Width="200"
+                 Height="20"
+                 Background="{DynamicResource ProgressTrackBackgroundBrush}"
+                 BorderBrush="{DynamicResource ProgressTrackBorderBrush}"
+                 BorderThickness="1"
+                 Foreground="{DynamicResource AccentBrush}"
+                 AutomationProperties.Name="{Binding SplashText, RelativeSource={RelativeSource AncestorType=Window}}"
+                 AutomationProperties.AutomationId="SplashProgressBar">
+        <ProgressBar.Template>
+          <ControlTemplate TargetType="ProgressBar">
+            <Grid SnapsToDevicePixels="True">
+              <Border x:Name="PART_Track"
+                    Background="{TemplateBinding Background}"
+                    CornerRadius="0"
+                    ClipToBounds="True">
+                <Rectangle x:Name="IndeterminateBar"
+                         Width="80"
+                         HorizontalAlignment="Left"
+                         Fill="{TemplateBinding Foreground}"
+                         Visibility="Collapsed">
+                  <Rectangle.RenderTransform>
+                    <TranslateTransform x:Name="IndeterminateTransform" X="-80" />
+                  </Rectangle.RenderTransform>
+                </Rectangle>
+              </Border>
+              <Border BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="0"
+                    Opacity="0.7"
+                    IsHitTestVisible="False"
+                    SnapsToDevicePixels="True" />
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsIndeterminate" Value="True">
+                <Setter TargetName="IndeterminateBar" Property="Visibility" Value="Visible" />
+                <Trigger.EnterActions>
+                  <BeginStoryboard>
+                    <Storyboard RepeatBehavior="Forever">
+                      <DoubleAnimation Storyboard.TargetName="IndeterminateTransform"
+                                     Storyboard.TargetProperty="X"
+                                     From="-80"
+                                     To="200"
+                                     Duration="0:0:1.2" />
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.EnterActions>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </ProgressBar.Template>
+      </ProgressBar>
     </StackPanel>
   </Grid>
 </Window>
