@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-19T18:13:28Z
+> Generated on: 2026-12-20T10:35:19Z
 
 ---
 
@@ -7529,7 +7529,7 @@ Servy's stability and reliability are ensured through a comprehensive suite of u
 
 ### Continuous Integration and Coverage
 
-Every push to `main` triggers the automated test workflow (`test.yml`) via GitHub Actions across an x64 and ARM64 matrix, alongside a manual `workflow_dispatch` entry point. Pull requests are gated by `build.yml` (compilation) and `security.yml` (vulnerable-package scan); the full test suite runs once the change lands on `main`. Code coverage is measured across the solution's production projects - covering core libraries, infrastructure modules, UI components, and service wrappers - while excluding dedicated test suites (`-*.UnitTests;-*.IntegrationTests;-Servy.Testing`).
+Every push to `main` and every pull request against `main` triggers the automated test workflow (`test.yml`) via GitHub Actions across an x64 and ARM64 matrix, alongside a manual `workflow_dispatch` entry point. Pull requests are additionally gated by `build.yml` (compilation) and `security.yml` (vulnerable-package scan). Coverage is uploaded only from pushes to `main` (and from manual runs that opt in), never from pull requests. Code coverage is measured across the solution's production projects - covering core libraries, infrastructure modules, UI components, and service wrappers - while excluding dedicated test suites (`-*.UnitTests;-*.IntegrationTests;-Servy.Testing`).
 
 The workflow integrates with Codecov and Coveralls to provide a historical view of test health and coverage trends based on the primary x64 execution matrix node as the codebase evolves. This CI/CD pipeline ensures that merged changes are continuously validated against the project's quality baseline, maintaining the stability and reliability expected of the platform.
 
