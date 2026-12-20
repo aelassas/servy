@@ -112,8 +112,9 @@ namespace Servy.Views
         }
 
         /// <summary>
-        /// Raises the <see cref="Window.SourceInitialized"/> event and adjusts window height constraints
-        /// to fit the usable work area of the monitor hosting the window.
+        /// Raises the <see cref="Window.SourceInitialized"/> event, adjusts window height constraints
+        /// to fit the usable work area of the monitor hosting the window, and attaches <see cref="WindowProc(IntPtr, int, IntPtr, IntPtr, ref bool)"/>
+        /// so the maximized window also fits that work area.
         /// </summary>
         /// <param name="e">An <see cref="EventArgs"/> object that contains the event data.</param>
         protected override void OnSourceInitialized(EventArgs e)
