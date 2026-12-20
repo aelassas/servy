@@ -1,4 +1,3 @@
-using Castle.Components.DictionaryAdapter.Xml;
 using Servy.Core.Config;
 using Servy.Testing;
 using Servy.UI.Theming;
@@ -266,17 +265,34 @@ namespace Servy.UI.UnitTests.Theming
             Assert.NotEmpty(accentSetters);
             Assert.All(accentSetters, setter =>
             {
-                var conditions = setter.Parent!
-                    .Descendants(setter.Name.Namespace + "Condition")
-                    .ToDictionary(
-                        c => (string)c.Attribute("Property")!,
-                        c => (string)c.Attribute("Value")!);
-
-                Assert.Equal("False", conditions.GetValueOrDefault("IsReadOnly"));
-                Assert.True(
-                    conditions.GetValueOrDefault("IsKeyboardFocused") == "True" ||
-                    conditions.GetValueOrDefault("IsMouseOver") == "True");
+                Assert.Equal("False", ConditionsOf(setter).GetValueOrDefault("IsReadOnly"));
             });
+            Assert.Contains(accentSetters, setter =>
+            {
+                var conditions = ConditionsOf(setter);
+                return setter.Attribute("Property")?.Value == "BorderBrush" &&
+                    conditions.GetValueOrDefault("IsKeyboardFocused") == "True";
+            });
+            Assert.Contains(accentSetters, setter =>
+            {
+                var conditions = ConditionsOf(setter);
+                return setter.Attribute("Property")?.Value == "BorderBrush" &&
+                    conditions.GetValueOrDefault("IsMouseOver") == "True";
+            });
+        }
+
+        /// <summary>
+        /// Returns the conditions of the multi-trigger that holds a setter, keyed by property.
+        /// </summary>
+        /// <param name="setter">The setter inside the multi-trigger.</param>
+        /// <returns>The condition values, keyed by property.</returns>
+        private static Dictionary<string, string> ConditionsOf(XElement setter)
+        {
+            return setter.Parent!
+                .Descendants(setter.Name.Namespace + "Condition")
+                .ToDictionary(
+                    c => (string)c.Attribute("Property")!,
+                    c => (string)c.Attribute("Value")!);
         }
 
         /// <summary>
