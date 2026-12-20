@@ -17,6 +17,13 @@
                         RecognizesAccessKey="True" />
     </Border>
     <ControlTemplate.Triggers>
+      <!-- Declared before IsMouseOver and IsPressed so hover and press keep their own visuals on a default or focused button -->
+      <Trigger Property="IsDefaulted" Value="True">
+        <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      </Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True">
+        <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      </Trigger>
       <Trigger Property="IsMouseOver" Value="True">
         <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
         <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
@@ -101,7 +108,17 @@
                               Margin="6,0,0,0"
                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                              RecognizesAccessKey="True" />
+                              RecognizesAccessKey="True">
+              <ContentPresenter.Resources>
+                <!-- Wrap string content here instead of through a ContentTemplate, so access keys and non-string content keep working -->
+                <Style TargetType="TextBlock">
+                  <Setter Property="TextWrapping" Value="Wrap" />
+                </Style>
+                <Style TargetType="AccessText">
+                  <Setter Property="TextWrapping" Value="Wrap" />
+                </Style>
+              </ContentPresenter.Resources>
+            </ContentPresenter>
           </Grid>
 
           <ControlTemplate.Triggers>
@@ -121,6 +138,9 @@
               <Setter TargetName="IndeterminateMark" Property="Visibility" Value="Visible" />
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
               <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
@@ -169,7 +189,17 @@
                               Grid.Column="1"
                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                              RecognizesAccessKey="True" />
+                              RecognizesAccessKey="True">
+              <ContentPresenter.Resources>
+                <!-- Wrap string content here instead of through a ContentTemplate, so access keys and non-string content keep working -->
+                <Style TargetType="TextBlock">
+                  <Setter Property="TextWrapping" Value="Wrap" />
+                </Style>
+                <Style TargetType="AccessText">
+                  <Setter Property="TextWrapping" Value="Wrap" />
+                </Style>
+              </ContentPresenter.Resources>
+            </ContentPresenter>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="HasContent" Value="False">
@@ -184,20 +214,14 @@
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="OuterCircle" Property="Stroke" Value="{DynamicResource AccentBrush}" />
             </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="OuterCircle" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+            </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="0.55" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-    <Setter Property="ContentTemplate">
-      <Setter.Value>
-        <DataTemplate>
-          <TextBlock Text="{Binding}"
-                     TextWrapping="Wrap"
-                     VerticalAlignment="Center" />
-        </DataTemplate>
       </Setter.Value>
     </Setter>
   </Style>
@@ -231,8 +255,17 @@
                           VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}" />
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsKeyboardFocused" Value="True">
+            <!-- Only an editable box takes the accent focus border; a read-only box keeps its plain border -->
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsKeyboardFocused" Value="True" />
+                <Condition Property="IsReadOnly" Value="False" />
+              </MultiTrigger.Conditions>
               <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            </MultiTrigger>
+            <!-- A read-only box sits on the control surface, like a read-only Windows edit box -->
+            <Trigger Property="IsReadOnly" Value="True">
+              <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource TabItemBackgroundBrush}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter TargetName="RootBorder" Property="Opacity" Value="0.55" />

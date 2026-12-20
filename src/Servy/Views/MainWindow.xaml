@@ -1001,12 +1001,14 @@
                          TextWrapping="Wrap" />
 
               <CheckBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
-                        Content="{x:Static resx:Strings.Label_AllowOverriddenRuntimeVars}"
                         IsChecked="{Binding AllowOverriddenRuntimeVars}"
                         Margin="0,15,0,5"
                         AutomationProperties.Name="{x:Static resx:Strings.Label_AllowOverriddenRuntimeVars}"
                         AutomationProperties.AutomationId="CheckBoxAllowOverriddenRuntimeVars"
-                        AutomationProperties.HelpText="{x:Static resx:Strings.Automation_CheckBoxAllowOverriddenRuntimeVars_HelpText}" />
+                        AutomationProperties.HelpText="{x:Static resx:Strings.Automation_CheckBoxAllowOverriddenRuntimeVars_HelpText}">
+                <!-- A TextBlock, not a string, so the underscores in JAVA_HOME and JAVA_OPTS are not read as an access key -->
+                <TextBlock Text="{x:Static resx:Strings.Label_AllowOverriddenRuntimeVars}" TextWrapping="Wrap" />
+              </CheckBox>
 
               <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,10" TextWrapping="Wrap">
                 <Hyperlink Command="{Binding OpenRuntimeVariablesLinkCommand}"

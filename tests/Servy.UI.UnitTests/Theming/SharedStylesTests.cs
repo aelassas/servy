@@ -6,7 +6,8 @@ namespace Servy.UI.UnitTests.Theming
     /// <summary>
     /// Tests that the implicit <c>TabControl</c> and <c>TabItem</c> styles live once, in
     /// <c>src/Servy.UI/Theming/SharedStyles.xaml</c>, and that the desktop app and Servy Manager both merge that
-    /// dictionary instead of keeping their own copy (issue #8511).
+    /// dictionary instead of keeping their own copy (issue #8511), and that the shared control templates keep access
+    /// keys, wrapping, read-only, default and keyboard-focus visuals (issue #8518).
     /// </summary>
     public class SharedStylesTests
     {
@@ -24,6 +25,11 @@ namespace Servy.UI.UnitTests.Theming
         /// The pack URI both <c>App.xaml</c> files use to merge the shared styles.
         /// </summary>
         private const string SharedStylesSource = "pack://application:,,,/Servy.UI;component/Theming/SharedStyles.xaml";
+
+        /// <summary>
+        /// The value of a setter that switches a border to the theme accent.
+        /// </summary>
+        private const string AccentBrush = "{DynamicResource AccentBrush}";
 
         /// <summary>
         /// Loads a XAML file of the repository.
@@ -47,6 +53,36 @@ namespace Servy.UI.UnitTests.Theming
                 .Where(style => style.Attribute(Xaml + "Key") == null)
                 .Select(style => style.Attribute("TargetType")?.Value ?? string.Empty)
                 .ToArray();
+        }
+
+        /// <summary>
+        /// Returns the implicit style of the shared dictionary that targets a control type.
+        /// </summary>
+        /// <param name="targetType">The control type the style targets.</param>
+        /// <returns>The <c>Style</c> element.</returns>
+        private static XElement SharedImplicitStyle(string targetType)
+        {
+            return LoadXaml("src", "Servy.UI", "Theming", "SharedStyles.xaml")
+                .Descendants(Presentation + "Style")
+                .Single(style => style.Attribute(Xaml + "Key") == null && style.Attribute("TargetType")?.Value == targetType);
+        }
+
+        /// <summary>
+        /// Returns the setters of the single <c>Trigger</c> under an element that fires on a property value, keyed by
+        /// <c>TargetName.Property</c>.
+        /// </summary>
+        /// <param name="container">The style or template that holds the trigger.</param>
+        /// <param name="property">The property the trigger watches.</param>
+        /// <param name="value">The value the trigger fires on.</param>
+        /// <returns>The setter values, keyed by target name and property.</returns>
+        private static Dictionary<string, string?> TriggerSetters(XElement container, string property, string value)
+        {
+            return container.Descendants(Presentation + "Trigger")
+                .Single(trigger => trigger.Attribute("Property")?.Value == property && trigger.Attribute("Value")?.Value == value)
+                .Elements(Presentation + "Setter")
+                .ToDictionary(
+                    setter => $"{setter.Attribute("TargetName")?.Value}.{setter.Attribute("Property")!.Value}",
+                    setter => setter.Attribute("Value")?.Value);
         }
 
         /// <summary>
@@ -89,6 +125,135 @@ namespace Servy.UI.UnitTests.Theming
             // Assert
             Assert.Equal("{DynamicResource TabItemHoverBackgroundBrush}", hoverSetters["Background"]);
             Assert.Equal("{DynamicResource TabItemHoverForegroundBrush}", hoverSetters["Foreground"]);
+        }
+
+        /// <summary>
+        /// Verifies that the check box and radio button styles keep the content presenter in charge of string content,
+        /// so access keys and non-string content work, and wrap string content through presenter-scoped styles.
+        /// </summary>
+        /// <param name="targetType">The control type the style targets.</param>
+        [Theory]
+        [InlineData("CheckBox")]
+        [InlineData("RadioButton")]
+        public void ToggleStyle_KeepsAccessKeysAndWrapsStringContent(string targetType)
+        {
+            // Arrange
+            var style = SharedImplicitStyle(targetType);
+
+            // Act
+            var contentTemplateSetters = style.Elements(Presentation + "Setter")
+                .Where(setter => setter.Attribute("Property")?.Value == "ContentTemplate");
+            var presenter = style.Descendants(Presentation + "ContentPresenter").Single();
+            var wrapping = presenter.Elements(Presentation + "ContentPresenter.Resources")
+                .Elements(Presentation + "Style")
+                .ToDictionary(
+                    scoped => scoped.Attribute("TargetType")!.Value,
+                    scoped => scoped.Elements(Presentation + "Setter")
+                        .SingleOrDefault(setter => setter.Attribute("Property")?.Value == "TextWrapping")?
+                        .Attribute("Value")?.Value);
+
+            // Assert
+            Assert.Empty(contentTemplateSetters);
+            Assert.Equal("True", presenter.Attribute("RecognizesAccessKey")?.Value);
+            Assert.Equal("Wrap", wrapping.GetValueOrDefault("TextBlock"));
+            Assert.Equal("Wrap", wrapping.GetValueOrDefault("AccessText"));
+        }
+
+        /// <summary>
+        /// Verifies that the check box and radio button indicators take the accent border on keyboard focus.
+        /// </summary>
+        /// <param name="targetType">The control type the style targets.</param>
+        /// <param name="targetName">The named indicator element of the template.</param>
+        /// <param name="property">The indicator property that draws its border.</param>
+        [Theory]
+        [InlineData("CheckBox", "CheckBoxBorder", "BorderBrush")]
+        [InlineData("RadioButton", "OuterCircle", "Stroke")]
+        public void ToggleStyle_HighlightsTheIndicatorOnKeyboardFocus(string targetType, string targetName, string property)
+        {
+            // Arrange
+            var style = SharedImplicitStyle(targetType);
+
+            // Act
+            var setters = TriggerSetters(style, "IsKeyboardFocused", "True");
+
+            // Assert
+            Assert.Equal(AccentBrush, setters.GetValueOrDefault($"{targetName}.{property}"));
+        }
+
+        /// <summary>
+        /// Verifies that the shared button template gives the default button and the keyboard-focused button the
+        /// accent border.
+        /// </summary>
+        /// <param name="property">The button state the template must show.</param>
+        [Theory]
+        [InlineData("IsDefaulted")]
+        [InlineData("IsKeyboardFocused")]
+        public void FlatButtonTemplate_HighlightsTheBorder(string property)
+        {
+            // Arrange
+            var template = LoadXaml("src", "Servy.UI", "Theming", "SharedStyles.xaml")
+                .Descendants(Presentation + "ControlTemplate")
+                .Single(element => element.Attribute(Xaml + "Key")?.Value == "FlatButtonTemplate");
+
+            // Act
+            var setters = TriggerSetters(template, property, "True");
+
+            // Assert
+            Assert.Equal(AccentBrush, setters.GetValueOrDefault("RootBorder.BorderBrush"));
+        }
+
+        /// <summary>
+        /// Verifies that a read-only text box gets its own background and never the accent focus border, while an
+        /// editable one still takes the accent border on keyboard focus.
+        /// </summary>
+        [Fact]
+        public void TextBoxStyle_ReadOnly_HasADistinctBackgroundAndNoAccentFocusBorder()
+        {
+            // Arrange
+            var style = SharedImplicitStyle("TextBox");
+            var editableBackground = style.Elements(Presentation + "Setter")
+                .Single(setter => setter.Attribute("Property")?.Value == "Background")
+                .Attribute("Value")?.Value;
+
+            // Act
+            var readOnlySetters = TriggerSetters(style, "IsReadOnly", "True");
+            var accentSetters = style.Descendants(Presentation + "Setter")
+                .Where(setter => setter.Attribute("Value")?.Value == AccentBrush)
+                .ToArray();
+
+            // Assert
+            Assert.NotNull(readOnlySetters.GetValueOrDefault("RootBorder.Background"));
+            Assert.NotEqual(editableBackground, readOnlySetters["RootBorder.Background"]);
+            Assert.NotEmpty(accentSetters);
+            Assert.All(accentSetters, setter =>
+            {
+                var conditions = setter.Parent!.Descendants(Presentation + "Condition")
+                    .ToDictionary(condition => condition.Attribute("Property")!.Value, condition => condition.Attribute("Value")?.Value);
+                Assert.Equal("True", conditions.GetValueOrDefault("IsKeyboardFocused"));
+                Assert.Equal("False", conditions.GetValueOrDefault("IsReadOnly"));
+            });
+        }
+
+        /// <summary>
+        /// Verifies that the runtime variables check box shows its label as a text block, so the underscores in
+        /// <c>JAVA_HOME</c> and <c>JAVA_OPTS</c> are not consumed as an access key now that the shared check box
+        /// template recognizes access keys.
+        /// </summary>
+        [Fact]
+        public void MainWindow_AllowOverriddenRuntimeVarsCheckBox_ShowsTheLabelAsATextBlock()
+        {
+            // Arrange
+            var document = LoadXaml("src", "Servy", "Views", "MainWindow.xaml");
+
+            // Act
+            var checkBox = document.Descendants(Presentation + "CheckBox")
+                .Single(element => element.Attribute("AutomationProperties.AutomationId")?.Value == "CheckBoxAllowOverriddenRuntimeVars");
+            var label = checkBox.Elements(Presentation + "TextBlock").SingleOrDefault();
+
+            // Assert
+            Assert.Null(checkBox.Attribute("Content"));
+            Assert.NotNull(label);
+            Assert.Equal("{x:Static resx:Strings.Label_AllowOverriddenRuntimeVars}", label.Attribute("Text")?.Value);
         }
 
         /// <summary>
