@@ -571,6 +571,21 @@ namespace Servy.Core.IO
         {
             var now = _timeProvider();
 
+            // Checked before the circuit breaker and the IO cooldown below, so a deleted or renamed file is noticed
+            // even while rotation is disabled.
+            if (_writer != null)
+            {
+                _file.Refresh();
+                if (!_file.Exists)
+                {
+                    // Another process deleted or renamed the file while we held it open (FileShare.Delete), so the handle
+                    // now writes to an unnamed or renamed file. Drop it so the next write recreates the file at the configured path.
+                    CloseWriter();
+                    Logger.Warn($"Log file '{_file.FullName}' no longer exists; it will be recreated on the next write.");
+                    return (null, null);
+                }
+            }
+
             // Self-Healing Circuit Breaker: Try to clear a disabled state after a cool-off period.
             if (_rotationDisabled)
             {
@@ -597,16 +612,6 @@ namespace Servy.Core.IO
             // If we recently failed a rotation due to an IO lock, bypass rotation checks
             // until the short IO cooldown expires to prevent pipe stalling.
             if (now < _rotationCooldownUntil) return (null, null);
-
-            _file.Refresh();
-            if (!_file.Exists)
-            {
-                // Another process deleted or renamed the file while we held it open (FileShare.Delete), so the handle
-                // now writes to an unnamed or renamed file. Drop it so the next write recreates the file at the configured path.
-                CloseWriter();
-                Logger.Warn($"Log file '{_file.FullName}' no longer exists; it will be recreated on the next write.");
-                return (null, null);
-            }
 
             long currentLength = _file.Length;
 

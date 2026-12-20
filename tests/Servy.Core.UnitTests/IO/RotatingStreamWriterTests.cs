@@ -2575,5 +2575,40 @@ namespace Servy.Core.UnitTests.IO
             Assert.Contains("first line", moved, StringComparison.Ordinal);
             Assert.DoesNotContain("second line", moved, StringComparison.Ordinal);
         }
+
+        /// <summary>
+        /// While the rotation circuit breaker is tripped, <c>CheckRotation</c> returns before any rotation check for
+        /// the whole cooldown. A log deleted in that window must still be recreated on the next write instead of
+        /// losing every line until the breaker resets (#8528).
+        /// </summary>
+        [Fact]
+        public void WriteLine_FileDeletedWhileCircuitBreakerIsTripped_RecreatesTheFileOnTheNextWrite()
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "breaker-deleted.log");
+            string log;
+
+            using (var writer = new RotatingStreamWriter(baseLog, true, 1024, false, DateRotationType.Daily, 0, false))
+            {
+                writer.WriteLine("first line");
+                TestReflection.SetField(writer, "_rotationDisabled", true);
+                TestReflection.SetField(writer, "_disabledCooldownUntil", DateTime.MaxValue);
+                File.Delete(baseLog);
+
+                // Act: the first write after the delete still goes to the old handle and detects the missing file
+                log = LogCapture.Run(() =>
+                {
+                    writer.WriteLine("lost line");
+                });
+                writer.WriteLine("second line");
+            }
+
+            // Assert
+            Assert.True(File.Exists(baseLog));
+            string content = File.ReadAllText(baseLog);
+            Assert.Contains("second line", content, StringComparison.Ordinal);
+            Assert.DoesNotContain("lost line", content, StringComparison.Ordinal);
+            Assert.Contains("breaker-deleted.log' no longer exists", log, StringComparison.Ordinal);
+        }
     }
 }
