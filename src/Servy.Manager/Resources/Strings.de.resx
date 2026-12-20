@@ -577,7 +577,7 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   </data>
 
   <data name="Automation_SelectAllColumnHeader_Name" xml:space="preserve">
-    <value>Spalte "Alle Dienste auswählen"</value>
+    <value>Alle Dienste auswählen</value>
   </data>
   <data name="Automation_SelectAllServicesCheckBox_Name" xml:space="preserve">
     <value>Alle Dienste auswählen</value>

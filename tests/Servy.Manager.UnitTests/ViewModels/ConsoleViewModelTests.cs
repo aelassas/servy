@@ -197,7 +197,7 @@ namespace Servy.Manager.UnitTests.ViewModels
         }
 
         [Fact]
-        public void ClearSelectionCommand_Executes_SetsSelectionActiveFalse()
+        public void ClearSelectionCommand_Executes_ClearsIsPaused()
         {
             // Arrange, Act & Assert
             Helper.RunOnSTA(() =>

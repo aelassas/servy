@@ -432,6 +432,12 @@ This option applies only to this service. Its dependent services are not changed
   <data name="Menu_ClearAll" xml:space="preserve">
     <value>Clear All...</value>
   </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Menu_ResetWindowLayout" xml:space="preserve">
+    <value>Reset window layout</value>
+  </data>
   <data name="Confirm_ClearAll" xml:space="preserve">
     <value>Are you sure you want to clear all configuration values?</value>
   </data>
@@ -574,6 +580,12 @@ If the service is disabled and marked for deletion, the installation will fail u
   </data>
   <data name="Automation_MenuClearAll_HelpText" xml:space="preserve">
     <value>Clear all fields in the configuration form.</value>
+  </data>
+  <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
+    <value>Open a menu containing window layout options.</value>
+  </data>
+  <data name="Automation_ResetWindowLayoutMenuItem_HelpText" xml:space="preserve">
+    <value>Restore the default window height and position.</value>
   </data>
 
   <data name="Automation_MenuHelp_HelpText" xml:space="preserve">

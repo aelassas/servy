@@ -5,8 +5,9 @@
     Centralized macro runner to validate and import script dependencies into the caller's active scope.
 
 .DESCRIPTION
-    Loops through required assets, checks filesystem paths, writes warning errors to the
-    Windows Application Event Log on failure, and handles dot-sourcing or module imports dynamically.
+    Loops through required assets, checks filesystem paths, and handles dot-sourcing or module imports
+    dynamically. When a dependency is missing, it writes a Warning to the Windows Application Event Log
+    (or to the error stream if that fails) and throws a terminating error, so the caller stops too.
 
 .NOTES
     Required Caller-Scope Variables:
@@ -45,8 +46,9 @@ foreach ($dep in $RequiredDependencies) {
             Write-Error $errorMsg
         }
 
-        # 3. Exit with error code
-        exit 1
+        # 3. Stop the caller: 'exit' would end only this dot-sourced script, and the caller would run on
+        #    without the dependency. The Warning entry above is already written, so throw adds no Level 2 event.
+        throw $errorMsg
     }
 
     # File exists, proceed with dot-sourcing or importing into the caller's immediate scope pipeline context

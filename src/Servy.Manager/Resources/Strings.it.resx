@@ -577,7 +577,7 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   </data>
 
   <data name="Automation_SelectAllColumnHeader_Name" xml:space="preserve">
-    <value>Colonna Seleziona tutti i servizi</value>
+    <value>Seleziona tutti i servizi</value>
   </data>
   <data name="Automation_SelectAllServicesCheckBox_Name" xml:space="preserve">
     <value>Seleziona tutti i servizi</value>

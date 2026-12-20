@@ -1,3 +1,4 @@
+using Servy.Config;
 using Servy.Core.Helpers;
 using Servy.Core.Logging;
 using Servy.Helpers;
@@ -35,22 +36,61 @@ namespace Servy.Views
         private readonly IProcessKiller _processKiller;
 
         /// <summary>
+        /// The application configuration that holds the persisted window height.
+        /// </summary>
+        private readonly IAppConfiguration _appConfig;
+
+        /// <summary>
+        /// The height the window is declared with, restored by the "Reset window layout" menu item.
+        /// </summary>
+        private readonly double _defaultHeight;
+
+        /// <summary>
+        /// The height the "Reset window layout" menu item last gave the window, or <see langword="null"/> when it was not used.
+        /// While the window keeps that height, closing it does not persist it, so the default height applies at the next start.
+        /// </summary>
+        private double? _resetHeight;
+
+        /// <summary>
+        /// The height the window code itself last gave the window, at startup, after a DPI change, or from the "Reset window layout"
+        /// menu item, or <see langword="null"/> once the user has resized the window. The size change that height causes does not
+        /// schedule a save.
+        /// </summary>
+        private double? _programmaticHeight;
+
+        /// <summary>
+        /// The debounce timer that persists the window height <see cref="WindowHeightFitter.ResizeSaveDebounceMilliseconds"/> after
+        /// the last height change caused by the user, so the height survives an abrupt end of the process.
+        /// </summary>
+        private readonly DispatcherTimer _saveHeightTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(WindowHeightFitter.ResizeSaveDebounceMilliseconds),
+        };
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="MainWindow"/> class using constructor injection.
         /// </summary>
         /// <param name="mainViewModel">The primary <see cref="FrameworkElement.DataContext"/> for the application.</param>
         /// <param name="processKiller">The service responsible for terminating child processes.</param>
+        /// <param name="appConfig">The application configuration that holds the persisted window height.</param>
         /// <exception cref="ArgumentNullException">
-        /// Thrown when <paramref name="mainViewModel"/> or <paramref name="processKiller"/> is <see langword="null"/>.
+        /// Thrown when <paramref name="mainViewModel"/>, <paramref name="processKiller"/> or <paramref name="appConfig"/> is <see langword="null"/>.
         /// </exception>
-        public MainWindow(MainViewModel mainViewModel, IProcessKiller processKiller)
+        public MainWindow(MainViewModel mainViewModel, IProcessKiller processKiller, IAppConfiguration appConfig)
         {
             InitializeComponent();
 
+            _appConfig = appConfig ?? throw new ArgumentNullException(nameof(appConfig));
+            _defaultHeight = Height;
+
+            // Start with the height of the previous session when one is persisted
             AdjustWindowDimensionsForMonitor(
-                WindowHeightFitter.GetPreferredHeight(SystemParameters.PrimaryScreenHeight, Height),
+                GetStartupPreferredHeight(SystemParameters.PrimaryScreenHeight),
                 SystemParameters.WorkArea.Top,
                 SystemParameters.WorkArea.Height,
                 clampTop: true);
+            _programmaticHeight = Height;
+            _saveHeightTimer.Tick += SaveHeightTimer_Tick;
 
             _mainViewModel = mainViewModel ?? throw new ArgumentNullException(nameof(mainViewModel));
             _processKiller = processKiller ?? throw new ArgumentNullException(nameof(processKiller));
@@ -68,10 +108,127 @@ namespace Servy.Views
 
             var (monitorHeight, workAreaTop, workAreaHeight) = GetCurrentMonitorMetrics();
             AdjustWindowDimensionsForMonitor(
-                WindowHeightFitter.GetPreferredHeight(monitorHeight, Height),
+                GetStartupPreferredHeight(monitorHeight),
                 workAreaTop,
                 workAreaHeight,
                 clampTop: true);
+        }
+
+        /// <summary>
+        /// Returns the height the window would like to have when it opens on a monitor.
+        /// </summary>
+        /// <param name="monitorHeight">The total vertical height of the monitor in WPF DIPs.</param>
+        /// <returns>
+        /// The persisted <see cref="IAppConfiguration.MainWindowHeight"/> when it is valid; otherwise the default from
+        /// <see cref="WindowHeightFitter.GetPreferredHeight(double, double)"/>.
+        /// </returns>
+        private double GetStartupPreferredHeight(double monitorHeight)
+            => WindowHeightFitter.GetStartupPreferredHeight(_appConfig.MainWindowHeight, monitorHeight, Height);
+
+        /// <summary>
+        /// Handles the <see cref="System.Windows.Controls.MenuItem.Click"/> event of the "Reset window layout" menu item.
+        /// Forgets the persisted height, restores the normal window state, gives the window the default height for the
+        /// monitor now hosting it, and centers it vertically inside that monitor's work area.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">Event arguments containing event data.</param>
+        private void ResetWindowLayout_Click(object sender, RoutedEventArgs e)
+        {
+            // A save queued by an earlier resize must not overwrite the cleared height
+            _saveHeightTimer.Stop();
+
+            if (Application.Current is App app)
+            {
+                app.SaveMainWindowHeight(string.Empty);
+            }
+
+            if (WindowState != WindowState.Normal)
+            {
+                WindowState = WindowState.Normal;
+            }
+
+            var (monitorHeight, workAreaTop, workAreaHeight) = GetCurrentMonitorMetrics();
+            if (workAreaHeight <= 0)
+            {
+                return;
+            }
+
+            var layout = WindowHeightFitter.GetResetLayout(monitorHeight, _defaultHeight, workAreaTop, workAreaHeight);
+
+            MinHeight = layout.MinHeight;
+            Height = layout.Height;
+            Top = layout.Top;
+
+            _resetHeight = Height;
+            _programmaticHeight = Height;
+        }
+
+        /// <summary>
+        /// Raises the <see cref="FrameworkElement.SizeChanged"/> event and, when the user changed the height of the window,
+        /// restarts the debounce timer that persists it.
+        /// </summary>
+        /// <param name="sizeInfo">Details of the old and new size.</param>
+        /// <remarks>
+        /// The decision is <see cref="WindowHeightFitter.ShouldScheduleSave(double, bool, double?, double?)"/>: nothing is scheduled
+        /// for a minimized or maximized window, for the height the window code itself gave the window, or for the height the
+        /// "Reset window layout" menu item gave it.
+        /// </remarks>
+        protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+        {
+            base.OnRenderSizeChanged(sizeInfo);
+
+            if (!sizeInfo.HeightChanged
+                || !WindowHeightFitter.ShouldScheduleSave(Height, WindowState == WindowState.Normal, _programmaticHeight, _resetHeight))
+            {
+                return;
+            }
+
+            _programmaticHeight = null;
+            _saveHeightTimer.Stop();
+            _saveHeightTimer.Start();
+        }
+
+        /// <summary>
+        /// Handles the <see cref="DispatcherTimer.Tick"/> event of the debounce timer and persists the window height once
+        /// the user has stopped resizing the window.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">Event arguments containing event data.</param>
+        private void SaveHeightTimer_Tick(object? sender, EventArgs e)
+        {
+            _saveHeightTimer.Stop();
+            SaveWindowHeight();
+        }
+
+        /// <summary>
+        /// Persists the height of the window, its normal height when it is minimized or maximized, as
+        /// <see cref="IAppConfiguration.MainWindowHeight"/>.
+        /// </summary>
+        /// <remarks>
+        /// Nothing is persisted when the height is not a finite positive number, or when the window still has the height
+        /// the "Reset window layout" menu item gave it. Failures are logged and never thrown, so they cannot prevent the
+        /// window from closing.
+        /// </remarks>
+        private void SaveWindowHeight()
+        {
+            try
+            {
+                var isNormalState = WindowState == WindowState.Normal;
+                if (WindowHeightFitter.IsResetHeight(Height, RestoreBounds.Height, isNormalState, _resetHeight))
+                {
+                    return;
+                }
+
+                var height = WindowHeightFitter.FormatHeightToSave(Height, RestoreBounds.Height, isNormalState);
+                if (height != null && Application.Current is App app)
+                {
+                    app.SaveMainWindowHeight(height);
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Failed to save the window height: {ex.Message}");
+            }
         }
 
         /// <summary>
@@ -135,6 +292,7 @@ namespace Servy.Views
 
             MinHeight = WindowHeightFitter.FitMinHeight(targetHeight);
             Height = targetHeight;
+            _programmaticHeight = Height;
 
             if (clampTop && !double.IsNaN(Top))
             {
@@ -319,6 +477,9 @@ namespace Servy.Views
             // No handler currently sets e.Cancel, so the guard is a placeholder for a future "confirm before closing" feature rather than an active check today.
             if (!e.Cancel)
             {
+                // Saving now also flushes a resize whose debounced save is still pending
+                _saveHeightTimer.Stop();
+                SaveWindowHeight();
                 Application.Current.Shutdown();
             }
         }

@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Servy.Helpers
 {
     /// <summary>
@@ -34,6 +36,17 @@ namespace Servy.Helpers
         /// The safety margin in DIPs that keeps the window borders clear of the taskbar and work-area edges.
         /// </summary>
         public const double WorkAreaVerticalMargin = 16;
+
+        /// <summary>
+        /// The delay in milliseconds between the last height change caused by the user and the save of the new height,
+        /// so dragging a window border writes the settings once instead of on every pixel change.
+        /// </summary>
+        public const int ResizeSaveDebounceMilliseconds = 400;
+
+        /// <summary>
+        /// The format applied to a persisted window height: at most two decimals, no trailing zeros.
+        /// </summary>
+        private const string PersistedHeightFormat = "0.##";
 
         /// <summary>
         /// Returns the height the window would like to have on a monitor, before it is fitted to the work area.
@@ -95,6 +108,149 @@ namespace Servy.Helpers
         {
             var lowestTop = workAreaTop + workAreaHeight - height;
             return Math.Max(workAreaTop, Math.Min(top, lowestTop));
+        }
+
+        /// <summary>
+        /// Parses the window height persisted by a previous session.
+        /// </summary>
+        /// <param name="value">
+        /// The persisted height in DIPs, written with the invariant culture, or <see langword="null"/> or empty when nothing is persisted.
+        /// </param>
+        /// <param name="height">The parsed height when the method returns <see langword="true"/>; otherwise 0.</param>
+        /// <returns>
+        /// <see langword="true"/> when <paramref name="value"/> is a finite number of at least <see cref="MinimumFallbackWindowHeight"/>;
+        /// <see langword="false"/> when it is missing, not a number, not finite, or smaller, for example in a corrupted settings file.
+        /// </returns>
+        public static bool TryParseSavedHeight(string? value, out double height)
+        {
+            height = 0;
+
+            double parsed;
+            if (string.IsNullOrWhiteSpace(value)
+                || !double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed)
+                || double.IsNaN(parsed)
+                || double.IsInfinity(parsed)
+                || parsed < MinimumFallbackWindowHeight)
+            {
+                return false;
+            }
+
+            height = parsed;
+            return true;
+        }
+
+        /// <summary>
+        /// Returns the height the window would like to have when it opens, before it is fitted to the work area.
+        /// </summary>
+        /// <param name="savedHeight">The height persisted by a previous session, see <see cref="TryParseSavedHeight(string, out double)"/>.</param>
+        /// <param name="monitorHeight">The total vertical height of the monitor in DIPs.</param>
+        /// <param name="currentHeight">The current height of the window in DIPs.</param>
+        /// <returns>
+        /// The persisted height when it is valid; otherwise the default from <see cref="GetPreferredHeight(double, double)"/>.
+        /// </returns>
+        public static double GetStartupPreferredHeight(string? savedHeight, double monitorHeight, double currentHeight)
+        {
+            double height;
+            return TryParseSavedHeight(savedHeight, out height)
+                ? height
+                : GetPreferredHeight(monitorHeight, currentHeight);
+        }
+
+        /// <summary>
+        /// Returns the window height to persist when the window closes, in its persisted form.
+        /// </summary>
+        /// <param name="height">The current height of the window in DIPs.</param>
+        /// <param name="restoreBoundsHeight">The height of the window's restore bounds in DIPs, its height in the normal state.</param>
+        /// <param name="isNormalState">
+        /// <see langword="true"/> when the window is neither minimized nor maximized, so <paramref name="height"/> is its normal height.
+        /// </param>
+        /// <returns>
+        /// <paramref name="height"/> in the normal state, otherwise <paramref name="restoreBoundsHeight"/>, written with the invariant
+        /// culture and at most two decimals; <see langword="null"/> when that value is not a finite positive number, in which case
+        /// nothing is persisted.
+        /// </returns>
+        public static string? FormatHeightToSave(double height, double restoreBoundsHeight, bool isNormalState)
+        {
+            var value = isNormalState ? height : restoreBoundsHeight;
+            if (double.IsNaN(value) || double.IsInfinity(value) || value <= 0)
+            {
+                return null;
+            }
+
+            return value.ToString(PersistedHeightFormat, CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
+        /// Tells whether the window still has the height the "Reset window layout" menu item gave it, so closing it must not
+        /// persist that height.
+        /// </summary>
+        /// <param name="height">The current height of the window in DIPs.</param>
+        /// <param name="restoreBoundsHeight">The height of the window's restore bounds in DIPs, its height in the normal state.</param>
+        /// <param name="isNormalState">
+        /// <see langword="true"/> when the window is neither minimized nor maximized, so <paramref name="height"/> is its normal height.
+        /// </param>
+        /// <param name="resetHeight">
+        /// The height the "Reset window layout" menu item last gave the window, or <see langword="null"/> when it was not used.
+        /// </param>
+        /// <returns>
+        /// <see langword="true"/> when <paramref name="resetHeight"/> is set and equals the normal height of the window, which is
+        /// <paramref name="height"/> in the normal state and <paramref name="restoreBoundsHeight"/> when the window is minimized or
+        /// maximized (the value <see cref="FormatHeightToSave(double, double, bool)"/> would persist); otherwise <see langword="false"/>.
+        /// </returns>
+        public static bool IsResetHeight(double height, double restoreBoundsHeight, bool isNormalState, double? resetHeight)
+        {
+            var normalHeight = isNormalState ? height : restoreBoundsHeight;
+            return resetHeight.HasValue && resetHeight.Value.Equals(normalHeight);
+        }
+
+        /// <summary>
+        /// Tells whether a height change of the window must schedule the debounced save of its height, so a height the user
+        /// gives the window survives an abrupt end of the process.
+        /// </summary>
+        /// <param name="height">The new height of the window in DIPs.</param>
+        /// <param name="isNormalState">
+        /// <see langword="true"/> when the window is neither minimized nor maximized, so <paramref name="height"/> is its normal height.
+        /// </param>
+        /// <param name="programmaticHeight">
+        /// The height the window code itself last gave the window (at startup, after a DPI change, or from the "Reset window layout"
+        /// menu item), or <see langword="null"/> when the user has resized the window since.
+        /// </param>
+        /// <param name="resetHeight">
+        /// The height the "Reset window layout" menu item last gave the window, or <see langword="null"/> when it was not used.
+        /// </param>
+        /// <returns>
+        /// <see langword="true"/> when the window is in the normal state, <paramref name="height"/> differs from
+        /// <paramref name="programmaticHeight"/>, <see cref="IsResetHeight(double, double, bool, double?)"/> is <see langword="false"/>
+        /// for it, and <see cref="FormatHeightToSave(double, double, bool)"/> would persist it; otherwise <see langword="false"/>.
+        /// </returns>
+        public static bool ShouldScheduleSave(double height, bool isNormalState, double? programmaticHeight, double? resetHeight)
+        {
+            return isNormalState
+                && !(programmaticHeight.HasValue && programmaticHeight.Value.Equals(height))
+                && !IsResetHeight(height, height, isNormalState, resetHeight)
+                && FormatHeightToSave(height, height, isNormalState) != null;
+        }
+
+        /// <summary>
+        /// Computes the default layout the "Reset window layout" menu item restores on a monitor.
+        /// </summary>
+        /// <param name="monitorHeight">The total vertical height of the monitor in DIPs.</param>
+        /// <param name="defaultHeight">The height the window is declared with, in DIPs.</param>
+        /// <param name="workAreaTop">The top coordinate of the usable work area in DIPs.</param>
+        /// <param name="workAreaHeight">The usable vertical height of the work area in DIPs.</param>
+        /// <returns>
+        /// The default preferred height fitted to the work area (see <see cref="FitHeight(double, double)"/>), the minimum height for it
+        /// (see <see cref="FitMinHeight(double)"/>), and the top coordinate that centers the window vertically in the work area, moved by
+        /// <see cref="FitTop(double, double, double, double)"/> so the window stays inside it, or pinned to <paramref name="workAreaTop"/>
+        /// when the window is taller than the work area.
+        /// </returns>
+        public static (double Height, double MinHeight, double Top) GetResetLayout(
+            double monitorHeight, double defaultHeight, double workAreaTop, double workAreaHeight)
+        {
+            var height = FitHeight(GetPreferredHeight(monitorHeight, defaultHeight), workAreaHeight);
+            var centeredTop = workAreaTop + ((workAreaHeight - height) / 2);
+
+            return (height, FitMinHeight(height), FitTop(centeredTop, height, workAreaTop, workAreaHeight));
         }
     }
 }

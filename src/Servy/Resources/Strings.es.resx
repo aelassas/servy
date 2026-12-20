@@ -432,6 +432,12 @@ Esta opción se aplica solo a este servicio. Sus servicios dependientes no se mo
   <data name="Menu_ClearAll" xml:space="preserve">
     <value>Borrar todo...</value>
   </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>Ver</value>
+  </data>
+  <data name="Menu_ResetWindowLayout" xml:space="preserve">
+    <value>Restablecer el diseño de la ventana</value>
+  </data>
   <data name="Confirm_ClearAll" xml:space="preserve">
     <value>¿Está seguro de que desea borrar todos los valores de configuración?</value>
   </data>
@@ -574,6 +580,12 @@ Si el servicio está deshabilitado y marcado para eliminación, la instalación 
   </data>
   <data name="Automation_MenuClearAll_HelpText" xml:space="preserve">
     <value>Borrar todos los campos del formulario de configuración.</value>
+  </data>
+  <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
+    <value>Abrir un menú con opciones de diseño de la ventana.</value>
+  </data>
+  <data name="Automation_ResetWindowLayoutMenuItem_HelpText" xml:space="preserve">
+    <value>Restaurar la altura y la posición predeterminadas de la ventana.</value>
   </data>
 
   <data name="Automation_MenuHelp_HelpText" xml:space="preserve">

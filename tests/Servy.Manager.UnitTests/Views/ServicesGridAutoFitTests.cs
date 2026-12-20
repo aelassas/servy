@@ -1,6 +1,4 @@
 using Servy.Core.Config;
-using System.IO;
-using System.Linq;
 using System.Xml.Linq;
 
 namespace Servy.Manager.UnitTests.Views
@@ -50,9 +48,17 @@ namespace Servy.Manager.UnitTests.Views
                 .Select(c => c.Attribute("Header")?.Value)
                 .ToArray();
 
+            var trimmedCells = cellTextBlocks
+                .Where(e => e.Attribute("TextTrimming")?.Value == "CharacterEllipsis")
+                .Select(e => e.Attribute("Text")?.Value)
+                .ToArray();
+
             // Assert
             Assert.Empty(cappedCells);
             Assert.Empty(cappedColumns);
+            Assert.Equal(
+                new[] { "{Binding Name}", "{Binding DisplayName}", "{Binding Description}", "{Binding LogOnAs}" },
+                trimmedCells);
             Assert.All(
                 cellTextBlocks.Where(e => e.Attribute("TextWrapping")?.Value == "NoWrap"),
                 e => Assert.Equal("CharacterEllipsis", e.Attribute("TextTrimming")?.Value));

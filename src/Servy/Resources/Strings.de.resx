@@ -432,6 +432,12 @@ Diese Option gilt nur für diesen Dienst. Abhängige Dienste werden nicht geänd
   <data name="Menu_ClearAll" xml:space="preserve">
     <value>Alles löschen...</value>
   </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>Ansicht</value>
+  </data>
+  <data name="Menu_ResetWindowLayout" xml:space="preserve">
+    <value>Fensterlayout zurücksetzen</value>
+  </data>
   <data name="Confirm_ClearAll" xml:space="preserve">
     <value>Möchten Sie wirklich alle Konfigurationswerte löschen?</value>
   </data>
@@ -574,6 +580,12 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   </data>
   <data name="Automation_MenuClearAll_HelpText" xml:space="preserve">
     <value>Alle Felder im Konfigurationsformular löschen.</value>
+  </data>
+  <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
+    <value>Ein Menü mit Optionen für das Fensterlayout öffnen.</value>
+  </data>
+  <data name="Automation_ResetWindowLayoutMenuItem_HelpText" xml:space="preserve">
+    <value>Die Standardhöhe und -position des Fensters wiederherstellen.</value>
   </data>
 
   <data name="Automation_MenuHelp_HelpText" xml:space="preserve">

@@ -590,6 +590,9 @@ Install the service anyway? It does not start until the files exist.</value>
   <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
     <value>Could not acquire the cross-process lock needed to create the {0} at '{1}'. Another Servy process may be holding it, or the lock file could not be opened.</value>
   </data>
+  <data name="Msg_MachineGuidUnreadable" xml:space="preserve">
+    <value>Could not read the 'MachineGuid' value under HKLM\SOFTWARE\Microsoft\Cryptography: {0} Servy needs this value to protect and unprotect its encryption key and IV, and stops instead of falling back to the computer name. Grant the account that runs Servy read access to HKLM\SOFTWARE\Microsoft\Cryptography, then restart Servy.</value>
+  </data>
   <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
     <value>Failed to ensure Event Log source '{0}' on log '{1}'.</value>
   </data>

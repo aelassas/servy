@@ -577,7 +577,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
 
   <data name="Automation_SelectAllColumnHeader_Name" xml:space="preserve">
-    <value>すべてのサービスの選択列</value>
+    <value>すべてのサービスを選択</value>
   </data>
   <data name="Automation_SelectAllServicesCheckBox_Name" xml:space="preserve">
     <value>すべてのサービスを選択</value>

@@ -374,7 +374,7 @@ namespace Servy.UI.UnitTests.Validation
                 .Returns(failed);
 
             // Act
-            var result = await _validator.ValidateAsync(dto, "wrapper.exe", "pwd", importMode: false, skipPathExistenceChecks: true, cancellationToken: CancellationToken.None);
+            var result = await _validator.ValidateAsync(dto, "wrapper.exe", "pwd", importMode: false, skipPathExistenceChecks: true, cancellationToken: TestContext.Current.CancellationToken);
 
             // Assert
             Assert.False(result);
@@ -392,12 +392,41 @@ namespace Servy.UI.UnitTests.Validation
                 .Returns(new ValidationResult());
 
             // Act
-            var result = await _validator.ValidateAsync(dto, null, null, importMode: true, skipPathExistenceChecks: false, cancellationToken: CancellationToken.None);
+            var result = await _validator.ValidateAsync(dto, null, null, importMode: true, skipPathExistenceChecks: false, cancellationToken: TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(result);
             _validationRulesMock.Verify(r => r.Validate(dto, null, null, true), Times.Once);
             _validationRulesMock.Verify(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task ValidateAsync_SkipPathExistenceOverload_CancelledToken_ThrowsBeforeValidating(bool skipPathExistenceChecks)
+        {
+            // Arrange
+            var dto = new ServiceDto();
+
+            using (var cts = new CancellationTokenSource())
+            {
+                cts.Cancel();
+
+                // Act & Assert
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                    _validator.ValidateAsync(dto, null, null, importMode: false, skipPathExistenceChecks: skipPathExistenceChecks, cancellationToken: cts.Token));
+
+                // Neither rules overload may run once the caller has cancelled: true pins the guard's position
+                // ahead of the Validate call, false pins that the delegation forwards the caller's token.
+                _validationRulesMock.Verify(
+                    r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()),
+                    Times.Never);
+                _validationRulesMock.Verify(
+                    r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()),
+                    Times.Never);
+                _messageBoxServiceMock.Verify(
+                    m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            }
         }
 
         [Fact]
@@ -409,8 +438,8 @@ namespace Servy.UI.UnitTests.Validation
             _processHelperMock.Setup(p => p.ResolvePath(It.IsAny<string>())).Returns((string? path) => path);
 
             // Act
-            var strict = await _realRulesValidator.ValidateAsync(dto, null, null, importMode: false, skipPathExistenceChecks: false, cancellationToken: CancellationToken.None);
-            var skipped = await _realRulesValidator.ValidateAsync(dto, null, null, importMode: false, skipPathExistenceChecks: true, cancellationToken: CancellationToken.None);
+            var strict = await _realRulesValidator.ValidateAsync(dto, null, null, importMode: false, skipPathExistenceChecks: false, cancellationToken: TestContext.Current.CancellationToken);
+            var skipped = await _realRulesValidator.ValidateAsync(dto, null, null, importMode: false, skipPathExistenceChecks: true, cancellationToken: TestContext.Current.CancellationToken);
 
             // Assert
             Assert.False(strict);

@@ -577,7 +577,7 @@ Si le service est désactivé et marqué pour suppression, l'installation échou
   </data>
 
   <data name="Automation_SelectAllColumnHeader_Name" xml:space="preserve">
-    <value>Colonne Sélectionner tous les services</value>
+    <value>Sélectionner tous les services</value>
   </data>
   <data name="Automation_SelectAllServicesCheckBox_Name" xml:space="preserve">
     <value>Sélectionner tous les services</value>

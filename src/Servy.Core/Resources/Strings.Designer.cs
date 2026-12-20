@@ -29,7 +29,7 @@ namespace Servy.Core.Resources {
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal Strings() {
+        public Strings() {
         }
         
         /// <summary>
@@ -556,11 +556,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The following paths in this configuration do not exist on this machine:
-        ///
-        ///{0}
-        ///
-        ///Import the configuration anyway? The paths are kept as they are and can be updated after the import. The service can be installed, but it does not start until they exist..
+        ///   Looks up a localized string similar to The following paths in this configuration do not exist on this machine:  {0}  Import the configuration anyway? The paths are kept as they are and can be updated after the import. The service can be installed, but it does not start until they exist..
         /// </summary>
         public static string Msg_ImportPathsNotFoundConfirmation {
             get {
@@ -632,11 +628,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The following paths in this configuration do not exist on this machine:
-        ///
-        ///{0}
-        ///
-        ///Install the service anyway? It does not start until the files exist..
+        ///   Looks up a localized string similar to The following paths in this configuration do not exist on this machine:  {0}  Install the service anyway? It does not start until the files exist..
         /// </summary>
         public static string Msg_InstallPathsNotFoundConfirmation {
             get {
@@ -1032,11 +1024,7 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to What to do:
-        ///1. Do NOT delete or replace aes_key.dat or aes_iv.dat: a new key can never decrypt the existing database.
-        ///2. Restore %ProgramData%\Servy\security\aes_key.dat and aes_iv.dat from a backup of THIS machine, then restart Servy.
-        ///3. Otherwise, copy %ProgramData%\Servy\db\Servy.db back to the original machine (the one whose aes_key.dat encrypted it) and export the service configurations to XML or JSON there.
-        ///4. Only then, on this machine, back up and delete %ProgramData%\Servy\security and %ProgramData%\Servy\db, and import the exported configurations via the CLI, PowerShell, or Manager. Usernames and passwords of services that run under specific accounts are not exported and must be re-entered..
+        ///   Looks up a localized string similar to What to do: 1. Do NOT delete or replace aes_key.dat or aes_iv.dat: a new key can never decrypt the existing database. 2. Restore %ProgramData%\Servy\security\aes_key.dat and aes_iv.dat from a backup of THIS machine, then restart Servy. 3. Otherwise, copy %ProgramData%\Servy\db\Servy.db back to the original machine (the one whose aes_key.dat encrypted it) and export the service configurations to XML or JSON there. 4. Only then, on this machine, back up and delete %ProgramData%\Servy\security and %ProgramData [rest of string was truncated].
         /// </summary>
         public static string Msg_KeyUnprotectWhatToDo {
             get {
@@ -1059,6 +1047,15 @@ namespace Servy.Core.Resources {
         public static string Msg_LegacyCasingVariantUnregisterFailed {
             get {
                 return ResourceManager.GetString("Msg_LegacyCasingVariantUnregisterFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not read the &apos;MachineGuid&apos; value under HKLM\SOFTWARE\Microsoft\Cryptography: {0} Servy needs this value to protect and unprotect its encryption key and IV, and stops instead of falling back to the computer name. Grant the account that runs Servy read access to HKLM\SOFTWARE\Microsoft\Cryptography, then restart Servy..
+        /// </summary>
+        public static string Msg_MachineGuidUnreadable {
+            get {
+                return ResourceManager.GetString("Msg_MachineGuidUnreadable", resourceCulture);
             }
         }
         
@@ -1153,20 +1150,20 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Security Alert: Path validation failed in the kernel probe (size allocation)..
-        /// </summary>
-        public static string Msg_SecurityHandleSizeProbeFailed {
-            get {
-                return ResourceManager.GetString("Msg_SecurityHandleSizeProbeFailed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to the target file must have exactly one hard link.
         /// </summary>
         public static string Msg_SecurityHandleReasonHardLink {
             get {
                 return ResourceManager.GetString("Msg_SecurityHandleReasonHardLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Security Alert: Path validation failed in the kernel probe (size allocation)..
+        /// </summary>
+        public static string Msg_SecurityHandleSizeProbeFailed {
+            get {
+                return ResourceManager.GetString("Msg_SecurityHandleSizeProbeFailed", resourceCulture);
             }
         }
         
@@ -1558,20 +1555,20 @@ namespace Servy.Core.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The &apos;{0}&apos; service did not reach the &apos;Stopped&apos; state within {1:0} seconds..
-        /// </summary>
-        public static string Msg_ServyHostStopTimeout {
-            get {
-                return ResourceManager.GetString("Msg_ServyHostStopTimeout", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The &apos;{0}&apos; service stopped during its start..
         /// </summary>
         public static string Msg_ServyHostStoppedDuringStart {
             get {
                 return ResourceManager.GetString("Msg_ServyHostStoppedDuringStart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The &apos;{0}&apos; service did not reach the &apos;Stopped&apos; state within {1:0} seconds..
+        /// </summary>
+        public static string Msg_ServyHostStopTimeout {
+            get {
+                return ResourceManager.GetString("Msg_ServyHostStopTimeout", resourceCulture);
             }
         }
         

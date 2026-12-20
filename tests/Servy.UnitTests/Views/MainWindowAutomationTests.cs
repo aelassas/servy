@@ -1,6 +1,4 @@
 using Servy.Core.Config;
-using System.IO;
-using System.Linq;
 using System.Xml.Linq;
 
 namespace Servy.UnitTests.Views

@@ -171,5 +171,337 @@ namespace Servy.UnitTests.Helpers
             // Assert
             Assert.Equal(workAreaTop, fittedTop);
         }
+
+        [Theory]
+        [InlineData("700", 700)]
+        [InlineData("320", 320)]
+        [InlineData("1024.5", 1024.5)]
+        public void TryParseSavedHeight_ValidValue_ReturnsTrueAndTheHeight(string value, double expected)
+        {
+            // Arrange
+            // The persisted form is written with the invariant culture, whatever the display language.
+
+            // Act
+            var parsed = WindowHeightFitter.TryParseSavedHeight(value, out var height);
+
+            // Assert
+            Assert.True(parsed);
+            Assert.Equal(expected, height);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        [InlineData("tall")]
+        [InlineData("NaN")]
+        [InlineData("Infinity")]
+        [InlineData("-700")]
+        [InlineData("0")]
+        [InlineData("319.99")]
+        [InlineData("700,5")]
+        public void TryParseSavedHeight_MissingInvalidOrBelowFallbackFloor_ReturnsFalse(string? value)
+        {
+            // Arrange
+            // A missing setting, a corrupted settings file, or a height below MinimumFallbackWindowHeight (320).
+
+            // Act
+            var parsed = WindowHeightFitter.TryParseSavedHeight(value, out var height);
+
+            // Assert
+            Assert.False(parsed);
+            Assert.Equal(0, height);
+        }
+
+        [Theory]
+        [InlineData("700", 1080, 680, 700)]
+        [InlineData("900", 864, 680, 900)]
+        public void GetStartupPreferredHeight_ValidSavedHeight_ReturnsSavedHeight(string savedHeight, double monitorHeight, double currentHeight, double expected)
+        {
+            // Arrange
+            // The saved height wins over the default for the monitor; FitHeight then fits it to the work area.
+
+            // Act
+            var preferred = WindowHeightFitter.GetStartupPreferredHeight(savedHeight, monitorHeight, currentHeight);
+
+            // Assert
+            Assert.Equal(expected, preferred);
+        }
+
+        [Theory]
+        [InlineData(null, 1080, 680, 810)]
+        [InlineData("", 864, 680, 680)]
+        [InlineData("not a number", 1440, 680, 810)]
+        [InlineData("100", 864, 680, 680)]
+        public void GetStartupPreferredHeight_MissingOrInvalidSavedHeight_ReturnsDefaultPreferredHeight(string? savedHeight, double monitorHeight, double currentHeight, double expected)
+        {
+            // Arrange
+            // expected = GetPreferredHeight(monitorHeight, currentHeight): 810 on a Full HD monitor, else the current height.
+
+            // Act
+            var preferred = WindowHeightFitter.GetStartupPreferredHeight(savedHeight, monitorHeight, currentHeight);
+
+            // Assert
+            Assert.Equal(expected, preferred);
+        }
+
+        [Theory]
+        [InlineData(700, 500, "700")]
+        [InlineData(712.346, 500, "712.35")]
+        public void FormatHeightToSave_NormalState_ReturnsTheHeightInInvariantForm(double height, double restoreBoundsHeight, string expected)
+        {
+            // Arrange
+            const bool isNormalState = true;
+
+            // Act
+            var saved = WindowHeightFitter.FormatHeightToSave(height, restoreBoundsHeight, isNormalState);
+
+            // Assert
+            Assert.Equal(expected, saved);
+        }
+
+        [Theory]
+        [InlineData(1040, 650, "650")]
+        [InlineData(0, 720.5, "720.5")]
+        public void FormatHeightToSave_MinimizedOrMaximized_ReturnsTheRestoreBoundsHeight(double height, double restoreBoundsHeight, string expected)
+        {
+            // Arrange
+            // A maximized window reports the monitor height and a minimized one a meaningless height; RestoreBounds holds the normal one.
+            const bool isNormalState = false;
+
+            // Act
+            var saved = WindowHeightFitter.FormatHeightToSave(height, restoreBoundsHeight, isNormalState);
+
+            // Assert
+            Assert.Equal(expected, saved);
+        }
+
+        [Theory]
+        [InlineData(double.NaN, 700, true)]
+        [InlineData(double.PositiveInfinity, 700, true)]
+        [InlineData(0, 700, true)]
+        [InlineData(-10, 700, true)]
+        [InlineData(700, double.NegativeInfinity, false)]
+        [InlineData(700, 0, false)]
+        public void FormatHeightToSave_InvalidHeight_ReturnsNull(double height, double restoreBoundsHeight, bool isNormalState)
+        {
+            // Arrange
+            // The last two cases are the empty RestoreBounds of a window that was never shown in the normal state.
+
+            // Act
+            var saved = WindowHeightFitter.FormatHeightToSave(height, restoreBoundsHeight, isNormalState);
+
+            // Assert
+            Assert.Null(saved);
+        }
+
+        [Fact]
+        public void IsResetHeight_NormalStateAtResetHeight_ReturnsTrue()
+        {
+            // Arrange
+            const double height = 810;
+            const double restoreBoundsHeight = 810;
+            const bool isNormalState = true;
+            double? resetHeight = 810;
+
+            // Act
+            var isReset = WindowHeightFitter.IsResetHeight(height, restoreBoundsHeight, isNormalState, resetHeight);
+
+            // Assert
+            Assert.True(isReset);
+        }
+
+        [Theory]
+        [InlineData(810, 700, true)]
+        [InlineData(700, 810, false)]
+        public void IsResetHeight_NormalState_ComparesTheHeightNotTheRestoreBounds(double height, double restoreBoundsHeight, bool expected)
+        {
+            // Arrange
+            const bool isNormalState = true;
+            double? resetHeight = 810;
+
+            // Act
+            var isReset = WindowHeightFitter.IsResetHeight(height, restoreBoundsHeight, isNormalState, resetHeight);
+
+            // Assert
+            Assert.Equal(expected, isReset);
+        }
+
+        [Theory]
+        [InlineData(1040, 810)]
+        [InlineData(0, 810)]
+        public void IsResetHeight_MinimizedOrMaximizedWithRestoreBoundsAtResetHeight_ReturnsTrue(double height, double restoreBoundsHeight)
+        {
+            // Arrange
+            // A maximized window reports the monitor height and a minimized one a meaningless height; RestoreBounds holds the normal one.
+            const bool isNormalState = false;
+            double? resetHeight = 810;
+
+            // Act
+            var isReset = WindowHeightFitter.IsResetHeight(height, restoreBoundsHeight, isNormalState, resetHeight);
+
+            // Assert
+            Assert.True(isReset);
+        }
+
+        [Theory]
+        [InlineData(700, 700, true)]
+        [InlineData(1040, 700, false)]
+        [InlineData(810, 700, false)]
+        public void IsResetHeight_ResizedAfterTheReset_ReturnsFalse(double height, double restoreBoundsHeight, bool isNormalState)
+        {
+            // Arrange
+            // Last case: maximized on a monitor whose height happens to equal the reset height; the normal height still differs.
+            double? resetHeight = 810;
+
+            // Act
+            var isReset = WindowHeightFitter.IsResetHeight(height, restoreBoundsHeight, isNormalState, resetHeight);
+
+            // Assert
+            Assert.False(isReset);
+        }
+
+        [Theory]
+        [InlineData(810, 810, true)]
+        [InlineData(1040, 810, false)]
+        public void IsResetHeight_NoReset_ReturnsFalse(double height, double restoreBoundsHeight, bool isNormalState)
+        {
+            // Arrange
+            double? resetHeight = null;
+
+            // Act
+            var isReset = WindowHeightFitter.IsResetHeight(height, restoreBoundsHeight, isNormalState, resetHeight);
+
+            // Assert
+            Assert.False(isReset);
+        }
+
+        [Fact]
+        public void GetResetLayout_FullHdMonitor_RestoresFullHdHeightCenteredInTheWorkArea()
+        {
+            // Arrange
+            const double monitorHeight = 1080;
+            const double defaultHeight = 680;
+            const double workAreaTop = 0;
+            const double workAreaHeight = 1040;
+
+            // Act
+            var layout = WindowHeightFitter.GetResetLayout(monitorHeight, defaultHeight, workAreaTop, workAreaHeight);
+
+            // Assert
+            Assert.Equal(WindowHeightFitter.FullHdPreferredWindowHeight, layout.Height);
+            Assert.Equal(WindowHeightFitter.DefaultMinWindowHeight, layout.MinHeight);
+            Assert.Equal(115, layout.Top);
+        }
+
+        [Theory]
+        [InlineData(768, 680, 0, 728, 680, 480, 24)]
+        [InlineData(600, 680, 0, 440, 424, 424, 8)]
+        [InlineData(480, 680, 40, 300, 320, 320, 40)]
+        [InlineData(1080, 680, -1080, 1040, 810, 480, -965)]
+        public void GetResetLayout_SmallOrSecondaryWorkArea_FitsHeightMinHeightAndTopInsideTheWorkArea(
+            double monitorHeight, double defaultHeight, double workAreaTop, double workAreaHeight,
+            double expectedHeight, double expectedMinHeight, double expectedTop)
+        {
+            // Arrange
+            // Second case: workAreaHeight < DefaultMinWindowHeight (480), so MinHeight is lowered to the fitted height.
+            // Third case: workAreaHeight < MinimumFallbackWindowHeight (320), so the window is pinned to the work-area top.
+            // Fourth case: a secondary monitor above the primary one (negative virtual-screen coordinates).
+
+            // Act
+            var layout = WindowHeightFitter.GetResetLayout(monitorHeight, defaultHeight, workAreaTop, workAreaHeight);
+
+            // Assert
+            Assert.Equal(expectedHeight, layout.Height);
+            Assert.Equal(expectedMinHeight, layout.MinHeight);
+            Assert.Equal(expectedTop, layout.Top);
+        }
+
+        [Theory]
+        [InlineData(700, null, null)]
+        [InlineData(700, 810.0, null)]
+        [InlineData(700, null, 810.0)]
+        [InlineData(700.5, 700.0, 700.0)]
+        public void ShouldScheduleSave_NormalStateHeightTheUserChose_ReturnsTrue(double height, double? programmaticHeight, double? resetHeight)
+        {
+            // Arrange
+            // Last case: the user resized the window after a reset that gave it 700.
+            const bool isNormalState = true;
+
+            // Act
+            var shouldSave = WindowHeightFitter.ShouldScheduleSave(height, isNormalState, programmaticHeight, resetHeight);
+
+            // Assert
+            Assert.True(shouldSave);
+        }
+
+        [Fact]
+        public void ShouldScheduleSave_MinimizedOrMaximized_ReturnsFalse()
+        {
+            // Arrange
+            const double height = 1040;
+            const bool isNormalState = false;
+            double? programmaticHeight = null;
+            double? resetHeight = null;
+
+            // Act
+            var shouldSave = WindowHeightFitter.ShouldScheduleSave(height, isNormalState, programmaticHeight, resetHeight);
+
+            // Assert
+            Assert.False(shouldSave);
+        }
+
+        [Fact]
+        public void ShouldScheduleSave_HeightTheWindowCodeGaveTheWindow_ReturnsFalse()
+        {
+            // Arrange
+            // For example the height fitted at startup or after a DPI change.
+            const double height = 677;
+            const bool isNormalState = true;
+            double? programmaticHeight = 677;
+            double? resetHeight = null;
+
+            // Act
+            var shouldSave = WindowHeightFitter.ShouldScheduleSave(height, isNormalState, programmaticHeight, resetHeight);
+
+            // Assert
+            Assert.False(shouldSave);
+        }
+
+        [Fact]
+        public void ShouldScheduleSave_HeightTheResetGaveTheWindow_ReturnsFalse()
+        {
+            // Arrange
+            // The user resized the window since the reset (no programmatic height), then brought it back to the reset height.
+            const double height = 810;
+            const bool isNormalState = true;
+            double? programmaticHeight = null;
+            double? resetHeight = 810;
+
+            // Act
+            var shouldSave = WindowHeightFitter.ShouldScheduleSave(height, isNormalState, programmaticHeight, resetHeight);
+
+            // Assert
+            Assert.False(shouldSave);
+        }
+
+        [Theory]
+        [InlineData(double.NaN)]
+        [InlineData(double.PositiveInfinity)]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void ShouldScheduleSave_HeightThatCannotBePersisted_ReturnsFalse(double height)
+        {
+            // Arrange
+            const bool isNormalState = true;
+            double? programmaticHeight = null;
+            double? resetHeight = null;
+
+            // Act
+            var shouldSave = WindowHeightFitter.ShouldScheduleSave(height, isNormalState, programmaticHeight, resetHeight);
+
+            // Assert
+            Assert.False(shouldSave);
+        }
     }
 }

@@ -16,6 +16,7 @@ using System.Diagnostics;
 
 namespace Servy.UnitTests.Services
 {
+    [Collection(LogCaptureCollection.Name)]
     public class ServiceCommandsTests : IDisposable
     {
         private readonly string _wrapperPath = Core.Config.AppConfig.GetServyUIServicePath();
@@ -2386,16 +2387,17 @@ namespace Servy.UnitTests.Services
 
         /// <summary>
         /// A never-started <see cref="Process"/> that counts explicit disposals.
-        /// <see cref="Process.Disposed"/> is not raised by <see cref="Process.Dispose()"/> on .NET,
+        /// <see cref="Process"/> overrides <c>Dispose(bool)</c> without calling the base, so <see cref="System.ComponentModel.Component.Disposed"/>
+        /// is never raised for it on .NET, even by <see cref="System.ComponentModel.Component.Dispose()"/>,
         /// so overriding <c>Dispose(bool)</c> is the only way to observe it.
         /// </summary>
         private sealed class DisposeCountingProcess : Process
         {
-            /// <summary>Gets the number of explicit <see cref="Process.Dispose()"/> calls seen.</summary>
+            /// <summary>Gets the number of explicit <see cref="System.ComponentModel.Component.Dispose()"/> calls seen.</summary>
             public int DisposeCount { get; private set; }
 
             /// <summary>Counts an explicit disposal, then releases the process resources through the base class.</summary>
-            /// <param name="disposing"><see langword="true"/> when called from <see cref="Process.Dispose()"/>; <see langword="false"/> from the finalizer.</param>
+            /// <param name="disposing"><see langword="true"/> when called from <see cref="System.ComponentModel.Component.Dispose()"/>; <see langword="false"/> from the finalizer.</param>
             protected override void Dispose(bool disposing)
             {
                 if (disposing) DisposeCount++;

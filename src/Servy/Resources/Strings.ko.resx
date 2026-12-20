@@ -432,6 +432,12 @@ Servy를 통해 실행한 시작, 다시 시작, 중지 작업만 시작 유형�
   <data name="Menu_ClearAll" xml:space="preserve">
     <value>모두 지우기...</value>
   </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>보기</value>
+  </data>
+  <data name="Menu_ResetWindowLayout" xml:space="preserve">
+    <value>창 레이아웃 다시 설정</value>
+  </data>
   <data name="Confirm_ClearAll" xml:space="preserve">
     <value>모든 구성 값을 지우시겠습니까?</value>
   </data>
@@ -574,6 +580,12 @@ Servy를 통해 실행한 시작, 다시 시작, 중지 작업만 시작 유형�
   </data>
   <data name="Automation_MenuClearAll_HelpText" xml:space="preserve">
     <value>구성 양식의 모든 필드를 지웁니다.</value>
+  </data>
+  <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
+    <value>창 레이아웃 옵션이 포함된 메뉴를 엽니다.</value>
+  </data>
+  <data name="Automation_ResetWindowLayoutMenuItem_HelpText" xml:space="preserve">
+    <value>창 높이와 위치를 기본값으로 복원합니다.</value>
   </data>
 
   <data name="Automation_MenuHelp_HelpText" xml:space="preserve">

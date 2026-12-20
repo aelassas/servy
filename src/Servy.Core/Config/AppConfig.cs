@@ -1238,7 +1238,7 @@ namespace Servy.Core.Config
         /// boundaries (e.g., CLI, Servy host service, and UI Manager) by throwing a deterministic
         /// <see cref="TimeoutException"/> if the key material lock cannot be acquired within 30 seconds.
         /// </remarks>
-        public const int KeyProviderMutexTimeoutSeconds = 30;
+        public const int KeyProviderLockTimeoutSeconds = 30;
 
         /// <summary>
         /// Maximum number of retry attempts when reading protected key files before failing.

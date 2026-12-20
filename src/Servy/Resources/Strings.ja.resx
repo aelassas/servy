@@ -432,6 +432,12 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   <data name="Menu_ClearAll" xml:space="preserve">
     <value>すべてクリア...</value>
   </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="Menu_ResetWindowLayout" xml:space="preserve">
+    <value>ウィンドウのレイアウトをリセット</value>
+  </data>
   <data name="Confirm_ClearAll" xml:space="preserve">
     <value>すべての構成値をクリアしてもよろしいですか?</value>
   </data>
@@ -574,6 +580,12 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   </data>
   <data name="Automation_MenuClearAll_HelpText" xml:space="preserve">
     <value>構成フォームのすべてのフィールドをクリアします。</value>
+  </data>
+  <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
+    <value>ウィンドウのレイアウト オプションを含むメニューを開きます。</value>
+  </data>
+  <data name="Automation_ResetWindowLayoutMenuItem_HelpText" xml:space="preserve">
+    <value>ウィンドウの高さと位置を既定に戻します。</value>
   </data>
 
   <data name="Automation_MenuHelp_HelpText" xml:space="preserve">

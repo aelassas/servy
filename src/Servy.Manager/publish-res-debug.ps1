@@ -10,11 +10,11 @@ $targetFolder = Join-Path $PSScriptRoot "Resources"
 
 . (Join-Path $PSScriptRoot "..\..\setup\common-helpers.ps1")
 
-# Servy.Host.exe: the Servy service host extracted to %ProgramData%\Servy
+# Servy.Host.exe: the Servy service host; a Debug build of this app extracts it next to the app's executable, not to %ProgramData%\Servy
 & $setupScript -ProjectName "Servy.Host" -TargetResourcesFolder $targetFolder -Configuration "Debug" -Tfm $Tfm -Runtime $Runtime
 Assert-LastExitCode "publish-res.ps1 failed for Servy.Host"
 
-# Servy.Service.exe: the service wrapper extracted to %ProgramData%\Servy
+# Servy.Service.exe: the service wrapper; a Debug build of this app extracts it next to the app's executable, not to %ProgramData%\Servy
 & $setupScript -ProjectName "Servy.Service" -TargetResourcesFolder $targetFolder -Configuration "Debug" -Tfm $Tfm -Runtime $Runtime
 Assert-LastExitCode "publish-res.ps1 failed for Servy.Service"
 

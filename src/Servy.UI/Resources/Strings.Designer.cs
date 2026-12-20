@@ -29,7 +29,7 @@ namespace Servy.UI.Resources {
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal Strings() {
+        public Strings() {
         }
         
         /// <summary>
@@ -223,8 +223,7 @@ namespace Servy.UI.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The Servy host service could not be installed or started: {0}
-        ///Servy services cannot start until it runs. See the file log for details..
+        ///   Looks up a localized string similar to The Servy host service could not be installed or started: {0} Servy services cannot start until it runs. See the file log for details..
         /// </summary>
         public static string Msg_ServyHostUnavailable {
             get {

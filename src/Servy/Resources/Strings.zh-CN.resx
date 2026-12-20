@@ -432,6 +432,12 @@ Servy 可让任意应用程序作为原生 Windows 服务运行，并可完全�
   <data name="Menu_ClearAll" xml:space="preserve">
     <value>全部清除...</value>
   </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>视图</value>
+  </data>
+  <data name="Menu_ResetWindowLayout" xml:space="preserve">
+    <value>重置窗口布局</value>
+  </data>
   <data name="Confirm_ClearAll" xml:space="preserve">
     <value>确定要清除所有配置值吗？</value>
   </data>
@@ -574,6 +580,12 @@ Servy 可让任意应用程序作为原生 Windows 服务运行，并可完全�
   </data>
   <data name="Automation_MenuClearAll_HelpText" xml:space="preserve">
     <value>清除配置表单中的所有字段。</value>
+  </data>
+  <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
+    <value>打开包含窗口布局选项的菜单。</value>
+  </data>
+  <data name="Automation_ResetWindowLayoutMenuItem_HelpText" xml:space="preserve">
+    <value>恢复默认的窗口高度和位置。</value>
   </data>
 
   <data name="Automation_MenuHelp_HelpText" xml:space="preserve">

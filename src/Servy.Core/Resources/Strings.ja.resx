@@ -590,6 +590,9 @@
   <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
     <value>'{1}' にある{0}の作成に必要なプロセス間ロックを取得できませんでした。別の Servy プロセスがロックを保持しているか、ロック ファイルを開けませんでした。</value>
   </data>
+  <data name="Msg_MachineGuidUnreadable" xml:space="preserve">
+    <value>HKLM\SOFTWARE\Microsoft\Cryptography の 'MachineGuid' 値を読み取れませんでした: {0} Servy は暗号化キーと IV の保護と保護解除にこの値を必要とするため、コンピューター名で代用せずに停止します。Servy を実行するアカウントに HKLM\SOFTWARE\Microsoft\Cryptography の読み取りアクセス許可を付与してから、Servy を再起動してください。</value>
+  </data>
   <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
     <value>ログ '{1}' のイベント ログ ソース '{0}' を確保できませんでした。</value>
   </data>
