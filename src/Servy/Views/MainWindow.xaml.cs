@@ -141,8 +141,10 @@ namespace Servy.Views
         /// <param name="wParam">The first message parameter.</param>
         /// <param name="lParam">The second message parameter; a pointer to a <see cref="MINMAXINFO"/> structure for <see cref="WmGetMinMaxInfo"/>.</param>
         /// <param name="handled">
-        /// Left unchanged, so WPF still applies <see cref="FrameworkElement.MinWidth"/>, <see cref="FrameworkElement.MaxWidth"/>
-        /// and the other size limits to the tracking size.
+        /// Set to <see langword="true"/> when <see cref="ApplyMaximizedBounds(IntPtr, IntPtr)"/> wrote the structure, so WPF does not
+        /// overwrite it; that method then applies <see cref="FrameworkElement.MinWidth"/>, <see cref="FrameworkElement.MinHeight"/>
+        /// and <see cref="FrameworkElement.MaxWidth"/> to the tracking size itself. Left unchanged otherwise, so WPF applies its own
+        /// size limits.
         /// </param>
         /// <returns><see cref="IntPtr.Zero"/>.</returns>
         private IntPtr WindowProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -161,7 +163,9 @@ namespace Servy.Views
         /// <summary>
         /// Writes the maximized size and position computed by
         /// <see cref="MaximizedWindowFitter.GetMaximizedBounds(int, int, int, int, int, int, double, double)"/> for the monitor
-        /// hosting the window into the <see cref="MINMAXINFO"/> structure of a <see cref="WmGetMinMaxInfo"/> message.
+        /// hosting the window into the <see cref="MINMAXINFO"/> structure of a <see cref="WmGetMinMaxInfo"/> message, together with
+        /// the minimum tracking size from <see cref="FrameworkElement.MinWidth"/> and <see cref="FrameworkElement.MinHeight"/> and,
+        /// when <see cref="FrameworkElement.MaxWidth"/> is set, a maximum tracking width equal to the maximized width.
         /// </summary>
         /// <param name="hwnd">The handle of the window.</param>
         /// <param name="lParam">A pointer to the <see cref="MINMAXINFO"/> structure of the message.</param>
