@@ -182,6 +182,7 @@
     <Compile Include="Views\SearchButtonAutomationNameTests.cs" />
     <Compile Include="Views\ServicesGridAutoFitTests.cs" />
     <Compile Include="Views\ServiceSearchUserControlTests.cs" />
+    <Compile Include="Views\ToolbarPillButtonStyleTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
