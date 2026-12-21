@@ -100,7 +100,7 @@ param(
     [ValidateNotNullOrEmpty()]
     [string]$DumpArchivePath,
 
-    [Parameter(Mandatory = $false, HelpMessage = 'Optionally install each service into Windows SCM after import. Prompts for confirmation via ShouldProcess before installation unless -Confirm:$false is specified.')]
+    [Parameter(Mandatory = $false, HelpMessage = 'Optionally install each service into Windows SCM after import. The single confirmation prompt then covers the import and the installation; -Confirm:$false suppresses it.')]
     [switch]$Install,
 
     [Parameter(Mandatory = $false, HelpMessage = 'Skip SHA-256 sidecar verification entirely, whether the sidecar is absent, stale, or mismatching.')]
