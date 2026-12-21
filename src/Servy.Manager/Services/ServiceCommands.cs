@@ -682,12 +682,13 @@ namespace Servy.Manager.Services
         /// <param name="targetStatus">The <see cref="ServiceStatus"/> that the UI model should transition
         /// to if the operation succeeds (e.g., Running, Stopped).</param>
         /// <param name="successMessage">The localized message string to display in a success dialog
-        /// if <paramref name="showMessageBox"/> is <c>true</c>.</param>
+        /// if <paramref name="showMessageBox"/> is <c>true</c> and state-change information dialogs are on
+        /// (<see cref="InfoDialogSettings.IsEnabled"/>).</param>
         /// <param name="checkDisabled">If <c>true</c>, verifies the service is not 'Disabled' before
         /// invoking the operation. A service that preserves its state across system reboots skips this check: its Start and
         /// Restart apply the preserved automatic startup type before the service is started (#8384).</param>
         /// <param name="showMessageBox">Indicates whether to display success/error dialogs to the user
-        /// after execution.</param>
+        /// after execution. The success dialog is also skipped when state-change information dialogs are off.</param>
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>
         /// A task representing the asynchronous operation. The task result is <c>true</c> if the operation
