@@ -99,7 +99,7 @@ Servy-Dienste können erst starten, wenn er ausgeführt wird. Details finden Sie
     <value>{1} wird neu gestartet, um die Sprache auf {0} umzustellen. Nicht gespeicherte Eingaben gehen verloren. Jetzt neu starten?</value>
   </data>
   <data name="Msg_LanguageRestartConfirmManager" xml:space="preserve">
-    <value>{1} wird neu gestartet, um die Sprache auf {0} umzustellen. Nicht gespeicherte Eingaben gehen verloren, und alle aus {1} geöffneten Servy Desktop-Fenster werden geschlossen. Jetzt neu starten?</value>
+    <value>{1} wird neu gestartet, um die Sprache auf {0} umzustellen. Nicht gespeicherte Eingaben gehen verloren, und alle aus {1} geöffneten Servy-Desktop-Fenster werden geschlossen. Jetzt neu starten?</value>
   </data>
   <data name="Unit_HoursShort" xml:space="preserve">
     <value>{0} Std.</value>
@@ -129,7 +129,7 @@ Servy-Dienste können erst starten, wenn er ausgeführt wird. Details finden Sie
     <value>{1} wird neu gestartet, um das Design auf {0} umzustellen. Nicht gespeicherte Eingaben gehen verloren. Jetzt neu starten?</value>
   </data>
   <data name="Msg_ThemeRestartConfirmManager" xml:space="preserve">
-    <value>{1} wird neu gestartet, um das Design auf {0} umzustellen. Nicht gespeicherte Eingaben gehen verloren, und alle aus {1} geöffneten Servy Desktop-Fenster werden geschlossen. Jetzt neu starten?</value>
+    <value>{1} wird neu gestartet, um das Design auf {0} umzustellen. Nicht gespeicherte Eingaben gehen verloren, und alle aus {1} geöffneten Servy-Desktop-Fenster werden geschlossen. Jetzt neu starten?</value>
   </data>
   <data name="Msg_ThemeSaveFailed" xml:space="preserve">
     <value>Das Design konnte nicht gespeichert werden: {0}</value>
@@ -171,7 +171,7 @@ Servy-Dienste können erst starten, wenn er ausgeführt wird. Details finden Sie
     <value>{0} wird neu gestartet, um die Einstellung für Infodialoge zu übernehmen. Nicht gespeicherte Eingaben gehen verloren. Jetzt neu starten?</value>
   </data>
   <data name="Msg_ShowInfoDialogsRestartConfirmManager" xml:space="preserve">
-    <value>{0} wird neu gestartet, um die Einstellung für Infodialoge zu übernehmen. Nicht gespeicherte Eingaben gehen verloren, und alle aus {0} geöffneten Servy Desktop-Fenster werden geschlossen. Jetzt neu starten?</value>
+    <value>{0} wird neu gestartet, um die Einstellung für Infodialoge zu übernehmen. Nicht gespeicherte Eingaben gehen verloren, und alle aus {0} geöffneten Servy-Desktop-Fenster werden geschlossen. Jetzt neu starten?</value>
   </data>
   <data name="Msg_ShowInfoDialogsSaveFailed" xml:space="preserve">
     <value>Die Einstellung für Infodialoge konnte nicht gespeichert werden: {0}</value>
