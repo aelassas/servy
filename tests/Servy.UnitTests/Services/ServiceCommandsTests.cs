@@ -1212,6 +1212,69 @@ namespace Servy.UnitTests.Services
 
         #endregion
 
+        #region ShowInfoDialogs Setting Tests
+
+        [Fact]
+        public async Task StartService_InfoDialogsTurnedOff_StartsWithoutTheInfoDialog()
+        {
+            // Arrange
+            var sut = CreateSut();
+            TestReflection.SetField(sut, "_showInfoDialogs", (Func<bool>)(() => false));
+            var serviceName = "QuietStartService";
+            _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
+            _serviceManagerMock.Setup(m => m.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(ServiceStartType.Automatic);
+            _serviceManagerMock.Setup(m => m.StartServicePreservingStateAsync(serviceName, true, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(OperationResult.Success());
+
+            // Act
+            var result = await sut.StartServiceAsync(serviceName, TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.True(result);
+            _serviceManagerMock.Verify(m => m.StartServicePreservingStateAsync(serviceName, true, It.IsAny<CancellationToken>()), Times.Once);
+            _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task InstallService_InfoDialogsTurnedOff_InstallsWithoutTheInfoDialog()
+        {
+            // Arrange
+            var sut = CreateSut();
+            TestReflection.SetField(sut, "_showInfoDialogs", (Func<bool>)(() => false));
+            var dto = new ServiceDto { Name = "QuietInstallService" };
+            _serviceConfigurationValidatorMock.Setup(v => v.ValidateAsync(dto, _wrapperPath, null, false, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+            _serviceManagerMock.Setup(m => m.InstallServiceAsync(It.IsAny<InstallServiceOptions>(), It.IsAny<CancellationToken>())).ReturnsAsync(OperationResult.Success());
+
+            // Act
+            var result = await sut.InstallServiceAsync(dto, cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.True(result);
+            _serviceManagerMock.Verify(m => m.InstallServiceAsync(It.IsAny<InstallServiceOptions>(), It.IsAny<CancellationToken>()), Times.Once);
+            _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task StartService_InfoDialogsTurnedOffAndServiceDisabled_StillShowsTheError()
+        {
+            // Arrange
+            var sut = CreateSut();
+            TestReflection.SetField(sut, "_showInfoDialogs", (Func<bool>)(() => false));
+            var serviceName = "QuietDisabledService";
+            _serviceManagerMock.Setup(m => m.IsServiceInstalled(serviceName, It.IsAny<CancellationToken>())).Returns(true);
+            _serviceManagerMock.Setup(m => m.GetServiceStartupType(serviceName, It.IsAny<CancellationToken>())).Returns(ServiceStartType.Disabled);
+
+            // Act
+            var result = await sut.StartServiceAsync(serviceName, TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.False(result);
+            _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(Resources.Strings.Msg_ServiceDisabledError, UiAppConfig.Caption), Times.Once);
+            _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        }
+
+        #endregion
+
         #region IsServiceNameValid Conditional Branch Tests
 
         [Theory]

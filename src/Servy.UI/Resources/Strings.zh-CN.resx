@@ -149,4 +149,19 @@
   <data name="Button_No" xml:space="preserve">
     <value>否</value>
   </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Menu_ShowInfoDialogs" xml:space="preserve">
+    <value>显示信息对话框</value>
+  </data>
+  <data name="Automation_SettingsMenu_HelpText" xml:space="preserve">
+    <value>更改应用程序设置</value>
+  </data>
+  <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
+    <value>在服务安装、删除、启动、停止或重新启动后显示信息消息</value>
+  </data>
+  <data name="Msg_ShowInfoDialogsSaveFailed" xml:space="preserve">
+    <value>保存信息对话框设置失败：{0}</value>
+  </data>
 </root>

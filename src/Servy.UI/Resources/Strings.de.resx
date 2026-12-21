@@ -149,4 +149,19 @@ Servy-Dienste können erst starten, wenn er ausgeführt wird. Details finden Sie
   <data name="Button_No" xml:space="preserve">
     <value>Nein</value>
   </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Menu_ShowInfoDialogs" xml:space="preserve">
+    <value>Infodialoge anzeigen</value>
+  </data>
+  <data name="Automation_SettingsMenu_HelpText" xml:space="preserve">
+    <value>Die Anwendungseinstellungen ändern</value>
+  </data>
+  <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
+    <value>Eine Infomeldung anzeigen, nachdem ein Dienst installiert, entfernt, gestartet, beendet oder neu gestartet wurde</value>
+  </data>
+  <data name="Msg_ShowInfoDialogsSaveFailed" xml:space="preserve">
+    <value>Die Einstellung für Infodialoge konnte nicht gespeichert werden: {0}</value>
+  </data>
 </root>

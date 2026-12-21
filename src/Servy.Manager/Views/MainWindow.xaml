@@ -200,6 +200,19 @@
                   AutomationProperties.HelpText="{x:Static uires:Strings.Automation_ThemeDarkMenuItem_HelpText}" />
       </MenuItem>
 
+      <MenuItem Header="{x:Static uires:Strings.Menu_Settings}"
+                AutomationProperties.Name="{x:Static uires:Strings.Menu_Settings}"
+                AutomationProperties.AutomationId="SettingsMenu"
+                AutomationProperties.HelpText="{x:Static uires:Strings.Automation_SettingsMenu_HelpText}">
+        <MenuItem Header="{x:Static uires:Strings.Menu_ShowInfoDialogs}"
+                  IsCheckable="True"
+                  IsChecked="{Binding ShowInfoDialogs, Mode=OneWay}"
+                  Command="{Binding ToggleShowInfoDialogsCommand}"
+                  AutomationProperties.Name="{x:Static uires:Strings.Menu_ShowInfoDialogs}"
+                  AutomationProperties.AutomationId="ShowInfoDialogsMenuItem"
+                  AutomationProperties.HelpText="{x:Static uires:Strings.Automation_ShowInfoDialogsMenuItem_HelpText}" />
+      </MenuItem>
+
       <MenuItem Header="{x:Static resx:Strings.Menu_Help}"
                 AutomationProperties.Name="{x:Static resx:Strings.Menu_Help}"
                 AutomationProperties.AutomationId="HelpMenu"

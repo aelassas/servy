@@ -6,6 +6,7 @@ using Servy.Core.Enums;
 using Servy.Core.Helpers;
 using Servy.Resources;
 using Servy.Services;
+using Servy.Testing;
 using Servy.UI.Localization;
 using Servy.UI.Services;
 using Servy.UI.Theming;
@@ -2108,6 +2109,122 @@ namespace Servy.UnitTests.ViewModels
                 Assert.Contains(nameof(MainViewModel.IsSystemThemeSelected), raised);
                 Assert.Contains(nameof(MainViewModel.IsLightThemeSelected), raised);
                 Assert.Contains(nameof(MainViewModel.IsDarkThemeSelected), raised);
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [Fact]
+        public void Constructor_InfoDialogSettingsPath_PointsAtTheDesktopSettingsFileAndReadsTheStoredValue()
+        {
+            // Act
+            var path = _viewModel.InfoDialogSettingsPath;
+            var expected = InfoDialogSettings.Read(path);
+
+            // Assert
+            Assert.Equal("appsettings.desktop.json", Path.GetFileName(path));
+            Assert.True(Path.IsPathRooted(path));
+            Assert.Equal(expected, _viewModel.ShowInfoDialogs);
+        }
+
+        [Fact]
+        public async Task ToggleShowInfoDialogsCommand_DialogsOn_TurnsThemOffForBothApplicationsAndAppliesIt()
+        {
+            // Arrange
+            var directory = Path.Combine(Path.GetTempPath(), "ServyInfoDialogsMenuTests_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                var settingsPath = Path.Combine(directory, "appsettings.desktop.json");
+                var managerPath = Path.Combine(directory, "appsettings.manager.json");
+                File.WriteAllText(settingsPath, "{\"LogLevel\": \"INFO\"}");
+                File.WriteAllText(managerPath, "{\"RefreshIntervalInSeconds\": 7}");
+                _viewModel.InfoDialogSettingsPath = settingsPath;
+                TestReflection.SetField(_viewModel, "_showInfoDialogs", true);
+                var applied = new List<bool>();
+                _viewModel.ApplyShowInfoDialogs = value => applied.Add(value);
+                var raised = new List<string?>();
+                _viewModel.PropertyChanged += (sender, e) => raised.Add(e.PropertyName);
+
+                // Act
+                await _viewModel.ToggleShowInfoDialogsCommand.ExecuteAsync(null);
+
+                // Assert
+                Assert.False(_viewModel.ShowInfoDialogs);
+                Assert.Equal(new[] { false }, applied);
+                Assert.Contains(nameof(MainViewModel.ShowInfoDialogs), raised);
+                Assert.False(InfoDialogSettings.Read(settingsPath));
+                Assert.False(InfoDialogSettings.Read(managerPath));
+                Assert.Contains("\"LogLevel\": \"INFO\"", File.ReadAllText(settingsPath));
+                Assert.Contains("\"RefreshIntervalInSeconds\": 7", File.ReadAllText(managerPath));
+                _messageBoxService.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+                _messageBoxService.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [Fact]
+        public async Task ToggleShowInfoDialogsCommand_DialogsOff_TurnsThemBackOn()
+        {
+            // Arrange
+            var directory = Path.Combine(Path.GetTempPath(), "ServyInfoDialogsMenuTests_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                var settingsPath = Path.Combine(directory, "appsettings.desktop.json");
+                File.WriteAllText(settingsPath, "{\"ShowInfoDialogs\": \"false\"}");
+                _viewModel.InfoDialogSettingsPath = settingsPath;
+                TestReflection.SetField(_viewModel, "_showInfoDialogs", false);
+                var applied = new List<bool>();
+                _viewModel.ApplyShowInfoDialogs = value => applied.Add(value);
+
+                // Act
+                await _viewModel.ToggleShowInfoDialogsCommand.ExecuteAsync(null);
+
+                // Assert
+                Assert.True(_viewModel.ShowInfoDialogs);
+                Assert.Equal(new[] { true }, applied);
+                Assert.True(InfoDialogSettings.Read(settingsPath));
+                Assert.True(InfoDialogSettings.Read(Path.Combine(directory, "appsettings.manager.json")));
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [Fact]
+        public async Task ToggleShowInfoDialogsCommand_SettingsFileCannotBeWritten_ShowsTheErrorAndKeepsTheDialogsOn()
+        {
+            // Arrange
+            var directory = Path.Combine(Path.GetTempPath(), "ServyInfoDialogsMenuTests_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                var settingsPath = Path.Combine(directory, "appsettings.desktop.json");
+                const string content = "{ this is not json";
+                File.WriteAllText(settingsPath, content);
+                _viewModel.InfoDialogSettingsPath = settingsPath;
+                TestReflection.SetField(_viewModel, "_showInfoDialogs", true);
+                var applied = new List<bool>();
+                _viewModel.ApplyShowInfoDialogs = value => applied.Add(value);
+                var raised = new List<string?>();
+                _viewModel.PropertyChanged += (sender, e) => raised.Add(e.PropertyName);
+
+                // Act
+                await _viewModel.ToggleShowInfoDialogsCommand.ExecuteAsync(null);
+
+                // Assert
+                Assert.True(_viewModel.ShowInfoDialogs);
+                Assert.Equal(new[] { true }, applied);
+                Assert.Contains(nameof(MainViewModel.ShowInfoDialogs), raised);
+                Assert.Equal(content, File.ReadAllText(settingsPath));
+                _messageBoxService.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), UiAppConfig.Caption), Times.Once);
             }
             finally
             {

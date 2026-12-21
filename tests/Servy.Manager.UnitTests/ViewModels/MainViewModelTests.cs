@@ -2270,6 +2270,52 @@ namespace Servy.Manager.UnitTests.ViewModels
         }
 
         [Fact]
+        public async Task BulkOperations_InfoDialogsTurnedOff_SucceedsWithoutTheInfoDialog()
+        {
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange
+                _messageBoxServiceMock.Setup(m => m.ShowInfoAsync(It.IsAny<string>(), It.IsAny<string>())).Returns(Task.CompletedTask);
+
+                // Act
+                var exception = await SetupAndRunBulkOperation(vm =>
+                {
+                    TestReflection.SetField(vm, "_showInfoDialogs", false);
+                    _messageBoxServiceMock.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(true);
+                    _serviceCommandsMock.Setup(c => c.StartServiceAsync(It.IsAny<Service>(), false, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+                }, async vm => await vm.StartSelectedCommand.ExecuteAsync(null));
+
+                // Assert
+                Assert.Null(exception);
+                _serviceCommandsMock.Verify(c => c.StartServiceAsync(It.IsAny<Service>(), false, It.IsAny<CancellationToken>()), Times.Exactly(2));
+                _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            }, createApp: true);
+        }
+
+        [Fact]
+        public async Task BulkOperations_InfoDialogsTurnedOffAndAllFail_StillShowsTheWarning()
+        {
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange
+                _messageBoxServiceMock.Setup(m => m.ShowWarningAsync(It.IsAny<string>(), It.IsAny<string>())).Returns(Task.CompletedTask);
+
+                // Act
+                var exception = await SetupAndRunBulkOperation(vm =>
+                {
+                    TestReflection.SetField(vm, "_showInfoDialogs", false);
+                    _messageBoxServiceMock.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(true);
+                    _serviceCommandsMock.Setup(c => c.StopServiceAsync(It.IsAny<Service>(), false, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+                }, async vm => await vm.StopSelectedCommand.ExecuteAsync(null));
+
+                // Assert
+                Assert.Null(exception);
+                _messageBoxServiceMock.Verify(m => m.ShowWarningAsync(Strings.Msg_AllOperationsFailed, UiAppConfig.Caption), Times.Once);
+                _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            }, createApp: true);
+        }
+
+        [Fact]
         public async Task BulkOperations_TotalFailure_ShowsAllFailedWarning()
         {
             await Helper.RunOnSTA(async () =>
@@ -2746,6 +2792,116 @@ namespace Servy.Manager.UnitTests.ViewModels
                     // Assert
                     Assert.Equal(new[] { nameof(MainViewModel.IsEnglishSelected) }, afterEnglish.Where(item => item.Value).Select(item => item.Key));
                     Assert.Equal(new[] { nameof(MainViewModel.IsSystemLanguageSelected) }, afterSystem.Where(item => item.Value).Select(item => item.Key));
+                }
+                finally
+                {
+                    Directory.Delete(directory, true);
+                }
+
+                await Task.CompletedTask;
+            }, createApp: true);
+        }
+
+        [Fact]
+        public async Task Constructor_InfoDialogSettingsPath_PointsAtTheManagerSettingsFileAndReadsTheStoredValue()
+        {
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange
+                var vm = CreateViewModel(Dispatcher.CurrentDispatcher);
+
+                // Act
+                var path = vm.InfoDialogSettingsPath;
+                var expected = InfoDialogSettings.Read(path);
+
+                // Assert
+                Assert.Equal("appsettings.manager.json", Path.GetFileName(path));
+                Assert.True(Path.IsPathRooted(path));
+                Assert.Equal(expected, vm.ShowInfoDialogs);
+
+                await Task.CompletedTask;
+            }, createApp: true);
+        }
+
+        [Fact]
+        public async Task ToggleShowInfoDialogsCommand_DialogsOn_TurnsThemOffForBothApplicationsAndAppliesIt()
+        {
+            // Arrange
+            await Helper.RunOnSTA(async () =>
+            {
+                var currentDispatcher = Dispatcher.CurrentDispatcher;
+                var vm = CreateViewModel(currentDispatcher);
+                var directory = Path.Combine(Path.GetTempPath(), "ServyManagerInfoDialogsMenuTests_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(directory);
+                try
+                {
+                    var settingsPath = Path.Combine(directory, "appsettings.manager.json");
+                    var desktopPath = Path.Combine(directory, "appsettings.desktop.json");
+                    File.WriteAllText(settingsPath, "{\"RefreshIntervalInSeconds\": 7}");
+                    File.WriteAllText(desktopPath, "{\"LogLevel\": \"INFO\"}");
+                    vm.InfoDialogSettingsPath = settingsPath;
+                    TestReflection.SetField(vm, "_showInfoDialogs", true);
+                    var applied = new List<bool>();
+                    vm.ApplyShowInfoDialogs = value => applied.Add(value);
+                    var raised = new List<string?>();
+                    vm.PropertyChanged += (sender, e) => raised.Add(e.PropertyName);
+
+                    // Act
+                    RunOnPump(currentDispatcher, async () =>
+                    {
+                        await vm.ToggleShowInfoDialogsCommand.ExecuteAsync(null);
+                    });
+
+                    // Assert
+                    Assert.False(vm.ShowInfoDialogs);
+                    Assert.Equal(new[] { false }, applied);
+                    Assert.Contains(nameof(MainViewModel.ShowInfoDialogs), raised);
+                    Assert.False(InfoDialogSettings.Read(settingsPath));
+                    Assert.False(InfoDialogSettings.Read(desktopPath));
+                    Assert.Contains("\"RefreshIntervalInSeconds\": 7", File.ReadAllText(settingsPath));
+                    Assert.Contains("\"LogLevel\": \"INFO\"", File.ReadAllText(desktopPath));
+                    _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+                    _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+                }
+                finally
+                {
+                    Directory.Delete(directory, true);
+                }
+
+                await Task.CompletedTask;
+            }, createApp: true);
+        }
+
+        [Fact]
+        public async Task ToggleShowInfoDialogsCommand_DialogsOff_TurnsThemBackOn()
+        {
+            // Arrange
+            await Helper.RunOnSTA(async () =>
+            {
+                var currentDispatcher = Dispatcher.CurrentDispatcher;
+                var vm = CreateViewModel(currentDispatcher);
+                var directory = Path.Combine(Path.GetTempPath(), "ServyManagerInfoDialogsMenuTests_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(directory);
+                try
+                {
+                    var settingsPath = Path.Combine(directory, "appsettings.manager.json");
+                    File.WriteAllText(settingsPath, "{\"ShowInfoDialogs\": false}");
+                    vm.InfoDialogSettingsPath = settingsPath;
+                    TestReflection.SetField(vm, "_showInfoDialogs", false);
+                    var applied = new List<bool>();
+                    vm.ApplyShowInfoDialogs = value => applied.Add(value);
+
+                    // Act
+                    RunOnPump(currentDispatcher, async () =>
+                    {
+                        await vm.ToggleShowInfoDialogsCommand.ExecuteAsync(null);
+                    });
+
+                    // Assert
+                    Assert.True(vm.ShowInfoDialogs);
+                    Assert.Equal(new[] { true }, applied);
+                    Assert.True(InfoDialogSettings.Read(settingsPath));
+                    Assert.True(InfoDialogSettings.Read(Path.Combine(directory, "appsettings.desktop.json")));
                 }
                 finally
                 {

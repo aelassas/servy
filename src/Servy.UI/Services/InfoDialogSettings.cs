@@ -1,0 +1,194 @@
+using Newtonsoft.Json.Linq;
+using Servy.Core.Logging;
+using Servy.UI.Localization;
+using Servy.UI.Resources;
+using System.IO;
+
+namespace Servy.UI.Services
+{
+    /// <summary>
+    /// Reads, stores and applies the <c>ShowInfoDialogs</c> setting of the Servy applications, which turns the
+    /// information dialogs shown after a service state change (installed, removed, started, stopped, restarted) on or off.
+    /// </summary>
+    /// <remarks>
+    /// The setting is shared by Servy Desktop and Servy Manager the same way the language and the theme are: it is
+    /// written to the settings file of both applications (see <see cref="StartupCulture.GetSettingsFiles"/>). It is
+    /// enabled by default. Only the success information of a state change is gated; warnings, errors and
+    /// confirmations are always shown.
+    /// </remarks>
+    public static class InfoDialogSettings
+    {
+        /// <summary>The settings key holding whether state-change information dialogs are shown.</summary>
+        public const string SettingKey = "ShowInfoDialogs";
+
+        /// <summary>The value used when the setting is missing or cannot be read: the dialogs are shown.</summary>
+        public const bool DefaultValue = true;
+
+        /// <summary>
+        /// Gets or sets whether the running application shows the information dialog after a service state change.
+        /// </summary>
+        /// <remarks>
+        /// <see langword="true"/> until the application applies the stored value at startup or the user changes it
+        /// from the Settings menu.
+        /// </remarks>
+        public static bool IsEnabled { get; set; } = DefaultValue;
+
+        /// <summary>
+        /// Parses a stored <c>ShowInfoDialogs</c> value.
+        /// </summary>
+        /// <param name="value">The stored value: <c>true</c> or <c>false</c>, in any casing and with surrounding whitespace.</param>
+        /// <returns>
+        /// <see langword="false"/> only for <c>false</c>; <see cref="DefaultValue"/> for a missing, blank or unknown value.
+        /// </returns>
+        public static bool Parse(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return DefaultValue;
+            }
+
+            return bool.TryParse(value.Trim(), out var parsed) ? parsed : DefaultValue;
+        }
+
+        /// <summary>
+        /// Serializes a <c>ShowInfoDialogs</c> value for the settings file.
+        /// </summary>
+        /// <param name="enabled">Whether the dialogs are shown.</param>
+        /// <returns><c>true</c> or <c>false</c>.</returns>
+        public static string Serialize(bool enabled)
+        {
+            return enabled ? "true" : "false";
+        }
+
+        /// <summary>
+        /// Reads the <c>ShowInfoDialogs</c> setting stored in a settings file. Never throws.
+        /// </summary>
+        /// <param name="configPath">The full path of the settings file.</param>
+        /// <returns>
+        /// The stored value, written as a JSON boolean or as a string. A missing or unreadable file, a missing key and
+        /// an unsupported value all yield <see cref="DefaultValue"/>.
+        /// </returns>
+        public static bool Read(string configPath)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(configPath) || !File.Exists(configPath))
+                {
+                    return DefaultValue;
+                }
+
+                var root = JObject.Parse(File.ReadAllText(configPath));
+                var token = root.GetValue(SettingKey, StringComparison.OrdinalIgnoreCase);
+                if (token == null)
+                {
+                    return DefaultValue;
+                }
+
+                if (token.Type == JTokenType.Boolean)
+                {
+                    return token.Value<bool>();
+                }
+
+                return token.Type == JTokenType.String ? Parse(token.ToString()) : DefaultValue;
+            }
+            catch (Exception)
+            {
+                return DefaultValue;
+            }
+        }
+
+        /// <summary>
+        /// Stores the <c>ShowInfoDialogs</c> setting in the running application's settings file and in the settings
+        /// file of the other application in the same directory, so both applications use the same value.
+        /// </summary>
+        /// <param name="configPath">The full path of the settings file of the running application.</param>
+        /// <param name="enabled">Whether the dialogs are shown.</param>
+        /// <returns>
+        /// One message per other settings file that could not be written, for the log. Empty when every file was
+        /// written. The file of the running application is written first and its failure is thrown.
+        /// </returns>
+        /// <exception cref="ArgumentException">Thrown when <paramref name="configPath"/> is null or blank.</exception>
+        /// <exception cref="Newtonsoft.Json.JsonException">Thrown when the running application's file is not valid JSON; it is left untouched.</exception>
+        /// <exception cref="IOException">Thrown when the running application's file cannot be read or replaced.</exception>
+        /// <exception cref="UnauthorizedAccessException">Thrown when the running application's file cannot be read or replaced.</exception>
+        public static IReadOnlyList<string> WriteToAll(string configPath, bool enabled)
+        {
+            return SettingsFile.SetValueInAll(configPath, SettingKey, Serialize(enabled));
+        }
+
+        /// <summary>
+        /// Stores a new <c>ShowInfoDialogs</c> value for both applications, as chosen from the Settings menu.
+        /// </summary>
+        /// <param name="settingsPath">The full path of the application's settings file.</param>
+        /// <param name="current">The value currently in force.</param>
+        /// <param name="requested">The value the user chose.</param>
+        /// <param name="messageBoxService">The service that shows a failure to store the value.</param>
+        /// <param name="caption">The application name, used as the dialog caption.</param>
+        /// <returns>
+        /// The value now in force: <paramref name="requested"/> when it was stored, otherwise <paramref name="current"/>.
+        /// </returns>
+        /// <remarks>
+        /// No restart is needed and nothing is asked. Nothing is written when <paramref name="requested"/> equals
+        /// <paramref name="current"/>. A failure to store the value for the other application is logged and does not
+        /// stop the change; a failure to store it for the running application is logged and shown, and the value in
+        /// force does not change. The caller applies the returned value, for example to <see cref="IsEnabled"/>.
+        /// </remarks>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="messageBoxService"/> is <see langword="null"/>.</exception>
+        public static async Task<bool> ChangeAsync(
+            string settingsPath,
+            bool current,
+            bool requested,
+            IMessageBoxService messageBoxService,
+            string caption)
+        {
+            if (messageBoxService == null) throw new ArgumentNullException(nameof(messageBoxService));
+
+            if (requested == current)
+            {
+                return current;
+            }
+
+            try
+            {
+                foreach (var failure in WriteToAll(settingsPath, requested))
+                {
+                    Logger.Warn($"Failed to save the {SettingKey} setting to {failure}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Failed to save the {SettingKey} setting", ex);
+                await messageBoxService.ShowErrorAsync(string.Format(Strings.Msg_ShowInfoDialogsSaveFailed, ex.Message), caption);
+                return current;
+            }
+
+            Logger.Info($"Saved {SettingKey} setting: {Serialize(requested)}");
+            return requested;
+        }
+
+        /// <summary>
+        /// Shows the information dialog that reports a successful service state change, unless such dialogs are
+        /// turned off.
+        /// </summary>
+        /// <param name="messageBoxService">The service that shows the dialog.</param>
+        /// <param name="enabled">Whether state-change information dialogs are shown, normally <see cref="IsEnabled"/>.</param>
+        /// <param name="message">The message text to display.</param>
+        /// <param name="caption">The caption of the dialog.</param>
+        /// <returns>
+        /// The task of <see cref="IMessageBoxService.ShowInfoAsync"/> when <paramref name="enabled"/> is
+        /// <see langword="true"/>; a completed task otherwise.
+        /// </returns>
+        /// <remarks>
+        /// Use it only for the success information of a state change (installed, removed, started, stopped,
+        /// restarted). Warnings, errors, confirmations and other information keep calling
+        /// <see cref="IMessageBoxService"/> directly, so they are never suppressed.
+        /// </remarks>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="messageBoxService"/> is <see langword="null"/>.</exception>
+        public static Task ShowStateChangeAsync(IMessageBoxService messageBoxService, bool enabled, string? message, string caption)
+        {
+            if (messageBoxService == null) throw new ArgumentNullException(nameof(messageBoxService));
+
+            return enabled ? messageBoxService.ShowInfoAsync(message, caption) : Task.CompletedTask;
+        }
+    }
+}

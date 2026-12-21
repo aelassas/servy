@@ -61,6 +61,24 @@ namespace Servy.UI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Change the application settings.
+        /// </summary>
+        public static string Automation_SettingsMenu_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_SettingsMenu_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show an information message after a service is installed, removed, started, stopped or restarted.
+        /// </summary>
+        public static string Automation_ShowInfoDialogsMenuItem_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_ShowInfoDialogsMenuItem_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Always use the dark theme.
         /// </summary>
         public static string Automation_ThemeDarkMenuItem_HelpText {
@@ -223,6 +241,24 @@ namespace Servy.UI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Settings.
+        /// </summary>
+        public static string Menu_Settings {
+            get {
+                return ResourceManager.GetString("Menu_Settings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show Info Dialogs.
+        /// </summary>
+        public static string Menu_ShowInfoDialogs {
+            get {
+                return ResourceManager.GetString("Menu_ShowInfoDialogs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Theme.
         /// </summary>
         public static string Menu_Theme {
@@ -309,6 +345,15 @@ namespace Servy.UI.Resources {
         public static string Msg_ServyHostUnavailableTitle {
             get {
                 return ResourceManager.GetString("Msg_ServyHostUnavailableTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to save the Show Info Dialogs setting: {0}.
+        /// </summary>
+        public static string Msg_ShowInfoDialogsSaveFailed {
+            get {
+                return ResourceManager.GetString("Msg_ShowInfoDialogsSaveFailed", resourceCulture);
             }
         }
         

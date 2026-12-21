@@ -39,6 +39,7 @@ namespace Servy.Manager.ViewModels
         private readonly IMessageBoxService _messageBoxService;
         private AppLanguage _language;
         private AppTheme _theme;
+        private bool _showInfoDialogs = InfoDialogSettings.DefaultValue;
         private readonly IHelpService _helpService;
         private IServiceCommands _serviceCommands;
 
@@ -338,6 +339,30 @@ namespace Servy.Manager.ViewModels
         public string ThemeSettingsPath { get; set; } = string.Empty;
 
         /// <summary>
+        /// Command of the checkable Settings &gt; Show Info Dialogs menu item: turns the information dialogs shown after
+        /// a service state change on or off, for this application and the other one.
+        /// </summary>
+        public IAsyncCommand ToggleShowInfoDialogsCommand { get; }
+
+        /// <summary>
+        /// Gets whether the information dialogs shown after a service state change are on: the
+        /// <see cref="InfoDialogSettings.SettingKey"/> setting read when the view model is created, updated by
+        /// <see cref="ToggleShowInfoDialogsCommand"/>.
+        /// </summary>
+        public bool ShowInfoDialogs => _showInfoDialogs;
+
+        /// <summary>
+        /// Gets or sets the full path of the settings file the <see cref="InfoDialogSettings.SettingKey"/> setting is stored in.
+        /// </summary>
+        public string InfoDialogSettingsPath { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the action that puts a <see cref="ShowInfoDialogs"/> value into force for the running
+        /// application; by default it sets <see cref="InfoDialogSettings.IsEnabled"/>.
+        /// </summary>
+        public Action<bool> ApplyShowInfoDialogs { get; set; } = value => InfoDialogSettings.IsEnabled = value;
+
+        /// <summary>
         /// Gets or sets the action that restarts the application after the language or the theme was changed.
         /// </summary>
         public Action RestartApplication { get; set; } = Servy.UI.Helpers.AppRestarter.Restart;
@@ -397,10 +422,14 @@ namespace Servy.Manager.ViewModels
             OpenAboutDialogCommand = new AsyncCommand(OpenAboutDialogAsync, name: nameof(OpenAboutDialogCommand));
             SetLanguageCommand = new AsyncCommand(SetLanguageAsync, name: nameof(SetLanguageCommand));
             SetThemeCommand = new AsyncCommand(SetThemeAsync, name: nameof(SetThemeCommand));
+            ToggleShowInfoDialogsCommand = new AsyncCommand(ToggleShowInfoDialogsAsync, name: nameof(ToggleShowInfoDialogsCommand));
             LanguageSettingsPath = System.IO.Path.Combine(AppFoldersHelper.GetAppDirectory(), App.AppSettingsFileName);
             _language = StartupCulture.ReadLanguage(LanguageSettingsPath);
             ThemeSettingsPath = LanguageSettingsPath;
             _theme = ThemeManager.ReadTheme(ThemeSettingsPath);
+            InfoDialogSettingsPath = LanguageSettingsPath;
+            _showInfoDialogs = InfoDialogSettings.Read(InfoDialogSettingsPath);
+            ApplyShowInfoDialogs(_showInfoDialogs);
 
             IsConfiguratorEnabled = _appConfig.IsDesktopAppAvailable;
             _appConfig.PropertyChanged += AppConfig_PropertyChanged;
@@ -796,6 +825,21 @@ namespace Servy.Manager.ViewModels
             OnPropertyChanged(nameof(IsDarkThemeSelected));
         }
 
+        /// <summary>
+        /// Turns the information dialogs shown after a service state change on or off and stores the choice for both
+        /// applications; no restart is needed.
+        /// </summary>
+        /// <param name="parameter">Unused.</param>
+        private async Task ToggleShowInfoDialogsAsync(object? parameter)
+        {
+            var selected = await InfoDialogSettings.ChangeAsync(InfoDialogSettingsPath, _showInfoDialogs, !_showInfoDialogs, _messageBoxService, UiAppConfig.Caption);
+
+            // Raised even when nothing changed: the clicked item is checkable and must fall back to the stored state
+            _showInfoDialogs = selected;
+            ApplyShowInfoDialogs(selected);
+            OnPropertyChanged(nameof(ShowInfoDialogs));
+        }
+
         #endregion
 
         #region Public Methods
@@ -926,7 +970,7 @@ namespace Servy.Manager.ViewModels
                     {
                         if (failed.Count == 0)
                         {
-                            await _messageBoxService.ShowInfoAsync(Strings.Msg_OperationCompletedSuccessfully, UiAppConfig.Caption);
+                            await InfoDialogSettings.ShowStateChangeAsync(_messageBoxService, _showInfoDialogs, Strings.Msg_OperationCompletedSuccessfully, UiAppConfig.Caption);
                         }
                         else
                         {
