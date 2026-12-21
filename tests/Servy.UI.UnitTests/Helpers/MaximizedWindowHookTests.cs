@@ -2,6 +2,7 @@ using Servy.Testing;
 using Servy.UI.Helpers;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
 
 namespace Servy.UI.UnitTests.Helpers
 {
@@ -177,6 +178,64 @@ namespace Servy.UI.UnitTests.Helpers
             {
                 Marshal.FreeHGlobal(lParam);
             }
+        }
+
+        [Fact]
+        public void Attach_NullWindow_ThrowsArgumentNullException()
+        {
+            // Arrange, Act & Assert
+            var ex = Assert.Throws<ArgumentNullException>(() => MaximizedWindowHook.Attach(null!));
+            Assert.Equal("window", ex.ParamName);
+        }
+
+        [Fact]
+        public void Attach_WindowWithoutSource_ReturnsNull()
+        {
+            Servy.Testing.Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                // A window that was never shown and has no handle, so it has no presentation source
+                var window = new Window();
+
+                // Act
+                var hook = MaximizedWindowHook.Attach(window);
+
+                // Assert
+                Assert.Null(hook);
+            });
+        }
+
+        [Fact]
+        public void Attach_WindowWithSource_ReturnsHookOnThatSource_AndDisposeTwiceDetachesOnce()
+        {
+            Servy.Testing.Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                // PresentationSource.FromVisual only resolves once the window has been shown
+                var window = new Window { ShowInTaskbar = false, ShowActivated = false };
+                window.Show();
+                var source = (HwndSource)PresentationSource.FromVisual(window);
+                try
+                {
+                    // Act
+                    var hook = MaximizedWindowHook.Attach(window);
+
+                    // Assert
+                    Assert.NotNull(hook);
+                    Assert.Same(source, TestReflection.GetField<HwndSource?>(hook!, "_hwndSource"));
+
+                    // Act
+                    hook!.Dispose();
+                    hook.Dispose();
+
+                    // Assert
+                    Assert.Null(TestReflection.GetField<HwndSource?>(hook, "_hwndSource"));
+                }
+                finally
+                {
+                    window.Close();
+                }
+            });
         }
     }
 }
