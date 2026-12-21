@@ -5,6 +5,9 @@ using System.Configuration;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Windows;
+using System.Windows.Markup;
 
 namespace Servy.UI.Localization
 {
@@ -14,13 +17,18 @@ namespace Servy.UI.Localization
     /// (<c>Servy.exe.config</c>, <c>Servy.Manager.exe.config</c>), and keeps the two in sync.
     /// </summary>
     /// <remarks>
-    /// Only the UI culture is switched, which is what resource lookups follow. <see cref="CultureInfo.CurrentCulture"/>
-    /// stays the one Windows gave the process; the numbers and duration units the user interfaces format on
+    /// <see cref="Apply(string, IEnumerable{string}, CultureInfo)"/> switches only the UI culture, which is what resource
+    /// lookups follow. <see cref="CultureInfo.CurrentCulture"/> stays the one Windows gave the process until
+    /// <see cref="ApplyFormattingCulture(StartupCultureResult)"/> switches it to the selected language, so that dates
+    /// (such as those of a <see cref="System.Windows.Controls.DatePicker"/>) follow it; the numbers and duration units the user interfaces format on
     /// purpose in the display language (<see cref="Helpers.Helper.FormatNumber"/>, <see cref="Helpers.Helper.FormatDuration"/>
     /// and <see cref="Helpers.UiProcessHelper"/>) follow the UI culture instead.
     /// </remarks>
     public static class StartupCulture
     {
+        /// <summary>Set to 1 once the default <see cref="FrameworkElement.Language"/> has been overridden.</summary>
+        private static int _defaultLanguageOverridden;
+
         /// <summary>The settings key holding the selected language.</summary>
         public const string LanguageSettingKey = "Language";
 
@@ -126,6 +134,83 @@ namespace Servy.UI.Localization
 
             CultureInfo.CurrentUICulture = culture;
             CultureInfo.DefaultThreadCurrentUICulture = culture;
+        }
+
+        /// <summary>
+        /// Makes dates and other culture-dependent formatting follow the language selected at start-up: switches
+        /// <see cref="CultureInfo.CurrentCulture"/> of the calling thread and of the threads started later, and the
+        /// default <see cref="FrameworkElement.Language"/> of every WPF element, to the specific culture of that language.
+        /// A WPF <see cref="System.Windows.Controls.DatePicker"/> formats its dates and names its months and days with
+        /// <see cref="CultureInfo.CurrentCulture"/>, not with the UI culture.
+        /// </summary>
+        /// <param name="result">The outcome of <see cref="Apply(string, IEnumerable{string}, CultureInfo)"/>; <see langword="null"/> changes nothing.</param>
+        /// <returns>The culture that was applied, or <see langword="null"/> when nothing was changed.</returns>
+        /// <remarks>
+        /// Nothing is changed for <see cref="AppLanguage.System"/> or when no UI culture was applied, so the Windows
+        /// regional format, with the user's own changes to it, stays in effect. Call it once, from the application
+        /// constructor, before the first WPF element is created.
+        /// </remarks>
+        public static CultureInfo ApplyFormattingCulture(StartupCultureResult result)
+        {
+            return ApplyFormattingCulture(result, OverrideDefaultLanguage);
+        }
+
+        /// <summary>
+        /// Switches <see cref="CultureInfo.CurrentCulture"/> to the specific culture of the language selected at start-up
+        /// and hands its <see cref="XmlLanguage"/> to <paramref name="overrideLanguage"/>.
+        /// </summary>
+        /// <param name="result">The outcome of <see cref="Apply(string, IEnumerable{string}, CultureInfo)"/>; <see langword="null"/> changes nothing.</param>
+        /// <param name="overrideLanguage">Sets the default WPF language; not called when nothing is changed.</param>
+        /// <returns>The culture that was applied, or <see langword="null"/> when nothing was changed.</returns>
+        /// <remarks>
+        /// The selected culture can be neutral (<c>en</c>, <c>fr</c>), which cannot format dates, so the specific
+        /// culture .NET picks for it (<c>en-US</c>, <c>fr-FR</c>) is applied.
+        /// </remarks>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="overrideLanguage"/> is <see langword="null"/>.</exception>
+        public static CultureInfo ApplyFormattingCulture(StartupCultureResult result, Action<XmlLanguage> overrideLanguage)
+        {
+            if (overrideLanguage == null) throw new ArgumentNullException(nameof(overrideLanguage));
+
+            if (result == null)
+            {
+                return null;
+            }
+
+            if (result.Culture == null)
+            {
+                return null;
+            }
+
+            if (result.Language == AppLanguage.System)
+            {
+                return null;
+            }
+
+            var culture = CultureInfo.CreateSpecificCulture(result.Culture.Name);
+
+            CultureInfo.CurrentCulture = culture;
+            CultureInfo.DefaultThreadCurrentCulture = culture;
+
+            overrideLanguage(XmlLanguage.GetLanguage(culture.IetfLanguageTag));
+
+            return culture;
+        }
+
+        /// <summary>
+        /// Makes <paramref name="language"/> the default <see cref="FrameworkElement.Language"/> of every WPF element.
+        /// Only the first call has an effect: WPF refuses a second metadata override for the same type.
+        /// </summary>
+        /// <param name="language">The language to apply.</param>
+        private static void OverrideDefaultLanguage(XmlLanguage language)
+        {
+            if (Interlocked.Exchange(ref _defaultLanguageOverridden, 1) != 0)
+            {
+                return;
+            }
+
+            FrameworkElement.LanguageProperty.OverrideMetadata(
+                typeof(FrameworkElement),
+                new FrameworkPropertyMetadata(language));
         }
 
         /// <summary>

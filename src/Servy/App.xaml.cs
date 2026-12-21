@@ -134,9 +134,12 @@ namespace Servy
         public App()
         {
             // Select the display language before the first resource string is read
-            StartupCulture.Apply(
+            var cultureResult = StartupCulture.Apply(
                 AppDomain.CurrentDomain.SetupInformation.ConfigurationFile,
                 Environment.GetCommandLineArgs().Skip(1));
+
+            // Make dates (DatePicker) follow the selected language too, not the Windows regional format
+            StartupCulture.ApplyFormattingCulture(cultureResult);
 
             var services = new ServiceCollection();
 

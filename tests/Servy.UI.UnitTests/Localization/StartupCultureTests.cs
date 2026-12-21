@@ -821,6 +821,123 @@ namespace Servy.UI.UnitTests.Localization
 
         #endregion
 
+        #region ApplyFormattingCulture
+
+        [Theory]
+        [InlineData(AppLanguage.English, "en", "en-US")]
+        [InlineData(AppLanguage.French, "fr", "fr-FR")]
+        [InlineData(AppLanguage.German, "de", "de-DE")]
+        [InlineData(AppLanguage.TraditionalChinese, "zh-TW", "zh-TW")]
+        public void ApplyFormattingCulture_SelectedLanguage_SetsTheSpecificCurrentAndDefaultThreadCulture(AppLanguage language, string uiCulture, string expected)
+        {
+            // Arrange
+            var previousCurrent = CultureInfo.CurrentCulture;
+            var previousDefault = CultureInfo.DefaultThreadCurrentCulture;
+            var result = new StartupCultureResult(language, Culture(uiCulture), null, null);
+
+            try
+            {
+                // Act
+                var applied = StartupCulture.ApplyFormattingCulture(result, _ => { });
+
+                // Assert
+                Assert.NotNull(applied);
+                Assert.Equal(expected, applied.Name);
+                Assert.Equal(expected, CultureInfo.CurrentCulture.Name);
+                Assert.Equal(expected, CultureInfo.DefaultThreadCurrentCulture?.Name);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCurrent;
+                CultureInfo.DefaultThreadCurrentCulture = previousDefault;
+            }
+        }
+
+        [Fact]
+        public void ApplyFormattingCulture_SelectedLanguage_OverridesTheWpfLanguageOnceWithTheSpecificCulture()
+        {
+            // Arrange
+            var previousCurrent = CultureInfo.CurrentCulture;
+            var previousDefault = CultureInfo.DefaultThreadCurrentCulture;
+            var result = new StartupCultureResult(AppLanguage.French, Culture("fr"), null, null);
+            var overridden = new List<string>();
+
+            try
+            {
+                // Act
+                StartupCulture.ApplyFormattingCulture(result, language => overridden.Add(language.IetfLanguageTag));
+
+                // Assert
+                Assert.Equal("fr-FR", Assert.Single(overridden), ignoreCase: true);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCurrent;
+                CultureInfo.DefaultThreadCurrentCulture = previousDefault;
+            }
+        }
+
+        [Fact]
+        public void ApplyFormattingCulture_SystemLanguage_LeavesTheWindowsRegionalFormatAlone()
+        {
+            // Arrange
+            var previousCurrent = CultureInfo.CurrentCulture;
+            var previousDefault = CultureInfo.DefaultThreadCurrentCulture;
+            var regional = Culture("de-CH");
+            var result = new StartupCultureResult(AppLanguage.System, Culture("de"), null, null);
+            var overridden = new List<string>();
+
+            try
+            {
+                CultureInfo.CurrentCulture = regional;
+
+                // Act
+                var applied = StartupCulture.ApplyFormattingCulture(result, language => overridden.Add(language.IetfLanguageTag));
+
+                // Assert
+                Assert.Null(applied);
+                Assert.Equal("de-CH", CultureInfo.CurrentCulture.Name);
+                Assert.Same(previousDefault, CultureInfo.DefaultThreadCurrentCulture);
+                Assert.Empty(overridden);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCurrent;
+                CultureInfo.DefaultThreadCurrentCulture = previousDefault;
+            }
+        }
+
+        [Fact]
+        public void ApplyFormattingCulture_NoResultOrNoCulture_ChangesNothing()
+        {
+            // Arrange
+            var previousCurrent = CultureInfo.CurrentCulture;
+            var overridden = new List<string>();
+            var noCulture = new StartupCultureResult(AppLanguage.English, null, null, null);
+
+            // Act
+            var appliedForNoResult = StartupCulture.ApplyFormattingCulture(null, language => overridden.Add(language.IetfLanguageTag));
+            var appliedForNoCulture = StartupCulture.ApplyFormattingCulture(noCulture, language => overridden.Add(language.IetfLanguageTag));
+
+            // Assert
+            Assert.Null(appliedForNoResult);
+            Assert.Null(appliedForNoCulture);
+            Assert.Equal(previousCurrent.Name, CultureInfo.CurrentCulture.Name);
+            Assert.Empty(overridden);
+        }
+
+        [Fact]
+        public void ApplyFormattingCulture_NullOverride_ThrowsArgumentNullException()
+        {
+            // Arrange & Act
+            var ex = Assert.Throws<ArgumentNullException>(() => StartupCulture.ApplyFormattingCulture(null, null));
+
+            // Assert
+            Assert.Equal("overrideLanguage", ex.ParamName);
+        }
+
+        #endregion
+
         #region LogOutcome
 
         [Fact]
