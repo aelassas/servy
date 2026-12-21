@@ -504,7 +504,7 @@ Se o serviço estiver desativado e marcado para exclusão, a instalação falhar
     <value>Menu Principal</value>
   </data>
   <data name="Automation_MainMenu_HelpText" xml:space="preserve">
-    <value>Acessar opções para importar configurações, ajustar definições, redefinir o layout da janela, alterar o idioma de exibição e acessar a ajuda.</value>
+    <value>Acessar opções para importar configurações, abrir o aplicativo de configuração, redefinir o layout da janela, alterar o idioma de exibição, selecionar o tema de cores, alterar as configurações do aplicativo e acessar a ajuda.</value>
   </data>
 
   <data name="Automation_ImportMenu_HelpText" xml:space="preserve">

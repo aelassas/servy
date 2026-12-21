@@ -504,7 +504,7 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
     <value>Hauptmenü</value>
   </data>
   <data name="Automation_MainMenu_HelpText" xml:space="preserve">
-    <value>Auf Optionen zum Importieren der Konfiguration, Konfigurieren von Einstellungen, Zurücksetzen des Fensterlayouts, Ändern der Anzeigesprache und zur Hilfe zugreifen.</value>
+    <value>Auf Optionen zum Importieren der Konfiguration, Öffnen der Konfigurations-App, Zurücksetzen des Fensterlayouts, Ändern der Anzeigesprache, Auswählen des Farbschemas, Ändern der Anwendungseinstellungen und zur Hilfe zugreifen.</value>
   </data>
 
   <data name="Automation_ImportMenu_HelpText" xml:space="preserve">
