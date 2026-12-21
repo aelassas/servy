@@ -110,4 +110,19 @@
   <data name="Unit_MillisecondsShort" xml:space="preserve">
     <value>{0} ミリ秒</value>
   </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Menu_ShowInfoDialogs" xml:space="preserve">
+    <value>情報ダイアログを表示</value>
+  </data>
+  <data name="Automation_SettingsMenu_HelpText" xml:space="preserve">
+    <value>アプリケーションの設定を変更します</value>
+  </data>
+  <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
+    <value>サービスのインストール、削除、開始、停止、再起動の後に情報メッセージを表示します</value>
+  </data>
+  <data name="Msg_ShowInfoDialogsSaveFailed" xml:space="preserve">
+    <value>情報ダイアログの設定を保存できませんでした: {0}</value>
+  </data>
 </root>

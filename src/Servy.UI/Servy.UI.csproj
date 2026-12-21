@@ -117,6 +117,7 @@
     <Compile Include="Services\IFileDialogService.cs" />
     <Compile Include="Services\IHelpService.cs" />
     <Compile Include="Services\IMessageBoxService.cs" />
+    <Compile Include="Services\InfoDialogSettings.cs" />
     <Compile Include="Services\LanguageDisplayNames.cs" />
     <Compile Include="Validation\IServiceConfigurationValidator.cs" />
     <Compile Include="Validation\NonExistentPathPrompt.cs" />

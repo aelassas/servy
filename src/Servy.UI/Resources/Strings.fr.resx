@@ -110,4 +110,19 @@ Les services Servy ne peuvent pas démarrer tant qu'il n'est pas en cours d'exé
   <data name="Unit_MillisecondsShort" xml:space="preserve">
     <value>{0} ms</value>
   </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>Paramètres</value>
+  </data>
+  <data name="Menu_ShowInfoDialogs" xml:space="preserve">
+    <value>Afficher les boîtes de dialogue d'information</value>
+  </data>
+  <data name="Automation_SettingsMenu_HelpText" xml:space="preserve">
+    <value>Modifier les paramètres de l'application</value>
+  </data>
+  <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
+    <value>Afficher un message d'information après l'installation, la suppression, le démarrage, l'arrêt ou le redémarrage d'un service</value>
+  </data>
+  <data name="Msg_ShowInfoDialogsSaveFailed" xml:space="preserve">
+    <value>Impossible d'enregistrer le paramètre d'affichage des boîtes de dialogue d'information : {0}</value>
+  </data>
 </root>

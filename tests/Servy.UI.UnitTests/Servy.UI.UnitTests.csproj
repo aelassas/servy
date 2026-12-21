@@ -141,6 +141,7 @@
     <Compile Include="Localization\StartupCultureTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\DialogOwnerTests.cs" />
+    <Compile Include="Services\InfoDialogSettingsTests.cs" />
     <Compile Include="Services\ModalDialogCursorTests.cs" />
     <Compile Include="Validation\NonExistentPathPromptTests.cs" />
     <Compile Include="Validation\ServiceConfigurationValidatorTests.cs" />

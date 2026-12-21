@@ -110,4 +110,19 @@ Os serviços do Servy não podem ser iniciados até que ele esteja em execução
   <data name="Unit_MillisecondsShort" xml:space="preserve">
     <value>{0} ms</value>
   </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>Configurações</value>
+  </data>
+  <data name="Menu_ShowInfoDialogs" xml:space="preserve">
+    <value>Mostrar caixas de diálogo de informação</value>
+  </data>
+  <data name="Automation_SettingsMenu_HelpText" xml:space="preserve">
+    <value>Alterar as configurações do aplicativo</value>
+  </data>
+  <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
+    <value>Mostrar uma mensagem de informação depois que um serviço for instalado, removido, iniciado, parado ou reiniciado</value>
+  </data>
+  <data name="Msg_ShowInfoDialogsSaveFailed" xml:space="preserve">
+    <value>Falha ao salvar a configuração das caixas de diálogo de informação: {0}</value>
+  </data>
 </root>

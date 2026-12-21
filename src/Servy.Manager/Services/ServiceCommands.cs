@@ -54,6 +54,14 @@ namespace Servy.Manager.Services
         private readonly IUiDispatcher _dispatcher;
         private readonly ICursorService _cursorService;
 
+        /// <summary>
+        /// Reads whether the information dialog after a service state change is shown. Replaced by tests through <c>TestReflection</c>.
+        /// </summary>
+        /// <remarks>
+        /// Seam over <see cref="InfoDialogSettings.IsEnabled"/>: the production value returns that property unchanged.
+        /// </remarks>
+        private Func<bool> _showInfoDialogs = () => InfoDialogSettings.IsEnabled;
+
         #endregion
 
         #region Constructor
@@ -418,7 +426,7 @@ namespace Servy.Manager.Services
                     }
 
                     service.IsInstalled = true;
-                    await _messageBoxService.ShowInfoAsync(string.Format(Core.Resources.Strings.Msg_ServiceInstalled, service.Name), UiAppConfig.Caption);
+                    await InfoDialogSettings.ShowStateChangeAsync(_messageBoxService, _showInfoDialogs(), string.Format(Core.Resources.Strings.Msg_ServiceInstalled, service.Name), UiAppConfig.Caption);
                     return true;
                 }
                 catch (OperationCanceledException)
@@ -755,7 +763,7 @@ namespace Servy.Manager.Services
                     if (!string.IsNullOrWhiteSpace(errorMessage))
                         await _messageBoxService.ShowErrorAsync(errorMessage, UiAppConfig.Caption);
                     else if (!string.IsNullOrWhiteSpace(infoMessage))
-                        await _messageBoxService.ShowInfoAsync(infoMessage, UiAppConfig.Caption);
+                        await InfoDialogSettings.ShowStateChangeAsync(_messageBoxService, _showInfoDialogs(), infoMessage, UiAppConfig.Caption);
                 }
 
                 return success;
