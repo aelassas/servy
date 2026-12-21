@@ -239,5 +239,112 @@ namespace Servy.UI.UnitTests.Helpers
                 }
             });
         }
+
+        [Fact]
+        public void TryGetMonitorRects_RealWindow_ReturnsWorkAreaInsideMonitor()
+        {
+            Servy.Testing.Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                var window = new Window { ShowInTaskbar = false, ShowActivated = false };
+                var hwnd = new WindowInteropHelper(window).EnsureHandle();
+                try
+                {
+                    // Act
+                    var ok = MaximizedWindowHook.TryGetMonitorRects(hwnd, out var monitor, out var workArea);
+
+                    // Assert
+                    Assert.True(ok);
+                    Assert.True(monitor.Width > 0 && monitor.Height > 0);
+                    Assert.True(workArea.Width > 0 && workArea.Height > 0);
+                    Assert.True(workArea.X >= monitor.X && workArea.Y >= monitor.Y);
+                    Assert.True(workArea.X + workArea.Width <= monitor.X + monitor.Width);
+                    Assert.True(workArea.Y + workArea.Height <= monitor.Y + monitor.Height);
+                }
+                finally
+                {
+                    window.Close();
+                }
+            });
+        }
+
+        [Fact]
+        public void WindowProc_GetMinMaxInfo_WritesWorkAreaAndSetsHandled()
+        {
+            Servy.Testing.Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                // MinWidth/MinHeight 0 and MaxWidth infinite (the Window defaults), so only ptMaxSize and ptMaxPosition are written
+                var window = new Window { ShowInTaskbar = false, ShowActivated = false };
+                window.Show();
+                var hwnd = new WindowInteropHelper(window).Handle;
+                var hook = MaximizedWindowHook.Attach(window);
+                Assert.True(MaximizedWindowHook.TryGetMonitorRects(hwnd, out var monitor, out var workArea));
+                var expected = MaximizedWindowFitter.GetMaximizedBounds(
+                    monitor.X,
+                    monitor.Y,
+                    workArea.X,
+                    workArea.Y,
+                    workArea.X + workArea.Width,
+                    workArea.Y + workArea.Height,
+                    window.MaxWidth,
+                    1.0);
+                Assert.NotNull(expected);
+                var lParam = AllocateMinMaxInfo();
+                try
+                {
+                    var args = new object[] { hwnd, 0x0024, IntPtr.Zero, lParam, false };
+
+                    // Act
+                    var result = (IntPtr)TestReflection.InvokeNonPublic(hook, "WindowProc", args);
+
+                    // Assert
+                    Assert.Equal(IntPtr.Zero, result);
+                    Assert.True((bool)args[4]);
+                    Assert.Equal(
+                        new[] { 9000, 9001, expected.Value.Width, expected.Value.Height, expected.Value.X, expected.Value.Y, 9006, 9007, 9008, 9009 },
+                        ReadMinMaxInfo(lParam));
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(lParam);
+                    hook.Dispose();
+                    window.Close();
+                }
+            });
+        }
+
+        [Theory]
+        [InlineData(0x0005, true)]   // WM_SIZE: not the message the hook handles
+        [InlineData(0x0024, false)]  // WM_GETMINMAXINFO with a null lParam
+        public void WindowProc_OtherMessageOrNullLParam_LeavesHandledAndStructure(int msg, bool passBuffer)
+        {
+            Servy.Testing.Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                var window = new Window { ShowInTaskbar = false, ShowActivated = false };
+                window.Show();
+                var hwnd = new WindowInteropHelper(window).Handle;
+                var hook = MaximizedWindowHook.Attach(window);
+                var buffer = AllocateMinMaxInfo();
+                try
+                {
+                    var args = new object[] { hwnd, msg, IntPtr.Zero, passBuffer ? buffer : IntPtr.Zero, false };
+
+                    // Act
+                    TestReflection.InvokeNonPublic(hook, "WindowProc", args);
+
+                    // Assert
+                    Assert.False((bool)args[4]);
+                    Assert.Equal(new[] { 9000, 9001, 9002, 9003, 9004, 9005, 9006, 9007, 9008, 9009 }, ReadMinMaxInfo(buffer));
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(buffer);
+                    hook.Dispose();
+                    window.Close();
+                }
+            });
+        }
     }
 }
