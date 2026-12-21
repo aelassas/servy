@@ -50,9 +50,10 @@ namespace Servy.UI.Localization
         /// <param name="value">
         /// <c>system</c>, <c>en</c>, <c>zh-CN</c>, <c>fr</c>, <c>de</c>, <c>es</c>, <c>ja</c>, <c>it</c>, <c>pt-PT</c>,
         /// <c>pt-BR</c>, <c>ko</c> or <c>zh-TW</c>, in any casing. A few obvious spellings of each are accepted too:
-        /// <c>auto</c>, the English name of the language (<c>english</c>, <c>chinesesimplified</c>, <c>french</c>,
-        /// <c>german</c>, <c>spanish</c>, <c>japanese</c>, <c>italian</c>, <c>portugueseportugal</c>,
-        /// <c>portuguesebrazil</c>, <c>korean</c>, <c>traditionalchinese</c>), any regional culture name
+        /// <c>auto</c>, the English name of the language (<c>english</c>, <c>chinesesimplified</c> or
+        /// <c>simplifiedchinese</c>, <c>french</c>, <c>german</c>, <c>spanish</c>, <c>japanese</c>, <c>italian</c>,
+        /// <c>portugueseportugal</c>, <c>portuguesebrazil</c>, <c>korean</c>, <c>traditionalchinese</c> or
+        /// <c>chinesetraditional</c>), any regional culture name
         /// of the language (<c>en-*</c>, <c>fr-*</c>, <c>de-*</c>, <c>es-*</c>, <c>ja-*</c>, <c>it-*</c>,
         /// <c>ko-*</c>), the Simplified Chinese culture names <c>zh</c>, <c>zh-Hans</c>, <c>zh-Hans-*</c>, <c>zh-SG</c>
         /// and <c>zh-CHS</c>, the Traditional Chinese culture names <c>zh-TW</c>, <c>zh-HK</c>, <c>zh-MO</c>,
@@ -83,13 +84,13 @@ namespace Servy.UI.Localization
                 return true;
             }
 
-            if (Is(name, nameof(AppLanguage.ChineseSimplified)) || IsSimplifiedChineseName(name))
+            if (Is(name, nameof(AppLanguage.ChineseSimplified)) || Is(name, "SimplifiedChinese") || IsSimplifiedChineseName(name))
             {
                 language = AppLanguage.ChineseSimplified;
                 return true;
             }
 
-            if (Is(name, nameof(AppLanguage.TraditionalChinese)) || IsTraditionalChineseName(name))
+            if (Is(name, nameof(AppLanguage.TraditionalChinese)) || Is(name, "ChineseTraditional") || IsTraditionalChineseName(name))
             {
                 language = AppLanguage.TraditionalChinese;
                 return true;

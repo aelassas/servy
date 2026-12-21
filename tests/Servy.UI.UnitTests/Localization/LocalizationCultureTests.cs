@@ -21,6 +21,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("zh-Hans-SG", AppLanguage.ChineseSimplified)]
         [InlineData("zh-SG", AppLanguage.ChineseSimplified)]
         [InlineData("ChineseSimplified", AppLanguage.ChineseSimplified)]
+        [InlineData("simplifiedchinese", AppLanguage.ChineseSimplified)]
         [InlineData("fr", AppLanguage.French)]
         [InlineData("FR", AppLanguage.French)]
         [InlineData("fr-FR", AppLanguage.French)]
@@ -65,6 +66,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("zh-Hant-HK", AppLanguage.TraditionalChinese)]
         [InlineData("zh-CHT", AppLanguage.TraditionalChinese)]
         [InlineData("TraditionalChinese", AppLanguage.TraditionalChinese)]
+        [InlineData("chinesetraditional", AppLanguage.TraditionalChinese)]
         public void TryParse_SupportedName_ReturnsTrueAndTheLanguage(string value, AppLanguage expected)
         {
             // Arrange & Act
