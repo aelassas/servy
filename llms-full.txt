@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-20T15:51:57Z
+> Generated on: 2026-12-21T08:37:31Z
 
 ---
 
@@ -724,6 +724,7 @@ Servy provides four distinct hook points to manage your service lifecycle:
 1. [Features](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#features)
 1. [Display Language](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#display-language)
 1. [Theme](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#theme)
+1. [Information Messages](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#information-messages)
 1. [Window Height](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#window-height)
 1. [Availability](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#availability)
 1. [Usage](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#usage)
@@ -893,6 +894,16 @@ Picking a different theme asks for confirmation, because the Servy Desktop App r
 
 The choice is stored in the `Theme` setting (`system`, `light` or `dark`) of `appsettings.desktop.json`, see [Desktop App Settings](Advanced-Configuration#desktop-app-settings).
 
+## Information Messages
+
+By default, the Servy Desktop App shows an information message each time a service state change succeeds: a service was installed, removed, started, stopped or restarted. Each message has to be closed before you continue.
+
+To turn these messages off, uncheck **Settings > Show Info Dialogs** (the **Settings** menu comes after the **Theme** menu, or after the **Language** menu in the .NET Framework 4.8 build). The change applies at once, without a restart. Check the item again to turn the messages back on. Warnings, errors and confirmation prompts are always shown, and so are the other information messages, such as the result of an import or an export.
+
+The setting is shared with Servy Manager: the choice is saved for both apps, and the other app uses it the next time it starts. If the setting cannot be saved for the other app, a warning is written to the log and only this app changes. If it cannot be saved at all, an error is shown and the setting stays as it was.
+
+The choice is stored in the `ShowInfoDialogs` setting (`true` or `false`, default `true`) of `appsettings.desktop.json` (`Servy.exe.config` for the .NET Framework 4.8 build), see [Desktop App Settings](Advanced-Configuration#desktop-app-settings).
+
 ## Window Height
 
 The Servy Desktop App remembers the height of its window: the height is saved shortly after you resize the window and again when you close it, and the next start opens the window at that height. If the window is minimized or maximized when you close it, its normal height is saved. The width of the window is fixed and its position is not saved, so Windows places the window as usual.
@@ -948,6 +959,7 @@ Servy Desktop App is distributed in multiple editions to cover modern and older 
 1. [Features](https://github.com/aelassas/servy/wiki/Servy-Manager#features)
 1. [Display Language](https://github.com/aelassas/servy/wiki/Servy-Manager#display-language)
 1. [Theme](https://github.com/aelassas/servy/wiki/Servy-Manager#theme)
+1. [Information Messages](https://github.com/aelassas/servy/wiki/Servy-Manager#information-messages)
 1. [Availability](https://github.com/aelassas/servy/wiki/Servy-Manager#availability)
 1. [Usage](https://github.com/aelassas/servy/wiki/Servy-Manager#usage)
 1. [Keyboard Shortcuts](https://github.com/aelassas/servy/wiki/Servy-Manager#keyboard-shortcuts)
@@ -1036,6 +1048,16 @@ Choose the theme from the **Theme** menu, next to the **Language** menu: **Syste
 Picking a different theme asks for confirmation, because Servy Manager restarts to apply it and any input that is not saved is lost. If you decline, nothing changes. The theme is shared with the Servy Desktop App: the choice is saved for both apps. If the setting cannot be saved for the other app, a warning is written to the log and only this app changes. If it cannot be saved at all, an error is shown and the theme stays as it was.
 
 The choice is stored in the `Theme` setting (`system`, `light` or `dark`) of `appsettings.manager.json`, see [Manager App Settings](Advanced-Configuration#manager-app-settings).
+
+## Information Messages
+
+By default, Servy Manager shows an information message each time a service state change succeeds: a service was installed, started, stopped or restarted, or a bulk operation on the selected services completed successfully. Each message has to be closed before you continue.
+
+To turn these messages off, uncheck **Settings > Show Info Dialogs** (the **Settings** menu comes after the **Theme** menu, or after the **Language** menu in the .NET Framework 4.8 build). The change applies at once, without a restart. Check the item again to turn the messages back on. Warnings, errors and confirmation prompts are always shown, and so are the other information messages, such as the result of an import or an export.
+
+The setting is shared with the Servy Desktop App: the choice is saved for both apps, and the other app uses it the next time it starts. If the setting cannot be saved for the other app, a warning is written to the log and only this app changes. If it cannot be saved at all, an error is shown and the setting stays as it was.
+
+The choice is stored in the `ShowInfoDialogs` setting (`true` or `false`, default `true`) of `appsettings.manager.json` (`Servy.Manager.exe.config` for the .NET Framework 4.8 build), see [Manager App Settings](Advanced-Configuration#manager-app-settings).
 
 ## Availability
 
@@ -2394,6 +2416,7 @@ The `Servy` service (`Servy.Host.exe`, or `Servy.Host.Net48.exe` in the .NET Fra
 | `ManagerAppPublishPath` | `.\Servy.Manager.exe` | Path to the Servy Manager app launched from the Desktop app. A relative path is resolved against the Desktop app's directory. The resolved path must stay inside that directory: a path outside it, a UNC path, a path through a junction or symbolic link below that directory, or a target that is itself a link is refused, a `Security refusal` warning is written to `Servy.log`, and the Manager is treated as unavailable. The application directory itself may be a junction, as on a Scoop install (`apps\servy\current`). |
 | `Language` | `system` | Display language of the Desktop app: `system` follows the Windows display language (French, German, Spanish, Italian, Simplified Chinese, Japanese and Korean display languages, regional variants such as `fr-CA`, `de-CH`, `es-MX`, `it-CH` or `ko-KR` included, get that language; a Portuguese one gets Brazilian Portuguese for `pt-BR` and the neutral `pt`, and European Portuguese for `pt-PT` and every other region; every other one gets English), `en` is English, `fr` is French, `de` is German, `es` is Spanish, `pt-BR` is Brazilian Portuguese, `pt-PT` is European Portuguese, `it` is Italian, `zh-CN` is Simplified Chinese, `ja` is Japanese and `ko` is Korean. The **Language** menu rewrites it, and so does the `--lang` command-line option (`Servy.exe --lang zh-CN`), which takes precedence over the stored value. The **Language** menu asks for confirmation and restarts the app to apply the change; a value edited by hand applies the next time the app starts. The Desktop app and the Manager share the language: the menu and `--lang` write it to the settings of both. A value edited by hand changes only the app whose file was edited, until one app opens the other: it then passes its own language with `--lang`, which the opened app saves for both. Set it in both files to keep the two apps in the same language. An unsupported value is treated as `system` and logged as a warning at startup. See [Display Language](Servy-Desktop-App#display-language). |
 | `Theme` | `system` | Color theme of the Desktop app, .NET 10 build only: `system` follows the Windows app mode (light or dark), `light` and `dark` force that theme. Windows High Contrast always takes precedence. Case-insensitive; a missing or empty value means `system`, and any other value is treated as `system` and logged as a warning at startup. The Desktop app rewrites it when a theme is picked from its **Theme** menu, and writes the same value to the Manager settings file, see [Theme](Servy-Desktop-App#theme). The .NET Framework 4.8 build has no themes and ignores this key. |
+| `ShowInfoDialogs` | `true` | Whether the Desktop app shows an information message after a service state change succeeds: service installed, removed, started, stopped or restarted. `false` turns these messages off; warnings, errors and confirmation prompts are always shown. Case-insensitive; a missing, empty or unrecognized value means `true`. The Desktop app rewrites it when **Settings > Show Info Dialogs** is checked or unchecked, and writes the same value to the Manager settings file. See [Information Messages](Servy-Desktop-App#information-messages). |
 | `MainWindowHeight` | `""` | Height of the Desktop app's main window in device-independent units, written with a dot as the decimal separator and at most two decimals, for example `700` or `812.5`. Only the height is kept: the width of the window is fixed, and its position is not stored, so Windows places the window as usual. The Desktop app rewrites it shortly (400 ms) after the user resizes the window, and when the window closes, whenever the height differs from the stored one; when the window is minimized or maximized, its normal height is saved. A height that is not a finite positive number is not saved. At the next start the stored height is fitted to the usable work area of the monitor (taskbar excluded, with a margin of 16), so it follows the current monitor and display scaling, and the window is moved up if needed to stay inside the work area; the minimum height of 480 is lowered on a smaller work area, down to 320. An empty or unreadable value, or one below 320, uses the default height: 810 on a monitor at least 1080 high, 680 otherwise. The **View > Reset window layout** menu item clears it. See [Window Height](Servy-Desktop-App#window-height). |
 | `General Logging` | - | Uses the settings from the **General Logging** section above. |
 
@@ -2418,6 +2441,7 @@ The `Servy` service (`Servy.Host.exe`, or `Servy.Host.Net48.exe` in the .NET Fra
 | `LogsColumnWidths` | `""` | Column widths of the logs grid in the Manager's Logs tab, in the same `Header=Width` form, for example `Time=200,Level=100`. It covers the `Time`, `Level` and `Event ID` columns; the `Message` column always fills the remaining width. The Manager rewrites it shortly after a column is resized, and again when the window closes, provided the Logs tab was opened in that session. An empty value uses the default widths. |
 | `Language` | `system` | Display language of the Manager app: `system` follows the Windows display language (French, German, Spanish, Italian, Simplified Chinese, Japanese and Korean display languages, regional variants such as `fr-CA`, `de-CH`, `es-MX`, `it-CH` or `ko-KR` included, get that language; a Portuguese one gets Brazilian Portuguese for `pt-BR` and the neutral `pt`, and European Portuguese for `pt-PT` and every other region; every other one gets English), `en` is English, `fr` is French, `de` is German, `es` is Spanish, `pt-BR` is Brazilian Portuguese, `pt-PT` is European Portuguese, `it` is Italian, `zh-CN` is Simplified Chinese, `ja` is Japanese and `ko` is Korean. The **Language** menu rewrites it, and so does the `--lang` command-line option (`Servy.Manager.exe --lang zh-CN`), which takes precedence over the stored value. The **Language** menu asks for confirmation and restarts the app to apply the change; a value edited by hand applies the next time the app starts. The Desktop app and the Manager share the language: the menu and `--lang` write it to the settings of both. A value edited by hand changes only the app whose file was edited, until one app opens the other: it then passes its own language with `--lang`, which the opened app saves for both. Set it in both files to keep the two apps in the same language. An unsupported value is treated as `system` and logged as a warning at startup. See [Display Language](Servy-Manager#display-language). |
 | `Theme` | `system` | Color theme of the Manager app, .NET 10 build only: `system` follows the Windows app mode (light or dark), `light` and `dark` force that theme. Windows High Contrast always takes precedence. Case-insensitive; a missing or empty value means `system`, and any other value is treated as `system` and logged as a warning at startup. The Manager app rewrites it when a theme is picked from its **Theme** menu, and writes the same value to the Desktop app settings file, see [Theme](Servy-Manager#theme). The .NET Framework 4.8 build has no themes and ignores this key. |
+| `ShowInfoDialogs` | `true` | Whether the Manager app shows an information message after a service state change succeeds: service installed, started, stopped or restarted, and the summary of a bulk operation that succeeded. `false` turns these messages off; warnings, errors and confirmation prompts are always shown. Case-insensitive; a missing, empty or unrecognized value means `true`. The Manager app rewrites it when **Settings > Show Info Dialogs** is checked or unchecked, and writes the same value to the Desktop app settings file. See [Information Messages](Servy-Manager#information-messages). |
 | `General Logging` | - | Uses the settings from the **General Logging** section above. |
 
 > [!NOTE]
