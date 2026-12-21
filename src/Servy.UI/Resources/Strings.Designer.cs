@@ -223,6 +223,15 @@ namespace Servy.UI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {1} will restart to switch the language to {0}. Any input that is not saved will be lost, and any Servy Desktop windows opened from {1} will be closed. Restart now?.
+        /// </summary>
+        public static string Msg_LanguageRestartConfirmManager {
+            get {
+                return ResourceManager.GetString("Msg_LanguageRestartConfirmManager", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Failed to save the language setting: {0}.
         /// </summary>
         public static string Msg_LanguageSaveFailed {

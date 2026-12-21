@@ -20,6 +20,11 @@ namespace Servy.UI.Localization
         /// <param name="parameter">The command parameter of the menu item, an <see cref="AppLanguage"/> value.</param>
         /// <param name="messageBoxService">The service that asks for the confirmation and shows a failure.</param>
         /// <param name="caption">The application name, used as the dialog caption and in the confirmation text.</param>
+        /// <param name="closesLaunchedDesktopWindows">
+        /// <see langword="true"/> for Servy Manager: the confirmation also says that the Servy Desktop windows it
+        /// launched will be closed (<see cref="Strings.Msg_LanguageRestartConfirmManager"/>);
+        /// <see langword="false"/> for Servy Desktop (<see cref="Strings.Msg_LanguageRestartConfirm"/>).
+        /// </param>
         /// <param name="restart">Restarts the application; called only after the language was stored.</param>
         /// <returns>
         /// The language now selected: the requested one when the user confirmed and it was stored, otherwise
@@ -39,6 +44,7 @@ namespace Servy.UI.Localization
             object parameter,
             IMessageBoxService messageBoxService,
             string caption,
+            bool closesLaunchedDesktopWindows,
             Action restart)
         {
             if (messageBoxService == null) throw new ArgumentNullException(nameof(messageBoxService));
@@ -51,8 +57,11 @@ namespace Servy.UI.Localization
 
             var requested = (AppLanguage)parameter;
 
+            var confirmation = closesLaunchedDesktopWindows
+                ? Strings.Msg_LanguageRestartConfirmManager
+                : Strings.Msg_LanguageRestartConfirm;
             var confirmed = await messageBoxService.ShowConfirmAsync(
-                string.Format(Strings.Msg_LanguageRestartConfirm, LanguageDisplayNames.For(requested), caption),
+                string.Format(confirmation, LanguageDisplayNames.For(requested), caption),
                 caption);
 
             if (!confirmed)

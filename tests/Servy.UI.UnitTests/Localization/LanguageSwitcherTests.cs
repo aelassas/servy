@@ -67,7 +67,7 @@ namespace Servy.UI.UnitTests.Localization
             _messageBox.Setup(m => m.ShowConfirmAsync(expectedText, Caption)).ReturnsAsync(true);
 
             // Act
-            var selected = await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.ChineseSimplified, _messageBox.Object, Caption, Restart);
+            var selected = await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.ChineseSimplified, _messageBox.Object, Caption, false, Restart);
 
             // Assert
             Assert.Equal(AppLanguage.ChineseSimplified, selected);
@@ -85,6 +85,32 @@ namespace Servy.UI.UnitTests.Localization
         }
 
         [Fact]
+        public async Task ChangeAsync_UserConfirmsInTheManager_AsksWithTheTextThatSaysDesktopWindowsAreClosed()
+        {
+            // Arrange
+            const string managerCaption = "Servy Manager";
+            var managerPath = Path.Combine(_directory, "Servy.Manager.exe.config");
+            File.WriteAllText(managerPath, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<configuration>\r\n  <appSettings>\r\n    <add key=\"RefreshIntervalInSeconds\" value=\"7\" />\r\n  </appSettings>\r\n</configuration>\r\n");
+            File.WriteAllText(_configPath, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<configuration>\r\n  <appSettings>\r\n    <add key=\"LogLevel\" value=\"INFO\" />\r\n  </appSettings>\r\n</configuration>\r\n");
+            var expectedText = string.Format(Strings.Msg_LanguageRestartConfirmManager, Strings.Language_ChineseSimplified, managerCaption);
+            _messageBox.Setup(m => m.ShowConfirmAsync(expectedText, managerCaption)).ReturnsAsync(true);
+
+            // Act
+            var selected = await LanguageSwitcher.ChangeAsync(managerPath, AppLanguage.System, AppLanguage.ChineseSimplified, _messageBox.Object, managerCaption, true, Restart);
+
+            // Assert
+            Assert.Equal(AppLanguage.ChineseSimplified, selected);
+            Assert.Equal("zh-CN", ReadSettings(managerPath)["Language"]);
+            Assert.Equal("zh-CN", ReadSettings(_configPath)["Language"]);
+            Assert.NotEqual(Strings.Msg_LanguageRestartConfirm, Strings.Msg_LanguageRestartConfirmManager);
+            Assert.Contains("Servy Desktop", expectedText);
+            Assert.Contains(Strings.Language_ChineseSimplified, expectedText);
+            Assert.Equal(1, _restarts);
+            _messageBox.Verify(m => m.ShowConfirmAsync(expectedText, managerCaption), Times.Once);
+            _messageBox.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
         public async Task ChangeAsync_UserDeclines_StoresNothingAndDoesNotRestart()
         {
             // Arrange
@@ -93,7 +119,7 @@ namespace Servy.UI.UnitTests.Localization
             _messageBox.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), Caption)).ReturnsAsync(false);
 
             // Act
-            var selected = await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.English, AppLanguage.ChineseSimplified, _messageBox.Object, Caption, Restart);
+            var selected = await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.English, AppLanguage.ChineseSimplified, _messageBox.Object, Caption, false, Restart);
 
             // Assert
             Assert.Equal(AppLanguage.English, selected);
@@ -107,7 +133,7 @@ namespace Servy.UI.UnitTests.Localization
         public async Task ChangeAsync_SameLanguage_AsksNothingWritesNothingAndDoesNotRestart()
         {
             // Arrange & Act
-            var selected = await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.English, AppLanguage.English, _messageBox.Object, Caption, Restart);
+            var selected = await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.English, AppLanguage.English, _messageBox.Object, Caption, false, Restart);
 
             // Assert
             Assert.Equal(AppLanguage.English, selected);
@@ -123,7 +149,7 @@ namespace Servy.UI.UnitTests.Localization
         public async Task ChangeAsync_ParameterIsNotALanguage_KeepsTheCurrentLanguage(object parameter)
         {
             // Arrange & Act
-            var selected = await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.English, parameter, _messageBox.Object, Caption, Restart);
+            var selected = await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.English, parameter, _messageBox.Object, Caption, false, Restart);
 
             // Assert
             Assert.Equal(AppLanguage.English, selected);
@@ -145,7 +171,7 @@ namespace Servy.UI.UnitTests.Localization
                 .Returns(Task.CompletedTask);
 
             // Act
-            var selected = await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.English, _messageBox.Object, Caption, Restart);
+            var selected = await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.English, _messageBox.Object, Caption, false, Restart);
 
             // Assert
             Assert.Equal(AppLanguage.System, selected);
@@ -166,7 +192,7 @@ namespace Servy.UI.UnitTests.Localization
             _messageBox.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), Caption)).ReturnsAsync(true);
 
             // Act
-            var selected = await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.English, _messageBox.Object, Caption, Restart);
+            var selected = await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.English, _messageBox.Object, Caption, false, Restart);
 
             // Assert
             Assert.Equal(AppLanguage.English, selected);
@@ -188,7 +214,7 @@ namespace Servy.UI.UnitTests.Localization
             var storedAtRestart = new List<AppLanguage>();
 
             // Act
-            await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.English, AppLanguage.ChineseSimplified, _messageBox.Object, Caption, () =>
+            await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.English, AppLanguage.ChineseSimplified, _messageBox.Object, Caption, false, () =>
             {
                 storedAtRestart.Add(StartupCulture.ReadLanguage(_configPath));
                 storedAtRestart.Add(StartupCulture.ReadLanguage(managerPath));
@@ -208,7 +234,7 @@ namespace Servy.UI.UnitTests.Localization
             // Act
             var log = await LogCapture.RunAsync(async () =>
             {
-                await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.English, _messageBox.Object, Caption, Restart);
+                await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.English, _messageBox.Object, Caption, false, Restart);
             });
 
             // Assert
@@ -227,7 +253,7 @@ namespace Servy.UI.UnitTests.Localization
             // Act
             var log = await LogCapture.RunAsync(async () =>
             {
-                await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.English, _messageBox.Object, Caption, Restart);
+                await LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.English, _messageBox.Object, Caption, false, Restart);
             });
 
             // Assert: the exception itself reaches the logger, which writes the English text a Servy.Core message carries
@@ -240,9 +266,9 @@ namespace Servy.UI.UnitTests.Localization
         {
             // Arrange & Act
             var noMessageBox = await Assert.ThrowsAsync<ArgumentNullException>(
-                () => LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.English, null, Caption, Restart));
+                () => LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.English, null, Caption, false, Restart));
             var noRestart = await Assert.ThrowsAsync<ArgumentNullException>(
-                () => LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.English, _messageBox.Object, Caption, null));
+                () => LanguageSwitcher.ChangeAsync(_configPath, AppLanguage.System, AppLanguage.English, _messageBox.Object, Caption, false, null));
 
             // Assert
             Assert.Equal("messageBoxService", noMessageBox.ParamName);

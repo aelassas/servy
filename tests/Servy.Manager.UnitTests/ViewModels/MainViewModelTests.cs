@@ -2865,7 +2865,7 @@ namespace Servy.Manager.UnitTests.ViewModels
                     Assert.Equal(1, restarts);
                     Assert.Equal(AppLanguage.ChineseSimplified, StartupCulture.ReadLanguage(Path.Combine(directory, "Servy.exe.config")));
                     _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(
-                        It.Is<string>(text => text.Contains(LanguageDisplayNames.For(AppLanguage.ChineseSimplified)) && text.Contains(UiAppConfig.Caption)),
+                        string.Format(global::Servy.UI.Resources.Strings.Msg_LanguageRestartConfirmManager, LanguageDisplayNames.For(AppLanguage.ChineseSimplified), UiAppConfig.Caption),
                         UiAppConfig.Caption), Times.Once);
                 }
                 finally

@@ -98,6 +98,9 @@ Os serviços do Servy não podem ser iniciados até que ele esteja em execução
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>{1} será reiniciado para alterar o idioma para {0}. Todos os dados não salvos serão perdidos. Reiniciar agora?</value>
   </data>
+  <data name="Msg_LanguageRestartConfirmManager" xml:space="preserve">
+    <value>{1} será reiniciado para alterar o idioma para {0}. Todos os dados não salvos serão perdidos e as janelas do Servy Desktop abertas pelo {1} serão fechadas. Reiniciar agora?</value>
+  </data>
   <data name="Unit_HoursShort" xml:space="preserve">
     <value>{0} h</value>
   </data>

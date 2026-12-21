@@ -98,6 +98,9 @@
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>言語を {0} に切り替えるため、{1} を再起動します。保存されていない入力内容は失われます。今すぐ再起動しますか?</value>
   </data>
+  <data name="Msg_LanguageRestartConfirmManager" xml:space="preserve">
+    <value>言語を {0} に切り替えるため、{1} を再起動します。保存されていない入力内容は失われ、{1} から開いた Servy Desktop のウィンドウは閉じられます。今すぐ再起動しますか?</value>
+  </data>
   <data name="Unit_HoursShort" xml:space="preserve">
     <value>{0} 時間</value>
   </data>

@@ -1572,7 +1572,7 @@ namespace Servy.ViewModels
         /// <param name="parameter">The <see cref="AppLanguage"/> value of the menu item.</param>
         private async Task SetLanguageAsync(object parameter)
         {
-            var selected = await LanguageSwitcher.ChangeAsync(LanguageSettingsPath, _language, parameter, _messageBoxService, UiAppConfig.Caption, RestartApplication);
+            var selected = await LanguageSwitcher.ChangeAsync(LanguageSettingsPath, _language, parameter, _messageBoxService, UiAppConfig.Caption, false, RestartApplication);
 
             // Raised even when nothing changed: the clicked item is checkable and must fall back to the stored state
             _language = selected;

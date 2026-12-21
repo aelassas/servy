@@ -98,6 +98,9 @@ Los servicios de Servy no pueden iniciarse hasta que se ejecute. Consulte el arc
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>{1} se reiniciará para cambiar el idioma a {0}. Se perderán los datos que no se hayan guardado. ¿Desea reiniciar ahora?</value>
   </data>
+  <data name="Msg_LanguageRestartConfirmManager" xml:space="preserve">
+    <value>{1} se reiniciará para cambiar el idioma a {0}. Se perderán los datos que no se hayan guardado y se cerrarán las ventanas de Servy Desktop abiertas desde {1}. ¿Desea reiniciar ahora?</value>
+  </data>
   <data name="Unit_HoursShort" xml:space="preserve">
     <value>{0} h</value>
   </data>

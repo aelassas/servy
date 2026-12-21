@@ -98,6 +98,9 @@
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>{1} 将重新启动以将语言切换为 {0}。所有未保存的输入都将丢失。是否立即重新启动？</value>
   </data>
+  <data name="Msg_LanguageRestartConfirmManager" xml:space="preserve">
+    <value>{1} 将重新启动以将语言切换为 {0}。所有未保存的输入都将丢失，从 {1} 打开的 Servy Desktop 窗口也将关闭。是否立即重新启动？</value>
+  </data>
   <data name="Unit_HoursShort" xml:space="preserve">
     <value>{0} 小时</value>
   </data>
