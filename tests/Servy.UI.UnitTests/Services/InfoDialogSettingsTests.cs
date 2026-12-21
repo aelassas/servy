@@ -73,7 +73,7 @@ namespace Servy.UI.UnitTests.Services
         [Fact]
         public void Defaults_DialogsAreShown()
         {
-            // Act
+            // Arrange & Act
             var defaultValue = InfoDialogSettings.DefaultValue;
             var enabled = InfoDialogSettings.IsEnabled;
 
@@ -95,7 +95,7 @@ namespace Servy.UI.UnitTests.Services
         [InlineData(" False ", false)]
         public void Parse_ReturnsFalseOnlyForFalse(string value, bool expected)
         {
-            // Act
+            // Arrange & Act
             var parsed = InfoDialogSettings.Parse(value);
 
             // Assert
@@ -107,7 +107,7 @@ namespace Servy.UI.UnitTests.Services
         [InlineData(false, "false")]
         public void Serialize_WritesLowerCaseBoolean(bool enabled, string expected)
         {
-            // Act
+            // Arrange & Act
             var text = InfoDialogSettings.Serialize(enabled);
 
             // Assert
@@ -117,7 +117,7 @@ namespace Servy.UI.UnitTests.Services
         [Fact]
         public void Read_MissingFile_ReturnsTheDefault()
         {
-            // Act
+            // Arrange & Act
             var enabled = InfoDialogSettings.Read(_configPath);
 
             // Assert
@@ -130,7 +130,7 @@ namespace Servy.UI.UnitTests.Services
         [InlineData("   ")]
         public void Read_BlankPath_ReturnsTheDefault(string configPath)
         {
-            // Act
+            // Arrange & Act
             var enabled = InfoDialogSettings.Read(configPath);
 
             // Assert
@@ -194,7 +194,7 @@ namespace Servy.UI.UnitTests.Services
         [Fact]
         public void WriteToAll_FromTheManager_AlsoWritesTheDesktopFile()
         {
-            // Act
+            // Arrange & Act
             var failures = InfoDialogSettings.WriteToAll(_managerPath, false);
 
             // Assert
@@ -287,7 +287,7 @@ namespace Servy.UI.UnitTests.Services
         [Fact]
         public async Task ChangeAsync_SameValue_AsksNothingWritesNothingAndDoesNotRestart()
         {
-            // Act
+            // Arrange & Act
             var selected = await InfoDialogSettings.ChangeAsync(_configPath, false, false, _messageBox.Object, Caption, false, Restart);
 
             // Assert
@@ -348,7 +348,7 @@ namespace Servy.UI.UnitTests.Services
         [Fact]
         public async Task ChangeAsync_NullMessageBoxServiceOrRestart_ThrowsArgumentNullException()
         {
-            // Act
+            // Arrange & Act
             var noMessageBox = await Assert.ThrowsAsync<ArgumentNullException>(
                 () => InfoDialogSettings.ChangeAsync(_configPath, true, false, null, Caption, false, Restart));
             var noRestart = await Assert.ThrowsAsync<ArgumentNullException>(
@@ -376,7 +376,7 @@ namespace Servy.UI.UnitTests.Services
         [Fact]
         public async Task ShowStateChangeAsync_Disabled_ShowsNothing()
         {
-            // Act
+            // Arrange & Act
             await InfoDialogSettings.ShowStateChangeAsync(_messageBox.Object, false, "Service started", Caption);
 
             // Assert
@@ -386,7 +386,7 @@ namespace Servy.UI.UnitTests.Services
         [Fact]
         public async Task ShowStateChangeAsync_NullMessageBoxService_Throws()
         {
-            // Act & Assert
+            // Arrange, Act & Assert
             await Assert.ThrowsAsync<ArgumentNullException>(() => InfoDialogSettings.ShowStateChangeAsync(null, true, "Service started", Caption));
         }
     }
