@@ -53,7 +53,7 @@
   </ControlTemplate>
 
   <!-- Window -->
-  <Style TargetType="Window">
+  <Style x:Key="ServyWindowStyle" TargetType="Window">
     <Setter Property="FontSize" Value="12" />
   </Style>
 
