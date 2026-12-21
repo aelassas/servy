@@ -98,6 +98,9 @@ Les services Servy ne peuvent pas démarrer tant qu'il n'est pas en cours d'exé
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>{1} va redémarrer pour basculer vers la langue sélectionnée ({0}). Toute saisie non enregistrée sera perdue. Redémarrer maintenant ?</value>
   </data>
+  <data name="Msg_LanguageRestartConfirmManager" xml:space="preserve">
+    <value>{1} va redémarrer pour basculer vers la langue sélectionnée ({0}). Toute saisie non enregistrée sera perdue et les fenêtres de Servy Desktop ouvertes depuis {1} seront fermées. Redémarrer maintenant ?</value>
+  </data>
   <data name="Unit_HoursShort" xml:space="preserve">
     <value>{0} h</value>
   </data>
@@ -124,6 +127,9 @@ Les services Servy ne peuvent pas démarrer tant qu'il n'est pas en cours d'exé
   </data>
   <data name="Msg_ThemeRestartConfirm" xml:space="preserve">
     <value>{1} va redémarrer pour basculer vers le thème {0}. Toute saisie non enregistrée sera perdue. Redémarrer maintenant ?</value>
+  </data>
+  <data name="Msg_ThemeRestartConfirmManager" xml:space="preserve">
+    <value>{1} va redémarrer pour basculer vers le thème {0}. Toute saisie non enregistrée sera perdue et les fenêtres de Servy Desktop ouvertes depuis {1} seront fermées. Redémarrer maintenant ?</value>
   </data>
   <data name="Msg_ThemeSaveFailed" xml:space="preserve">
     <value>Impossible d'enregistrer le paramètre de thème : {0}</value>

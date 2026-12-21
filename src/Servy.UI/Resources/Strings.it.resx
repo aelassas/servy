@@ -98,6 +98,9 @@ I servizi Servy non possono avviarsi finché non è in esecuzione. Per i dettagl
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>{1} verrà riavviato per passare alla lingua {0}. Tutti i dati non salvati andranno persi. Riavviare ora?</value>
   </data>
+  <data name="Msg_LanguageRestartConfirmManager" xml:space="preserve">
+    <value>{1} verrà riavviato per passare alla lingua {0}. Tutti i dati non salvati andranno persi e le finestre di Servy Desktop aperte da {1} verranno chiuse. Riavviare ora?</value>
+  </data>
   <data name="Unit_HoursShort" xml:space="preserve">
     <value>{0} h</value>
   </data>
@@ -124,6 +127,9 @@ I servizi Servy non possono avviarsi finché non è in esecuzione. Per i dettagl
   </data>
   <data name="Msg_ThemeRestartConfirm" xml:space="preserve">
     <value>{1} verrà riavviato per passare al tema {0}. Tutti i dati non salvati andranno persi. Riavviare ora?</value>
+  </data>
+  <data name="Msg_ThemeRestartConfirmManager" xml:space="preserve">
+    <value>{1} verrà riavviato per passare al tema {0}. Tutti i dati non salvati andranno persi e le finestre di Servy Desktop aperte da {1} verranno chiuse. Riavviare ora?</value>
   </data>
   <data name="Msg_ThemeSaveFailed" xml:space="preserve">
     <value>Impossibile salvare l'impostazione del tema: {0}</value>

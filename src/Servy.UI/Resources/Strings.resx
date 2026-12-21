@@ -98,6 +98,9 @@ Servy services cannot start until it runs. See the file log for details.</value>
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>{1} will restart to switch the language to {0}. Any input that is not saved will be lost. Restart now?</value>
   </data>
+  <data name="Msg_LanguageRestartConfirmManager" xml:space="preserve">
+    <value>{1} will restart to switch the language to {0}. Any input that is not saved will be lost, and any Servy Desktop windows opened from {1} will be closed. Restart now?</value>
+  </data>
   <data name="Unit_HoursShort" xml:space="preserve">
     <value>{0}h</value>
     <comment>Short form of a number of hours in a duration such as the Manager footer's "Loaded 12 services in 1h 5m". {0} is the number of hours.</comment>
@@ -128,6 +131,9 @@ Servy services cannot start until it runs. See the file log for details.</value>
   </data>
   <data name="Msg_ThemeRestartConfirm" xml:space="preserve">
     <value>{1} will restart to switch the theme to {0}. Any input that is not saved will be lost. Restart now?</value>
+  </data>
+  <data name="Msg_ThemeRestartConfirmManager" xml:space="preserve">
+    <value>{1} will restart to switch the theme to {0}. Any input that is not saved will be lost, and any Servy Desktop windows opened from {1} will be closed. Restart now?</value>
   </data>
   <data name="Msg_ThemeSaveFailed" xml:space="preserve">
     <value>Failed to save the theme setting: {0}</value>

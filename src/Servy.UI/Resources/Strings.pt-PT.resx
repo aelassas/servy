@@ -98,6 +98,9 @@ Os serviços Servy não podem ser iniciados enquanto este não estiver em execu�
   <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
     <value>O {1} vai reiniciar para mudar o idioma para {0}. Todos os dados não guardados serão perdidos. Reiniciar agora?</value>
   </data>
+  <data name="Msg_LanguageRestartConfirmManager" xml:space="preserve">
+    <value>O {1} vai reiniciar para mudar o idioma para {0}. Todos os dados não guardados serão perdidos e as janelas do Servy Desktop abertas a partir do {1} serão fechadas. Reiniciar agora?</value>
+  </data>
   <data name="Unit_HoursShort" xml:space="preserve">
     <value>{0} h</value>
   </data>
@@ -124,6 +127,9 @@ Os serviços Servy não podem ser iniciados enquanto este não estiver em execu�
   </data>
   <data name="Msg_ThemeRestartConfirm" xml:space="preserve">
     <value>O {1} vai reiniciar para mudar o tema para {0}. Todos os dados não guardados serão perdidos. Reiniciar agora?</value>
+  </data>
+  <data name="Msg_ThemeRestartConfirmManager" xml:space="preserve">
+    <value>O {1} vai reiniciar para mudar o tema para {0}. Todos os dados não guardados serão perdidos e as janelas do Servy Desktop abertas a partir do {1} serão fechadas. Reiniciar agora?</value>
   </data>
   <data name="Msg_ThemeSaveFailed" xml:space="preserve">
     <value>Falha ao guardar a definição de tema: {0}</value>
