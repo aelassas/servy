@@ -12,6 +12,21 @@ namespace Servy.UI.UnitTests.Views
     /// </summary>
     public class MessageBoxWindowTests
     {
+        private static readonly Uri SharedStylesUri = new("pack://application:,,,/Servy.UI;component/Theming/SharedStyles.xaml");
+
+        /// <summary>
+        /// Ensures <c>SharedStyles.xaml</c> is merged into the shared test application's resources so
+        /// <c>StaticResource</c> lookups such as <c>ServyWindowStyle</c> resolve when the window is constructed.
+        /// </summary>
+        /// <param name="app">The shared test application.</param>
+        private static void EnsureSharedStyles(Application app)
+        {
+            if (!app.Resources.MergedDictionaries.Any(d => d.Source == SharedStylesUri))
+            {
+                app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = SharedStylesUri });
+            }
+        }
+
         /// <summary>
         /// Builds an unowned <see cref="MessageBoxWindow"/> on the thread of the shared test application, runs
         /// <paramref name="inspect"/> on it there, and closes it afterwards unless it already closed.
@@ -33,6 +48,8 @@ namespace Servy.UI.UnitTests.Views
             var app = Helper.EnsureApplication();
             return app.Dispatcher.Invoke(() =>
             {
+                EnsureSharedStyles(app);
+
                 var window = new MessageBoxWindow(message, caption, buttons, image, null);
                 var closed = false;
                 window.Closed += (_, _) => closed = true;
