@@ -333,7 +333,12 @@ namespace Servy.Manager.Views
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The event data.</param>
         private void Window_Loaded(object sender, RoutedEventArgs e)
-            => _ = RunAsync(() => Window_LoadedAsync(sender, e));
+        {
+            var dpi = VisualTreeHelper.GetDpi(this);
+            Logger.Debug($"DPI: {dpi.DpiScaleX}x{dpi.DpiScaleY} ({dpi.PixelsPerInchX}x{dpi.PixelsPerInchY}), FontSize: {FontSize}");
+
+            _ = RunAsync(() => Window_LoadedAsync(sender, e));
+        }
 
         /// <summary>
         /// Performs asynchronous initialization when the window is loaded.

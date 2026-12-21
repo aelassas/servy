@@ -11,13 +11,14 @@
         Background="{DynamicResource WindowBackgroundBrush}"
         Foreground="{DynamicResource PrimaryTextBrush}"
         Title="Servy"
-        MinWidth="840"
-        MaxWidth="840"
+        MinWidth="800"
+        MaxWidth="800"
         MinHeight="480"
         Height="680"
         ResizeMode="CanResize"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
+        Loaded="Window_Loaded"
         AutomationProperties.Name="{x:Static resx:Strings.Automation_ConfigMainWindow_Name}"
         AutomationProperties.AutomationId="ConfigMainWindow"
         AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ConfigMainWindow_HelpText}">
@@ -34,9 +35,9 @@
 
     <!-- Button Dimensions -->
     <sys:Double x:Key="ActionButtonWidth">92</sys:Double>
-    <sys:Double x:Key="ActionButtonHeight">28</sys:Double>
+    <sys:Double x:Key="ActionButtonHeight">26</sys:Double>
     <sys:Double x:Key="BottomButtonWidth">82</sys:Double>
-    <sys:Double x:Key="BottomButtonHeight">28</sys:Double>
+    <sys:Double x:Key="BottomButtonHeight">26</sys:Double>
 
     <!-- Implicit Action/Browse Button Style for Grid columns -->
     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -91,9 +92,9 @@
 
     <!-- Default Single-Line Field Style (inherits Aero template from SharedStyles.xaml) -->
     <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-      <Setter Property="Height" Value="28" />
-      <Setter Property="MinHeight" Value="28" />
-      <Setter Property="MaxHeight" Value="28" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="MaxHeight" Value="26" />
       <Setter Property="MaxLines" Value="1" />
       <Setter Property="TextWrapping" Value="NoWrap" />
       <Setter Property="AcceptsReturn" Value="False" />

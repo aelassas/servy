@@ -264,7 +264,7 @@
 
             <TextBox Grid.Column="0"
                      Width="200"
-                     Height="28"
+                     Height="26"
                      Margin="0,0,5,0"
                      Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                      AutomationProperties.Name="{x:Static resx:Strings.Automation_SearchTextBox_Name}"
@@ -279,7 +279,7 @@
                     Content="{Binding SearchButtonText}"
                     MinWidth="80"
                     Padding="8,0"
-                    Height="28"
+                    Height="26"
                     Command="{Binding SearchCommand}"
                     IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBooleanConverter}}"
                     AutomationProperties.Name="{Binding SearchButtonText}"

@@ -9,6 +9,7 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace Servy.Views
@@ -351,6 +352,17 @@ namespace Servy.Views
         /// <returns>A task representing the asynchronous load operation.</returns>
         public Task LoadServiceConfigurationAsync(string serviceName)
             => _mainViewModel.LoadServiceConfigurationAsync(serviceName);
+
+        /// <summary>
+        /// Handles the <see cref="FrameworkElement.Loaded"/> event.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            var dpi = VisualTreeHelper.GetDpi(this);
+            Logger.Debug($"DPI: {dpi.DpiScaleX}x{dpi.DpiScaleY} ({dpi.PixelsPerInchX}x{dpi.PixelsPerInchY}), FontSize: {FontSize}");
+        }
 
         /// <summary>
         /// Handles the <see cref="Window.Closed"/> event.
