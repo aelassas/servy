@@ -1,5 +1,6 @@
 using Moq;
 using Newtonsoft.Json.Linq;
+using Servy.Testing;
 using Servy.UI.Resources;
 using Servy.UI.Services;
 
@@ -292,6 +293,30 @@ namespace Servy.UI.UnitTests.Services
             Assert.StartsWith(Strings.Msg_ShowInfoDialogsSaveFailed.Replace("{0}", string.Empty), shown);
             Assert.Equal(0, _restarts);
             _messageBox.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), Caption), Times.Once);
+        }
+
+        [Fact]
+        public async Task ChangeAsync_OtherApplicationsFileCannotBeWritten_LogsItStillStoresRestartsAndReturnsTheRequestedValue()
+        {
+            // Arrange
+            File.WriteAllText(_configPath, "{\"LogLevel\": \"INFO\"}");
+            File.WriteAllText(_managerPath, "{ this is not json");
+            var expectedText = string.Format(Strings.Msg_ShowInfoDialogsRestartConfirm, Caption);
+            _messageBox.Setup(m => m.ShowConfirmAsync(expectedText, Caption)).ReturnsAsync(true);
+
+            // Act
+            var (selected, log) = await LogCapture.RunAsync(
+                () => InfoDialogSettings.ChangeAsync(_configPath, true, false, _messageBox.Object, Caption, false, Restart));
+
+            // Assert
+            Assert.False(selected);
+            Assert.False(InfoDialogSettings.Read(_configPath));
+            Assert.Equal("{ this is not json", File.ReadAllText(_managerPath));
+            Assert.Equal(1, _restarts);
+            Assert.Contains("Failed to save the ShowInfoDialogs setting to appsettings.manager.json: ", log);
+            Assert.Contains("Saved ShowInfoDialogs setting: false; restarting to apply it", log);
+            _messageBox.Verify(m => m.ShowConfirmAsync(expectedText, Caption), Times.Once);
+            _messageBox.VerifyNoOtherCalls();
         }
 
         [Fact]
