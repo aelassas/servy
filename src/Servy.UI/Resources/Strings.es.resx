@@ -120,7 +120,7 @@ Los servicios de Servy no pueden iniciarse hasta que se ejecute. Consulte el arc
     <value>Cambiar la configuración de la aplicación</value>
   </data>
   <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
-    <value>Mostrar un mensaje de información después de instalar, quitar, iniciar, detener o reiniciar un servicio</value>
+    <value>Mostrar un mensaje de información después de que una operación de servicio se complete correctamente</value>
   </data>
   <data name="Msg_ShowInfoDialogsRestartConfirm" xml:space="preserve">
     <value>{0} se reiniciará para aplicar la configuración de los diálogos de información. Se perderán los datos que no se hayan guardado. ¿Desea reiniciar ahora?</value>

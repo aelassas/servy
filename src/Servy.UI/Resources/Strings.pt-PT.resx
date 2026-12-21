@@ -120,7 +120,7 @@ Os serviços Servy não podem ser iniciados enquanto este não estiver em execu�
     <value>Alterar as definições da aplicação</value>
   </data>
   <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
-    <value>Mostrar uma mensagem de informação depois de um serviço ser instalado, removido, iniciado, parado ou reiniciado</value>
+    <value>Mostrar uma mensagem de informação depois de uma operação de serviço ser concluída com êxito</value>
   </data>
   <data name="Msg_ShowInfoDialogsRestartConfirm" xml:space="preserve">
     <value>O {0} vai reiniciar para aplicar a definição das caixas de diálogo de informação. Todos os dados não guardados serão perdidos. Reiniciar agora?</value>

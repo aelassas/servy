@@ -124,7 +124,7 @@ Servy services cannot start until it runs. See the file log for details.</value>
     <value>Change the application settings</value>
   </data>
   <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
-    <value>Show an information message after a service is installed, removed, started, stopped or restarted</value>
+    <value>Show an information message after a service operation succeeds</value>
   </data>
   <data name="Msg_ShowInfoDialogsRestartConfirm" xml:space="preserve">
     <value>{0} will restart to apply the Show Info Dialogs setting. Any input that is not saved will be lost. Restart now?</value>

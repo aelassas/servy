@@ -70,7 +70,7 @@ namespace Servy.UI.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Show an information message after a service is installed, removed, started, stopped or restarted.
+        ///   Looks up a localized string similar to Show an information message after a service operation succeeds.
         /// </summary>
         public static string Automation_ShowInfoDialogsMenuItem_HelpText {
             get {

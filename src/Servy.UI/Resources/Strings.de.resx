@@ -120,7 +120,7 @@ Servy-Dienste können erst starten, wenn er ausgeführt wird. Details finden Sie
     <value>Die Anwendungseinstellungen ändern</value>
   </data>
   <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
-    <value>Eine Infomeldung anzeigen, nachdem ein Dienst installiert, entfernt, gestartet, beendet oder neu gestartet wurde</value>
+    <value>Eine Infomeldung anzeigen, nachdem ein Dienstvorgang erfolgreich abgeschlossen wurde</value>
   </data>
   <data name="Msg_ShowInfoDialogsRestartConfirm" xml:space="preserve">
     <value>{0} wird neu gestartet, um die Einstellung für Infodialoge zu übernehmen. Nicht gespeicherte Eingaben gehen verloren. Jetzt neu starten?</value>
