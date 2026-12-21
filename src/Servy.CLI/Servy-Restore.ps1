@@ -10,8 +10,8 @@
     imports each configuration into Servy using the official Servy PowerShell module (Import-ServyServiceConfig).
 
     If the -Install switch parameter is supplied, the script also installs each imported service into the Windows
-    Service Control Manager (SCM). Prompts for confirmation via ShouldProcess before service replacement/installation in SCM
-    unless -Confirm:$false is specified.
+    Service Control Manager (SCM). The single confirmation prompt described below then covers both the import and
+    the installation.
 
     PROMPT & WHATIF BEHAVIOR:
     The script supports -WhatIf and -Confirm via CmdletBinding(SupportsShouldProcess = $true).
@@ -52,8 +52,8 @@
 
 .PARAMETER Install
     Optional switch parameter. When present, each imported service configuration is automatically installed
-    into the Windows Service Control Manager (SCM). Prompts for confirmation via ShouldProcess before installation
-    unless -Confirm:$false is specified.
+    into the Windows Service Control Manager (SCM). The script's single ShouldProcess prompt, shown before any
+    import with or without -Install, then covers the installation too; -Confirm:$false suppresses it.
 
 .PARAMETER SkipIntegrityCheck
     Optional switch parameter. Skips SHA-256 sidecar verification entirely: the archive is restored
