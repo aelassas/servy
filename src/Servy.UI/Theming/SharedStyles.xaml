@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- Implicit styles shared by Servy and Servy Manager, merged by both App.xaml files after the palette.
+  <!-- Implicit styles, plus the keyed ServyWindowStyle that every window root references with StaticResource,
+       shared by Servy and Servy Manager and merged by both App.xaml files after the palette.
        Keep this file out of the Theme*.xaml name pattern: ThemeManager swaps any dictionary whose source
        contains "Servy.UI;component/Theming/Theme", and these styles must survive a theme switch. -->
 
