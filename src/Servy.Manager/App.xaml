@@ -37,6 +37,9 @@
                 <Trigger Property="IsPressed" Value="True">
                   <Setter TargetName="border" Property="Background" Value="{DynamicResource AccentPressedBrush}" />
                 </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="border" Property="Opacity" Value="0.55" />
+                </Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
           </Setter.Value>

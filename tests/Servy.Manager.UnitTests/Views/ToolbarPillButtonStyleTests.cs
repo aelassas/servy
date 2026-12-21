@@ -1,0 +1,51 @@
+using Servy.Core.Config;
+using System.Xml.Linq;
+
+namespace Servy.Manager.UnitTests.Views
+{
+    /// <summary>
+    /// Tests that the shared toolbar pill button style of Servy Manager dims a disabled pill, so the Dependencies tab
+    /// Refresh pill does not look clickable while its asynchronous command runs (issue #8548).
+    /// </summary>
+    public class ToolbarPillButtonStyleTests
+    {
+        /// <summary>
+        /// The WPF presentation namespace that holds <c>Style</c>, <c>Trigger</c> and <c>Setter</c>.
+        /// </summary>
+        private static readonly XNamespace Presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+
+        /// <summary>
+        /// The XAML language namespace that holds the <c>x:Key</c> attribute.
+        /// </summary>
+        private static readonly XNamespace Xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+        /// <summary>
+        /// The opacity of a disabled button, the value <c>FlatButtonTemplate</c> uses for every other button.
+        /// </summary>
+        private const string DisabledOpacity = "0.55";
+
+        /// <summary>
+        /// Verifies that <c>ToolbarPillButtonStyle</c> in <c>src/Servy.Manager/App.xaml</c> has one
+        /// <c>IsEnabled=False</c> trigger, and that it sets the opacity of the pill border to the disabled-button opacity.
+        /// </summary>
+        [Fact]
+        public void ToolbarPillButtonStyle_DimsTheBorderWhenDisabled()
+        {
+            // Arrange
+            var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.Manager", "App.xaml");
+            var style = XDocument.Load(path)
+                .Descendants(Presentation + "Style")
+                .Single(e => e.Attribute(Xaml + "Key")?.Value == "ToolbarPillButtonStyle");
+
+            // Act
+            var setters = style.Descendants(Presentation + "Trigger")
+                .Where(trigger => trigger.Attribute("Property")?.Value == "IsEnabled" && trigger.Attribute("Value")?.Value == "False")
+                .Elements(Presentation + "Setter")
+                .Select(setter => $"{setter.Attribute("TargetName")?.Value}.{setter.Attribute("Property")?.Value}={setter.Attribute("Value")?.Value}")
+                .ToArray();
+
+            // Assert
+            Assert.Equal(new[] { "border.Opacity=" + DisabledOpacity }, setters);
+        }
+    }
+}
