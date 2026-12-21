@@ -14,7 +14,8 @@ namespace Servy.UI.UnitTests.Theming
     /// take their opacity from the palette, so the high-contrast palette draws them fully opaque (issue #8525), and that the
     /// hover triggers do the same for the hovered outlines (issue #8529), and that every hover background is paired
     /// with the hover foreground (issue #8532), and that a later trigger that replaces that background replaces the
-    /// foreground too (issue #8538).
+    /// foreground too (issue #8538), and that every window root uses the keyed window style that sets the base font size
+    /// (issue #8547).
     /// </summary>
     public class SharedStylesTests
     {
@@ -505,6 +506,42 @@ namespace Servy.UI.UnitTests.Theming
             Assert.NotEmpty(document.Descendants(Presentation + "TabControl"));
             Assert.DoesNotContain("TabControl", targets);
             Assert.DoesNotContain("TabItem", targets);
+        }
+
+        /// <summary>
+        /// Verifies that every window root of the repository uses the keyed <c>ServyWindowStyle</c> of the shared
+        /// dictionary, and that the style still sets the base font size (#8544: an implicit Window style does not
+        /// reach a derived window).
+        /// </summary>
+        [Fact]
+        public void EveryWindowRoot_UsesTheSharedWindowStyle()
+        {
+            // Arrange
+            var src = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src");
+            var windowRoots = Directory.EnumerateFiles(src, "*.xaml", SearchOption.AllDirectories)
+                .Where(path => !path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
+                    && !path.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
+                .Select(path => (Path: path, Root: XDocument.Load(path).Root!))
+                .Where(file => file.Root.Name == Presentation + "Window")
+                .ToArray();
+            var windowStyle = LoadXaml("src", "Servy.UI", "Theming", "SharedStyles.xaml")
+                .Descendants(Presentation + "Style")
+                .Single(style => style.Attribute(Xaml + "Key")?.Value == "ServyWindowStyle");
+
+            // Act
+            var withoutStyle = windowRoots
+                .Where(file => file.Root.Attribute("Style")?.Value != "{StaticResource ServyWindowStyle}")
+                .Select(file => Path.GetRelativePath(src, file.Path))
+                .ToArray();
+            var fontSize = windowStyle.Elements(Presentation + "Setter")
+                .Single(setter => setter.Attribute("Property")?.Value == "FontSize")
+                .Attribute("Value")?.Value;
+
+            // Assert
+            Assert.Equal(5, windowRoots.Length);
+            Assert.Empty(withoutStyle);
+            Assert.Equal("Window", windowStyle.Attribute("TargetType")?.Value);
+            Assert.Equal("12", fontSize);
         }
     }
 }
