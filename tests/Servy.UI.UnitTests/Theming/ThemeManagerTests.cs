@@ -255,7 +255,7 @@ namespace Servy.UI.UnitTests.Theming
         [InlineData("sepia", AppTheme.System)]
         public void Parse_ReturnsTheMatchingThemeAndFallsBackToSystem(string? value, AppTheme expected)
         {
-            // Act
+            // Arrange & Act
             var actual = ThemeManager.Parse(value);
 
             // Assert
@@ -268,7 +268,7 @@ namespace Servy.UI.UnitTests.Theming
         [InlineData(AppTheme.Dark, "dark")]
         public void Serialize_RoundTripsThroughParse(AppTheme theme, string expected)
         {
-            // Act
+            // Arrange & Act
             var serialized = ThemeManager.Serialize(theme);
 
             // Assert
@@ -279,7 +279,7 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public void ReadTheme_MissingFile_ReturnsSystem()
         {
-            // Act
+            // Arrange & Act
             var theme = ThemeManager.ReadTheme(_configPath);
 
             // Assert
@@ -499,7 +499,7 @@ namespace Servy.UI.UnitTests.Theming
         [InlineData("   ")]
         public void WriteTheme_BlankPath_ThrowsArgumentException(string? configPath)
         {
-            // Act
+            // Arrange & Act
             var ex = Assert.Throws<ArgumentException>(() => ThemeManager.WriteTheme(configPath!, AppTheme.Dark));
 
             // Assert
@@ -553,7 +553,7 @@ namespace Servy.UI.UnitTests.Theming
         [InlineData("   ")]
         public void LogUnknownValue_BlankValue_LogsNothing(string? value)
         {
-            // Act
+            // Arrange & Act
             var log = LogCapture.Run(() => ThemeManager.LogUnknownValue(value));
 
             // Assert
@@ -566,7 +566,7 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public void LogUnknownValue_Value_LogsAWarning()
         {
-            // Act
+            // Arrange & Act
             var log = LogCapture.Run(() => ThemeManager.LogUnknownValue("sepia"));
 
             // Assert
@@ -579,7 +579,7 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public void Apply_NullApplication_ThrowsArgumentNullException()
         {
-            // Act
+            // Arrange & Act
             var ex = Assert.Throws<ArgumentNullException>(() => ThemeManager.Apply(null!, AppTheme.Dark));
 
             // Assert
@@ -600,7 +600,7 @@ namespace Servy.UI.UnitTests.Theming
         [InlineData(AppTheme.System, "System", "ThemeLight.xaml")]
         public void Apply_Theme_SetsTheThemeModeAndInsertsThePaletteFirst(AppTheme theme, string themeMode, string palette)
         {
-            // Act
+            // Arrange & Act
             Apply(theme);
 
             // Assert
@@ -829,7 +829,7 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public void Apply_CalledTwice_SubscribesToUserPreferenceChangedOnce()
         {
-            // Act
+            // Arrange & Act
             Apply(AppTheme.Light);
             Apply(AppTheme.Dark);
 
