@@ -328,7 +328,8 @@ namespace Servy.Manager.Views
 
         /// <summary>
         /// Handles the <see cref="FrameworkElement.Loaded"/> event.
-        /// Acts as a synchronous wrapper that fire-and-forgets the asynchronous window initialization.
+        /// Logs the DPI scale and the window font size at debug level, then fire-and-forgets the asynchronous
+        /// window initialization.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The event data.</param>
