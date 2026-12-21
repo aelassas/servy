@@ -161,6 +161,12 @@ Servy-Dienste können erst starten, wenn er ausgeführt wird. Details finden Sie
   <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
     <value>Eine Infomeldung anzeigen, nachdem ein Dienst installiert, entfernt, gestartet, beendet oder neu gestartet wurde</value>
   </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirm" xml:space="preserve">
+    <value>{0} wird neu gestartet, um die Einstellung für Infodialoge zu übernehmen. Nicht gespeicherte Eingaben gehen verloren. Jetzt neu starten?</value>
+  </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirmManager" xml:space="preserve">
+    <value>{0} wird neu gestartet, um die Einstellung für Infodialoge zu übernehmen. Nicht gespeicherte Eingaben gehen verloren, und alle aus {0} geöffneten Servy Desktop-Fenster werden geschlossen. Jetzt neu starten?</value>
+  </data>
   <data name="Msg_ShowInfoDialogsSaveFailed" xml:space="preserve">
     <value>Die Einstellung für Infodialoge konnte nicht gespeichert werden: {0}</value>
   </data>

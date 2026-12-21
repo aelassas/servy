@@ -161,6 +161,12 @@ Os serviços do Servy não podem ser iniciados até que ele esteja em execução
   <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
     <value>Mostrar uma mensagem de informação depois que um serviço for instalado, removido, iniciado, parado ou reiniciado</value>
   </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirm" xml:space="preserve">
+    <value>{0} será reiniciado para aplicar a configuração das caixas de diálogo de informação. Todos os dados não salvos serão perdidos. Reiniciar agora?</value>
+  </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirmManager" xml:space="preserve">
+    <value>{0} será reiniciado para aplicar a configuração das caixas de diálogo de informação. Todos os dados não salvos serão perdidos e as janelas do Servy Desktop abertas pelo {0} serão fechadas. Reiniciar agora?</value>
+  </data>
   <data name="Msg_ShowInfoDialogsSaveFailed" xml:space="preserve">
     <value>Falha ao salvar a configuração das caixas de diálogo de informação: {0}</value>
   </data>

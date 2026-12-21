@@ -117,33 +117,58 @@ namespace Servy.UI.Services
         }
 
         /// <summary>
-        /// Stores a new <c>ShowInfoDialogs</c> value for both applications, as chosen from the Settings menu.
+        /// Asks the user to confirm the restart, then stores a new <c>ShowInfoDialogs</c> value for both applications,
+        /// as chosen from the Settings menu, and restarts the application.
         /// </summary>
         /// <param name="settingsPath">The full path of the application's settings file.</param>
         /// <param name="current">The value currently in force.</param>
         /// <param name="requested">The value the user chose.</param>
-        /// <param name="messageBoxService">The service that shows a failure to store the value.</param>
-        /// <param name="caption">The application name, used as the dialog caption.</param>
+        /// <param name="messageBoxService">The service that asks for the confirmation and shows a failure to store the value.</param>
+        /// <param name="caption">The application name, used as the dialog caption and in the confirmation text.</param>
+        /// <param name="closesLaunchedDesktopWindows">
+        /// <see langword="true"/> for Servy Manager: the confirmation also says that the Servy Desktop windows it
+        /// launched will be closed (<see cref="Strings.Msg_ShowInfoDialogsRestartConfirmManager"/>);
+        /// <see langword="false"/> for Servy Desktop (<see cref="Strings.Msg_ShowInfoDialogsRestartConfirm"/>).
+        /// </param>
+        /// <param name="restart">Restarts the application; called only after the value was stored.</param>
         /// <returns>
-        /// The value now in force: <paramref name="requested"/> when it was stored, otherwise <paramref name="current"/>.
+        /// The value now in force: <paramref name="requested"/> when the user confirmed and it was stored, otherwise
+        /// <paramref name="current"/>.
         /// </returns>
         /// <remarks>
-        /// No restart is needed and nothing is asked. Nothing is written when <paramref name="requested"/> equals
-        /// <paramref name="current"/>. A failure to store the value for the other application is logged and does not
-        /// stop the change; a failure to store it for the running application is logged and shown, and the value in
-        /// force does not change. The caller applies the returned value, for example to <see cref="IsEnabled"/>.
+        /// The change restarts the application, like a change of the language or the theme, so every running instance
+        /// uses the same value: a restart of Servy Manager closes the Servy Desktop windows it launched, and a window
+        /// that is already open reads the setting only at startup. The confirmation says that input which is not saved
+        /// will be lost. Nothing is asked or written when <paramref name="requested"/> equals <paramref name="current"/>.
+        /// When the user declines, nothing is stored, nothing is restarted and <paramref name="current"/> is returned.
+        /// A failure to store the value for the other application is logged and does not stop the change; a failure
+        /// to store it for the running application is logged and shown, the value in force does not change and the
+        /// application is not restarted. The caller applies the returned value, for example to <see cref="IsEnabled"/>.
         /// </remarks>
-        /// <exception cref="ArgumentNullException">Thrown when <paramref name="messageBoxService"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="messageBoxService"/> or <paramref name="restart"/> is <see langword="null"/>.</exception>
         public static async Task<bool> ChangeAsync(
             string settingsPath,
             bool current,
             bool requested,
             IMessageBoxService messageBoxService,
-            string caption)
+            string caption,
+            bool closesLaunchedDesktopWindows,
+            Action restart)
         {
             if (messageBoxService == null) throw new ArgumentNullException(nameof(messageBoxService));
+            if (restart == null) throw new ArgumentNullException(nameof(restart));
 
             if (requested == current)
+            {
+                return current;
+            }
+
+            var confirmation = closesLaunchedDesktopWindows
+                ? Strings.Msg_ShowInfoDialogsRestartConfirmManager
+                : Strings.Msg_ShowInfoDialogsRestartConfirm;
+            var confirmed = await messageBoxService.ShowConfirmAsync(string.Format(confirmation, caption), caption);
+
+            if (!confirmed)
             {
                 return current;
             }
@@ -162,7 +187,8 @@ namespace Servy.UI.Services
                 return current;
             }
 
-            Logger.Info($"Saved {SettingKey} setting: {Serialize(requested)}");
+            Logger.Info($"Saved {SettingKey} setting: {Serialize(requested)}; restarting to apply it");
+            restart();
             return requested;
         }
 

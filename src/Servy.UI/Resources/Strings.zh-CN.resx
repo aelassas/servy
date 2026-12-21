@@ -161,6 +161,12 @@
   <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
     <value>在服务安装、删除、启动、停止或重新启动后显示信息消息</value>
   </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirm" xml:space="preserve">
+    <value>{0} 将重新启动以应用信息对话框设置。所有未保存的输入都将丢失。是否立即重新启动？</value>
+  </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirmManager" xml:space="preserve">
+    <value>{0} 将重新启动以应用信息对话框设置。所有未保存的输入都将丢失，从 {0} 打开的 Servy Desktop 窗口也将关闭。是否立即重新启动？</value>
+  </data>
   <data name="Msg_ShowInfoDialogsSaveFailed" xml:space="preserve">
     <value>保存信息对话框设置失败：{0}</value>
   </data>

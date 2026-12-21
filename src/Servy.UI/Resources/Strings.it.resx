@@ -161,6 +161,12 @@ I servizi Servy non possono avviarsi finché non è in esecuzione. Per i dettagl
   <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
     <value>Mostra un messaggio informativo dopo l'installazione, la rimozione, l'avvio, l'arresto o il riavvio di un servizio</value>
   </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirm" xml:space="preserve">
+    <value>{0} verrà riavviato per applicare l'impostazione delle finestre informative. Tutti i dati non salvati andranno persi. Riavviare ora?</value>
+  </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirmManager" xml:space="preserve">
+    <value>{0} verrà riavviato per applicare l'impostazione delle finestre informative. Tutti i dati non salvati andranno persi e le finestre di Servy Desktop aperte da {0} verranno chiuse. Riavviare ora?</value>
+  </data>
   <data name="Msg_ShowInfoDialogsSaveFailed" xml:space="preserve">
     <value>Impossibile salvare l'impostazione delle finestre informative: {0}</value>
   </data>

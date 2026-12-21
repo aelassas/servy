@@ -2130,7 +2130,7 @@ namespace Servy.UnitTests.ViewModels
         }
 
         [Fact]
-        public async Task ToggleShowInfoDialogsCommand_DialogsOn_TurnsThemOffForBothApplicationsAndAppliesIt()
+        public async Task ToggleShowInfoDialogsCommand_UserConfirmsTheRestart_TurnsThemOffForBothApplicationsAppliesItAndRestarts()
         {
             // Arrange
             var directory = Path.Combine(Path.GetTempPath(), "ServyInfoDialogsMenuTests_" + Guid.NewGuid().ToString("N"));
@@ -2145,6 +2145,10 @@ namespace Servy.UnitTests.ViewModels
                 TestReflection.SetField(_viewModel, "_showInfoDialogs", true);
                 var applied = new List<bool>();
                 _viewModel.ApplyShowInfoDialogs = value => applied.Add(value);
+                var restarts = 0;
+                _viewModel.RestartApplication = () => restarts++;
+                var expectedText = string.Format(global::Servy.UI.Resources.Strings.Msg_ShowInfoDialogsRestartConfirm, UiAppConfig.Caption);
+                _messageBoxService.Setup(m => m.ShowConfirmAsync(expectedText, UiAppConfig.Caption)).ReturnsAsync(true);
                 var raised = new List<string?>();
                 _viewModel.PropertyChanged += (sender, e) => raised.Add(e.PropertyName);
 
@@ -2159,7 +2163,8 @@ namespace Servy.UnitTests.ViewModels
                 Assert.False(InfoDialogSettings.Read(managerPath));
                 Assert.Contains("\"LogLevel\": \"INFO\"", File.ReadAllText(settingsPath));
                 Assert.Contains("\"RefreshIntervalInSeconds\": 7", File.ReadAllText(managerPath));
-                _messageBoxService.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+                Assert.Equal(1, restarts);
+                _messageBoxService.Verify(m => m.ShowConfirmAsync(expectedText, UiAppConfig.Caption), Times.Once);
                 _messageBoxService.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
             }
             finally
@@ -2169,7 +2174,7 @@ namespace Servy.UnitTests.ViewModels
         }
 
         [Fact]
-        public async Task ToggleShowInfoDialogsCommand_DialogsOff_TurnsThemBackOn()
+        public async Task ToggleShowInfoDialogsCommand_DialogsOffAndUserConfirms_TurnsThemBackOnAndRestarts()
         {
             // Arrange
             var directory = Path.Combine(Path.GetTempPath(), "ServyInfoDialogsMenuTests_" + Guid.NewGuid().ToString("N"));
@@ -2182,6 +2187,9 @@ namespace Servy.UnitTests.ViewModels
                 TestReflection.SetField(_viewModel, "_showInfoDialogs", false);
                 var applied = new List<bool>();
                 _viewModel.ApplyShowInfoDialogs = value => applied.Add(value);
+                var restarts = 0;
+                _viewModel.RestartApplication = () => restarts++;
+                _messageBoxService.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption)).ReturnsAsync(true);
 
                 // Act
                 await _viewModel.ToggleShowInfoDialogsCommand.ExecuteAsync(null);
@@ -2191,6 +2199,7 @@ namespace Servy.UnitTests.ViewModels
                 Assert.Equal(new[] { true }, applied);
                 Assert.True(InfoDialogSettings.Read(settingsPath));
                 Assert.True(InfoDialogSettings.Read(Path.Combine(directory, "appsettings.manager.json")));
+                Assert.Equal(1, restarts);
             }
             finally
             {
@@ -2199,7 +2208,47 @@ namespace Servy.UnitTests.ViewModels
         }
 
         [Fact]
-        public async Task ToggleShowInfoDialogsCommand_SettingsFileCannotBeWritten_ShowsTheErrorAndKeepsTheDialogsOn()
+        public async Task ToggleShowInfoDialogsCommand_UserDeclinesTheRestart_KeepsTheStoredValueAndRevertsTheMenuItem()
+        {
+            // Arrange
+            var directory = Path.Combine(Path.GetTempPath(), "ServyInfoDialogsMenuTests_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                var settingsPath = Path.Combine(directory, "appsettings.desktop.json");
+                const string content = "{\"ShowInfoDialogs\": true, \"LogLevel\": \"INFO\"}";
+                File.WriteAllText(settingsPath, content);
+                _viewModel.InfoDialogSettingsPath = settingsPath;
+                TestReflection.SetField(_viewModel, "_showInfoDialogs", true);
+                var applied = new List<bool>();
+                _viewModel.ApplyShowInfoDialogs = value => applied.Add(value);
+                var restarts = 0;
+                _viewModel.RestartApplication = () => restarts++;
+                _messageBoxService.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption)).ReturnsAsync(false);
+                var raised = new List<string?>();
+                _viewModel.PropertyChanged += (sender, e) => raised.Add(e.PropertyName);
+
+                // Act
+                await _viewModel.ToggleShowInfoDialogsCommand.ExecuteAsync(null);
+
+                // Assert
+                Assert.True(_viewModel.ShowInfoDialogs);
+                Assert.DoesNotContain(false, applied);
+                Assert.Contains(nameof(MainViewModel.ShowInfoDialogs), raised);
+                Assert.Equal(content, File.ReadAllText(settingsPath));
+                Assert.False(File.Exists(Path.Combine(directory, "appsettings.manager.json")));
+                Assert.Equal(0, restarts);
+                _messageBoxService.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption), Times.Once);
+                _messageBoxService.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [Fact]
+        public async Task ToggleShowInfoDialogsCommand_SettingsFileCannotBeWritten_ShowsTheErrorKeepsTheDialogsOnAndDoesNotRestart()
         {
             // Arrange
             var directory = Path.Combine(Path.GetTempPath(), "ServyInfoDialogsMenuTests_" + Guid.NewGuid().ToString("N"));
@@ -2213,6 +2262,9 @@ namespace Servy.UnitTests.ViewModels
                 TestReflection.SetField(_viewModel, "_showInfoDialogs", true);
                 var applied = new List<bool>();
                 _viewModel.ApplyShowInfoDialogs = value => applied.Add(value);
+                var restarts = 0;
+                _viewModel.RestartApplication = () => restarts++;
+                _messageBoxService.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption)).ReturnsAsync(true);
                 var raised = new List<string?>();
                 _viewModel.PropertyChanged += (sender, e) => raised.Add(e.PropertyName);
 
@@ -2224,6 +2276,7 @@ namespace Servy.UnitTests.ViewModels
                 Assert.Equal(new[] { true }, applied);
                 Assert.Contains(nameof(MainViewModel.ShowInfoDialogs), raised);
                 Assert.Equal(content, File.ReadAllText(settingsPath));
+                Assert.Equal(0, restarts);
                 _messageBoxService.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), UiAppConfig.Caption), Times.Once);
             }
             finally
