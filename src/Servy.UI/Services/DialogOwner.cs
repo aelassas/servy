@@ -69,15 +69,16 @@ namespace Servy.UI.Services
         /// <remarks>
         /// <see cref="MessageBox.Show(Window, string, string, MessageBoxButton, MessageBoxImage)"/> throws on a
         /// <c>null</c> owner, hence the unowned overload when there is no owner.
+        /// The wait cursor is cleared while the message box is open (<see cref="ModalDialogCursor.ShowModal{T}"/>).
         /// Excluded from code coverage: it shows a real message box, which needs an interactive desktop session.
         /// </remarks>
         [ExcludeFromCodeCoverage]
         public static MessageBoxResult ShowMessageBox(string message, string caption, MessageBoxButton buttons, MessageBoxImage image)
         {
             var owner = Resolve();
-            return owner != null
+            return ModalDialogCursor.ShowModal(() => owner != null
                 ? MessageBox.Show(owner, message, caption, buttons, image)
-                : MessageBox.Show(message, caption, buttons, image);
+                : MessageBox.Show(message, caption, buttons, image));
         }
     }
 }

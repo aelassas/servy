@@ -123,6 +123,7 @@
     <Compile Include="Validation\ServiceConfigurationValidator.cs" />
     <Compile Include="Services\IUiDispatcher.cs" />
     <Compile Include="Services\MessageBoxService.cs" />
+    <Compile Include="Services\ModalDialogCursor.cs" />
     <Compile Include="Services\WpfUiDispatcher.cs" />
     <Compile Include="UiHeadless.cs" />
     <Compile Include="ViewModels\ViewModelBase.cs" />

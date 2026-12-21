@@ -19,6 +19,7 @@ namespace Servy.UI.Services
         /// <summary>
         /// Safely sets the cursor, marshaling to the UI thread if necessary,
         /// and doing nothing when no <see cref="Application"/> is running.
+        /// While a modal message box is open the cursor is deferred until it closes (<see cref="ModalDialogCursor"/>).
         /// </summary>
         [ExcludeFromCodeCoverage] // Flaky on CI
         private static void SetCursorSafe(Cursor cursor)
@@ -29,13 +30,13 @@ namespace Servy.UI.Services
 
             if (dispatcher.CheckAccess())
             {
-                Mouse.OverrideCursor = cursor;
+                ModalDialogCursor.SetOverrideCursor(cursor);
             }
             else
             {
                 dispatcher.InvokeAsync(() =>
                 {
-                    Mouse.OverrideCursor = cursor;
+                    ModalDialogCursor.SetOverrideCursor(cursor);
                 }, DispatcherPriority.Normal);
             }
         }
