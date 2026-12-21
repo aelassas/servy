@@ -24,7 +24,7 @@
     <value>安全性警告</value>
   </data>
   <data name="Msg_SqliteVersionWarningMessage" xml:space="preserve">
-    <value>重大安全性風險：您的系統正在使用過舊的 SQLite 引擎（{0}）。此版本的應用程式需要 SQLite {1} 或更新版本，以緩解 CVE-2025-6965。</value>
+    <value>嚴重安全性風險：您的系統正在使用過舊的 SQLite 引擎（{0}）。此版本的應用程式需要 SQLite {1} 或更新版本，以緩解 CVE-2025-6965。</value>
   </data>
 
   <!-- Splash screen -->
@@ -475,9 +475,9 @@ Servy 可讓任何應用程式以原生 Windows 服務的形式執行，並可�
   </data>
 
   <data name="Msg_ServiceAlreadyExists" xml:space="preserve">
-    <value>已存在名為 '{0}' 的服務。是否要取代它？
+    <value>名為 '{0}' 的服務已存在。是否要取代它？
 
-如果該服務已停用並標示為刪除，則在重新啟動電腦之前安裝將會失敗。</value>
+如果該服務已停用並標示為待刪除，則在重新啟動電腦之前，安裝將會失敗。</value>
   </data>
   <data name="Msg_ServiceDisabledError" xml:space="preserve">
     <value>指定的服務已停用。</value>
