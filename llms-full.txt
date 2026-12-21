@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-21T10:49:09Z
+> Generated on: 2026-12-21T13:43:23Z
 
 ---
 
@@ -1030,7 +1030,7 @@ Servy Manager is available in English, French, German, Spanish, Brazilian Portug
 
 Choose the language in one of two ways:
 
-- **Language menu:** pick **Follow system language**, **English**, **Français (French)**, **Deutsch (German)**, **Español (Spanish)**, **Português (Brasil) (Portuguese, Brazil)**, **Português (Portugal) (Portuguese, Portugal)**, **Italiano (Italian)**, **简体中文 (Chinese, Simplified)**, **日本語 (Japanese)** or **한국어 (Korean)**. Servy Manager asks for confirmation first, because it restarts to apply the language and any input that is not saved is lost. Choose **Yes** to save the language and restart, or **No** to keep the current language; nothing is saved then.
+- **Language menu:** pick **Follow system language**, **English**, **Français (French)**, **Deutsch (German)**, **Español (Spanish)**, **Português (Brasil) (Portuguese, Brazil)**, **Português (Portugal) (Portuguese, Portugal)**, **Italiano (Italian)**, **简体中文 (Chinese, Simplified)**, **日本語 (Japanese)** or **한국어 (Korean)**. Servy Manager asks for confirmation first, because it restarts to apply the language: any input that is not saved is lost, and any Servy Desktop App windows opened from Servy Manager are closed. Choose **Yes** to save the language and restart, or **No** to keep the current language; nothing is saved then.
 - **`--lang` option:** start the app with `Servy.Manager.exe --lang en`, `Servy.Manager.exe --lang fr`, `Servy.Manager.exe --lang de`, `Servy.Manager.exe --lang es`, `Servy.Manager.exe --lang pt-BR`, `Servy.Manager.exe --lang pt-PT`, `Servy.Manager.exe --lang it`, `Servy.Manager.exe --lang zh-CN`, `Servy.Manager.exe --lang ja`, `Servy.Manager.exe --lang ko` or `Servy.Manager.exe --lang system`. A regional culture name selects its language too (`--lang fr-CA`, `--lang de-AT`, `--lang es-MX`, `--lang it-CH`, `--lang ko-KR`); for Portuguese, `--lang pt` selects Brazilian Portuguese and any other `pt-*` region than `pt-BR` selects European Portuguese. The form `--lang=zh-CN` works too. The option takes precedence over the saved choice and replaces it, so later starts without the option use the same language. It does not restart anything: the app simply starts in that language. An unsupported value is ignored and reported as a warning in `Servy.Manager.log`.
 
 The language is shared with the Servy Desktop App: a change made here, from the menu or with `--lang`, is saved for both apps, so they display the same language. If the setting cannot be saved for the other app, a warning is written to the log and only this app changes. The other app picks it up the next time it starts. When this app opens the Servy Desktop App to create or edit a service, it passes the language saved in its own settings with `--lang`, and **Open Manager** in the Desktop App does the same for this app, so the app that opens shows the same language even when the two apps are not in the same folder.
@@ -1045,7 +1045,7 @@ In the .NET 10 build, Servy Manager can show a light or a dark theme. The .NET F
 
 Choose the theme from the **Theme** menu, next to the **Language** menu: **System**, **Light** or **Dark**. **System**, the default, follows the Windows app mode (light or dark). When Windows High Contrast is on, it takes precedence over the chosen theme. Message boxes follow this setting. The open, save and folder dialogs, and the error and warning messages the app shows while it starts or after an unexpected error, are Windows dialogs and do not follow it.
 
-Picking a different theme asks for confirmation, because Servy Manager restarts to apply it and any input that is not saved is lost. If you decline, nothing changes. The theme is shared with the Servy Desktop App: the choice is saved for both apps. If the setting cannot be saved for the other app, a warning is written to the log and only this app changes. If it cannot be saved at all, an error is shown and the theme stays as it was.
+Picking a different theme asks for confirmation, because Servy Manager restarts to apply it: any input that is not saved is lost, and any Servy Desktop App windows opened from Servy Manager are closed. If you decline, nothing changes. The theme is shared with the Servy Desktop App: the choice is saved for both apps. If the setting cannot be saved for the other app, a warning is written to the log and only this app changes. If it cannot be saved at all, an error is shown and the theme stays as it was.
 
 The choice is stored in the `Theme` setting (`system`, `light` or `dark`) of `appsettings.manager.json`, see [Manager App Settings](Advanced-Configuration#manager-app-settings).
 
