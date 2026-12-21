@@ -907,7 +907,7 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Access options to import configuration, configure settings, reset the window layout, change the display language, and access help..
+        ///   Looks up a localized string similar to Access options to import configuration, open the configuration app, reset the window layout, change the display language, change the application settings, and access help..
         /// </summary>
         public static string Automation_MainMenu_HelpText {
             get {

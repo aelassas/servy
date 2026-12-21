@@ -504,7 +504,7 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
     <value>Menu principal</value>
   </data>
   <data name="Automation_MainMenu_HelpText" xml:space="preserve">
-    <value>Aceder às opções para importar configurações, configurar definições, repor o esquema da janela, alterar o idioma de apresentação e obter ajuda.</value>
+    <value>Aceder às opções para importar configurações, abrir a aplicação de configuração, repor o esquema da janela, alterar o idioma de apresentação, alterar as definições da aplicação e obter ajuda.</value>
   </data>
 
   <data name="Automation_ImportMenu_HelpText" xml:space="preserve">

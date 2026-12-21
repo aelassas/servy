@@ -504,7 +504,7 @@ Si le service est désactivé et marqué pour suppression, l'installation échou
     <value>Menu principal</value>
   </data>
   <data name="Automation_MainMenu_HelpText" xml:space="preserve">
-    <value>Accéder aux options permettant d'importer une configuration, de configurer les paramètres, de réinitialiser la disposition de la fenêtre, de changer la langue d'affichage et d'accéder à l'aide.</value>
+    <value>Accéder aux options permettant d'importer une configuration, d'ouvrir l'application de configuration, de réinitialiser la disposition de la fenêtre, de changer la langue d'affichage, de modifier les paramètres de l'application et d'accéder à l'aide.</value>
   </data>
 
   <data name="Automation_ImportMenu_HelpText" xml:space="preserve">

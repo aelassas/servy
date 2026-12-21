@@ -504,7 +504,7 @@ Si el servicio está deshabilitado y marcado para eliminación, la instalación 
     <value>Menú principal</value>
   </data>
   <data name="Automation_MainMenu_HelpText" xml:space="preserve">
-    <value>Acceder a las opciones para importar la configuración, configurar opciones, restablecer el diseño de la ventana, cambiar el idioma de presentación y obtener ayuda.</value>
+    <value>Acceder a las opciones para importar la configuración, abrir la aplicación de configuración, restablecer el diseño de la ventana, cambiar el idioma de presentación, cambiar la configuración de la aplicación y obtener ayuda.</value>
   </data>
 
   <data name="Automation_ImportMenu_HelpText" xml:space="preserve">

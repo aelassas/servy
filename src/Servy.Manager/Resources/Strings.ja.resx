@@ -504,7 +504,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>メイン メニュー</value>
   </data>
   <data name="Automation_MainMenu_HelpText" xml:space="preserve">
-    <value>構成のインポート、設定の構成、ウィンドウのレイアウトのリセット、表示言語の変更、ヘルプのオプションにアクセスします。</value>
+    <value>構成のインポート、構成アプリの起動、ウィンドウのレイアウトのリセット、表示言語の変更、アプリケーションの設定の変更、ヘルプのオプションにアクセスします。</value>
   </data>
 
   <data name="Automation_ImportMenu_HelpText" xml:space="preserve">

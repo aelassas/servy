@@ -504,7 +504,7 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
     <value>주 메뉴</value>
   </data>
   <data name="Automation_MainMenu_HelpText" xml:space="preserve">
-    <value>구성 가져오기, 설정 구성, 창 레이아웃 다시 설정, 표시 언어 변경 및 도움말 옵션에 액세스합니다.</value>
+    <value>구성 가져오기, 구성 앱 열기, 창 레이아웃 다시 설정, 표시 언어 변경, 애플리케이션 설정 변경 및 도움말 옵션에 액세스합니다.</value>
   </data>
 
   <data name="Automation_ImportMenu_HelpText" xml:space="preserve">

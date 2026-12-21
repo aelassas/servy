@@ -504,7 +504,7 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
     <value>Menu principale</value>
   </data>
   <data name="Automation_MainMenu_HelpText" xml:space="preserve">
-    <value>Accede alle opzioni per importare configurazioni, configurare impostazioni, ripristinare il layout della finestra, cambiare la lingua di visualizzazione e accedere alla guida.</value>
+    <value>Accede alle opzioni per importare configurazioni, aprire l'app di configurazione, ripristinare il layout della finestra, cambiare la lingua di visualizzazione, modificare le impostazioni dell'applicazione e accedere alla guida.</value>
   </data>
 
   <data name="Automation_ImportMenu_HelpText" xml:space="preserve">
