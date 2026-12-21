@@ -244,24 +244,27 @@ namespace Servy.UI.UnitTests.Services
         public async Task ChangeAsync_UserConfirmsInTheManager_AsksWithTheTextThatSaysDesktopWindowsAreClosed()
         {
             // Arrange
-            const string managerCaption = "Servy Manager";
-            File.WriteAllText(_managerPath, Config("RefreshIntervalInSeconds", "7"));
-            File.WriteAllText(_configPath, Config("LogLevel", "INFO"));
-            var expectedText = string.Format(Strings.Msg_ShowInfoDialogsRestartConfirmManager, managerCaption);
-            _messageBox.Setup(m => m.ShowConfirmAsync(expectedText, managerCaption)).ReturnsAsync(true);
+            using (new UiCultureScope("en"))
+            {
+                const string managerCaption = "Servy Manager";
+                File.WriteAllText(_managerPath, Config("RefreshIntervalInSeconds", "7"));
+                File.WriteAllText(_configPath, Config("LogLevel", "INFO"));
+                var expectedText = string.Format(Strings.Msg_ShowInfoDialogsRestartConfirmManager, managerCaption);
+                _messageBox.Setup(m => m.ShowConfirmAsync(expectedText, managerCaption)).ReturnsAsync(true);
 
-            // Act
-            var selected = await InfoDialogSettings.ChangeAsync(_managerPath, true, false, _messageBox.Object, managerCaption, true, Restart);
+                // Act
+                var selected = await InfoDialogSettings.ChangeAsync(_managerPath, true, false, _messageBox.Object, managerCaption, true, Restart);
 
-            // Assert
-            Assert.False(selected);
-            Assert.False(InfoDialogSettings.Read(_managerPath));
-            Assert.False(InfoDialogSettings.Read(_configPath));
-            Assert.NotEqual(Strings.Msg_ShowInfoDialogsRestartConfirm, Strings.Msg_ShowInfoDialogsRestartConfirmManager);
-            Assert.Contains("Servy Desktop", expectedText);
-            Assert.Equal(1, _restarts);
-            _messageBox.Verify(m => m.ShowConfirmAsync(expectedText, managerCaption), Times.Once);
-            _messageBox.VerifyNoOtherCalls();
+                // Assert
+                Assert.False(selected);
+                Assert.False(InfoDialogSettings.Read(_managerPath));
+                Assert.False(InfoDialogSettings.Read(_configPath));
+                Assert.NotEqual(Strings.Msg_ShowInfoDialogsRestartConfirm, Strings.Msg_ShowInfoDialogsRestartConfirmManager);
+                Assert.Contains("Servy Desktop", expectedText);
+                Assert.Equal(1, _restarts);
+                _messageBox.Verify(m => m.ShowConfirmAsync(expectedText, managerCaption), Times.Once);
+                _messageBox.VerifyNoOtherCalls();
+            }
         }
 
         [Fact]

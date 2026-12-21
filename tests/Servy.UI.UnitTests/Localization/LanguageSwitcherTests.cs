@@ -88,26 +88,29 @@ namespace Servy.UI.UnitTests.Localization
         public async Task ChangeAsync_UserConfirmsInTheManager_AsksWithTheTextThatSaysDesktopWindowsAreClosed()
         {
             // Arrange
-            const string managerCaption = "Servy Manager";
-            var managerPath = Path.Combine(_directory, "Servy.Manager.exe.config");
-            File.WriteAllText(managerPath, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<configuration>\r\n  <appSettings>\r\n    <add key=\"RefreshIntervalInSeconds\" value=\"7\" />\r\n  </appSettings>\r\n</configuration>\r\n");
-            File.WriteAllText(_configPath, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<configuration>\r\n  <appSettings>\r\n    <add key=\"LogLevel\" value=\"INFO\" />\r\n  </appSettings>\r\n</configuration>\r\n");
-            var expectedText = string.Format(Strings.Msg_LanguageRestartConfirmManager, Strings.Language_ChineseSimplified, managerCaption);
-            _messageBox.Setup(m => m.ShowConfirmAsync(expectedText, managerCaption)).ReturnsAsync(true);
+            using (new UiCultureScope("en"))
+            {
+                const string managerCaption = "Servy Manager";
+                var managerPath = Path.Combine(_directory, "Servy.Manager.exe.config");
+                File.WriteAllText(managerPath, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<configuration>\r\n  <appSettings>\r\n    <add key=\"RefreshIntervalInSeconds\" value=\"7\" />\r\n  </appSettings>\r\n</configuration>\r\n");
+                File.WriteAllText(_configPath, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<configuration>\r\n  <appSettings>\r\n    <add key=\"LogLevel\" value=\"INFO\" />\r\n  </appSettings>\r\n</configuration>\r\n");
+                var expectedText = string.Format(Strings.Msg_LanguageRestartConfirmManager, Strings.Language_ChineseSimplified, managerCaption);
+                _messageBox.Setup(m => m.ShowConfirmAsync(expectedText, managerCaption)).ReturnsAsync(true);
 
-            // Act
-            var selected = await LanguageSwitcher.ChangeAsync(managerPath, AppLanguage.System, AppLanguage.ChineseSimplified, _messageBox.Object, managerCaption, true, Restart);
+                // Act
+                var selected = await LanguageSwitcher.ChangeAsync(managerPath, AppLanguage.System, AppLanguage.ChineseSimplified, _messageBox.Object, managerCaption, true, Restart);
 
-            // Assert
-            Assert.Equal(AppLanguage.ChineseSimplified, selected);
-            Assert.Equal("zh-CN", ReadSettings(managerPath)["Language"]);
-            Assert.Equal("zh-CN", ReadSettings(_configPath)["Language"]);
-            Assert.NotEqual(Strings.Msg_LanguageRestartConfirm, Strings.Msg_LanguageRestartConfirmManager);
-            Assert.Contains("Servy Desktop", expectedText);
-            Assert.Contains(Strings.Language_ChineseSimplified, expectedText);
-            Assert.Equal(1, _restarts);
-            _messageBox.Verify(m => m.ShowConfirmAsync(expectedText, managerCaption), Times.Once);
-            _messageBox.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+                // Assert
+                Assert.Equal(AppLanguage.ChineseSimplified, selected);
+                Assert.Equal("zh-CN", ReadSettings(managerPath)["Language"]);
+                Assert.Equal("zh-CN", ReadSettings(_configPath)["Language"]);
+                Assert.NotEqual(Strings.Msg_LanguageRestartConfirm, Strings.Msg_LanguageRestartConfirmManager);
+                Assert.Contains("Servy Desktop", expectedText);
+                Assert.Contains(Strings.Language_ChineseSimplified, expectedText);
+                Assert.Equal(1, _restarts);
+                _messageBox.Verify(m => m.ShowConfirmAsync(expectedText, managerCaption), Times.Once);
+                _messageBox.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            }
         }
 
         [Fact]
