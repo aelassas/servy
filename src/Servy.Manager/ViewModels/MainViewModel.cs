@@ -312,14 +312,15 @@ namespace Servy.Manager.ViewModels
 
         /// <summary>
         /// Command of the checkable Settings &gt; Show Info Dialogs menu item: turns the information dialogs shown after
-        /// a service state change on or off, for this application and the other one.
+        /// a service state change on or off, for this application and the other one, and restarts the application
+        /// once the user confirmed the restart.
         /// </summary>
         public IAsyncCommand ToggleShowInfoDialogsCommand { get; }
 
         /// <summary>
         /// Gets whether the information dialogs shown after a service state change are on: the
         /// <see cref="InfoDialogSettings.SettingKey"/> setting read when the view model is created, updated by
-        /// <see cref="ToggleShowInfoDialogsCommand"/>.
+        /// <see cref="ToggleShowInfoDialogsCommand"/>, which restarts the application to apply it.
         /// </summary>
         public bool ShowInfoDialogs => _showInfoDialogs;
 
@@ -335,7 +336,8 @@ namespace Servy.Manager.ViewModels
         public Action<bool> ApplyShowInfoDialogs { get; set; } = value => InfoDialogSettings.IsEnabled = value;
 
         /// <summary>
-        /// Gets or sets the action that restarts the application after the language was changed.
+        /// Gets or sets the action that restarts the application after the language or the
+        /// <see cref="ShowInfoDialogs"/> setting was changed.
         /// </summary>
         public Action RestartApplication { get; set; } = Servy.UI.Helpers.AppRestarter.Restart;
 
@@ -779,13 +781,15 @@ namespace Servy.Manager.ViewModels
         }
 
         /// <summary>
-        /// Turns the information dialogs shown after a service state change on or off and stores the choice for both
-        /// applications; no restart is needed.
+        /// Asks the user to confirm the restart, then turns the information dialogs shown after a service state change
+        /// on or off, stores the choice for both applications and restarts the application, which closes the Servy
+        /// Desktop windows it launched. When the user declines, the stored and the in-force value do not change and the
+        /// menu item falls back to the stored state.
         /// </summary>
         /// <param name="parameter">Unused.</param>
         private async Task ToggleShowInfoDialogsAsync(object parameter)
         {
-            var selected = await InfoDialogSettings.ChangeAsync(InfoDialogSettingsPath, _showInfoDialogs, !_showInfoDialogs, _messageBoxService, UiAppConfig.Caption);
+            var selected = await InfoDialogSettings.ChangeAsync(InfoDialogSettingsPath, _showInfoDialogs, !_showInfoDialogs, _messageBoxService, UiAppConfig.Caption, true, RestartApplication);
 
             // Raised even when nothing changed: the clicked item is checkable and must fall back to the stored state
             _showInfoDialogs = selected;

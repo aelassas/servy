@@ -126,6 +126,12 @@ Servy services cannot start until it runs. See the file log for details.</value>
   <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
     <value>Show an information message after a service is installed, removed, started, stopped or restarted</value>
   </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirm" xml:space="preserve">
+    <value>{0} will restart to apply the Show Info Dialogs setting. Any input that is not saved will be lost. Restart now?</value>
+  </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirmManager" xml:space="preserve">
+    <value>{0} will restart to apply the Show Info Dialogs setting. Any input that is not saved will be lost, and any Servy Desktop windows opened from {0} will be closed. Restart now?</value>
+  </data>
   <data name="Msg_ShowInfoDialogsSaveFailed" xml:space="preserve">
     <value>Failed to save the Show Info Dialogs setting: {0}</value>
   </data>

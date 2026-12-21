@@ -122,6 +122,12 @@ Los servicios de Servy no pueden iniciarse hasta que se ejecute. Consulte el arc
   <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
     <value>Mostrar un mensaje de información después de instalar, quitar, iniciar, detener o reiniciar un servicio</value>
   </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirm" xml:space="preserve">
+    <value>{0} se reiniciará para aplicar la configuración de los diálogos de información. Se perderán los datos que no se hayan guardado. ¿Desea reiniciar ahora?</value>
+  </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirmManager" xml:space="preserve">
+    <value>{0} se reiniciará para aplicar la configuración de los diálogos de información. Se perderán los datos que no se hayan guardado y se cerrarán las ventanas de Servy Desktop abiertas desde {0}. ¿Desea reiniciar ahora?</value>
+  </data>
   <data name="Msg_ShowInfoDialogsSaveFailed" xml:space="preserve">
     <value>No se pudo guardar la configuración de los diálogos de información: {0}</value>
   </data>

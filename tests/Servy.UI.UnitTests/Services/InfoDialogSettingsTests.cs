@@ -48,6 +48,16 @@ namespace Servy.UI.UnitTests.Services
             }
         }
 
+        private int _restarts;
+
+        /// <summary>
+        /// Stands in for the application restart and counts the calls.
+        /// </summary>
+        private void Restart()
+        {
+            _restarts++;
+        }
+
         private static string Config(string key, string value)
         {
             return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<configuration>\r\n  <appSettings>\r\n    <add key=\"" + key + "\" value=\"" + value + "\" />\r\n  </appSettings>\r\n</configuration>\r\n";
@@ -209,46 +219,97 @@ namespace Servy.UI.UnitTests.Services
         }
 
         [Fact]
-        public async Task ChangeAsync_TurnedOff_StoresTheValueForBothApplicationsAndReturnsIt()
+        public async Task ChangeAsync_UserConfirms_StoresTheValueForBothApplicationsRestartsAndReturnsIt()
         {
             // Arrange
             File.WriteAllText(_configPath, Config("LogLevel", "INFO"));
+            var expectedText = string.Format(Strings.Msg_ShowInfoDialogsRestartConfirm, Caption);
+            _messageBox.Setup(m => m.ShowConfirmAsync(expectedText, Caption)).ReturnsAsync(true);
 
             // Act
-            var selected = await InfoDialogSettings.ChangeAsync(_configPath, true, false, _messageBox.Object, Caption);
+            var selected = await InfoDialogSettings.ChangeAsync(_configPath, true, false, _messageBox.Object, Caption, false, Restart);
 
             // Assert
             Assert.False(selected);
             Assert.False(InfoDialogSettings.Read(_configPath));
             Assert.False(InfoDialogSettings.Read(_managerPath));
+            Assert.Equal("INFO", ReadSettings(_configPath)["LogLevel"]);
+            Assert.Equal(1, _restarts);
+            _messageBox.Verify(m => m.ShowConfirmAsync(expectedText, Caption), Times.Once);
             _messageBox.VerifyNoOtherCalls();
         }
 
         [Fact]
-        public async Task ChangeAsync_SameValue_WritesNothing()
+        public async Task ChangeAsync_UserConfirmsInTheManager_AsksWithTheTextThatSaysDesktopWindowsAreClosed()
+        {
+            // Arrange
+            const string managerCaption = "Servy Manager";
+            File.WriteAllText(_managerPath, Config("RefreshIntervalInSeconds", "7"));
+            File.WriteAllText(_configPath, Config("LogLevel", "INFO"));
+            var expectedText = string.Format(Strings.Msg_ShowInfoDialogsRestartConfirmManager, managerCaption);
+            _messageBox.Setup(m => m.ShowConfirmAsync(expectedText, managerCaption)).ReturnsAsync(true);
+
+            // Act
+            var selected = await InfoDialogSettings.ChangeAsync(_managerPath, true, false, _messageBox.Object, managerCaption, true, Restart);
+
+            // Assert
+            Assert.False(selected);
+            Assert.False(InfoDialogSettings.Read(_managerPath));
+            Assert.False(InfoDialogSettings.Read(_configPath));
+            Assert.NotEqual(Strings.Msg_ShowInfoDialogsRestartConfirm, Strings.Msg_ShowInfoDialogsRestartConfirmManager);
+            Assert.Contains("Servy Desktop", expectedText);
+            Assert.Equal(1, _restarts);
+            _messageBox.Verify(m => m.ShowConfirmAsync(expectedText, managerCaption), Times.Once);
+            _messageBox.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ChangeAsync_UserDeclines_StoresNothingDoesNotRestartAndKeepsTheCurrentValue()
+        {
+            // Arrange
+            var content = Config("ShowInfoDialogs", "true");
+            File.WriteAllText(_configPath, content);
+            _messageBox.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), Caption)).ReturnsAsync(false);
+
+            // Act
+            var selected = await InfoDialogSettings.ChangeAsync(_configPath, true, false, _messageBox.Object, Caption, false, Restart);
+
+            // Assert
+            Assert.True(selected);
+            Assert.Equal(content, File.ReadAllText(_configPath));
+            Assert.False(File.Exists(_managerPath));
+            Assert.Equal(0, _restarts);
+            _messageBox.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), Caption), Times.Once);
+            _messageBox.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ChangeAsync_SameValue_AsksNothingWritesNothingAndDoesNotRestart()
         {
             // Act
-            var selected = await InfoDialogSettings.ChangeAsync(_configPath, false, false, _messageBox.Object, Caption);
+            var selected = await InfoDialogSettings.ChangeAsync(_configPath, false, false, _messageBox.Object, Caption, false, Restart);
 
             // Assert
             Assert.False(selected);
             Assert.False(File.Exists(_configPath));
             Assert.False(File.Exists(_managerPath));
+            Assert.Equal(0, _restarts);
             _messageBox.VerifyNoOtherCalls();
         }
 
         [Fact]
-        public async Task ChangeAsync_SettingsFileCannotBeWritten_ShowsTheReasonAndKeepsTheCurrentValue()
+        public async Task ChangeAsync_SettingsFileCannotBeWritten_ShowsTheReasonKeepsTheCurrentValueAndDoesNotRestart()
         {
             // Arrange
             File.WriteAllText(_configPath, InvalidConfig);
             string shown = null;
+            _messageBox.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), Caption)).ReturnsAsync(true);
             _messageBox.Setup(m => m.ShowErrorAsync(It.IsAny<string>(), Caption))
                 .Callback<string, string>((message, _) => shown = message)
                 .Returns(Task.CompletedTask);
 
             // Act
-            var selected = await InfoDialogSettings.ChangeAsync(_configPath, true, false, _messageBox.Object, Caption);
+            var selected = await InfoDialogSettings.ChangeAsync(_configPath, true, false, _messageBox.Object, Caption, false, Restart);
 
             // Assert
             Assert.True(selected);
@@ -256,14 +317,22 @@ namespace Servy.UI.UnitTests.Services
             Assert.False(File.Exists(_managerPath));
             Assert.NotNull(shown);
             Assert.StartsWith(Strings.Msg_ShowInfoDialogsSaveFailed.Replace("{0}", string.Empty), shown);
+            Assert.Equal(0, _restarts);
             _messageBox.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), Caption), Times.Once);
         }
 
         [Fact]
-        public async Task ChangeAsync_NullMessageBoxService_Throws()
+        public async Task ChangeAsync_NullMessageBoxServiceOrRestart_ThrowsArgumentNullException()
         {
-            // Act & Assert
-            await Assert.ThrowsAsync<ArgumentNullException>(() => InfoDialogSettings.ChangeAsync(_configPath, true, false, null, Caption));
+            // Act
+            var noMessageBox = await Assert.ThrowsAsync<ArgumentNullException>(
+                () => InfoDialogSettings.ChangeAsync(_configPath, true, false, null, Caption, false, Restart));
+            var noRestart = await Assert.ThrowsAsync<ArgumentNullException>(
+                () => InfoDialogSettings.ChangeAsync(_configPath, true, false, _messageBox.Object, Caption, false, null));
+
+            // Assert
+            Assert.Equal("messageBoxService", noMessageBox.ParamName);
+            Assert.Equal("restart", noRestart.ParamName);
         }
 
         [Fact]

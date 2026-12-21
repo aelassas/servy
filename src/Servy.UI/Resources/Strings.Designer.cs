@@ -278,6 +278,24 @@ namespace Servy.UI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} will restart to apply the Show Info Dialogs setting. Any input that is not saved will be lost. Restart now?.
+        /// </summary>
+        public static string Msg_ShowInfoDialogsRestartConfirm {
+            get {
+                return ResourceManager.GetString("Msg_ShowInfoDialogsRestartConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} will restart to apply the Show Info Dialogs setting. Any input that is not saved will be lost, and any Servy Desktop windows opened from {0} will be closed. Restart now?.
+        /// </summary>
+        public static string Msg_ShowInfoDialogsRestartConfirmManager {
+            get {
+                return ResourceManager.GetString("Msg_ShowInfoDialogsRestartConfirmManager", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Failed to save the Show Info Dialogs setting: {0}.
         /// </summary>
         public static string Msg_ShowInfoDialogsSaveFailed {

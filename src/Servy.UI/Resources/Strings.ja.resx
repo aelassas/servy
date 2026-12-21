@@ -122,6 +122,12 @@
   <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
     <value>サービスのインストール、削除、開始、停止、再起動の後に情報メッセージを表示します</value>
   </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirm" xml:space="preserve">
+    <value>情報ダイアログの設定を適用するため、{0} を再起動します。保存されていない入力内容は失われます。今すぐ再起動しますか?</value>
+  </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirmManager" xml:space="preserve">
+    <value>情報ダイアログの設定を適用するため、{0} を再起動します。保存されていない入力内容は失われ、{0} から開いた Servy Desktop のウィンドウは閉じられます。今すぐ再起動しますか?</value>
+  </data>
   <data name="Msg_ShowInfoDialogsSaveFailed" xml:space="preserve">
     <value>情報ダイアログの設定を保存できませんでした: {0}</value>
   </data>

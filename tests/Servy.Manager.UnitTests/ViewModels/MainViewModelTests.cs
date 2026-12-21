@@ -2677,7 +2677,7 @@ namespace Servy.Manager.UnitTests.ViewModels
         }
 
         [Fact]
-        public async Task ToggleShowInfoDialogsCommand_DialogsOn_TurnsThemOffForBothApplicationsAndAppliesIt()
+        public async Task ToggleShowInfoDialogsCommand_UserConfirmsTheRestart_TurnsThemOffForBothApplicationsAppliesItAndRestarts()
         {
             // Arrange
             await Helper.RunOnSTA(async () =>
@@ -2696,6 +2696,10 @@ namespace Servy.Manager.UnitTests.ViewModels
                     TestReflection.SetField(vm, "_showInfoDialogs", true);
                     var applied = new List<bool>();
                     vm.ApplyShowInfoDialogs = value => applied.Add(value);
+                    var restarts = 0;
+                    vm.RestartApplication = () => restarts++;
+                    var expectedText = string.Format(global::Servy.UI.Resources.Strings.Msg_ShowInfoDialogsRestartConfirmManager, UiAppConfig.Caption);
+                    _messageBoxServiceMock.Setup(m => m.ShowConfirmAsync(expectedText, UiAppConfig.Caption)).ReturnsAsync(true);
                     var raised = new List<string>();
                     vm.PropertyChanged += (sender, e) => raised.Add(e.PropertyName);
 
@@ -2713,7 +2717,8 @@ namespace Servy.Manager.UnitTests.ViewModels
                     Assert.False(InfoDialogSettings.Read(desktopPath));
                     Assert.Contains("key=\"RefreshIntervalInSeconds\" value=\"7\"", File.ReadAllText(settingsPath));
                     Assert.Contains("key=\"LogLevel\" value=\"INFO\"", File.ReadAllText(desktopPath));
-                    _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+                    Assert.Equal(1, restarts);
+                    _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(expectedText, UiAppConfig.Caption), Times.Once);
                     _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
                 }
                 finally
@@ -2726,7 +2731,7 @@ namespace Servy.Manager.UnitTests.ViewModels
         }
 
         [Fact]
-        public async Task ToggleShowInfoDialogsCommand_DialogsOff_TurnsThemBackOn()
+        public async Task ToggleShowInfoDialogsCommand_DialogsOffAndUserConfirms_TurnsThemBackOnAndRestarts()
         {
             // Arrange
             await Helper.RunOnSTA(async () =>
@@ -2743,6 +2748,9 @@ namespace Servy.Manager.UnitTests.ViewModels
                     TestReflection.SetField(vm, "_showInfoDialogs", false);
                     var applied = new List<bool>();
                     vm.ApplyShowInfoDialogs = value => applied.Add(value);
+                    var restarts = 0;
+                    vm.RestartApplication = () => restarts++;
+                    _messageBoxServiceMock.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption)).ReturnsAsync(true);
 
                     // Act
                     RunOnPump(currentDispatcher, async () =>
@@ -2755,6 +2763,57 @@ namespace Servy.Manager.UnitTests.ViewModels
                     Assert.Equal(new[] { true }, applied);
                     Assert.True(InfoDialogSettings.Read(settingsPath));
                     Assert.True(InfoDialogSettings.Read(Path.Combine(directory, "Servy.exe.config")));
+                    Assert.Equal(1, restarts);
+                }
+                finally
+                {
+                    Directory.Delete(directory, true);
+                }
+
+                await Task.CompletedTask;
+            }, createApp: true);
+        }
+
+        [Fact]
+        public async Task ToggleShowInfoDialogsCommand_UserDeclinesTheRestart_KeepsTheStoredValueAndRevertsTheMenuItem()
+        {
+            // Arrange
+            await Helper.RunOnSTA(async () =>
+            {
+                var currentDispatcher = Dispatcher.CurrentDispatcher;
+                var vm = CreateViewModel(currentDispatcher);
+                var directory = Path.Combine(Path.GetTempPath(), "ServyManagerInfoDialogsMenuTests_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(directory);
+                try
+                {
+                    var settingsPath = Path.Combine(directory, "Servy.Manager.exe.config");
+                    const string content = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<configuration>\r\n  <appSettings>\r\n    <add key=\"ShowInfoDialogs\" value=\"true\" />\r\n    <add key=\"RefreshIntervalInSeconds\" value=\"7\" />\r\n  </appSettings>\r\n</configuration>\r\n";
+                    File.WriteAllText(settingsPath, content);
+                    vm.InfoDialogSettingsPath = settingsPath;
+                    TestReflection.SetField(vm, "_showInfoDialogs", true);
+                    var applied = new List<bool>();
+                    vm.ApplyShowInfoDialogs = value => applied.Add(value);
+                    var restarts = 0;
+                    vm.RestartApplication = () => restarts++;
+                    _messageBoxServiceMock.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption)).ReturnsAsync(false);
+                    var raised = new List<string>();
+                    vm.PropertyChanged += (sender, e) => raised.Add(e.PropertyName);
+
+                    // Act
+                    RunOnPump(currentDispatcher, async () =>
+                    {
+                        await vm.ToggleShowInfoDialogsCommand.ExecuteAsync(null);
+                    });
+
+                    // Assert
+                    Assert.True(vm.ShowInfoDialogs);
+                    Assert.DoesNotContain(false, applied);
+                    Assert.Contains(nameof(MainViewModel.ShowInfoDialogs), raised);
+                    Assert.Equal(content, File.ReadAllText(settingsPath));
+                    Assert.False(File.Exists(Path.Combine(directory, "Servy.exe.config")));
+                    Assert.Equal(0, restarts);
+                    _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption), Times.Once);
+                    _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
                 }
                 finally
                 {
