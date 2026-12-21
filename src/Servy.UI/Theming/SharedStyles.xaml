@@ -534,12 +534,12 @@
     </Grid>
   </ControlTemplate>
 
-  <!-- Implicit Aero-style ComboBox Style (matches TextBox border and PasswordBox height) -->
+  <!-- Implicit Aero-style ComboBox Style -->
   <Style TargetType="ComboBox">
-    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="28" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="HorizontalContentAlignment" Value="Left" />
-    <Setter Property="Padding" Value="6,0" />
+    <Setter Property="Padding" Value="2" />
     <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
