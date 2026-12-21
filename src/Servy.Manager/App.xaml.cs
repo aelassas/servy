@@ -231,7 +231,10 @@ namespace Servy.Manager
         {
             // Select the display language before the first resource string is read
             var settingsPath = Path.Combine(AppFoldersHelper.GetAppDirectory(), AppSettingsFileName);
-            StartupCulture.Apply(settingsPath, Environment.GetCommandLineArgs().Skip(1));
+            var cultureResult = StartupCulture.Apply(settingsPath, Environment.GetCommandLineArgs().Skip(1));
+
+            // Make dates (DatePicker) follow the selected language too, not the Windows regional format
+            StartupCulture.ApplyFormattingCulture(cultureResult);
 
             // Read the stored theme so OnStartup can apply it before the splash window is created
             _theme = ThemeManager.ReadTheme(settingsPath);
