@@ -37,6 +37,8 @@ namespace Servy.UI.Services
                     return Strings.Language_PortugueseBrazil;
                 case AppLanguage.Korean:
                     return Strings.Language_Korean;
+                case AppLanguage.TraditionalChinese:
+                    return Strings.Language_TraditionalChinese;
                 default:
                     return Strings.Language_System;
             }

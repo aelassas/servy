@@ -2886,6 +2886,7 @@ namespace Servy.Manager.UnitTests.ViewModels
         [InlineData(AppLanguage.PortuguesePortugal)]
         [InlineData(AppLanguage.PortugueseBrazil)]
         [InlineData(AppLanguage.Korean)]
+        [InlineData(AppLanguage.TraditionalChinese)]
         public async Task SetLanguageCommand_UserConfirmsATranslatedLanguage_StoresItAndChecksOnlyItsMenuItem(AppLanguage language)
         {
             await Helper.RunOnSTA(async () =>
@@ -2994,6 +2995,7 @@ namespace Servy.Manager.UnitTests.ViewModels
                 { nameof(MainViewModel.IsPortuguesePortugalSelected), viewModel.IsPortuguesePortugalSelected },
                 { nameof(MainViewModel.IsPortugueseBrazilSelected), viewModel.IsPortugueseBrazilSelected },
                 { nameof(MainViewModel.IsKoreanSelected), viewModel.IsKoreanSelected },
+                { nameof(MainViewModel.IsTraditionalChineseSelected), viewModel.IsTraditionalChineseSelected },
             };
         }
 

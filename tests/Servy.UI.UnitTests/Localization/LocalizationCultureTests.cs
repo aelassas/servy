@@ -57,6 +57,15 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("ko-KR", AppLanguage.Korean)]
         [InlineData(" KO-kr ", AppLanguage.Korean)]
         [InlineData("Korean", AppLanguage.Korean)]
+        [InlineData("zh-TW", AppLanguage.TraditionalChinese)]
+        [InlineData(" zh-tw ", AppLanguage.TraditionalChinese)]
+        [InlineData("zh-HK", AppLanguage.TraditionalChinese)]
+        [InlineData("zh-MO", AppLanguage.TraditionalChinese)]
+        [InlineData("zh-Hant", AppLanguage.TraditionalChinese)]
+        [InlineData("zh-Hant-TW", AppLanguage.TraditionalChinese)]
+        [InlineData("zh-Hant-HK", AppLanguage.TraditionalChinese)]
+        [InlineData("zh-CHT", AppLanguage.TraditionalChinese)]
+        [InlineData("TraditionalChinese", AppLanguage.TraditionalChinese)]
         public void TryParse_SupportedName_ReturnsTrueAndTheLanguage(string value, AppLanguage expected)
         {
             // Arrange & Act
@@ -81,9 +90,6 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("deu")]
         [InlineData("esp")]
         [InlineData("jap")]
-        [InlineData("zh-TW")]
-        [InlineData("zh-Hant")]
-        [InlineData("zh-HK")]
         [InlineData("zhx")]
         [InlineData("end")]
         public void TryParse_UnsupportedName_ReturnsFalseAndSystem(string value)
@@ -121,6 +127,7 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData(AppLanguage.PortuguesePortugal, "pt-PT")]
         [InlineData(AppLanguage.PortugueseBrazil, "pt-BR")]
         [InlineData(AppLanguage.Korean, "ko")]
+        [InlineData(AppLanguage.TraditionalChinese, "zh-TW")]
         public void Serialize_EveryLanguage_WritesTheNameTryParseReadsBack(AppLanguage language, string expected)
         {
             // Arrange & Act
@@ -152,6 +159,17 @@ namespace Servy.UI.UnitTests.Localization
             // Assert
             Assert.NotNull(culture);
             Assert.Equal("zh-CN", culture.Name);
+        }
+
+        [Fact]
+        public void Resolve_TraditionalChinese_ReturnsZhTwWhateverTheSystemLanguageIs()
+        {
+            // Arrange & Act
+            var culture = LocalizationCulture.Resolve(AppLanguage.TraditionalChinese, CultureInfo.GetCultureInfo("zh-CN"));
+
+            // Assert
+            Assert.NotNull(culture);
+            Assert.Equal("zh-TW", culture.Name);
         }
 
         [Theory]
@@ -245,13 +263,25 @@ namespace Servy.UI.UnitTests.Localization
         }
 
         [Theory]
+        [InlineData("zh-TW")]
+        [InlineData("zh-HK")]
+        [InlineData("zh-MO")]
+        [InlineData("zh-Hant")]
+        public void Resolve_SystemOnATraditionalChineseDisplayLanguage_ReturnsZhTw(string systemCulture)
+        {
+            // Arrange & Act
+            var culture = LocalizationCulture.Resolve(AppLanguage.System, CultureInfo.GetCultureInfo(systemCulture));
+
+            // Assert
+            Assert.NotNull(culture);
+            Assert.Equal("zh-TW", culture.Name);
+        }
+
+        [Theory]
         [InlineData("en-US")]
         [InlineData("ru-RU")]
         [InlineData("nl-NL")]
         [InlineData("pl-PL")]
-        [InlineData("zh-TW")]
-        [InlineData("zh-HK")]
-        [InlineData("zh-Hant")]
         public void Resolve_SystemOnAnyOtherDisplayLanguage_LeavesTheCultureAlone(string systemCulture)
         {
             // Arrange & Act
@@ -294,6 +324,32 @@ namespace Servy.UI.UnitTests.Localization
 
             // Assert
             Assert.Equal(expected, simplified);
+        }
+
+        [Theory]
+        [InlineData("zh-TW", true)]
+        [InlineData("ZH-tw", true)]
+        [InlineData("zh-HK", true)]
+        [InlineData("zh-MO", true)]
+        [InlineData("zh-Hant", true)]
+        [InlineData("zh-Hant-TW", true)]
+        [InlineData("zh-Hant-CN", true)]
+        [InlineData("zh-CHT", true)]
+        [InlineData("zh", false)]
+        [InlineData("zh-CN", false)]
+        [InlineData("zh-SG", false)]
+        [InlineData("zh-Hans", false)]
+        [InlineData("zh-Hans-HK", false)]
+        [InlineData("ja-JP", false)]
+        [InlineData("", false)]
+        [InlineData(null, false)]
+        public void IsTraditionalChineseName_CultureName_TellsTraditionalFromSimplifiedAndOtherLanguages(string name, bool expected)
+        {
+            // Arrange & Act
+            var traditional = LocalizationCulture.IsTraditionalChineseName(name);
+
+            // Assert
+            Assert.Equal(expected, traditional);
         }
     }
 }

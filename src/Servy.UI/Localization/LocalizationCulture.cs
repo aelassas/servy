@@ -42,19 +42,23 @@ namespace Servy.UI.Localization
         /// <summary>The name that selects <see cref="AppLanguage.Korean"/>, and the culture of its resources.</summary>
         public const string KoreanCode = "ko";
 
+        /// <summary>The name that selects <see cref="AppLanguage.TraditionalChinese"/>, and the culture of its resources.</summary>
+        public const string TraditionalChineseCode = "zh-TW";
+
         /// <summary>
         /// Parses a language name given on the command line or stored in a settings file.
         /// </summary>
         /// <param name="value">
         /// <c>system</c>, <c>en</c>, <c>zh-CN</c>, <c>fr</c>, <c>de</c>, <c>es</c>, <c>ja</c>, <c>it</c>, <c>pt-PT</c>,
-        /// <c>pt-BR</c> or <c>ko</c>, in any casing. A few obvious spellings of each are accepted too: <c>auto</c>, the
-        /// English name of the language (<c>english</c>, <c>chinesesimplified</c>, <c>french</c>, <c>german</c>,
-        /// <c>spanish</c>, <c>japanese</c>, <c>italian</c>, <c>portugueseportugal</c>, <c>portuguesebrazil</c>,
-        /// <c>korean</c>), any regional culture name
+        /// <c>pt-BR</c>, <c>ko</c> or <c>zh-TW</c>, in any casing. A few obvious spellings of each are accepted too:
+        /// <c>auto</c>, the English name of the language (<c>english</c>, <c>chinesesimplified</c>, <c>french</c>,
+        /// <c>german</c>, <c>spanish</c>, <c>japanese</c>, <c>italian</c>, <c>portugueseportugal</c>,
+        /// <c>portuguesebrazil</c>, <c>korean</c>, <c>traditionalchinese</c>), any regional culture name
         /// of the language (<c>en-*</c>, <c>fr-*</c>, <c>de-*</c>, <c>es-*</c>, <c>ja-*</c>, <c>it-*</c>,
         /// <c>ko-*</c>), the Simplified Chinese culture names <c>zh</c>, <c>zh-Hans</c>, <c>zh-Hans-*</c>, <c>zh-SG</c>
-        /// and <c>zh-CHS</c>, and the Portuguese culture names as <see cref="Resolve"/> maps them (<c>pt</c> and
-        /// <c>pt-BR</c> to Brazilian Portuguese, every other <c>pt-*</c> to European Portuguese).
+        /// and <c>zh-CHS</c>, the Traditional Chinese culture names <c>zh-TW</c>, <c>zh-HK</c>, <c>zh-MO</c>,
+        /// <c>zh-Hant</c>, <c>zh-Hant-*</c> and <c>zh-CHT</c>, and the Portuguese culture names as <see cref="Resolve"/>
+        /// maps them (<c>pt</c> and <c>pt-BR</c> to Brazilian Portuguese, every other <c>pt-*</c> to European Portuguese).
         /// </param>
         /// <param name="language">The parsed language; <see cref="AppLanguage.System"/> when the method returns <see langword="false"/>.</param>
         /// <returns><see langword="true"/> when <paramref name="value"/> names a supported language.</returns>
@@ -83,6 +87,12 @@ namespace Servy.UI.Localization
             if (Is(name, nameof(AppLanguage.ChineseSimplified)) || IsSimplifiedChineseName(name))
             {
                 language = AppLanguage.ChineseSimplified;
+                return true;
+            }
+
+            if (Is(name, nameof(AppLanguage.TraditionalChinese)) || IsTraditionalChineseName(name))
+            {
+                language = AppLanguage.TraditionalChinese;
                 return true;
             }
 
@@ -124,7 +134,7 @@ namespace Servy.UI.Localization
 
         /// <summary>
         /// Returns the name <paramref name="language"/> is stored under: <c>system</c>, <c>en</c>, <c>zh-CN</c>,
-        /// <c>fr</c>, <c>de</c>, <c>es</c>, <c>ja</c>, <c>it</c>, <c>pt-PT</c>, <c>pt-BR</c> or <c>ko</c>.
+        /// <c>fr</c>, <c>de</c>, <c>es</c>, <c>ja</c>, <c>it</c>, <c>pt-PT</c>, <c>pt-BR</c>, <c>ko</c> or <c>zh-TW</c>.
         /// </summary>
         /// <param name="language">The language to name.</param>
         /// <returns>The name <see cref="TryParse"/> maps back to <paramref name="language"/>.</returns>
@@ -152,6 +162,8 @@ namespace Servy.UI.Localization
                     return PortugueseBrazilCode;
                 case AppLanguage.Korean:
                     return KoreanCode;
+                case AppLanguage.TraditionalChinese:
+                    return TraditionalChineseCode;
                 default:
                     return SystemCode;
             }
@@ -164,7 +176,9 @@ namespace Servy.UI.Localization
         /// <param name="systemUiCulture">The Windows display language of the user, as the process started with it.</param>
         /// <returns>
         /// The UI culture to apply, or <see langword="null"/> to leave the UI culture as Windows set it. For
-        /// <see cref="AppLanguage.System"/> a Simplified Chinese display language resolves to <c>zh-CN</c>, and a
+        /// <see cref="AppLanguage.System"/> a Simplified Chinese display language resolves to <c>zh-CN</c>, a
+        /// Traditional Chinese one (<c>zh-TW</c>, <c>zh-HK</c>, <c>zh-MO</c>, <c>zh-Hant</c>, <c>zh-Hant-*</c>) to
+        /// <c>zh-TW</c>, and a
         /// French, German, Spanish, Japanese, Italian or Korean one, neutral or regional (<c>fr-CA</c>, <c>de-CH</c>,
         /// <c>es-419</c>, <c>ja-JP</c>, <c>it-CH</c>, <c>ko-KR</c>, ...), to the neutral culture of that language. A
         /// Portuguese one resolves to <c>pt-BR</c> for Brazil and for the neutral <c>pt</c> (the region .NET picks for
@@ -187,6 +201,7 @@ namespace Servy.UI.Localization
                 case AppLanguage.PortuguesePortugal:
                 case AppLanguage.PortugueseBrazil:
                 case AppLanguage.Korean:
+                case AppLanguage.TraditionalChinese:
                     return CultureInfo.GetCultureInfo(Serialize(language));
                 default:
                     if (systemUiCulture == null)
@@ -197,6 +212,11 @@ namespace Servy.UI.Localization
                     if (IsSimplifiedChineseName(systemUiCulture.Name))
                     {
                         return CultureInfo.GetCultureInfo(ChineseSimplifiedCode);
+                    }
+
+                    if (IsTraditionalChineseName(systemUiCulture.Name))
+                    {
+                        return CultureInfo.GetCultureInfo(TraditionalChineseCode);
                     }
 
                     foreach (var translated in TranslatedLanguages)
@@ -260,6 +280,25 @@ namespace Servy.UI.Localization
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Tells whether a culture name is a Traditional Chinese one: a Chinese culture name that
+        /// <see cref="IsSimplifiedChineseName"/> rejects, so an explicit script decides first (<c>zh-Hant</c>,
+        /// <c>zh-Hant-*</c> and <c>zh-CHT</c> are Traditional, <c>zh-Hans-HK</c> is not), and without a script the
+        /// Taiwan, Hong Kong and Macao regions (<c>zh-TW</c>, <c>zh-HK</c>, <c>zh-MO</c>) are.
+        /// </summary>
+        /// <param name="cultureName">A culture name such as <c>zh-TW</c>, <c>zh-Hant-HK</c> or <c>zh-CN</c>.</param>
+        /// <returns><see langword="true"/> for a Traditional Chinese culture name.</returns>
+        public static bool IsTraditionalChineseName(string cultureName)
+        {
+            if (string.IsNullOrWhiteSpace(cultureName))
+            {
+                return false;
+            }
+
+            var parts = cultureName.Trim().Split('-');
+            return Is(parts[0], "zh") && !IsSimplifiedChineseName(cultureName);
         }
 
         /// <summary>

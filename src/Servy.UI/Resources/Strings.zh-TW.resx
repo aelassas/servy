@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+
+  <data name="Msg_DocumentationOpenFailed" xml:space="preserve">
+    <value>無法開啟文件。請確認已安裝網頁瀏覽器。詳細資料：{0}</value>
+  </data>
+  <data name="Msg_NoUpdatesAvailable" xml:space="preserve">
+    <value>目前沒有可用的更新。</value>
+  </data>
+  <data name="Msg_UpdateCheckInvalidTag" xml:space="preserve">
+    <value>更新檢查已完成，但無法安全處理最新版本識別碼的格式：'{0}'。請手動查看專案發行頁面。</value>
+    <comment>Displayed when the remote tag_name cannot be parsed into a deterministic .NET Version sequence.</comment>
+  </data>
+  <data name="Text_MissingReleaseTag" xml:space="preserve">
+    <value>&lt;缺少&gt;</value>
+    <comment>Shown as {0} of Msg_UpdateCheckInvalidTag when the update check response carries no tag_name.</comment>
+  </data>
+  <data name="Msg_UpdateAvailablePrompt" xml:space="preserve">
+    <value>Servy 有新版本可用。是否要下載？</value>
+  </data>
+  <data name="Msg_UpdateCheckCanceled" xml:space="preserve">
+    <value>已取消更新檢查。</value>
+    <comment>Displayed when the update check is canceled by application shutdown or by the caller, as opposed to the fixed update-check timeout.</comment>
+  </data>
+  <data name="Msg_UpdateCheckTimeout" xml:space="preserve">
+    <value>更新檢查逾時。請稍後再試。</value>
+  </data>
+  <data name="Msg_UpdateCheckFailed" xml:space="preserve">
+    <value>檢查更新失敗：{0}</value>
+  </data>
+  <data name="Msg_ReleaseLinkOpenFailed" xml:space="preserve">
+    <value>無法開啟發行連結：{0}</value>
+  </data>
+  <data name="Msg_FailedCopyingEmbeddedResource" xml:space="preserve">
+    <value>複製內嵌資源失敗：{0}</value>
+  </data>
+  <data name="Msg_ResourceExtractionWarningTitle" xml:space="preserve">
+    <value>資源擷取警告</value>
+  </data>
+  <data name="Msg_ServyHostUnavailableTitle" xml:space="preserve">
+    <value>Servy 主機無法使用</value>
+  </data>
+  <data name="Msg_StartupWarningsTitle" xml:space="preserve">
+    <value>Servy 啟動警告</value>
+  </data>
+  <data name="Msg_ServyHostUnavailable" xml:space="preserve">
+    <value>無法安裝或啟動 Servy 主機服務：{0}
+在它執行之前，Servy 服務無法啟動。詳細資料請查看檔案記錄。</value>
+  </data>
+  <data name="Language_System" xml:space="preserve">
+    <value>跟隨系統語言</value>
+  </data>
+  <data name="Language_English" xml:space="preserve">
+    <value>English (英文)</value>
+  </data>
+  <data name="Language_ChineseSimplified" xml:space="preserve">
+    <value>简体中文 (簡體中文)</value>
+  </data>
+  <data name="Language_French" xml:space="preserve">
+    <value>Français (法文)</value>
+  </data>
+  <data name="Language_German" xml:space="preserve">
+    <value>Deutsch (德文)</value>
+  </data>
+  <data name="Language_Spanish" xml:space="preserve">
+    <value>Español (西班牙文)</value>
+  </data>
+  <data name="Language_Japanese" xml:space="preserve">
+    <value>日本語 (日文)</value>
+  </data>
+  <data name="Language_Italian" xml:space="preserve">
+    <value>Italiano (義大利文)</value>
+  </data>
+  <data name="Language_PortuguesePortugal" xml:space="preserve">
+    <value>Português (Portugal) (葡萄牙文，葡萄牙)</value>
+  </data>
+  <data name="Language_PortugueseBrazil" xml:space="preserve">
+    <value>Português (Brasil) (葡萄牙文，巴西)</value>
+  </data>
+  <data name="Language_Korean" xml:space="preserve">
+    <value>한국어 (韓文)</value>
+  </data>
+  <data name="Language_TraditionalChinese" xml:space="preserve">
+    <value>繁體中文</value>
+  </data>
+  <data name="Msg_LanguageSaveFailed" xml:space="preserve">
+    <value>儲存語言設定失敗：{0}</value>
+  </data>
+  <data name="Msg_LanguageRestartConfirm" xml:space="preserve">
+    <value>{1} 將重新啟動以將語言切換為 {0}。所有未儲存的輸入都將遺失。是否立即重新啟動？</value>
+  </data>
+  <data name="Msg_LanguageRestartConfirmManager" xml:space="preserve">
+    <value>{1} 將重新啟動以將語言切換為 {0}。所有未儲存的輸入都將遺失，從 {1} 開啟的 Servy Desktop 視窗也將關閉。是否立即重新啟動？</value>
+  </data>
+  <data name="Unit_HoursShort" xml:space="preserve">
+    <value>{0} 小時</value>
+  </data>
+  <data name="Unit_MinutesShort" xml:space="preserve">
+    <value>{0} 分鐘</value>
+  </data>
+  <data name="Unit_SecondsShort" xml:space="preserve">
+    <value>{0} 秒</value>
+  </data>
+  <data name="Unit_MillisecondsShort" xml:space="preserve">
+    <value>{0} 毫秒</value>
+  </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Menu_ShowInfoDialogs" xml:space="preserve">
+    <value>顯示資訊對話方塊</value>
+  </data>
+  <data name="Automation_SettingsMenu_HelpText" xml:space="preserve">
+    <value>變更應用程式設定</value>
+  </data>
+  <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
+    <value>在服務作業成功後顯示資訊訊息</value>
+  </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirm" xml:space="preserve">
+    <value>{0} 將重新啟動以套用資訊對話方塊設定。所有未儲存的輸入都將遺失。是否立即重新啟動？</value>
+  </data>
+  <data name="Msg_ShowInfoDialogsRestartConfirmManager" xml:space="preserve">
+    <value>{0} 將重新啟動以套用資訊對話方塊設定。所有未儲存的輸入都將遺失，從 {0} 開啟的 Servy Desktop 視窗也將關閉。是否立即重新啟動？</value>
+  </data>
+  <data name="Msg_ShowInfoDialogsSaveFailed" xml:space="preserve">
+    <value>儲存資訊對話方塊設定失敗：{0}</value>
+  </data>
+</root>

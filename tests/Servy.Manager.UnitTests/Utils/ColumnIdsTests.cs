@@ -76,6 +76,7 @@ namespace Servy.Manager.UnitTests.Utils
         [InlineData("pt-PT")]
         [InlineData("pt-BR")]
         [InlineData("ko")]
+        [InlineData("zh-TW")]
         public void FromHeader_EveryColumnResourceInATranslatedCulture_MapsBackToADistinctEnglishHeader(string cultureName)
         {
             // Arrange

@@ -1076,6 +1076,9 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>以韩语显示 Servy Manager。</value>
   </data>
+  <data name="Automation_LanguageTraditionalChineseMenuItem_HelpText" xml:space="preserve">
+    <value>以繁体中文显示 Servy Manager。</value>
+  </data>
   <data name="List_Separator" xml:space="preserve">
     <value>、</value>
   </data>

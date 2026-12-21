@@ -718,6 +718,15 @@ namespace Servy.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Display Servy in Traditional Chinese..
+        /// </summary>
+        public static string Automation_LanguageTraditionalChineseMenuItem_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_LanguageTraditionalChineseMenuItem_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Access application menu options for exporting, importing, and help..
         /// </summary>
         public static string Automation_MainMenu_HelpText {

@@ -1076,6 +1076,9 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Servy Manager を韓国語で表示します。</value>
   </data>
+  <data name="Automation_LanguageTraditionalChineseMenuItem_HelpText" xml:space="preserve">
+    <value>Servy Manager を中国語 (繁体字) で表示します。</value>
+  </data>
   <data name="List_Separator" xml:space="preserve">
     <value>、</value>
   </data>

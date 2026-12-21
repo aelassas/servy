@@ -1114,6 +1114,9 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Apresentar o Servy em coreano.</value>
   </data>
+  <data name="Automation_LanguageTraditionalChineseMenuItem_HelpText" xml:space="preserve">
+    <value>Apresentar o Servy em chinês tradicional.</value>
+  </data>
   <data name="Title_PasswordPrompt" xml:space="preserve">
     <value>Servy - Palavra-passe de início de sessão</value>
   </data>

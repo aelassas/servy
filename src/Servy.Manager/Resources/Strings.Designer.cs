@@ -610,6 +610,15 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Display Servy Manager in Traditional Chinese..
+        /// </summary>
+        public static string Automation_LanguageTraditionalChineseMenuItem_HelpText {
+            get {
+                return ResourceManager.GetString("Automation_LanguageTraditionalChineseMenuItem_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to View full message text and details for the selected log entry..
         /// </summary>
         public static string Automation_LogDetailsTextBox_HelpText {

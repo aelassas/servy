@@ -1114,6 +1114,9 @@ If the service is disabled and marked for deletion, the installation will fail u
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Display Servy in Korean.</value>
   </data>
+  <data name="Automation_LanguageTraditionalChineseMenuItem_HelpText" xml:space="preserve">
+    <value>Display Servy in Traditional Chinese.</value>
+  </data>
   <data name="Title_PasswordPrompt" xml:space="preserve">
     <value>Servy - Log On Password</value>
   </data>
