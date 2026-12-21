@@ -84,16 +84,29 @@
              IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
              Placement="Bottom"
              PopupAnimation="None">
-        <Border Background="{DynamicResource WindowBackgroundBrush}"
+        <Border Background="{DynamicResource MenuBarBackgroundBrush}"
                 BorderBrush="{DynamicResource TabItemBorderBrush}"
                 BorderThickness="1"
-                Padding="1"
+                Padding="1,1,1,2"
+                UseLayoutRounding="True"
                 SnapsToDevicePixels="True">
-          <ScrollViewer CanContentScroll="True"
-                        VerticalScrollBarVisibility="Auto">
-            <StackPanel IsItemsHost="True"
-                        KeyboardNavigation.DirectionalNavigation="Cycle" />
-          </ScrollViewer>
+          <Grid Grid.IsSharedSizeScope="True" UseLayoutRounding="True">
+            <ScrollViewer CanContentScroll="False"
+                          VerticalScrollBarVisibility="Auto">
+              <StackPanel IsItemsHost="True"
+                          KeyboardNavigation.DirectionalNavigation="Cycle" />
+            </ScrollViewer>
+            <!-- Continuous vertical divider rendered above hovered items, pinned to the right edge of the 27px gutter (1px item border + 26px icon column) -->
+            <Rectangle Width="1"
+                       Panel.ZIndex="1"
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Stretch"
+                       Margin="27,0,0,0"
+                       Fill="{DynamicResource TabItemBorderBrush}"
+                       Opacity="0.3"
+                       IsHitTestVisible="False"
+                       SnapsToDevicePixels="True" />
+          </Grid>
         </Border>
       </Popup>
     </Grid>
@@ -139,20 +152,208 @@
     </ControlTemplate.Triggers>
   </ControlTemplate>
 
+  <!-- SubmenuItem template (compact Aero dropdown row) -->
+  <ControlTemplate x:Key="SubmenuItemMenuItemTemplate" TargetType="MenuItem">
+    <Border x:Name="templateRoot"
+            Background="Transparent"
+            BorderBrush="Transparent"
+            BorderThickness="1"
+            HorizontalAlignment="Stretch"
+            UseLayoutRounding="True"
+            SnapsToDevicePixels="True">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="26" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemIGTColumnGroup" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Checkmark / Icon column -->
+        <Border x:Name="GlyphPanel"
+                Grid.Column="0"
+                Width="16"
+                Height="16"
+                Background="Transparent"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                Visibility="Collapsed">
+          <Path x:Name="GlyphPath"
+                Width="11"
+                Height="9"
+                Stretch="Uniform"
+                Data="M 1,5 L 4.5,8.5 L 10,2"
+                Stroke="{DynamicResource PrimaryTextBrush}"
+                StrokeThickness="1.5"
+                StrokeStartLineCap="Round"
+                StrokeEndLineCap="Round"
+                StrokeLineJoin="Round"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center" />
+        </Border>
+        <ContentPresenter x:Name="Icon"
+                          Grid.Column="0"
+                          ContentSource="Icon"
+                          Width="16"
+                          Height="16"
+                          VerticalAlignment="Center"
+                          HorizontalAlignment="Center"
+                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+
+        <!-- Header text -->
+        <ContentPresenter Grid.Column="1"
+                          ContentSource="Header"
+                          RecognizesAccessKey="True"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Center"
+                          Margin="8,4,12,4"
+                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+
+        <!-- Shortcut gesture text -->
+        <TextBlock Grid.Column="2"
+                   Text="{TemplateBinding InputGestureText}"
+                   VerticalAlignment="Center"
+                   Foreground="{DynamicResource SecondaryTextBrush}"
+                   Margin="12,4,6,4" />
+      </Grid>
+    </Border>
+    <ControlTemplate.Triggers>
+      <Trigger Property="Icon" Value="{x:Null}">
+        <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+      </Trigger>
+      <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="GlyphPanel" Property="Visibility" Value="Visible" />
+        <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+      </Trigger>
+      <Trigger Property="IsHighlighted" Value="True">
+        <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
+        <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TabItemHoverForegroundBrush}" />
+        <Setter TargetName="GlyphPath" Property="Stroke" Value="{DynamicResource TabItemHoverForegroundBrush}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+        <Setter TargetName="GlyphPath" Property="Stroke" Value="{DynamicResource SecondaryTextBrush}" />
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+  <!-- SubmenuHeader template (compact Aero dropdown row with nested submenu arrow) -->
+  <ControlTemplate x:Key="SubmenuHeaderMenuItemTemplate" TargetType="MenuItem">
+    <Grid SnapsToDevicePixels="True" UseLayoutRounding="True">
+      <Border x:Name="templateRoot"
+              Background="Transparent"
+              BorderBrush="Transparent"
+              BorderThickness="1"
+              HorizontalAlignment="Stretch"
+              UseLayoutRounding="True">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="26" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+
+          <ContentPresenter x:Name="Icon"
+                            Grid.Column="0"
+                            ContentSource="Icon"
+                            Width="16"
+                            Height="16"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center" />
+
+          <ContentPresenter Grid.Column="1"
+                            ContentSource="Header"
+                            RecognizesAccessKey="True"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Margin="8,4,12,4" />
+
+          <Path Grid.Column="2"
+                Data="M 0,0 L 4,3.5 L 0,7"
+                Stroke="{DynamicResource PrimaryTextBrush}"
+                StrokeThickness="1.25"
+                VerticalAlignment="Center"
+                Margin="4,4,6,4" />
+        </Grid>
+      </Border>
+      <Popup x:Name="PART_Popup"
+             AllowsTransparency="True"
+             Focusable="False"
+             IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+             Placement="Right"
+             PopupAnimation="None">
+        <Border Background="{DynamicResource MenuBarBackgroundBrush}"
+                BorderBrush="{DynamicResource TabItemBorderBrush}"
+                BorderThickness="1"
+                Padding="1,1,1,2"
+                UseLayoutRounding="True"
+                SnapsToDevicePixels="True">
+          <Grid Grid.IsSharedSizeScope="True" UseLayoutRounding="True">
+            <ScrollViewer CanContentScroll="False"
+                          VerticalScrollBarVisibility="Auto">
+              <StackPanel IsItemsHost="True"
+                          KeyboardNavigation.DirectionalNavigation="Cycle" />
+            </ScrollViewer>
+            <!-- Continuous vertical divider rendered above hovered items, pinned to the right edge of the 27px gutter (1px item border + 26px icon column) -->
+            <Rectangle Width="1"
+                       Panel.ZIndex="1"
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Stretch"
+                       Margin="27,0,0,0"
+                       Fill="{DynamicResource TabItemBorderBrush}"
+                       Opacity="0.3"
+                       IsHitTestVisible="False"
+                       SnapsToDevicePixels="True" />
+          </Grid>
+        </Border>
+      </Popup>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="Icon" Value="{x:Null}">
+        <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+      </Trigger>
+      <Trigger Property="IsHighlighted" Value="True">
+        <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
+        <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TabItemHoverForegroundBrush}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
   <!-- Compact MenuItem -->
   <Style TargetType="MenuItem">
     <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
     <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="4,2" />
     <Style.Triggers>
       <Trigger Property="Role" Value="TopLevelHeader">
-        <Setter Property="Padding" Value="6,2,6,4" />
+        <Setter Property="Padding" Value="6,2" />
         <Setter Property="Template" Value="{StaticResource TopLevelHeaderMenuItemTemplate}" />
       </Trigger>
       <Trigger Property="Role" Value="TopLevelItem">
-        <Setter Property="Padding" Value="6,2,6,4" />
+        <Setter Property="Padding" Value="6,2" />
         <Setter Property="Template" Value="{StaticResource TopLevelItemMenuItemTemplate}" />
       </Trigger>
+      <Trigger Property="Role" Value="SubmenuItem">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template" Value="{StaticResource SubmenuItemMenuItemTemplate}" />
+      </Trigger>
+      <Trigger Property="Role" Value="SubmenuHeader">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template" Value="{StaticResource SubmenuHeaderMenuItemTemplate}" />
+      </Trigger>
     </Style.Triggers>
+  </Style>
+
+  <!-- Compact Menu Separator -->
+  <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+    <Setter Property="Margin" Value="28,2,2,2" />
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource TabItemBorderBrush}" />
+    <Setter Property="Opacity" Value="0.3" />
   </Style>
 
   <!-- Implicit Aero-style Button Style -->
@@ -644,6 +845,7 @@
     <Setter Property="Padding" Value="0" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TabControl">
@@ -672,6 +874,7 @@
                     BorderThickness="{TemplateBinding BorderThickness}">
               <ContentPresenter x:Name="PART_SelectedContentHost"
                                 ContentSource="SelectedContent"
+                                FocusVisualStyle="{x:Null}"
                                 Margin="{TemplateBinding Padding}"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
             </Border>
@@ -689,6 +892,7 @@
     <Setter Property="Padding" Value="10,5" />
     <!-- -1 right margin collapses adjacent vertical borders into a single 1px line with zero gap -->
     <Setter Property="Margin" Value="0,0,-1,0" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TabItem">
@@ -722,6 +926,10 @@
               <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
               <Setter TargetName="HeaderBorder" Property="BorderThickness" Value="1,1,1,0" />
               <Setter Property="Panel.ZIndex" Value="2" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="HeaderBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="HeaderBorder" Property="Opacity" Value="1" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
