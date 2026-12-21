@@ -159,7 +159,7 @@
     <value>更改应用程序设置</value>
   </data>
   <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
-    <value>在服务安装、删除、启动、停止或重新启动后显示信息消息</value>
+    <value>在服务操作成功后显示信息消息</value>
   </data>
   <data name="Msg_ShowInfoDialogsRestartConfirm" xml:space="preserve">
     <value>{0} 将重新启动以应用信息对话框设置。所有未保存的输入都将丢失。是否立即重新启动？</value>

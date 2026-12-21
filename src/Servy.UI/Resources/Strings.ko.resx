@@ -159,7 +159,7 @@
     <value>애플리케이션 설정을 변경합니다</value>
   </data>
   <data name="Automation_ShowInfoDialogsMenuItem_HelpText" xml:space="preserve">
-    <value>서비스를 설치, 제거, 시작, 중지 또는 다시 시작한 후 정보 메시지를 표시합니다</value>
+    <value>서비스 작업이 성공한 후 정보 메시지를 표시합니다</value>
   </data>
   <data name="Msg_ShowInfoDialogsRestartConfirm" xml:space="preserve">
     <value>정보 대화 상자 설정을 적용하기 위해 {0}을(를) 다시 시작합니다. 저장하지 않은 입력 내용은 손실됩니다. 지금 다시 시작하시겠습니까?</value>
