@@ -143,5 +143,34 @@ namespace Servy.UI.UnitTests.Services
             Assert.Null(afterInnerDialog);
             Assert.Same(Cursors.Wait, afterOuterDialog);
         }
+
+        /// <summary>
+        /// Verifies that a dialog that throws still restores the wait cursor and leaves no dialog counted as open,
+        /// so a wait cursor set afterwards is applied at once instead of being deferred forever.
+        /// </summary>
+        [Fact]
+        public void ShowModal_DialogThrows_RestoresTheCursorAndCountsNoOpenDialog()
+        {
+            // Arrange
+            var service = new CursorService();
+
+            // Act
+            var (thrown, afterDialog, afterReset, afterNextWait) = OnUiThread(() =>
+            {
+                service.SetWaitCursor();
+                var ex = Record.Exception(() => { ModalDialogCursor.ShowModal<bool>(() => throw new InvalidOperationException("dialog failed")); });
+                var after = Mouse.OverrideCursor;
+                service.ResetCursor();
+                var reset = Mouse.OverrideCursor;
+                service.SetWaitCursor();
+                return (ex, after, reset, Mouse.OverrideCursor);
+            });
+
+            // Assert
+            Assert.IsType<InvalidOperationException>(thrown);
+            Assert.Same(Cursors.Wait, afterDialog);
+            Assert.Null(afterReset);
+            Assert.Same(Cursors.Wait, afterNextWait);
+        }
     }
 }
