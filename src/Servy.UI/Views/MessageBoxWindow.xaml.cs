@@ -78,6 +78,7 @@ namespace Servy.UI.Views
         /// <summary>
         /// Shows a modal <see cref="MessageBoxWindow"/> owned by the window <see cref="DialogOwner.Resolve"/> returns,
         /// or an unowned one when it returns <c>null</c>, and waits until it is closed. Call it on the UI thread.
+        /// The wait cursor is cleared while the dialog is open (<see cref="ModalDialogCursor.ShowModal{T}"/>).
         /// </summary>
         /// <param name="message">The body text to display.</param>
         /// <param name="caption">The title of the dialog.</param>
@@ -90,8 +91,11 @@ namespace Servy.UI.Views
         internal static MessageBoxResult ShowModal(string? message, string? caption, MessageBoxButton buttons, MessageBoxImage image)
         {
             var window = new MessageBoxWindow(message, caption, buttons, image, DialogOwner.Resolve());
-            window.ShowDialog();
-            return window.Result;
+            return ModalDialogCursor.ShowModal(() =>
+            {
+                window.ShowDialog();
+                return window.Result;
+            });
         }
 
         /// <summary>
