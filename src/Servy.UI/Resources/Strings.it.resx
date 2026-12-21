@@ -92,6 +92,9 @@ I servizi Servy non possono avviarsi finché non è in esecuzione. Per i dettagl
   <data name="Language_Korean" xml:space="preserve">
     <value>한국어 (coreano)</value>
   </data>
+  <data name="Language_TraditionalChinese" xml:space="preserve">
+    <value>繁體中文 (cinese tradizionale)</value>
+  </data>
   <data name="Msg_LanguageSaveFailed" xml:space="preserve">
     <value>Impossibile salvare l'impostazione della lingua: {0}</value>
   </data>

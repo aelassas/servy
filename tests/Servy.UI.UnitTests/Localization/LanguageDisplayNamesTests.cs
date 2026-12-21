@@ -22,6 +22,7 @@ namespace Servy.UI.UnitTests.Localization
             var portuguesePortugal = LanguageDisplayNames.For(AppLanguage.PortuguesePortugal);
             var portugueseBrazil = LanguageDisplayNames.For(AppLanguage.PortugueseBrazil);
             var korean = LanguageDisplayNames.For(AppLanguage.Korean);
+            var chineseTraditional = LanguageDisplayNames.For(AppLanguage.TraditionalChinese);
 
             // Assert
             Assert.Equal(Strings.Language_System, system);
@@ -35,7 +36,8 @@ namespace Servy.UI.UnitTests.Localization
             Assert.Equal(Strings.Language_PortuguesePortugal, portuguesePortugal);
             Assert.Equal(Strings.Language_PortugueseBrazil, portugueseBrazil);
             Assert.Equal(Strings.Language_Korean, korean);
-            Assert.Equal(11, new[] { system, english, chinese, french, german, spanish, japanese, italian, portuguesePortugal, portugueseBrazil, korean }.Distinct().Count());
+            Assert.Equal(Strings.Language_TraditionalChinese, chineseTraditional);
+            Assert.Equal(12, new[] { system, english, chinese, french, german, spanish, japanese, italian, portuguesePortugal, portugueseBrazil, korean, chineseTraditional }.Distinct().Count());
         }
 
         public static IEnumerable<object[]> NativeNameCases()
@@ -53,8 +55,9 @@ namespace Servy.UI.UnitTests.Localization
                 new[] { "Language_PortuguesePortugal", "Portugu\u00EAs (Portugal)" },
                 new[] { "Language_PortugueseBrazil", "Portugu\u00EAs (Brasil)" },
                 new[] { "Language_Korean", "\uD55C\uAD6D\uC5B4" },
+                new[] { "Language_TraditionalChinese", "\u7E41\u9AD4\u4E2D\u6587" },
             };
-            var cultures = new[] { "", "de", "es", "fr", "ja", "zh-CN", "it", "pt-PT", "pt-BR", "ko" };
+            var cultures = new[] { "", "de", "es", "fr", "ja", "zh-CN", "it", "pt-PT", "pt-BR", "ko", "zh-TW" };
 
             foreach (var culture in cultures)
             {

@@ -389,7 +389,7 @@ namespace Servy.UI.Localization
         private static string SupportedValues =>
             $"{LocalizationCulture.SystemCode}, {LocalizationCulture.EnglishCode}, {LocalizationCulture.ChineseSimplifiedCode}, "
             + $"{LocalizationCulture.FrenchCode}, {LocalizationCulture.GermanCode}, {LocalizationCulture.SpanishCode}, {LocalizationCulture.JapaneseCode}, "
-            + $"{LocalizationCulture.ItalianCode}, {LocalizationCulture.PortuguesePortugalCode}, {LocalizationCulture.PortugueseBrazilCode} and {LocalizationCulture.KoreanCode}";
+            + $"{LocalizationCulture.ItalianCode}, {LocalizationCulture.PortuguesePortugalCode}, {LocalizationCulture.PortugueseBrazilCode}, {LocalizationCulture.KoreanCode} and {LocalizationCulture.TraditionalChineseCode}";
 
         private static void Warn(IServyLogger? logger, string message)
         {

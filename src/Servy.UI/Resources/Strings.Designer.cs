@@ -241,6 +241,15 @@ namespace Servy.UI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 繁體中文 (Chinese, Traditional).
+        /// </summary>
+        public static string Language_TraditionalChinese {
+            get {
+                return ResourceManager.GetString("Language_TraditionalChinese", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Settings.
         /// </summary>
         public static string Menu_Settings {

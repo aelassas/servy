@@ -92,6 +92,9 @@
   <data name="Language_Korean" xml:space="preserve">
     <value>한국어 (韓国語)</value>
   </data>
+  <data name="Language_TraditionalChinese" xml:space="preserve">
+    <value>繁體中文 (中国語 繁体字)</value>
+  </data>
   <data name="Msg_LanguageSaveFailed" xml:space="preserve">
     <value>言語設定を保存できませんでした: {0}</value>
   </data>

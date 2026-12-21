@@ -583,7 +583,7 @@ namespace Servy.UI.UnitTests.Localization
 
         [Theory]
         [InlineData("klingon")]
-        [InlineData("zh-TW")]
+        [InlineData("pl-PL")]
         [InlineData("")]
         public void Apply_UnsupportedOption_IsIgnoredReportedAndLeavesTheSettingsAlone(string value)
         {
@@ -687,7 +687,7 @@ namespace Servy.UI.UnitTests.Localization
         [Theory]
         [InlineData("en-US")]
         [InlineData("ru-RU")]
-        [InlineData("zh-TW")]
+        [InlineData("pl-PL")]
         public void Apply_SystemOnAnUntranslatedDisplayLanguage_LeavesTheCultureAlone(string systemCulture)
         {
             // Arrange
@@ -711,6 +711,10 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("it-CH", "it")]
         [InlineData("ko", "ko")]
         [InlineData("ko-KR", "ko")]
+        [InlineData("zh-TW", "zh-TW")]
+        [InlineData("zh-HK", "zh-TW")]
+        [InlineData("zh-MO", "zh-TW")]
+        [InlineData("zh-Hant", "zh-TW")]
         public void Apply_SystemOnATranslatedDisplayLanguage_AppliesTheNeutralCultureOfThatLanguage(string systemCulture, string expected)
         {
             // Arrange
@@ -754,6 +758,8 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("pt-BR", AppLanguage.PortugueseBrazil)]
         [InlineData("ko", AppLanguage.Korean)]
         [InlineData("ko-KR", AppLanguage.Korean)]
+        [InlineData("zh-TW", AppLanguage.TraditionalChinese)]
+        [InlineData("zh-HK", AppLanguage.TraditionalChinese)]
         public void Apply_TranslatedLanguageOption_AppliesItAndStoresItsCode(string value, AppLanguage expected)
         {
             // Arrange
@@ -861,7 +867,7 @@ namespace Servy.UI.UnitTests.Localization
 
             // Assert
             logger.Verify(l => l.Warn(It.Is<string>(m =>
-                m.Contains("--lang") && m.Contains("'klingon'") && m.Contains("system, en, zh-CN, fr, de, es, ja, it, pt-PT, pt-BR and ko.")), null), Times.Once);
+                m.Contains("--lang") && m.Contains("'klingon'") && m.Contains("system, en, zh-CN, fr, de, es, ja, it, pt-PT, pt-BR, ko and zh-TW.")), null), Times.Once);
         }
 
         [Fact]
@@ -876,7 +882,7 @@ namespace Servy.UI.UnitTests.Localization
 
             // Assert
             logger.Verify(l => l.Warn(
-                "Ignored Language value 'fr_FR': supported values are system, en, zh-CN, fr, de, es, ja, it, pt-PT, pt-BR and ko.", null), Times.Once);
+                "Ignored Language value 'fr_FR': supported values are system, en, zh-CN, fr, de, es, ja, it, pt-PT, pt-BR, ko and zh-TW.", null), Times.Once);
             logger.VerifyNoOtherCalls();
         }
 

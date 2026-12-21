@@ -1,0 +1,611 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+
+  <data name="Msg_DetailsUnavailableAccessDenied" xml:space="preserve">
+    <value>（無法取得詳細資料：存取被拒）</value>
+  </data>
+  <data name="Msg_DetailsUnavailableTimedOut" xml:space="preserve">
+    <value>（無法取得詳細資料：原生查詢逾時）</value>
+  </data>
+  <data name="Msg_DetailsUnavailableFaulted" xml:space="preserve">
+    <value>（無法取得詳細資料：{0}）</value>
+  </data>
+  <data name="Msg_ValidationError" xml:space="preserve">
+    <value>請填寫所有必填欄位。</value>
+  </data>
+  <data name="Msg_ServiceNameRequired" xml:space="preserve">
+    <value>服務名稱為必填。</value>
+  </data>
+  <data name="Msg_ServiceNotFound" xml:space="preserve">
+    <value>找不到指定的服務。</value>
+  </data>
+  <data name="Msg_ServiceNotFoundDetailed" xml:space="preserve">
+    <value>找不到指定的服務 '{0}'。</value>
+  </data>
+  <data name="Msg_ExecutablePathRequired" xml:space="preserve">
+    <value>服務處理程序路徑不得為空白。</value>
+  </data>
+  <data name="Msg_ServiceNameContainsTrailingWhitespace" xml:space="preserve">
+    <value>服務名稱結尾不得有空白字元。</value>
+  </data>
+  <data name="Msg_ServiceNameContainsLeadingWhitespace" xml:space="preserve">
+    <value>服務名稱開頭不得有空白字元。</value>
+  </data>
+  <data name="Msg_InvalidServiceName" xml:space="preserve">
+    <value>服務名稱包含無效字元。請勿使用 '\'、'/'、':'、'*'、'?'、'"'、'&lt;'、'&gt;'、'|'、';' 以及無法列印的字元。</value>
+  </data>
+  <data name="Msg_ServiceNameLeadingTrailingDot" xml:space="preserve">
+    <value>服務名稱的開頭或結尾不得為句點。</value>
+  </data>
+  <data name="Msg_ServiceNameReservedDeviceName" xml:space="preserve">
+    <value>'{0}' 是 Windows 保留的名稱，不能用於服務名稱。</value>
+  </data>
+  <data name="Msg_ServiceNameReservedForServyHost" xml:space="preserve">
+    <value>服務名稱 '{0}' 保留給 Servy 主機服務（Servy.Host.exe）使用。請改用其他名稱。</value>
+  </data>
+
+  <data name="Msg_ValidationPassed" xml:space="preserve">
+    <value>服務 '{0}' 驗證通過。</value>
+  </data>
+  <data name="Msg_InvalidWrapperExePath" xml:space="preserve">
+    <value>找不到服務包裝程式的可執行檔。</value>
+  </data>
+  <data name="Msg_InvalidStartupDirectory" xml:space="preserve">
+    <value>指定的啟動目錄無效。</value>
+  </data>
+  <data name="Msg_InvalidStdoutPath" xml:space="preserve">
+    <value>指定的標準輸出檔案路徑無效。</value>
+  </data>
+  <data name="Msg_InvalidStderrPath" xml:space="preserve">
+    <value>指定的標準錯誤檔案路徑無效。</value>
+  </data>
+  <data name="Msg_InvalidRotationSize" xml:space="preserve">
+    <value>輪替大小必須是介於 {0} 到 {1} 之間的 MB 數。</value>
+  </data>
+  <data name="Msg_InvalidMaxRotations" xml:space="preserve">
+    <value>最大輪替次數必須是介於 {0} 到 {1} 之間的數字。設為 0 表示不限制輪替次數。</value>
+  </data>
+  <data name="Msg_InvalidHeartbeatUrlTimeout" xml:space="preserve">
+    <value>心跳 URL 逾時必須是介於 {0} 到 {1} 之間的秒數。</value>
+  </data>
+  <data name="Msg_InvalidHeartbeatInterval" xml:space="preserve">
+    <value>心跳間隔必須是介於 {0} 到 {1} 之間的秒數。</value>
+  </data>
+  <data name="Msg_InvalidMaxFailedChecks" xml:space="preserve">
+    <value>最大失敗檢查次數必須是介於 {0} 到 {1} 之間的數字。</value>
+  </data>
+  <data name="Msg_InvalidMaxRestartAttempts" xml:space="preserve">
+    <value>最大重新啟動嘗試次數必須是介於 {0} 到 {1} 之間的數字。設為 0 表示不限制重新啟動嘗試次數。</value>
+  </data>
+  <data name="Msg_InvalidHeartbeatUrl" xml:space="preserve">
+    <value>提供的心跳監控 URL 必須是格式正確的絕對 HTTP 或 HTTPS URL。</value>
+  </data>
+  <data name="Msg_ServiceInstalled" xml:space="preserve">
+    <value>已成功安裝服務 '{0}'。</value>
+  </data>
+  <data name="Msg_UnexpectedError" xml:space="preserve">
+    <value>發生未預期的錯誤。</value>
+  </data>
+  <data name="Msg_ServiceStarted" xml:space="preserve">
+    <value>已成功啟動服務 '{0}'。</value>
+  </data>
+  <data name="Msg_ServiceStopped" xml:space="preserve">
+    <value>已成功停止服務 '{0}'。</value>
+  </data>
+  <data name="Msg_ServiceRestarted" xml:space="preserve">
+    <value>已成功重新啟動服務 '{0}'。</value>
+  </data>
+
+  <data name="Msg_InvalidPreLaunchPath" xml:space="preserve">
+    <value>啟動前處理程序路徑無效。</value>
+  </data>
+  <data name="Msg_InvalidPreLaunchStartupDirectory" xml:space="preserve">
+    <value>指定的啟動前啟動目錄無效。</value>
+  </data>
+  <data name="Msg_InvalidPreLaunchStdoutPath" xml:space="preserve">
+    <value>指定的啟動前標準輸出檔案路徑無效。</value>
+  </data>
+  <data name="Msg_InvalidPreLaunchStderrPath" xml:space="preserve">
+    <value>指定的啟動前標準錯誤檔案路徑無效。</value>
+  </data>
+  <data name="Msg_InvalidPreLaunchTimeout" xml:space="preserve">
+    <value>啟動前逾時必須是介於 {0} 到 {1} 之間的秒數。將逾時設為 0 可讓啟動前掛鉤以射後不理（fire-and-forget）模式執行。設為 0 時，掛鉤啟動後會立即啟動服務，不等待掛鉤完成。僅在工作不會影響服務正常啟動或執行時，才使用射後不理模式。此模式下無法使用標準輸出/標準錯誤重新導向及重試。</value>
+  </data>
+  <data name="Msg_InvalidPreLaunchRetryAttempts" xml:space="preserve">
+    <value>啟動前重試次數必須是介於 {0} 到 {1} 之間的數字。</value>
+  </data>
+
+  <data name="Msg_InvalidFailureProgramPath" xml:space="preserve">
+    <value>失敗處理程式路徑無效。</value>
+  </data>
+  <data name="Msg_InvalidFailureProgramStartupDirectory" xml:space="preserve">
+    <value>指定的失敗處理程式啟動目錄無效。</value>
+  </data>
+
+  <data name="Msg_InvalidPostLaunchPath" xml:space="preserve">
+    <value>啟動後處理程序路徑無效。</value>
+  </data>
+  <data name="Msg_InvalidPostLaunchStartupDirectory" xml:space="preserve">
+    <value>指定的啟動後啟動目錄無效。</value>
+  </data>
+
+  <data name="Msg_InvalidStartTimeout" xml:space="preserve">
+    <value>啟動逾時必須是介於 {0} 到 {1} 之間的秒數。</value>
+  </data>
+  <data name="Msg_InvalidStopTimeout" xml:space="preserve">
+    <value>停止逾時必須是介於 {0} 到 {1} 之間的秒數。</value>
+  </data>
+
+  <data name="Msg_InvalidPreStopPath" xml:space="preserve">
+    <value>停止前處理程序路徑無效。</value>
+  </data>
+  <data name="Msg_InvalidPreStopStartupDirectory" xml:space="preserve">
+    <value>指定的停止前啟動目錄無效。</value>
+  </data>
+  <data name="Msg_InvalidPreStopTimeout" xml:space="preserve">
+    <value>停止前逾時必須是介於 {0} 到 {1} 之間的秒數。將逾時設為 0 可讓停止前處理程序以射後不理（fire-and-forget）模式執行。</value>
+  </data>
+
+  <data name="Msg_InvalidPostStopPath" xml:space="preserve">
+    <value>停止後處理程序路徑無效。</value>
+  </data>
+  <data name="Msg_InvalidPostStopStartupDirectory" xml:space="preserve">
+    <value>指定的停止後啟動目錄無效。</value>
+  </data>
+
+  <data name="Msg_ServiceNameLengthReached" xml:space="preserve">
+    <value>服務名稱超過 {0} 個字元。</value>
+  </data>
+  <data name="Msg_ServiceDependencyNameLengthReachedForName" xml:space="preserve">
+    <value>服務相依性 '{0}' 超過 {1} 個字元的長度上限。</value>
+  </data>
+  <data name="Msg_DisplayNameLengthReached" xml:space="preserve">
+    <value>顯示名稱超過 {0} 個字元。</value>
+  </data>
+  <data name="Msg_DescriptionLengthReached" xml:space="preserve">
+    <value>描述超過 {0} 個字元。</value>
+  </data>
+  <data name="Msg_ArgumentsLengthReachedForField" xml:space="preserve">
+    <value>欄位 '{0}' 的參數超過 Windows 命令列 {1} 個字元的限制。</value>
+  </data>
+  <data name="Msg_PasswordsDontMatch" xml:space="preserve">
+    <value>密碼不相符。</value>
+  </data>
+
+  <data name="Msg_FatalError_Title" xml:space="preserve">
+    <value>Servy - 嚴重錯誤</value>
+  </data>
+  <data name="Msg_FatalError_Body" xml:space="preserve">
+    <value>發生嚴重錯誤，應用程式必須關閉。詳細的診斷資訊已儲存至記錄檔。</value>
+  </data>
+  <data name="Msg_UnexpectedError_Title" xml:space="preserve">
+    <value>Servy - 未預期的錯誤</value>
+  </data>
+  <data name="Msg_UnexpectedError_Body" xml:space="preserve">
+    <value>介面中發生未預期的錯誤，但應用程式會嘗試繼續執行。詳細資料已記錄。</value>
+  </data>
+  <data name="Msg_StartupError_Format" xml:space="preserve">
+    <value>啟動錯誤：{0}</value>
+  </data>
+  <data name="Msg_ImportInputEmptyOrWhitespace" xml:space="preserve">
+    <value>{0} 輸入不得為空白或僅含空白字元。</value>
+  </data>
+  <data name="Msg_ImportPayloadTooLarge" xml:space="preserve">
+    <value>{0} 內容超過允許的大小上限 {1} MB。</value>
+  </data>
+  <data name="Msg_ImportInvalidStructure" xml:space="preserve">
+    <value>{0} 結構無效：{1}。</value>
+  </data>
+  <data name="Msg_ImportStructureError" xml:space="preserve">
+    <value>{0} 結構錯誤：{1}。</value>
+  </data>
+  <data name="Msg_ImportEmptyDefinition" xml:space="preserve">
+    <value>{0} 還原序列化後得到空白的服務定義。</value>
+  </data>
+  <data name="Msg_ImportFileNotFound" xml:space="preserve">
+    <value>找不到檔案：{0}</value>
+  </data>
+  <data name="Msg_ImportPathsNotFoundConfirmation" xml:space="preserve">
+    <value>此設定中的下列路徑不存在於這部電腦上：
+
+{0}
+
+仍要匯入此設定嗎？路徑會保持原樣，可在匯入後更新。服務可以安裝，但在這些路徑存在之前不會啟動。</value>
+  </data>
+  <data name="Msg_InstallPathsNotFoundConfirmation" xml:space="preserve">
+    <value>此設定中的下列路徑不存在於這部電腦上：
+
+{0}
+
+仍要安裝此服務嗎？在這些檔案存在之前，服務不會啟動。</value>
+  </data>
+  <data name="Msg_InvalidServiceDependencyName" xml:space="preserve">
+    <value>服務名稱 '{0}' 無效。僅允許字母、數字、連字號、底線、句點、空格和貨幣符號（$），並可在前面加上 '+' 以參照載入順序群組。</value>
+  </data>
+  <data name="Msg_EnvironmentVariableMissingEquals" xml:space="preserve">
+    <value>每個環境變數都必須包含未逸出的 '=' 字元，以分隔索引鍵和值（第 {0} 筆記錄）。</value>
+  </data>
+  <data name="Msg_EnvironmentVariableKeyEmpty" xml:space="preserve">
+    <value>環境變數的索引鍵不得為空白（第 {0} 筆記錄）。</value>
+  </data>
+  <data name="Msg_EnvironmentVariableForbiddenNewline" xml:space="preserve">
+    <value>環境變數 '{0}' 包含不允許的換行字元。不支援多行值。</value>
+  </data>
+  <data name="Msg_EnvironmentVariableKeyInvalidChars" xml:space="preserve">
+    <value>環境變數的索引鍵 '{0}' 包含不合法的字元。</value>
+  </data>
+  <data name="Msg_EnvironmentVariableValueInvalidChars" xml:space="preserve">
+    <value>環境變數 '{0}' 的值包含不合法的字元。</value>
+  </data>
+
+  <data name="FileFilter_Executable" xml:space="preserve">
+    <value>可執行檔 (*.exe)|*.exe|所有檔案 (*.*)|*.*</value>
+  </data>
+  <data name="FileFilter_Xml" xml:space="preserve">
+    <value>XML 檔案 (*.xml)|*.xml</value>
+  </data>
+  <data name="FileFilter_Json" xml:space="preserve">
+    <value>JSON 檔案 (*.json)|*.json</value>
+  </data>
+  <data name="FileFilter_AllFiles" xml:space="preserve">
+    <value>所有檔案 (*.*)|*.*</value>
+  </data>
+  <data name="Title_SelectExecutable" xml:space="preserve">
+    <value>選取處理程序可執行檔</value>
+  </data>
+  <data name="Title_SelectXml" xml:space="preserve">
+    <value>選取 XML 檔案</value>
+  </data>
+  <data name="Title_SelectJson" xml:space="preserve">
+    <value>選取 JSON 檔案</value>
+  </data>
+  <data name="Title_SelectStartupDirectory" xml:space="preserve">
+    <value>選取啟動目錄</value>
+  </data>
+
+  <data name="Msg_SecurityUncPathProhibited" xml:space="preserve">
+    <value>安全性警告：禁止從 UNC 路徑匯入，以防止惡意設定注入。</value>
+  </data>
+  <data name="Msg_SecurityNetworkDriveProhibited" xml:space="preserve">
+    <value>安全性警告：禁止從網路磁碟機（包括對應的 UNC 共用）匯入。</value>
+  </data>
+  <data name="Msg_SecurityDirReparsePointProhibited" xml:space="preserve">
+    <value>安全性警告：禁止透過目錄連接或符號連結匯入設定，以防止路徑重新導向攻擊。</value>
+  </data>
+  <data name="Msg_SecurityFileReparsePointProhibited" xml:space="preserve">
+    <value>安全性警告：禁止透過檔案符號連結或連接匯入設定，以防止路徑重新導向攻擊。</value>
+  </data>
+  <data name="Msg_SecurityUncPathExportProhibited" xml:space="preserve">
+    <value>安全性警告：禁止匯出至 UNC 路徑，以防止設定外洩。</value>
+  </data>
+  <data name="Msg_SecurityNetworkDriveExportProhibited" xml:space="preserve">
+    <value>安全性警告：禁止匯出至網路磁碟機（包括對應的 UNC 共用）。</value>
+  </data>
+  <data name="Msg_SecurityDirReparsePointExportProhibited" xml:space="preserve">
+    <value>安全性警告：禁止將設定匯出至目錄連接或符號連結，以防止路徑重新導向攻擊。</value>
+  </data>
+  <data name="Msg_SecurityFileReparsePointExportProhibited" xml:space="preserve">
+    <value>安全性警告：禁止將設定匯出至檔案符號連結或連接，以防止路徑重新導向攻擊。</value>
+  </data>
+  <data name="Msg_SecurityReservedDeviceName" xml:space="preserve">
+    <value>安全性警告：'{0}' 是 Windows 保留的裝置名稱，無法使用。</value>
+  </data>
+  <data name="Msg_SecurityProtectedDirectory" xml:space="preserve">
+    <value>安全性警告：解析後的路徑指向受保護的系統目錄 '{0}'。禁止匯入。</value>
+  </data>
+  <data name="Msg_SecurityProtectedDirectoryExport" xml:space="preserve">
+    <value>安全性警告：解析後的路徑指向受保護的系統目錄 '{0}'。禁止匯出。</value>
+  </data>
+  <data name="Msg_SecurityInvalidFileType" xml:space="preserve">
+    <value>安全性警告：檔案類型 '{0}' 無效。僅支援 .json 和 .xml 檔案。</value>
+  </data>
+  <data name="Msg_SecurityResolvedUncDestination" xml:space="preserve">
+    <value>安全性警告：解析後的檔案目標直接指向 UNC 目的地。已中止匯入。</value>
+  </data>
+  <data name="Msg_SecurityResolvedUncDestinationExport" xml:space="preserve">
+    <value>安全性警告：解析後的檔案目標直接指向 UNC 目的地。已中止匯出。</value>
+  </data>
+  <data name="Msg_SecurityHandleInvalid" xml:space="preserve">
+    <value>安全性警告：無法取得目標的檔案控制代碼。</value>
+  </data>
+  <data name="Msg_SecurityHandleValidationFailed" xml:space="preserve">
+    <value>安全性警告：目標檔案控制代碼的驗證遭到拒絕（{0}）。</value>
+  </data>
+  <data name="Msg_SecurityHandleSizeProbeFailed" xml:space="preserve">
+    <value>安全性警告：核心探查（大小配置）中的路徑驗證失敗。</value>
+  </data>
+  <data name="Msg_InvalidConfig" xml:space="preserve">
+    <value>設定中的 {0} 無效。</value>
+  </data>
+  <data name="Msg_InvalidPathInConfig" xml:space="preserve">
+    <value>設定中的 {0} 無效。請確認路徑存在且可供存取。</value>
+  </data>
+  <data name="Msg_InvalidPath" xml:space="preserve">
+    <value>指定的路徑無效。</value>
+  </data>
+  <data name="Msg_ConfigSizeLimitReached" xml:space="preserve">
+    <value>設定檔 '{0}' 的大小為 {1:N2} MB，超過允許的大小上限 {2} MB。</value>
+  </data>
+
+  <data name="Msg_DependencyUnavailable" xml:space="preserve">
+    <value>相依性 '{0}' 無法使用。</value>
+  </data>
+  <data name="Msg_DependencyAccessDenied" xml:space="preserve">
+    <value>無法存取相依性 '{0}'（存取被拒）。</value>
+  </data>
+
+  <data name="Msg_InvalidHexAffinityFormat" xml:space="preserve">
+    <value>CPU 親和性十六進位格式無效：'{0}'。</value>
+  </data>
+  <data name="Msg_CoreIndexRangeOutOfBounds" xml:space="preserve">
+    <value>CPU 親和性核心索引範圍 '{0}' 超出界限（0-{1}）。</value>
+  </data>
+  <data name="Msg_CoreIndexOutOfBounds" xml:space="preserve">
+    <value>CPU 親和性核心索引 '{0}' 超出界限（0-{1}）。</value>
+  </data>
+  <data name="Msg_InvalidCoreSpecification" xml:space="preserve">
+    <value>CPU 親和性核心規格無效：'{0}'。</value>
+  </data>
+  <data name="Msg_InvertedCoreRange" xml:space="preserve">
+    <value>CPU 親和性核心範圍 '{0}' 顛倒：起始索引大於結束索引。</value>
+  </data>
+  <data name="Msg_EmptyAffinityMask" xml:space="preserve">
+    <value>CPU 親和性遮罩 '{0}' 未選取任何處理器。</value>
+  </data>
+  <data name="Msg_HexMaskOutOfBounds" xml:space="preserve">
+    <value>CPU 親和性遮罩 '{0}' 選取的處理器超出允許範圍（0-{1}）。</value>
+  </data>
+
+  <data name="Msg_UnknownXmlElement" xml:space="preserve">
+    <value>遇到未知的 XML 元素：'{0}'。</value>
+  </data>
+  <data name="Msg_UnknownXmlAttribute" xml:space="preserve">
+    <value>遇到未知的 XML 屬性：'{0}'。</value>
+  </data>
+
+  <data name="Msg_EventLogUnavailable" xml:space="preserve">
+    <value>無法存取 Windows 事件記錄檔。請確認「Windows Event Log」服務正在執行，且查詢有效。</value>
+  </data>
+  <data name="Msg_EventLogAccessDenied" xml:space="preserve">
+    <value>存取 Windows 事件記錄檔被拒。請確認應用程式以足夠的權限（系統管理員）執行。</value>
+  </data>
+
+  <data name="Label_Parameters" xml:space="preserve">
+    <value>參數</value>
+  </data>
+  <data name="Label_PreLaunchParameters" xml:space="preserve">
+    <value>啟動前參數</value>
+  </data>
+  <data name="Label_PostLaunchParameters" xml:space="preserve">
+    <value>啟動後參數</value>
+  </data>
+  <data name="Label_PreStopParameters" xml:space="preserve">
+    <value>停止前參數</value>
+  </data>
+  <data name="Label_PostStopParameters" xml:space="preserve">
+    <value>停止後參數</value>
+  </data>
+  <data name="Label_FailureProgramParameters" xml:space="preserve">
+    <value>失敗處理程式參數</value>
+  </data>
+  <data name="Msg_ExportDecryptionFailed" xml:space="preserve">
+    <value>服務 '{0}' 未匯出：至少有一個敏感欄位無法以目前的加密金鑰（aes_key.dat）解密，因此匯出的檔案會缺少其參數和環境變數。如果金鑰檔案已損毀或被取代，請還原原始的 aes_key.dat，或將 Servy.db 複製回擁有該金鑰的電腦，並在該電腦上匯出設定。</value>
+  </data>
+  <data name="Msg_ExportLegacyEncryptionBlocked" xml:space="preserve">
+    <value>服務 '{0}' 未匯出：至少有一個敏感欄位使用舊版 Servy 的 v2 之前加密方式，此版本拒絕將其解密。這與加密金鑰（aes_key.dat）無關。若要升級此服務，請使用與 v1 相容的 Servy 版本匯出其設定，在此處移除該服務，然後匯入匯出的檔案。</value>
+  </data>
+  <data name="Msg_InstallServiceFailed" xml:space="preserve">
+    <value>安裝服務 '{0}' 時發生錯誤：{1}</value>
+  </data>
+  <data name="Msg_ScmOpenFailed" xml:space="preserve">
+    <value>無法開啟服務控制管理員。</value>
+  </data>
+  <data name="Msg_UninstallOpenServiceFailed" xml:space="preserve">
+    <value>無法開啟服務 '{0}' 以進行解除安裝。Win32 錯誤：{1}。</value>
+  </data>
+  <data name="Msg_UninstallServiceFailed" xml:space="preserve">
+    <value>解除安裝服務 '{0}' 時發生錯誤：{1}</value>
+  </data>
+  <data name="Msg_ServiceNotInRepository" xml:space="preserve">
+    <value>在資料庫中找不到服務 '{0}'。</value>
+  </data>
+  <data name="Msg_StartServiceFailed" xml:space="preserve">
+    <value>無法啟動服務 '{0}'。原因：{1}</value>
+  </data>
+  <data name="Msg_StopServiceFailed" xml:space="preserve">
+    <value>無法停止服務 '{0}'。原因：{1}</value>
+  </data>
+  <data name="Msg_RestartServiceFailed" xml:space="preserve">
+    <value>無法重新啟動服務 '{0}'：{1}</value>
+  </data>
+  <data name="Msg_EmbeddedResourceExtractionFailed" xml:space="preserve">
+    <value>無法擷取內嵌資源 '{0}'。應用程式無法安全啟動，詳細資料請參閱記錄檔。</value>
+  </data>
+  <data name="Msg_ServyHostInstallFailed" xml:space="preserve">
+    <value>無法安裝或啟動服務 '{0}'：{1}</value>
+  </data>
+  <data name="Msg_LegacyCasingVariantUnregisterFailed" xml:space="preserve">
+    <value>無法從 SCM 取消註冊大小寫不同的舊版變體 '{0}'：{1}</value>
+  </data>
+  <data name="Msg_LegacyCasingLayoutDropFailed" xml:space="preserve">
+    <value>嘗試移除大小寫不同的舊版服務 '{0}' 時發生未預期的錯誤。詳細資料：{1}</value>
+  </data>
+  <data name="Msg_StaleCasingVariantRowDropFailed" xml:space="preserve">
+    <value>嘗試移除大小寫不同的過時記錄 '{0}' 時發生未預期的錯誤。詳細資料：{1}</value>
+  </data>
+  <data name="Msg_UninstallStopTimeout" xml:space="preserve">
+    <value>服務 '{0}' 未在 {1} 秒逾時內達到 '已停止' 狀態。為避免服務在 SCM 中處於 '已標示為刪除' 狀態，已中止解除安裝。</value>
+  </data>
+  <data name="Msg_UninstallDeleteServiceFailed" xml:space="preserve">
+    <value>無法解除安裝服務 '{0}'。Win32 錯誤：{1}。</value>
+  </data>
+  <data name="Msg_StartServiceTimeout" xml:space="preserve">
+    <value>服務 '{0}' 未在 {1} 秒逾時內達到 '執行中' 狀態。它可能仍在初始化。</value>
+  </data>
+  <data name="Msg_ServiceStoppedDuringStart" xml:space="preserve">
+    <value>服務在啟動期間已停止。</value>
+  </data>
+  <data name="Msg_StopServiceTimeout" xml:space="preserve">
+    <value>服務 '{0}' 未在 {1} 秒內停止。可能需要強制終止。</value>
+  </data>
+  <data name="Msg_ServyHostExeMissing" xml:space="preserve">
+    <value>'{0}' 不存在，因此無法安裝 '{1}' 服務。</value>
+  </data>
+  <data name="Msg_ServyHostNameTaken" xml:space="preserve">
+    <value>名為 '{0}' 的服務已存在，它執行的是 '{1}'，而不是 Servy 主機（{2}）。Servy 不會變更它。請將它重新命名或解除安裝：Servy 的主機服務需要使用此名稱。如果它是由舊版 Servy 安裝的，請將它匯出、解除安裝，然後以其他名稱匯入。</value>
+  </data>
+  <data name="Msg_ServyHostExeUnreadable" xml:space="preserve">
+    <value>'{0}' 服務存在，但無法讀取其可執行檔，因此 Servy 無法確認它是 Servy 主機，不會變更它。</value>
+  </data>
+  <data name="Msg_ServiceDecryptionFailed" xml:space="preserve">
+    <value>服務 '{0}' 的設定未儲存：{1}無法以目前的加密金鑰（aes_key.dat）解密。資料庫資料列保持不變。如果金鑰檔案已損毀或被取代，請將 Servy.db 複製回擁有原始 aes_key.dat 的電腦，並在該電腦上匯出設定。</value>
+  </data>
+  <data name="Msg_ServiceDecryptionLegacyBlocked" xml:space="preserve">
+    <value>服務 '{0}' 的設定未儲存：{1}使用舊版 Servy 的 v2 之前加密方式，此版本拒絕將其解密。這與加密金鑰（aes_key.dat）無關，資料庫資料列保持不變。若要升級此服務，請使用與 v1 相容的 Servy 版本匯出其設定，在此處移除該服務，然後匯入匯出的檔案。</value>
+  </data>
+  <data name="Msg_ServiceDecryptionAnyField" xml:space="preserve">
+    <value>至少有一個敏感欄位</value>
+  </data>
+  <data name="Msg_ServiceDecryptionNamedField" xml:space="preserve">
+    <value>敏感欄位 '{0}' </value>
+  </data>
+  <data name="Msg_SecurityHandleReasonHardLink" xml:space="preserve">
+    <value>目標檔案必須恰好只有一個永久連結</value>
+  </data>
+  <data name="Msg_CredentialUsernameEmpty" xml:space="preserve">
+    <value>使用者名稱不得為空白或僅含空格。</value>
+  </data>
+  <data name="Msg_CredentialGroupIdentity" xml:space="preserve">
+    <value>身分識別 '{0}' 是群組或登入內容，不是可執行服務的帳戶。請使用特定的服務帳戶（例如 NetworkService）或一般使用者。</value>
+  </data>
+  <data name="Msg_CredentialPasswordForBuiltInAccount" xml:space="preserve">
+    <value>無法為無密碼的內建身分識別 '{0}' 提供密碼。</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameFormat" xml:space="preserve">
+    <value>使用者名稱格式無效。應為 .\使用者名稱、網域\使用者名稱 或 NT AUTHORITY\服務帳戶。</value>
+  </data>
+  <data name="Msg_CredentialAccountNotResolved" xml:space="preserve">
+    <value>無法解析帳戶 '{0}'。請確認使用者名稱。</value>
+  </data>
+  <data name="Msg_CredentialAccountResolveError" xml:space="preserve">
+    <value>解析帳戶 '{0}' 時發生錯誤：{1}</value>
+  </data>
+  <data name="Msg_CredentialInvalidUsernameOrPassword" xml:space="preserve">
+    <value>使用者名稱或密碼無效。</value>
+  </data>
+  <data name="Msg_CredentialAccountRestriction" xml:space="preserve">
+    <value>帳戶限制導致無法登入（例如，限制使用空白密碼）。</value>
+  </data>
+  <data name="Msg_CredentialServiceLogonFailed" xml:space="preserve">
+    <value>服務登入失敗。請確認該帳戶具有「以服務方式登入」權限（由 Servy 自動授與），且未被拒絕以服務方式登入。</value>
+  </data>
+  <data name="Msg_CredentialLogonFailedErrorCode" xml:space="preserve">
+    <value>登入失敗，錯誤碼為 {0}。</value>
+  </data>
+  <data name="Msg_InstallOpenExistingServiceFailed" xml:space="preserve">
+    <value>無法開啟現有服務。</value>
+  </data>
+  <data name="Msg_InstallUpdateServiceConfigFailed" xml:space="preserve">
+    <value>無法更新服務設定。</value>
+  </data>
+  <data name="Msg_InstallSetDescriptionFailed" xml:space="preserve">
+    <value>無法設定服務描述。</value>
+  </data>
+  <data name="Msg_InstallPreShutdownRollback" xml:space="preserve">
+    <value>安裝期間無法為服務 '{0}' 啟用預先關機。正在復原建立作業。</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartRollback" xml:space="preserve">
+    <value>安裝期間無法為服務 '{0}' 設定延遲自動啟動。正在復原建立作業。</value>
+  </data>
+  <data name="Msg_InstallOpenServiceForUpdateFailed" xml:space="preserve">
+    <value>無法開啟服務 '{0}' 以更新設定。錯誤碼：{1}</value>
+  </data>
+  <data name="Msg_InstallPreShutdownStateDrift" xml:space="preserve">
+    <value>嚴重狀態偏差：無法更新現有服務 '{0}' 的預先關機逾時。核心屬性已修改，但進階設定失敗。Servy 資料庫未更新。請立即重新安裝，以防止關機時資料損毀。</value>
+  </data>
+  <data name="Msg_InstallDelayedAutoStartStateDrift" xml:space="preserve">
+    <value>嚴重狀態偏差：無法為現有服務 '{0}' 設定延遲自動啟動。服務控制管理員中的設定現已不一致，資料庫同步已中止。請重新執行完整安裝以進行修復。</value>
+  </data>
+  <data name="Msg_InstallCreateServiceFailed" xml:space="preserve">
+    <value>無法建立服務 '{0}'。Win32 錯誤：{1}</value>
+  </data>
+  <data name="Msg_ServyHostConfigureFailed" xml:space="preserve">
+    <value>無法設定服務 '{0}'。</value>
+  </data>
+  <data name="Msg_ServyHostOpenFailed" xml:space="preserve">
+    <value>無法開啟服務 '{0}'。</value>
+  </data>
+  <data name="Msg_ServyHostCreateFailed" xml:space="preserve">
+    <value>無法建立服務 '{0}'。</value>
+  </data>
+  <data name="Msg_ServyHostStartTimeout" xml:space="preserve">
+    <value>服務 '{0}' 未在 {1:0} 秒內達到 '執行中' 狀態。</value>
+  </data>
+  <data name="Msg_ServyHostStopTimeout" xml:space="preserve">
+    <value>服務 '{0}' 未在 {1:0} 秒內達到 '已停止' 狀態。</value>
+  </data>
+  <data name="Msg_ServyHostStoppedDuringStart" xml:space="preserve">
+    <value>服務 '{0}' 在啟動期間已停止。</value>
+  </data>
+  <data name="Msg_ServicesStopFailed" xml:space="preserve">
+    <value>一或多個服務無法停止。</value>
+  </data>
+  <data name="Msg_ServiceStopTimedOut" xml:space="preserve">
+    <value>等待服務 '{0}' 停止時逾時。</value>
+  </data>
+  <data name="Msg_ServiceStopError" xml:space="preserve">
+    <value>停止服務 '{0}' 時發生錯誤。</value>
+  </data>
+  <data name="Msg_ServicesQueryFailed" xml:space="preserve">
+    <value>無法透過服務控制管理員原生 API 查詢 [{0}] 的服務。</value>
+  </data>
+  <data name="Label_EncryptionKey" xml:space="preserve">
+    <value>加密金鑰</value>
+  </data>
+  <data name="Label_EncryptionIv" xml:space="preserve">
+    <value>加密 IV</value>
+  </data>
+  <data name="Msg_KeyUnprotectFailed" xml:space="preserve">
+    <value>嚴重：無法解除位於 '{1}' 的{0}的保護。該檔案已損毀，或是從另一部電腦移過來或從映像還原。該檔案未被取代，也未變更任何服務設定：在機密無法解密時，Servy 拒絕儲存任何服務。</value>
+  </data>
+  <data name="Msg_KeyUnprotectWhatToDo" xml:space="preserve">
+    <value>處理方式：
+1. 請勿刪除或取代 aes_key.dat 或 aes_iv.dat：新金鑰永遠無法解密現有的資料庫。
+2. 從這部電腦的備份還原 %ProgramData%\Servy\security\aes_key.dat 和 aes_iv.dat，然後重新啟動 Servy。
+3. 否則，請將 %ProgramData%\Servy\db\Servy.db 複製回原始電腦（即以其 aes_key.dat 加密該資料庫的電腦），並在該電腦上將服務設定匯出為 XML 或 JSON。
+4. 完成後，再於這部電腦上備份並刪除 %ProgramData%\Servy\security 和 %ProgramData%\Servy\db，然後透過 CLI、PowerShell 或 Manager 匯入匯出的設定。以特定帳戶執行之服務的使用者名稱和密碼不會匯出，必須重新輸入。</value>
+  </data>
+  <data name="Msg_KeyLockAcquireFailed" xml:space="preserve">
+    <value>無法取得在 '{1}' 建立{0}所需的跨處理程序鎖定。可能有另一個 Servy 處理程序正持有該鎖定，或無法開啟鎖定檔案。</value>
+  </data>
+  <data name="Msg_MachineGuidUnreadable" xml:space="preserve">
+    <value>無法讀取 HKLM\SOFTWARE\Microsoft\Cryptography 下的 'MachineGuid' 值：{0} Servy 需要此值來保護及解除保護其加密金鑰和 IV，因此會停止執行，而不是改用電腦名稱。請將 HKLM\SOFTWARE\Microsoft\Cryptography 的讀取權限授與執行 Servy 的帳戶，然後重新啟動 Servy。</value>
+  </data>
+  <data name="Msg_EventSourceEnsureFailed" xml:space="preserve">
+    <value>無法確保記錄 '{1}' 中的事件記錄檔來源 '{0}' 存在。</value>
+  </data>
+  <data name="Msg_AtomicStagingPathTooLong" xml:space="preserve">
+    <value>計算出的不可部分完成暫存路徑長度（{0}）超出目標 '{1}' 的 Windows MAX_PATH 限制。請確認安裝路徑或服務名稱在限制範圍內。</value>
+  </data>
+  <data name="Msg_ReplaceHardenedFileFailed" xml:space="preserve">
+    <value>無法取代受保護的檔案 '{0}'。直接移動失敗（{1}），備援移動也失敗（{2}）。</value>
+  </data>
+  <data name="Msg_ReplaceHardenedFileFailedShort" xml:space="preserve">
+    <value>無法取代受保護的檔案 '{0}'。</value>
+  </data>
+  <data name="Msg_DatabaseSchemaTooNew" xml:space="preserve">
+    <value>Servy 資料庫的結構描述版本為 {0}，但此組建最高僅支援版本 {1}。此資料庫是由較新版本的 Servy 建立。請升級 Servy，或還原升級前建立的資料庫備份。</value>
+  </data>
+</root>

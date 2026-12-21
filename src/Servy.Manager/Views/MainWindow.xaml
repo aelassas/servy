@@ -153,6 +153,14 @@
                   AutomationProperties.Name="{x:Static uires:Strings.Language_ChineseSimplified}"
                   AutomationProperties.AutomationId="LanguageChineseSimplifiedMenuItem"
                   AutomationProperties.HelpText="{x:Static resx:Strings.Automation_LanguageChineseSimplifiedMenuItem_HelpText}" />
+        <MenuItem Header="{x:Static uires:Strings.Language_TraditionalChinese}"
+                  IsCheckable="True"
+                  IsChecked="{Binding IsTraditionalChineseSelected, Mode=OneWay}"
+                  Command="{Binding SetLanguageCommand}"
+                  CommandParameter="{x:Static loc:AppLanguage.TraditionalChinese}"
+                  AutomationProperties.Name="{x:Static uires:Strings.Language_TraditionalChinese}"
+                  AutomationProperties.AutomationId="LanguageTraditionalChineseMenuItem"
+                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_LanguageTraditionalChineseMenuItem_HelpText}" />
         <MenuItem Header="{x:Static uires:Strings.Language_Japanese}"
                   IsCheckable="True"
                   IsChecked="{Binding IsJapaneseSelected, Mode=OneWay}"

@@ -1076,6 +1076,9 @@ Si el servicio está deshabilitado y marcado para eliminación, la instalación 
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Mostrar Servy Manager en coreano.</value>
   </data>
+  <data name="Automation_LanguageTraditionalChineseMenuItem_HelpText" xml:space="preserve">
+    <value>Mostrar Servy Manager en chino tradicional.</value>
+  </data>
   <data name="List_Separator" xml:space="preserve">
     <value>, </value>
   </data>

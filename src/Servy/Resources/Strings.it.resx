@@ -1114,6 +1114,9 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Visualizza Servy in coreano.</value>
   </data>
+  <data name="Automation_LanguageTraditionalChineseMenuItem_HelpText" xml:space="preserve">
+    <value>Visualizza Servy in cinese tradizionale.</value>
+  </data>
   <data name="Title_PasswordPrompt" xml:space="preserve">
     <value>Servy - Password di connessione</value>
   </data>

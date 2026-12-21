@@ -1114,6 +1114,9 @@ Si le service est désactivé et marqué pour suppression, l'installation échou
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Afficher Servy en coréen.</value>
   </data>
+  <data name="Automation_LanguageTraditionalChineseMenuItem_HelpText" xml:space="preserve">
+    <value>Afficher Servy en chinois traditionnel.</value>
+  </data>
   <data name="Title_PasswordPrompt" xml:space="preserve">
     <value>Servy - Mot de passe de connexion</value>
   </data>

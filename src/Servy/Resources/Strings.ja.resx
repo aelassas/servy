@@ -1114,6 +1114,9 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Servy を韓国語で表示します。</value>
   </data>
+  <data name="Automation_LanguageTraditionalChineseMenuItem_HelpText" xml:space="preserve">
+    <value>Servy を中国語 (繁体字) で表示します。</value>
+  </data>
   <data name="Title_PasswordPrompt" xml:space="preserve">
     <value>Servy - ログオン パスワード</value>
   </data>

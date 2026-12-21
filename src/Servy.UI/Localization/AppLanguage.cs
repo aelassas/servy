@@ -37,5 +37,8 @@ namespace Servy.UI.Localization
 
         /// <summary>Korean.</summary>
         Korean,
+
+        /// <summary>Traditional Chinese, as written in Taiwan.</summary>
+        TraditionalChinese,
     }
 }

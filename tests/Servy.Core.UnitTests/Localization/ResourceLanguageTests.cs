@@ -52,6 +52,7 @@ namespace Servy.Core.UnitTests.Localization
         [InlineData("pt-PT")]
         [InlineData("pt-BR")]
         [InlineData("ko-KR")]
+        [InlineData("zh-TW")]
         public void UseEnglish_TranslatedUiCulture_KeepsTheCoreStringsInEnglish(string cultureName)
         {
             using (new UiCultureScope(cultureName))

@@ -78,6 +78,27 @@ namespace Servy.UI.UnitTests.Localization
             Assert.NotEqual(europeanText, brazilianText);
         }
 
+        [Theory]
+        [InlineData("Language_System")]
+        [InlineData("Msg_LanguageRestartConfirm")]
+        public void ResourceManager_TraditionalChineseCulture_LoadsItsOwnTranslationFromItsSatelliteAssembly(string key)
+        {
+            // Arrange: zh-TW has its own satellite, distinct from the zh-CN one
+            var traditional = CultureInfo.GetCultureInfo("zh-TW");
+            var simplified = CultureInfo.GetCultureInfo("zh-CN");
+
+            // Act
+            var english = Strings.ResourceManager.GetString(key, CultureInfo.InvariantCulture);
+            var traditionalText = Strings.ResourceManager.GetString(key, traditional);
+            var simplifiedText = Strings.ResourceManager.GetString(key, simplified);
+
+            // Assert
+            Assert.False(string.IsNullOrWhiteSpace(english));
+            Assert.False(string.IsNullOrWhiteSpace(traditionalText));
+            Assert.NotEqual(english, traditionalText);
+            Assert.NotEqual(simplifiedText, traditionalText);
+        }
+
         [Fact]
         public void ResourceManager_UntranslatedCulture_FallsBackToTheEnglishText()
         {

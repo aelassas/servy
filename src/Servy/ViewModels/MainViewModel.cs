@@ -919,6 +919,11 @@ namespace Servy.ViewModels
         public bool IsKoreanSelected => _language == AppLanguage.Korean;
 
         /// <summary>
+        /// Gets whether the language menu selects Traditional Chinese.
+        /// </summary>
+        public bool IsTraditionalChineseSelected => _language == AppLanguage.TraditionalChinese;
+
+        /// <summary>
         /// Gets the language stored in the settings file, read when the view model is created and updated by
         /// <see cref="SetLanguageCommand"/>, which restarts the application to apply it.
         /// </summary>
@@ -1620,6 +1625,7 @@ namespace Servy.ViewModels
             OnPropertyChanged(nameof(IsPortuguesePortugalSelected));
             OnPropertyChanged(nameof(IsPortugueseBrazilSelected));
             OnPropertyChanged(nameof(IsKoreanSelected));
+            OnPropertyChanged(nameof(IsTraditionalChineseSelected));
         }
 
         /// <summary>

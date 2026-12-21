@@ -1114,6 +1114,9 @@ Servy를 통해 실행한 시작, 다시 시작, 중지 작업만 시작 유형�
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Servy를 한국어로 표시합니다.</value>
   </data>
+  <data name="Automation_LanguageTraditionalChineseMenuItem_HelpText" xml:space="preserve">
+    <value>Servy를 중국어(번체)로 표시합니다.</value>
+  </data>
   <data name="Title_PasswordPrompt" xml:space="preserve">
     <value>Servy - 로그온 암호</value>
   </data>

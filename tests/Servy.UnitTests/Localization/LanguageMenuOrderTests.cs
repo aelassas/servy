@@ -26,7 +26,7 @@ namespace Servy.UnitTests.Localization
         /// <summary>
         /// Verifies that the production <c>src/Servy/Views/MainWindow.xaml</c> offers "Follow system language"
         /// first and then English, French, German, Spanish, Portuguese (Brazil), Portuguese (European), Italian,
-        /// Chinese (Simplified), Japanese and Korean, in that order.
+        /// Chinese (Simplified), Chinese (Traditional), Japanese and Korean, in that order.
         /// </summary>
         [Fact]
         public void LanguageMenu_ListsTheLanguagesInTheCanonicalOrder()
@@ -43,6 +43,7 @@ namespace Servy.UnitTests.Localization
                 AppLanguage.PortuguesePortugal,
                 AppLanguage.Italian,
                 AppLanguage.ChineseSimplified,
+                AppLanguage.TraditionalChinese,
                 AppLanguage.Japanese,
                 AppLanguage.Korean,
             };

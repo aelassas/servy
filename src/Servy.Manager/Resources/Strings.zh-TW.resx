@@ -1,0 +1,1085 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+
+  <data name="Msg_SecurityWarningTitle" xml:space="preserve">
+    <value>需要提高權限</value>
+  </data>
+  <data name="Msg_SecurityWarningMessage" xml:space="preserve">
+    <value>Servy Manager 需要系統管理員權限才能管理系統服務。</value>
+  </data>
+
+  <data name="Msg_SqliteVersionWarningTitle" xml:space="preserve">
+    <value>安全性警示</value>
+  </data>
+  <data name="Msg_SqliteVersionWarningMessage" xml:space="preserve">
+    <value>嚴重安全性風險：您的系統正在使用過舊的 SQLite 引擎（{0}）。此版本的應用程式需要 SQLite {1} 或更新版本，以緩解 CVE-2025-6965。</value>
+  </data>
+
+  <!-- Splash screen -->
+  <data name="Splash_Text" xml:space="preserve">
+    <value>正在載入 Servy Manager...</value>
+  </data>
+
+  <!-- Menus -->
+  <data name="Menu_Import" xml:space="preserve">
+    <value>匯入</value>
+  </data>
+  <data name="Menu_ImportXml" xml:space="preserve">
+    <value>匯入 XML 設定...</value>
+  </data>
+  <data name="Menu_ImportJson" xml:space="preserve">
+    <value>匯入 JSON 設定...</value>
+  </data>
+
+  <data name="Menu_Config" xml:space="preserve">
+    <value>設定工具</value>
+  </data>
+
+  <data name="Menu_Help" xml:space="preserve">
+    <value>說明</value>
+  </data>
+  <data name="Menu_Doc" xml:space="preserve">
+    <value>說明 / 文件</value>
+  </data>
+  <data name="Menu_CheckUpdates" xml:space="preserve">
+    <value>檢查更新</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>關於 Servy Manager</value>
+  </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>檢視</value>
+  </data>
+  <data name="Menu_ResetWindowLayout" xml:space="preserve">
+    <value>重設視窗配置</value>
+  </data>
+
+  <data name="Text_About" xml:space="preserve">
+    <value>
+Servy Manager {0}
+
+Servy Manager 提供簡潔的介面，用於管理以 Servy 建立的 Windows 服務。輕鬆啟動、停止、設定及監控服務。
+
+建置於 {1}
+
+依 MIT 授權條款發佈。
+
+版權所有 © {2} Akram El Assas。保留一切權利。</value>
+  </data>
+
+  <!-- Tabs -->
+  <data name="Label_ServicesTab" xml:space="preserve">
+    <value>服務</value>
+  </data>
+  <data name="Label_LogsTab" xml:space="preserve">
+    <value>記錄</value>
+  </data>
+  <data name="Label_PerformanceTab" xml:space="preserve">
+    <value>效能</value>
+  </data>
+  <data name="Label_ConsoleTab" xml:space="preserve">
+    <value>主控台</value>
+  </data>
+  <data name="Label_DependenciesTab" xml:space="preserve">
+    <value>相依性</value>
+  </data>
+
+  <data name="Console_Info" xml:space="preserve">
+    <value>啟用服務標準輸出/標準錯誤重新導向，以即時監控主控台輸出</value>
+  </data>
+  <data name="Label_Copy" xml:space="preserve">
+    <value>複製</value>
+  </data>
+  <data name="Button_Resume" xml:space="preserve">
+    <value>▶ 繼續</value>
+  </data>
+  <data name="Tooltip_Resume" xml:space="preserve">
+    <value>恢復即時更新</value>
+  </data>
+
+  <data name="Dependencies_Info" xml:space="preserve">
+    <value>服務相依性樹狀結構（透過 SCM）</value>
+  </data>
+  <data name="Button_Refresh" xml:space="preserve">
+    <value>重新整理</value>
+  </data>
+  <data name="Tooltip_Refresh" xml:space="preserve">
+    <value>重新整理服務相依性樹狀結構</value>
+  </data>
+  <data name="Button_ExpandAll" xml:space="preserve">
+    <value>全部展開</value>
+  </data>
+  <data name="Tooltip_ExpandAll" xml:space="preserve">
+    <value>展開相依性樹狀結構中的所有節點</value>
+  </data>
+  <data name="Button_CollapseAll" xml:space="preserve">
+    <value>全部摺疊</value>
+  </data>
+  <data name="Tooltip_CollapseAll" xml:space="preserve">
+    <value>摺疊相依性樹狀結構中的所有節點</value>
+  </data>
+  <data name="Label_Dependencies_Gear_Info" xml:space="preserve">
+    <value>狀態：執行中（綠色）、已停止（紅色）、循環相依（橘色）、無法使用（橘色警告圖示）</value>
+  </data>
+  <data name="Label_F5_Shortcut_Dependencies" xml:space="preserve">
+    <value>按 F5 重新整理相依性樹狀結構</value>
+  </data>
+  <data name="Tooltip_Cycle" xml:space="preserve">
+    <value>偵測到循環相依</value>
+  </data>
+  <data name="Tooltip_ServiceRunning" xml:space="preserve">
+    <value>此服務正在執行</value>
+  </data>
+  <data name="Tooltip_ServiceStopped" xml:space="preserve">
+    <value>此服務已停止</value>
+  </data>
+
+  <!-- Search -->
+  <data name="Button_Search" xml:space="preserve">
+    <value>搜尋</value>
+  </data>
+  <data name="Button_Searching" xml:space="preserve">
+    <value>正在搜尋...</value>
+  </data>
+  <data name="Label_F5_Shortcut" xml:space="preserve">
+    <value>服務狀態會自動重新整理 - 按 F5 重新整理完整清單</value>
+  </data>
+  <data name="Label_F5_Shortcut_Logs" xml:space="preserve">
+    <value>按 F5 重新整理記錄</value>
+  </data>
+
+  <!-- Services DataGrid -->
+  <data name="Column_Name" xml:space="preserve">
+    <value>名稱</value>
+  </data>
+  <data name="Column_DisplayName" xml:space="preserve">
+    <value>顯示名稱</value>
+  </data>
+  <data name="Column_Description" xml:space="preserve">
+    <value>描述</value>
+  </data>
+  <data name="Column_Status" xml:space="preserve">
+    <value>狀態</value>
+  </data>
+  <data name="Column_StartupType" xml:space="preserve">
+    <value>啟動類型</value>
+  </data>
+  <data name="Column_LogOnAs" xml:space="preserve">
+    <value>登入身分</value>
+  </data>
+
+  <!-- Built-in service accounts (Log On As column values) -->
+  <data name="Account_LocalSystem" xml:space="preserve">
+    <value>本機系統</value>
+  </data>
+  <data name="Account_LocalService" xml:space="preserve">
+    <value>本機服務</value>
+  </data>
+  <data name="Account_NetworkService" xml:space="preserve">
+    <value>網路服務</value>
+  </data>
+
+  <!-- Status -->
+  <data name="Status_Stopped" xml:space="preserve">
+    <value>已停止</value>
+  </data>
+  <data name="Status_StartPending" xml:space="preserve">
+    <value>正在啟動</value>
+  </data>
+  <data name="Status_StopPending" xml:space="preserve">
+    <value>正在停止</value>
+  </data>
+  <data name="Status_Running" xml:space="preserve">
+    <value>執行中</value>
+  </data>
+  <data name="Status_ContinuePending" xml:space="preserve">
+    <value>正在繼續</value>
+  </data>
+  <data name="Status_PausePending" xml:space="preserve">
+    <value>正在暫停</value>
+  </data>
+  <data name="Status_Paused" xml:space="preserve">
+    <value>已暫停</value>
+  </data>
+  <data name="Status_NotInstalled" xml:space="preserve">
+    <value>未安裝</value>
+  </data>
+  <data name="Status_Unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+
+  <data name="Label_Fetching" xml:space="preserve">
+    <value>正在擷取...</value>
+  </data>
+
+  <!-- Actions -->
+  <data name="Button_Start" xml:space="preserve">
+    <value>啟動</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="Button_Restart" xml:space="preserve">
+    <value>重新啟動</value>
+  </data>
+  <data name="Button_More" xml:space="preserve">
+    <value>更多動作</value>
+  </data>
+
+  <data name="Button_StartSelected" xml:space="preserve">
+    <value>啟動所選</value>
+  </data>
+  <data name="Button_StopSelected" xml:space="preserve">
+    <value>停止所選</value>
+  </data>
+  <data name="Button_RestartSelected" xml:space="preserve">
+    <value>重新啟動所選</value>
+  </data>
+
+  <data name="Msg_NoServicesSelected" xml:space="preserve">
+    <value>未選取任何服務。</value>
+  </data>
+  <data name="Confirm_StartSelectedServices" xml:space="preserve">
+    <value>要啟動所選的服務嗎？</value>
+  </data>
+  <data name="Confirm_StopSelectedServices" xml:space="preserve">
+    <value>要停止所選的服務嗎？</value>
+  </data>
+  <data name="Confirm_RestartSelectedServices" xml:space="preserve">
+    <value>要重新啟動所選的服務嗎？</value>
+  </data>
+  <data name="Msg_OperationCompletedSuccessfully" xml:space="preserve">
+    <value>作業已成功完成。</value>
+  </data>
+  <data name="Msg_OperationCompletedWithErrorsDetails" xml:space="preserve">
+    <value>對下列服務執行作業時發生錯誤：{0}</value>
+  </data>
+  <data name="Msg_AllOperationsFailed" xml:space="preserve">
+    <value>所有作業均失敗。</value>
+  </data>
+
+  <data name="Button_Install" xml:space="preserve">
+    <value>安裝</value>
+  </data>
+  <data name="Button_Uninstall" xml:space="preserve">
+    <value>解除安裝</value>
+  </data>
+  <data name="Button_Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Button_Config" xml:space="preserve">
+    <value>開啟設定</value>
+  </data>
+  <data name="Button_ExportXML" xml:space="preserve">
+    <value>匯出 XML</value>
+  </data>
+  <data name="Button_ExportJSON" xml:space="preserve">
+    <value>匯出 JSON</value>
+  </data>
+
+  <!-- Startup Type Items -->
+  <data name="StartupType_Automatic" xml:space="preserve">
+    <value>自動</value>
+    <comment>Compact label intended for narrow grid columns in Servy.Manager UI</comment>
+  </data>
+  <data name="StartupType_AutomaticDelayedStart" xml:space="preserve">
+    <value>自動（延遲）</value>
+    <comment>Compact label intended for narrow grid columns in Servy.Manager UI</comment>
+  </data>
+  <data name="StartupType_Manual" xml:space="preserve">
+    <value>手動</value>
+  </data>
+  <data name="StartupType_Disabled" xml:space="preserve">
+    <value>已停用</value>
+  </data>
+  <data name="StartupType_Unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+
+  <!-- XML/JSON import -->
+  <data name="Msg_FailedToLoadXml" xml:space="preserve">
+    <value>無法載入 XML 服務設定。</value>
+  </data>
+  <data name="Msg_FailedToLoadJson" xml:space="preserve">
+    <value>無法載入 JSON 服務設定。</value>
+  </data>
+  <data name="ImportXml_Success" xml:space="preserve">
+    <value>已成功匯入 XML 設定。</value>
+  </data>
+  <data name="ImportJson_Success" xml:space="preserve">
+    <value>已成功匯入 JSON 設定。</value>
+  </data>
+  <data name="ImportXml_Error" xml:space="preserve">
+    <value>無法匯入 XML 設定。</value>
+  </data>
+  <data name="ImportJson_Error" xml:space="preserve">
+    <value>無法匯入 JSON 設定。</value>
+  </data>
+
+  <!-- XML/JSON export -->
+  <data name="SaveFileDialog_XmlTitle" xml:space="preserve">
+    <value>匯出 XML 設定</value>
+  </data>
+  <data name="SaveFileDialog_JsonTitle" xml:space="preserve">
+    <value>匯出 JSON 設定</value>
+  </data>
+  <data name="ExportXml_Success" xml:space="preserve">
+    <value>已成功匯出服務 '{0}' 的 XML 設定。</value>
+  </data>
+  <data name="ExportJson_Success" xml:space="preserve">
+    <value>已成功匯出服務 '{0}' 的 JSON 設定。</value>
+  </data>
+
+  <!-- Messages -->
+  <data name="Msg_UninstallServiceConfirm" xml:space="preserve">
+    <value>確定要解除安裝服務 '{0}' 嗎？
+
+此服務的所有設定都將永久遺失，且無法復原。</value>
+  </data>
+  <data name="Msg_RemoveServiceConfirm" xml:space="preserve">
+    <value>確定要移除服務 '{0}' 嗎？
+
+此服務的所有設定都將永久遺失，且無法復原。</value>
+  </data>
+  <data name="Msg_DesktopAppNotFound" xml:space="preserve">
+    <value>找不到 Servy 桌面應用程式。</value>
+  </data>
+
+  <!-- Logs View -->
+  <data name="Label_Level" xml:space="preserve">
+    <value>層級：</value>
+  </data>
+  <data name="Label_From" xml:space="preserve">
+    <value>從：</value>
+  </data>
+  <data name="Label_To" xml:space="preserve">
+    <value>至：</value>
+  </data>
+  <data name="Label_Keyword" xml:space="preserve">
+    <value>關鍵字：</value>
+  </data>
+
+  <data name="Column_Time" xml:space="preserve">
+    <value>時間</value>
+  </data>
+  <data name="Column_Level" xml:space="preserve">
+    <value>層級</value>
+  </data>
+  <data name="Column_EventId" xml:space="preserve">
+    <value>事件識別碼</value>
+  </data>
+  <data name="Column_Message" xml:space="preserve">
+    <value>訊息</value>
+  </data>
+
+  <data name="Msg_MainTabControl_SelectionChangedError" xml:space="preserve">
+    <value>切換索引標籤時發生錯誤。請再試一次。</value>
+  </data>
+
+  <data name="Msg_ServiceAlreadyExists" xml:space="preserve">
+    <value>名為 '{0}' 的服務已存在。是否要取代它？
+
+如果該服務已停用並標示為待刪除，則在重新啟動電腦之前，安裝將會失敗。</value>
+  </data>
+  <data name="Msg_ImportServiceConfirmation" xml:space="preserve">
+    <value>名為 '{0}' 的服務已存在。是否要取代它？
+
+匯入後需要按一下「安裝」，並重新啟動服務，變更才會生效。
+如果該服務已停用並標示為待刪除，則在重新啟動電腦之前，安裝將會失敗。</value>
+  </data>
+
+  <data name="Msg_ServiceDisabledError" xml:space="preserve">
+    <value>指定的服務已停用。</value>
+  </data>
+
+  <!-- PID -->
+  <data name="Column_Pid" xml:space="preserve">
+    <value>PID</value>
+  </data>
+  <data name="Button_CopyPid" xml:space="preserve">
+    <value>複製 PID</value>
+  </data>
+  <data name="Msg_PidCopied" xml:space="preserve">
+    <value>已將 PID 複製到剪貼簿。</value>
+  </data>
+  <data name="Msg_PidCopyFailed" xml:space="preserve">
+    <value>無法將 PID 複製到剪貼簿。</value>
+  </data>
+
+  <!-- CPU/RAM -->
+  <data name="Column_CPU" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="Column_RAM" xml:space="preserve">
+    <value>記憶體</value>
+  </data>
+
+  <!-- Performance tab -->
+  <data name="Column_Service" xml:space="preserve">
+    <value>服務</value>
+  </data>
+  <data name="Label_Pid" xml:space="preserve">
+    <value>PID</value>
+  </data>
+  <data name="Label_CPU" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="Label_RAM" xml:space="preserve">
+    <value>記憶體</value>
+  </data>
+
+  <!-- Console Tab -->
+  <data name="Label_ConsoleFilter" xml:space="preserve">
+    <value>🔍 篩選：</value>
+  </data>
+
+  <!-- Miscellaneous -->
+  <data name="Msg_DesktopAppLaunchFailed" xml:space="preserve">
+    <value>無法啟動 Servy 桌面應用程式。</value>
+  </data>
+
+  <!-- Service Footer Templates -->
+  <data name="Footer_Service_None" xml:space="preserve">
+    <value>在 {1} 內未載入任何服務</value>
+  </data>
+  <data name="Footer_Service_One" xml:space="preserve">
+    <value>在 {1} 內已載入 1 個服務</value>
+  </data>
+  <data name="Footer_Service_Many" xml:space="preserve">
+    <value>在 {1} 內已載入 {0} 個服務</value>
+  </data>
+
+  <!-- Logs Tab -->
+  <data name="LogLevel_All" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="LogLevel_Error" xml:space="preserve">
+    <value>錯誤</value>
+  </data>
+  <data name="LogLevel_Information" xml:space="preserve">
+    <value>資訊</value>
+  </data>
+  <data name="LogLevel_Warning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="Footer_Log_None" xml:space="preserve">
+    <value>在 {1} 內找不到記錄</value>
+  </data>
+  <data name="Footer_Log_One" xml:space="preserve">
+    <value>在 {1} 內找到 1 筆記錄</value>
+  </data>
+  <data name="Footer_Log_Many" xml:space="preserve">
+    <value>在 {1} 內找到 {0} 筆記錄</value>
+  </data>
+
+  <data name="Msg_FailedToLoadDependencyTree" xml:space="preserve">
+    <value>無法載入服務相依性樹狀結構。</value>
+  </data>
+  <data name="Tooltip_DependencyUnavailable" xml:space="preserve">
+    <value>此相依項目無法使用或無法存取。</value>
+  </data>
+
+  <!-- Automation Properties -->
+  <!-- Conventions: AutomationProperties.HelpText entries use the IMPERATIVE mood ("Enter...", "Select...", "Browse..."). -->
+  <data name="Automation_MainWindow_Name" xml:space="preserve">
+    <value>Servy Manager</value>
+  </data>
+  <data name="Automation_MainWindow_HelpText" xml:space="preserve">
+    <value>在 Servy Manager 介面中設定服務參數並監控執行情況。</value>
+  </data>
+
+  <data name="Automation_MainMenu_Name" xml:space="preserve">
+    <value>主功能表</value>
+  </data>
+  <data name="Automation_MainMenu_HelpText" xml:space="preserve">
+    <value>存取匯入設定、開啟設定應用程式、重設視窗配置、變更顯示語言、選擇色彩佈景主題、變更應用程式設定及說明等選項。</value>
+  </data>
+
+  <data name="Automation_ImportMenu_HelpText" xml:space="preserve">
+    <value>開啟用於匯入服務設定的功能表。</value>
+  </data>
+  <data name="Automation_ImportXmlMenuItem_HelpText" xml:space="preserve">
+    <value>從 XML 檔案匯入服務設定。</value>
+  </data>
+  <data name="Automation_ImportJsonMenuItem_HelpText" xml:space="preserve">
+    <value>從 JSON 檔案匯入服務設定。</value>
+  </data>
+
+  <data name="Automation_ConfigMenu_HelpText" xml:space="preserve">
+    <value>開啟 Servy 設定應用程式。</value>
+  </data>
+
+  <data name="Automation_ViewMenu_HelpText" xml:space="preserve">
+    <value>開啟包含視窗配置選項的功能表。</value>
+  </data>
+  <data name="Automation_ResetWindowLayoutMenuItem_HelpText" xml:space="preserve">
+    <value>還原預設的視窗大小、位置及欄寬。</value>
+  </data>
+
+  <data name="Automation_HelpMenu_HelpText" xml:space="preserve">
+    <value>開啟包含文件及更新選項的功能表。</value>
+  </data>
+  <data name="Automation_DocMenuItem_HelpText" xml:space="preserve">
+    <value>開啟 Servy 官方文件。</value>
+  </data>
+  <data name="Automation_CheckUpdatesMenuItem_HelpText" xml:space="preserve">
+    <value>檢查是否有較新版本的 Servy。</value>
+  </data>
+  <data name="Automation_AboutMenuItem_HelpText" xml:space="preserve">
+    <value>顯示應用程式資訊及版權詳細資料。</value>
+  </data>
+
+  <data name="Automation_MainTabControl_Name" xml:space="preserve">
+    <value>主要導覽索引標籤</value>
+  </data>
+  <data name="Automation_MainTabControl_HelpText" xml:space="preserve">
+    <value>在服務、效能、主控台、相依性及記錄檢視之間切換。</value>
+  </data>
+
+  <data name="Automation_MainTab_Name" xml:space="preserve">
+    <value>服務</value>
+  </data>
+  <data name="Automation_MainTab_HelpText" xml:space="preserve">
+    <value>檢視受管理服務的主要清單。</value>
+  </data>
+
+  <data name="Automation_SearchTextBox_Name" xml:space="preserve">
+    <value>搜尋服務</value>
+  </data>
+  <data name="Automation_SearchTextBox_HelpText" xml:space="preserve">
+    <value>輸入關鍵字以篩選服務清單。</value>
+  </data>
+
+  <data name="Automation_SearchButton_HelpText" xml:space="preserve">
+    <value>執行服務搜尋。</value>
+  </data>
+
+  <data name="Automation_ServicesDataGrid_Name" xml:space="preserve">
+    <value>服務清單</value>
+  </data>
+  <data name="Automation_ServicesDataGrid_HelpText" xml:space="preserve">
+    <value>檢視及管理服務清單。</value>
+  </data>
+  <data name="Automation_ToggleColumnMenuItem_HelpText" xml:space="preserve">
+    <value>顯示或隱藏此欄。</value>
+  </data>
+
+  <data name="Automation_SelectAllColumnHeader_Name" xml:space="preserve">
+    <value>全選服務</value>
+  </data>
+  <data name="Automation_SelectAllServicesCheckBox_Name" xml:space="preserve">
+    <value>全選服務</value>
+  </data>
+  <data name="Automation_SelectAllServicesCheckBox_HelpText" xml:space="preserve">
+    <value>選取或取消選取清單中的所有服務。</value>
+  </data>
+
+  <data name="Automation_SelectServiceCheckBox_Name" xml:space="preserve">
+    <value>選取服務</value>
+  </data>
+  <data name="Automation_SelectServiceCheckBox_HelpText" xml:space="preserve">
+    <value>選取此服務以執行批次動作。</value>
+  </data>
+
+  <data name="Automation_NameColumnHeader_Name" xml:space="preserve">
+    <value>名稱</value>
+  </data>
+  <data name="Automation_NameColumnCell_HelpText" xml:space="preserve">
+    <value>檢視服務的名稱。</value>
+  </data>
+
+  <data name="Automation_DisplayNameColumnHeader_Name" xml:space="preserve">
+    <value>顯示名稱</value>
+  </data>
+  <data name="Automation_DisplayNameColumnCell_HelpText" xml:space="preserve">
+    <value>檢視服務的顯示名稱。</value>
+  </data>
+
+  <data name="Automation_DescriptionColumnHeader_Name" xml:space="preserve">
+    <value>描述</value>
+  </data>
+  <data name="Automation_DescriptionColumnCell_HelpText" xml:space="preserve">
+    <value>檢視服務的描述。</value>
+  </data>
+
+  <data name="Automation_StatusColumnHeader_Name" xml:space="preserve">
+    <value>狀態</value>
+  </data>
+  <data name="Automation_StatusColumnCell_HelpText" xml:space="preserve">
+    <value>檢視服務目前的狀態。</value>
+  </data>
+
+  <data name="Automation_StartupTypeColumnHeader_Name" xml:space="preserve">
+    <value>啟動類型</value>
+  </data>
+  <data name="Automation_StartupTypeColumnCell_HelpText" xml:space="preserve">
+    <value>檢視為服務設定的啟動類型。</value>
+  </data>
+
+  <data name="Automation_LogOnAsColumnHeader_Name" xml:space="preserve">
+    <value>登入身分</value>
+  </data>
+  <data name="Automation_LogOnAsColumnCell_HelpText" xml:space="preserve">
+    <value>檢視服務執行時所使用的使用者帳戶。</value>
+  </data>
+
+  <data name="Automation_PidColumnHeader_Name" xml:space="preserve">
+    <value>PID</value>
+  </data>
+  <data name="Automation_PidColumnCell_HelpText" xml:space="preserve">
+    <value>檢視執行中服務的處理程序識別碼（PID）。</value>
+  </data>
+
+  <data name="Automation_CpuColumnHeader_Name" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="Automation_CpuColumnCell_HelpText" xml:space="preserve">
+    <value>檢視服務目前的 CPU 使用率。</value>
+  </data>
+
+  <data name="Automation_RamColumnHeader_Name" xml:space="preserve">
+    <value>記憶體</value>
+  </data>
+  <data name="Automation_RamColumnCell_HelpText" xml:space="preserve">
+    <value>檢視服務目前的記憶體使用量。</value>
+  </data>
+
+  <data name="Automation_ActionsColumnHeader_Name" xml:space="preserve">
+    <value>動作</value>
+  </data>
+
+  <data name="Automation_StartSelectedButton_HelpText" xml:space="preserve">
+    <value>啟動所有選取的服務。</value>
+  </data>
+
+  <data name="Automation_StopSelectedButton_HelpText" xml:space="preserve">
+    <value>停止所有選取的服務。</value>
+  </data>
+
+  <data name="Automation_RestartSelectedButton_HelpText" xml:space="preserve">
+    <value>重新啟動所有選取的服務。</value>
+  </data>
+
+  <data name="Automation_StartServiceButton_Name" xml:space="preserve">
+    <value>啟動服務</value>
+  </data>
+  <data name="Automation_StartServiceButton_HelpText" xml:space="preserve">
+    <value>啟動目前的服務。</value>
+  </data>
+
+  <data name="Automation_StopServiceButton_Name" xml:space="preserve">
+    <value>停止服務</value>
+  </data>
+  <data name="Automation_StopServiceButton_HelpText" xml:space="preserve">
+    <value>停止目前的服務。</value>
+  </data>
+
+  <data name="Automation_RestartServiceButton_Name" xml:space="preserve">
+    <value>重新啟動服務</value>
+  </data>
+  <data name="Automation_RestartServiceButton_HelpText" xml:space="preserve">
+    <value>重新啟動目前的服務。</value>
+  </data>
+
+  <data name="Automation_MoreActionsButton_HelpText" xml:space="preserve">
+    <value>開啟包含目前服務其他動作的功能表。</value>
+  </data>
+
+  <data name="Automation_RowInstallMenuItem_Name" xml:space="preserve">
+    <value>安裝服務</value>
+  </data>
+  <data name="Automation_RowInstallMenuItem_HelpText" xml:space="preserve">
+    <value>將服務設定安裝到系統。</value>
+  </data>
+
+  <data name="Automation_RowUninstallMenuItem_Name" xml:space="preserve">
+    <value>解除安裝服務</value>
+  </data>
+  <data name="Automation_RowUninstallMenuItem_HelpText" xml:space="preserve">
+    <value>從系統解除安裝此服務。</value>
+  </data>
+
+  <data name="Automation_RowRemoveMenuItem_Name" xml:space="preserve">
+    <value>移除服務</value>
+  </data>
+  <data name="Automation_RowRemoveMenuItem_HelpText" xml:space="preserve">
+    <value>從 Servy Manager 清單中移除此服務。</value>
+  </data>
+
+  <data name="Automation_RowConfigMenuItem_Name" xml:space="preserve">
+    <value>設定服務</value>
+  </data>
+  <data name="Automation_RowConfigMenuItem_HelpText" xml:space="preserve">
+    <value>為此服務開啟設定應用程式。</value>
+  </data>
+
+  <data name="Automation_RowExportXmlMenuItem_HelpText" xml:space="preserve">
+    <value>將目前的服務設定匯出為 XML 檔案。</value>
+  </data>
+
+  <data name="Automation_RowExportJsonMenuItem_HelpText" xml:space="preserve">
+    <value>將目前的服務設定匯出為 JSON 檔案。</value>
+  </data>
+
+  <data name="Automation_RowCopyPidMenuItem_HelpText" xml:space="preserve">
+    <value>將服務目前的處理程序識別碼複製到剪貼簿。</value>
+  </data>
+
+  <data name="Automation_PerformanceTab_Name" xml:space="preserve">
+    <value>效能</value>
+  </data>
+  <data name="Automation_PerformanceTab_HelpText" xml:space="preserve">
+    <value>檢視執行中服務的即時 CPU 及記憶體使用統計資料。</value>
+  </data>
+
+  <data name="Automation_ConsoleTab_Name" xml:space="preserve">
+    <value>主控台</value>
+  </data>
+  <data name="Automation_ConsoleTab_HelpText" xml:space="preserve">
+    <value>檢視所選服務的即時標準輸出及標準錯誤記錄。</value>
+  </data>
+
+  <data name="Automation_DependenciesTab_Name" xml:space="preserve">
+    <value>相依性</value>
+  </data>
+  <data name="Automation_DependenciesTab_HelpText" xml:space="preserve">
+    <value>檢視服務相依性樹狀結構及狀態階層。</value>
+  </data>
+
+  <data name="Automation_LogsTab_Name" xml:space="preserve">
+    <value>記錄</value>
+  </data>
+  <data name="Automation_LogsTab_HelpText" xml:space="preserve">
+    <value>檢視所有服務的系統事件及診斷記錄清單。</value>
+  </data>
+
+  <data name="Automation_MainFooterText_HelpText" xml:space="preserve">
+    <value>檢視已載入的服務總數及執行時間。</value>
+  </data>
+
+  <data name="Automation_MainShortcutInfo_HelpText" xml:space="preserve">
+    <value>按 F5 重新整理服務清單。</value>
+  </data>
+
+  <!-- Performance View Specific Automation Properties -->
+  <data name="Automation_PerformanceView_Name" xml:space="preserve">
+    <value>效能監視器檢視</value>
+  </data>
+  <data name="Automation_PerformanceView_HelpText" xml:space="preserve">
+    <value>檢視所選處理程序的資源使用統計資料。</value>
+  </data>
+
+  <data name="Automation_PerformanceServiceList_Name" xml:space="preserve">
+    <value>服務選取器</value>
+  </data>
+  <data name="Automation_PerformanceServiceList_HelpText" xml:space="preserve">
+    <value>從清單中選取服務以檢視其效能資料。</value>
+  </data>
+
+  <data name="Automation_PidValue_HelpText" xml:space="preserve">
+    <value>檢視目前所選服務處理程序的處理程序識別碼。</value>
+  </data>
+
+  <data name="Automation_CopyPidButton_HelpText" xml:space="preserve">
+    <value>將處理程序識別碼複製到剪貼簿。</value>
+  </data>
+
+  <data name="Automation_CpuGraphGrid_Name" xml:space="preserve">
+    <value>CPU 使用率圖表</value>
+  </data>
+  <data name="Automation_CpuGraphGrid_HelpText" xml:space="preserve">
+    <value>檢視 CPU 使用百分比的歷史圖表。</value>
+  </data>
+
+  <data name="Automation_CpuUsageLabel_HelpText" xml:space="preserve">
+    <value>檢視服務處理程序即時使用的 CPU 百分比。</value>
+  </data>
+
+  <data name="Automation_RamGraphGrid_Name" xml:space="preserve">
+    <value>記憶體使用量圖表</value>
+  </data>
+  <data name="Automation_RamGraphGrid_HelpText" xml:space="preserve">
+    <value>檢視記憶體使用量的歷史圖表。</value>
+  </data>
+
+  <data name="Automation_RamUsageLabel_HelpText" xml:space="preserve">
+    <value>檢視服務處理程序的即時記憶體使用量。</value>
+  </data>
+
+  <!-- Console View Specific Automation Properties -->
+  <data name="Automation_ConsoleViewRoot_Name" xml:space="preserve">
+    <value>主控台輸出檢視</value>
+  </data>
+  <data name="Automation_ConsoleViewRoot_HelpText" xml:space="preserve">
+    <value>檢視所選服務的即時標準輸出及標準錯誤記錄。</value>
+  </data>
+
+  <data name="Automation_ConsoleServiceList_Name" xml:space="preserve">
+    <value>服務選取器</value>
+  </data>
+  <data name="Automation_ConsoleServiceList_HelpText" xml:space="preserve">
+    <value>選取服務以檢視其主控台輸出。</value>
+  </data>
+
+  <data name="Automation_ResumeScrollButton_Name" xml:space="preserve">
+    <value>繼續捲動</value>
+  </data>
+  <data name="Automation_ResumeScrollButton_HelpText" xml:space="preserve">
+    <value>繼續自動捲動到最新的記錄項目。</value>
+  </data>
+
+  <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
+    <value>閱讀如何設定標準輸出及標準錯誤重新導向，以取得即時主控台輸出。</value>
+  </data>
+
+  <data name="Automation_ConsoleFilterTextBox_Name" xml:space="preserve">
+    <value>記錄篩選器</value>
+  </data>
+  <data name="Automation_ConsoleFilterTextBox_HelpText" xml:space="preserve">
+    <value>輸入文字以篩選顯示的記錄行。</value>
+  </data>
+
+  <data name="Automation_ConsoleLogList_Name" xml:space="preserve">
+    <value>記錄終端機</value>
+  </data>
+  <data name="Automation_ConsoleLogList_HelpText" xml:space="preserve">
+    <value>檢視捲動的記錄輸出。使用內容功能表複製選取的行。</value>
+  </data>
+
+  <data name="Automation_CopyLogMenuItem_Name" xml:space="preserve">
+    <value>複製選取範圍</value>
+  </data>
+  <data name="Automation_CopyLogMenuItem_HelpText" xml:space="preserve">
+    <value>將選取的主控台記錄行複製到剪貼簿。</value>
+  </data>
+
+  <!-- Dependencies View Specific Automation Properties -->
+  <data name="Automation_DependenciesViewRoot_Name" xml:space="preserve">
+    <value>相依性檢視</value>
+  </data>
+  <data name="Automation_DependenciesViewRoot_HelpText" xml:space="preserve">
+    <value>檢視服務清單及其階層式相依性。</value>
+  </data>
+
+  <data name="Automation_DependenciesServiceList_Name" xml:space="preserve">
+    <value>服務選取器</value>
+  </data>
+  <data name="Automation_DependenciesServiceList_HelpText" xml:space="preserve">
+    <value>搜尋並選取服務以檢視其相依性。</value>
+  </data>
+
+  <data name="Automation_DependenciesRefreshButton_HelpText" xml:space="preserve">
+    <value>重新載入所選服務的相依性樹狀結構。</value>
+  </data>
+
+  <data name="Automation_DependenciesExpandAllButton_HelpText" xml:space="preserve">
+    <value>展開相依性樹狀結構中的所有分支。</value>
+  </data>
+
+  <data name="Automation_DependenciesCollapseAllButton_HelpText" xml:space="preserve">
+    <value>摺疊相依性樹狀結構中的所有分支。</value>
+  </data>
+
+  <data name="Automation_DependenciesLegendInfo_HelpText" xml:space="preserve">
+    <value>閱讀透過 Windows 服務控制管理員取得服務相依性樹狀結構之機制的說明。</value>
+  </data>
+
+  <data name="Automation_DependenciesTreeView_Name" xml:space="preserve">
+    <value>相依性階層樹狀結構</value>
+  </data>
+  <data name="Automation_DependenciesTreeView_HelpText" xml:space="preserve">
+    <value>檢視所選服務的遞迴相依性。</value>
+  </data>
+
+  <data name="Automation_DependenciesUsageInfo_HelpText" xml:space="preserve">
+    <value>檢視樹狀節點的狀態色彩指示：綠色表示執行中，紅色表示已停止，橘色表示循環相依，橘色警告圖示表示相依項目無法使用。</value>
+  </data>
+
+  <data name="Automation_DependenciesShortcutInfo_HelpText" xml:space="preserve">
+    <value>按 F5 重新整理相依性樹狀結構。</value>
+  </data>
+
+  <!-- Logs View Specific Automation Properties -->
+  <data name="Automation_LogsViewRoot_Name" xml:space="preserve">
+    <value>記錄檢視</value>
+  </data>
+  <data name="Automation_LogsViewRoot_HelpText" xml:space="preserve">
+    <value>檢視服務的系統事件及診斷記錄清單。</value>
+  </data>
+
+  <data name="Automation_LogsLevelComboBox_Name" xml:space="preserve">
+    <value>依層級篩選</value>
+  </data>
+  <data name="Automation_LogsLevelComboBox_HelpText" xml:space="preserve">
+    <value>選取記錄嚴重性層級，以篩選顯示的記錄項目。</value>
+  </data>
+
+  <data name="Automation_LogsFromDatePicker_Name" xml:space="preserve">
+    <value>篩選起始日期</value>
+  </data>
+  <data name="Automation_LogsFromDatePicker_HelpText" xml:space="preserve">
+    <value>選取篩選記錄項目的起始日期。</value>
+  </data>
+
+  <data name="Automation_LogsToDatePicker_Name" xml:space="preserve">
+    <value>篩選結束日期</value>
+  </data>
+  <data name="Automation_LogsToDatePicker_HelpText" xml:space="preserve">
+    <value>選取篩選記錄項目的結束日期。</value>
+  </data>
+
+  <data name="Automation_LogsKeywordTextBox_Name" xml:space="preserve">
+    <value>依關鍵字篩選</value>
+  </data>
+  <data name="Automation_LogsKeywordTextBox_HelpText" xml:space="preserve">
+    <value>輸入關鍵字以在記錄訊息中搜尋。</value>
+  </data>
+
+  <data name="Automation_LogsSearchButton_HelpText" xml:space="preserve">
+    <value>使用目前的層級、日期及關鍵字篩選條件執行記錄搜尋。</value>
+  </data>
+
+  <data name="Automation_LogsDataGrid_Name" xml:space="preserve">
+    <value>系統記錄</value>
+  </data>
+  <data name="Automation_LogsDataGrid_HelpText" xml:space="preserve">
+    <value>檢視篩選後的診斷記錄項目清單。</value>
+  </data>
+
+  <data name="Automation_LogsTimeColumnHeader_Name" xml:space="preserve">
+    <value>時間</value>
+  </data>
+
+  <data name="Automation_LogsLevelColumnHeader_Name" xml:space="preserve">
+    <value>層級</value>
+  </data>
+
+  <data name="Automation_LogsLevelIcon_Name" xml:space="preserve">
+    <value>記錄層級圖示</value>
+  </data>
+
+  <data name="Automation_LogsEventIdColumnHeader_Name" xml:space="preserve">
+    <value>事件識別碼</value>
+  </data>
+
+  <data name="Automation_LogsMessageColumnHeader_Name" xml:space="preserve">
+    <value>訊息</value>
+  </data>
+
+  <data name="Automation_LogsTimeColumnCell_HelpText" xml:space="preserve">
+    <value>檢視記錄項目的時間戳記。</value>
+  </data>
+  <data name="Automation_LogsLevelColumnCell_HelpText" xml:space="preserve">
+    <value>檢視記錄項目的嚴重性層級。</value>
+  </data>
+  <data name="Automation_LogsEventIdColumnCell_HelpText" xml:space="preserve">
+    <value>檢視記錄項目的 Windows 事件識別碼。</value>
+  </data>
+  <data name="Automation_LogsMessageColumnCell_HelpText" xml:space="preserve">
+    <value>檢視記錄項目的訊息文字。</value>
+  </data>
+
+  <data name="Automation_LogsGridSplitter_Name" xml:space="preserve">
+    <value>記錄詳細資料分隔列</value>
+  </data>
+  <data name="Automation_LogsGridSplitter_HelpText" xml:space="preserve">
+    <value>拖曳以調整記錄清單與記錄訊息詳細資料窗格之間的比例。</value>
+  </data>
+
+  <data name="Automation_LogDetailsTextBox_Name" xml:space="preserve">
+    <value>記錄項目詳細資料</value>
+  </data>
+  <data name="Automation_LogDetailsTextBox_HelpText" xml:space="preserve">
+    <value>檢視所選記錄項目的完整訊息文字及詳細資料。</value>
+  </data>
+
+  <data name="Automation_LogsFooterText_HelpText" xml:space="preserve">
+    <value>檢視目前記錄篩選條件下的總數及查詢執行時間。</value>
+  </data>
+
+  <data name="Automation_LogsShortcutInfo_HelpText" xml:space="preserve">
+    <value>按 F5 重新整理記錄。</value>
+  </data>
+
+  <data name="Automation_SidebarSearchTextBox_Name" xml:space="preserve">
+    <value>搜尋服務（側邊欄）</value>
+  </data>
+  <data name="Automation_SidebarSearchTextBox_HelpText" xml:space="preserve">
+    <value>輸入關鍵字以搜尋服務。</value>
+  </data>
+  <data name="Automation_SidebarServicesDataGrid_Name" xml:space="preserve">
+    <value>服務清單（側邊欄）</value>
+  </data>
+  <data name="Automation_SidebarSearchButton_HelpText" xml:space="preserve">
+    <value>使用搜尋方塊中輸入的文字執行搜尋。</value>
+  </data>
+  <data name="Automation_SidebarServicesDataGrid_HelpText" xml:space="preserve">
+    <value>符合目前搜尋條件的服務清單。選取服務以進行監控。</value>
+  </data>
+  <data name="Automation_ServiceNameHeader_Name" xml:space="preserve">
+    <value>服務名稱</value>
+  </data>
+  <data name="Msg_ClipboardCopyFailed" xml:space="preserve">
+    <value>無法將內容複製到剪貼簿。剪貼簿可能正由其他應用程式使用中。</value>
+  </data>
+  <data name="Text_NotAvailable" xml:space="preserve">
+    <value>不適用</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>語言</value>
+  </data>
+  <data name="Automation_LanguageMenu_HelpText" xml:space="preserve">
+    <value>選擇 Servy Manager 的顯示語言。</value>
+  </data>
+  <data name="Automation_LanguageSystemMenuItem_HelpText" xml:space="preserve">
+    <value>跟隨 Windows 顯示語言。</value>
+  </data>
+  <data name="Automation_LanguageEnglishMenuItem_HelpText" xml:space="preserve">
+    <value>以英文顯示 Servy Manager。</value>
+  </data>
+  <data name="Automation_LanguageChineseSimplifiedMenuItem_HelpText" xml:space="preserve">
+    <value>以簡體中文顯示 Servy Manager。</value>
+  </data>
+  <data name="Automation_LanguageFrenchMenuItem_HelpText" xml:space="preserve">
+    <value>以法文顯示 Servy Manager。</value>
+  </data>
+  <data name="Automation_LanguageGermanMenuItem_HelpText" xml:space="preserve">
+    <value>以德文顯示 Servy Manager。</value>
+  </data>
+  <data name="Automation_LanguageSpanishMenuItem_HelpText" xml:space="preserve">
+    <value>以西班牙文顯示 Servy Manager。</value>
+  </data>
+  <data name="Automation_LanguageJapaneseMenuItem_HelpText" xml:space="preserve">
+    <value>以日文顯示 Servy Manager。</value>
+  </data>
+  <data name="Automation_LanguageItalianMenuItem_HelpText" xml:space="preserve">
+    <value>以義大利文顯示 Servy Manager。</value>
+  </data>
+  <data name="Automation_LanguagePortuguesePortugalMenuItem_HelpText" xml:space="preserve">
+    <value>以歐洲葡萄牙文顯示 Servy Manager。</value>
+  </data>
+  <data name="Automation_LanguagePortugueseBrazilMenuItem_HelpText" xml:space="preserve">
+    <value>以巴西葡萄牙文顯示 Servy Manager。</value>
+  </data>
+  <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
+    <value>以韓文顯示 Servy Manager。</value>
+  </data>
+  <data name="Automation_LanguageTraditionalChineseMenuItem_HelpText" xml:space="preserve">
+    <value>以繁體中文顯示 Servy Manager。</value>
+  </data>
+  <data name="List_Separator" xml:space="preserve">
+    <value>、</value>
+  </data>
+</root>

@@ -1076,6 +1076,9 @@ Se o serviço estiver desativado e marcado para exclusão, a instalação falhar
   <data name="Automation_LanguageKoreanMenuItem_HelpText" xml:space="preserve">
     <value>Exibir o Servy Manager em coreano.</value>
   </data>
+  <data name="Automation_LanguageTraditionalChineseMenuItem_HelpText" xml:space="preserve">
+    <value>Exibir o Servy Manager em chinês tradicional.</value>
+  </data>
   <data name="List_Separator" xml:space="preserve">
     <value>, </value>
   </data>
