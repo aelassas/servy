@@ -631,7 +631,7 @@
     </Setter>
   </Style>
 
-  <!-- Aero-style square tab strip with a continuous bottom border except under the selected tab -->
+  <!-- Aero-style tab strip, each tab header rounded at its top-right corner, with a continuous bottom border except under the selected tab -->
   <Style TargetType="TabControl">
     <Setter Property="Padding" Value="0" />
     <Setter Property="BorderThickness" Value="0" />
