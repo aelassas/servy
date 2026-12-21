@@ -119,7 +119,7 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public async Task ChangeAsync_SameTheme_AsksNothingWritesNothingAndDoesNotRestart()
         {
-            // Act
+            // Arrange & Act
             var selected = await ThemeSwitcher.ChangeAsync(_configPath, AppTheme.Dark, AppTheme.Dark, _messageBox.Object, Caption, false, Restart);
 
             // Assert
@@ -135,7 +135,7 @@ namespace Servy.UI.UnitTests.Theming
         [InlineData(2)]
         public async Task ChangeAsync_ParameterIsNotATheme_KeepsTheCurrentTheme(object? parameter)
         {
-            // Act
+            // Arrange & Act
             var selected = await ThemeSwitcher.ChangeAsync(_configPath, AppTheme.Light, parameter, _messageBox.Object, Caption, false, Restart);
 
             // Assert
@@ -210,7 +210,7 @@ namespace Servy.UI.UnitTests.Theming
         [Fact]
         public async Task ChangeAsync_NullMessageBoxServiceOrRestart_ThrowsArgumentNullException()
         {
-            // Act
+            // Arrange & Act
             var noMessageBox = await Assert.ThrowsAsync<ArgumentNullException>(
                 () => ThemeSwitcher.ChangeAsync(_configPath, AppTheme.System, AppTheme.Dark, null!, Caption, false, Restart));
             var noRestart = await Assert.ThrowsAsync<ArgumentNullException>(
@@ -227,7 +227,7 @@ namespace Servy.UI.UnitTests.Theming
         [InlineData(AppTheme.Dark, "Dark")]
         public void DisplayName_English_ReturnsTheLocalizedThemeName(AppTheme theme, string expected)
         {
-            // Act
+            // Arrange & Act
             var actual = ThemeSwitcher.DisplayName(theme);
 
             // Assert
