@@ -65,15 +65,16 @@ namespace Servy.Helpers
             dp.SetValue(BoundPasswordProperty, value);
 
         /// <summary>
-        /// Gets a value indicating whether the specified <see cref="PasswordBox"/> is currently updating
-        /// its password from the ViewModel (to prevent recursive changes).
+        /// Gets a value indicating whether the specified <see cref="PasswordBox"/> is currently pushing its own password
+        /// to the bound property (from <see cref="PasswordBox_PasswordChanged"/>), so that the change is not written back
+        /// to the control.
         /// </summary>
         private static bool GetIsUpdating(DependencyObject dp) =>
             (bool)dp.GetValue(IsUpdatingProperty);
 
         /// <summary>
-        /// Sets a value indicating whether the specified <see cref="PasswordBox"/> is currently updating
-        /// its password from the ViewModel.
+        /// Sets a value indicating whether the specified <see cref="PasswordBox"/> is currently pushing its own password
+        /// to the bound property.
         /// </summary>
         private static void SetIsUpdating(DependencyObject dp, bool value) =>
             dp.SetValue(IsUpdatingProperty, value);
