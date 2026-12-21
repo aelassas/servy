@@ -42,6 +42,7 @@
       </Trigger>
       <Trigger Property="IsPressed" Value="True">
         <Setter TargetName="ButtonBackground" Property="Background" Value="{DynamicResource RowHoverBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
         <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
         <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
       </Trigger>
@@ -498,6 +499,7 @@
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
               <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource RowHoverBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="0.55" />

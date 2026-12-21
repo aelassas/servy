@@ -13,7 +13,8 @@ namespace Servy.UI.UnitTests.Theming
     /// keys, wrapping, read-only, default and keyboard-focus visuals (issue #8518), and that the idle control outlines
     /// take their opacity from the palette, so the high-contrast palette draws them fully opaque (issue #8525), and that the
     /// hover triggers do the same for the hovered outlines (issue #8529), and that every hover background is paired
-    /// with the hover foreground (issue #8532).
+    /// with the hover foreground (issue #8532), and that a later trigger that replaces that background replaces the
+    /// foreground too (issue #8538).
     /// </summary>
     public class SharedStylesTests
     {
@@ -163,6 +164,52 @@ namespace Servy.UI.UnitTests.Theming
                 setter => setter.Attribute("Property")?.Value == "Foreground"
                           && setter.Attribute("TargetName") == null
                           && setter.Attribute("Value")?.Value == "{DynamicResource TabItemHoverForegroundBrush}"));
+        }
+
+        /// <summary>
+        /// Verifies that every trigger declared after a hover trigger, in the same trigger collection, that replaces the
+        /// background of the same named element also sets <c>Foreground</c>, so a pressed button or a highlighted selected
+        /// combo box item never keeps the <c>TabItemHoverForegroundBrush</c> foreground on another background, which the
+        /// high-contrast palette draws as the highlight text color on the button face color (issue #8538).
+        /// </summary>
+        [Fact]
+        public void SharedStyles_LaterBackgroundTrigger_AlsoReplacesTheHoverForeground()
+        {
+            // Arrange
+            var document = LoadXaml("src", "Servy.UI", "Theming", "SharedStyles.xaml");
+            var collections = document.Descendants()
+                .Where(element => element.Name.LocalName.EndsWith(".Triggers", StringComparison.Ordinal));
+
+            // Act
+            var laterTriggers = new List<XElement>();
+            foreach (var collection in collections)
+            {
+                var hoverTargets = new HashSet<string>();
+                foreach (var trigger in collection.Elements())
+                {
+                    var setters = trigger.Elements(Presentation + "Setter").ToArray();
+                    var backgroundTargets = setters
+                        .Where(setter => setter.Attribute("Property")?.Value == "Background" && setter.Attribute("TargetName") != null)
+                        .Select(setter => setter.Attribute("TargetName")!.Value)
+                        .ToArray();
+                    if (backgroundTargets.Any(hoverTargets.Contains))
+                    {
+                        laterTriggers.Add(trigger);
+                    }
+
+                    if (setters.Any(setter => setter.Attribute("Property")?.Value == "Foreground"
+                                              && setter.Attribute("Value")?.Value == "{DynamicResource TabItemHoverForegroundBrush}"))
+                    {
+                        hoverTargets.UnionWith(backgroundTargets);
+                    }
+                }
+            }
+
+            // Assert
+            Assert.NotEmpty(laterTriggers);
+            Assert.All(laterTriggers, trigger => Assert.Contains(
+                trigger.Elements(Presentation + "Setter"),
+                setter => setter.Attribute("Property")?.Value == "Foreground" && setter.Attribute("TargetName") == null));
         }
 
         /// <summary>
