@@ -84,7 +84,7 @@ namespace Servy.UI.UnitTests.Helpers
         public void WriteMinMaxInfo_MaxWidthSet_CapsMaximumTrackWidthAtMaximizedWidth()
         {
             // Arrange
-            // Servy Desktop App: MinWidth = MaxWidth = 840, MinHeight 480, 1920x1080 monitor at 125% with a 48-pixel taskbar at the top
+            // Fixed-width window like the Servy Desktop App (MinWidth = MaxWidth, here 840), MinHeight 480, 1920x1080 monitor at 125% with a 48-pixel taskbar at the top
             var lParam = AllocateMinMaxInfo();
             try
             {
