@@ -135,7 +135,7 @@
     <value>테마 설정을 저장하지 못했습니다: {0}</value>
   </data>
   <data name="Automation_ThemeMenu_HelpText" xml:space="preserve">
-    <value>응용 프로그램 색 테마 선택</value>
+    <value>애플리케이션 색 테마 선택</value>
   </data>
   <data name="Automation_ThemeSystemMenuItem_HelpText" xml:space="preserve">
     <value>Windows 앱 모드 따르기</value>
