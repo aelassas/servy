@@ -7,7 +7,8 @@ namespace Servy.UI.Helpers
 {
     /// <summary>
     /// Fits a maximized main window of the Servy Desktop App or Servy Manager to the work area of its monitor by handling
-    /// the Win32 <c>WM_GETMINMAXINFO</c> message, and applies the window's minimum and maximum size to its tracking size.
+    /// the Win32 <c>WM_GETMINMAXINFO</c> message, and applies the window's minimum width and height and its maximum width to its
+    /// tracking size.
     /// </summary>
     /// <remarks>
     /// The size arithmetic is in <see cref="MaximizedWindowFitter"/>. This class holds the Win32 half that both windows
