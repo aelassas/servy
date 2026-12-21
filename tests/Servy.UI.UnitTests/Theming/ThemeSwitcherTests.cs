@@ -75,6 +75,7 @@ namespace Servy.UI.UnitTests.Theming
         public async Task ChangeAsync_UserConfirmsInTheManager_AsksWithTheTextThatSaysDesktopWindowsAreClosed()
         {
             // Arrange
+            using var english = new UiCultureScope("en");
             const string managerCaption = "Servy Manager";
             var managerPath = Path.Combine(_directory, "appsettings.manager.json");
             File.WriteAllText(managerPath, "{\"RefreshIntervalInSeconds\": 7}");
@@ -227,7 +228,10 @@ namespace Servy.UI.UnitTests.Theming
         [InlineData(AppTheme.Dark, "Dark")]
         public void DisplayName_English_ReturnsTheLocalizedThemeName(AppTheme theme, string expected)
         {
-            // Arrange & Act
+            // Arrange
+            using var english = new UiCultureScope("en");
+
+            // Act
             var actual = ThemeSwitcher.DisplayName(theme);
 
             // Assert

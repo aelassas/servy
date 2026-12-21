@@ -216,6 +216,7 @@ namespace Servy.UI.UnitTests.Services
         public async Task ChangeAsync_UserConfirmsInTheManager_AsksWithTheTextThatSaysDesktopWindowsAreClosed()
         {
             // Arrange
+            using var english = new UiCultureScope("en");
             const string managerCaption = "Servy Manager";
             File.WriteAllText(_managerPath, "{\"RefreshIntervalInSeconds\": 7}");
             File.WriteAllText(_configPath, "{\"LogLevel\": \"INFO\"}");

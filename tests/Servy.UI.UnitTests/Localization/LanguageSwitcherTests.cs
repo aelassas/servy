@@ -77,6 +77,7 @@ namespace Servy.UI.UnitTests.Localization
         public async Task ChangeAsync_UserConfirmsInTheManager_AsksWithTheTextThatSaysDesktopWindowsAreClosed()
         {
             // Arrange
+            using var english = new UiCultureScope("en");
             const string managerCaption = "Servy Manager";
             var managerPath = Path.Combine(_directory, "appsettings.manager.json");
             File.WriteAllText(managerPath, "{\"RefreshIntervalInSeconds\": 7}");
