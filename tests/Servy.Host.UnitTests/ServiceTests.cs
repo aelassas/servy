@@ -1112,14 +1112,15 @@ namespace Servy.Host.UnitTests
                 .Callback(() => Interlocked.Increment(ref reads))
                 .ThrowsAsync(new IOException("database is locked"));
 
-            // Act
+            var gaveUp = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _logger.Setup(l => l.Warn(It.Is<string>(m => m.Contains("No further retry")), It.IsAny<Exception>()))
+                .Callback(() => gaveUp.TrySetResult(true));
+
+            // Act: wait for the line that ends the retries, not for the read count to stop moving, which a stalled
+            // thread pool can do between two retries (#8563); then leave time for a retry that should not come
             _sut.StartListening();
-            var last = -1;
-            for (var i = 0; i < 100 && last != Volatile.Read(ref reads); i++)
-            {
-                last = Volatile.Read(ref reads);
-                await Task.Delay(100, CancellationToken.None);
-            }
+            await Task.WhenAny(gaveUp.Task, Task.Delay(TestTimeouts.CiGenerousMs, CancellationToken.None));
+            await Task.Delay(100, CancellationToken.None);
             _sut.StopListening();
 
             // Assert: the first read plus the configured retries, then nothing until the next refresh, and a single line
