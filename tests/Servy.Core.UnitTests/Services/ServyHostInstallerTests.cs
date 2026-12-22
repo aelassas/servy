@@ -1232,6 +1232,7 @@ namespace Servy.Core.UnitTests.Services
 
         [Theory]
         [InlineData(false, ServiceControllerStatus.Running)]      // StopAsync, waiting for Stopped
+        [InlineData(false, ServiceControllerStatus.StartPending)] // StopAsync, waiting out a pending start
         [InlineData(true, ServiceControllerStatus.StopPending)]   // StartAsync, waiting out a pending stop
         [InlineData(true, ServiceControllerStatus.StartPending)]  // StartAsync, waiting for Running
         public async Task StartAndStop_CancelledAfterTheEntryCheck_EndTheWaitInsteadOfRunningIntoTheTimeout(bool start, ServiceControllerStatus status)
