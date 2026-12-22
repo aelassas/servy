@@ -11,7 +11,9 @@ namespace Servy.Core.UnitTests.Helpers
     /// added, changed or removed after the process started is applied to the process environment without a restart
     /// (#7393), with the application rules (only while the process still holds the old System value) and the service
     /// rules (the registry is the source, a User variable wins, <c>Path</c> joins both). The registry is replaced by
-    /// dictionaries and every variable has a unique name, so no test depends on the machine or on another test.
+    /// dictionaries and every variable a test creates has a unique name. The exceptions are the per-account names
+    /// <c>HOMESHARE</c> (set and restored by two tests) and <c>USERNAME</c> (only read), and <c>SystemRoot</c>,
+    /// which the expansion test reads from the machine.
     /// </summary>
     public class SystemEnvironmentHelperTests : IDisposable
     {
