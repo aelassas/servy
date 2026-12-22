@@ -1,4 +1,8 @@
+using Servy.Testing;
 using Servy.UI.Services;
+using System;
+using System.Windows;
+using System.Windows.Interop;
 using Xunit;
 
 namespace Servy.UI.UnitTests.Services
@@ -6,7 +10,8 @@ namespace Servy.UI.UnitTests.Services
     /// <summary>
     /// Tests for <see cref="DialogOwner.SelectOwner{T}"/>, the choice of the window that owns a modal message box
     /// or dialog (#8453). They use <see cref="FakeWindow"/> instead of a WPF window, whose active and visible
-    /// states only a running desktop session can set.
+    /// states only a running desktop session can set. The <see cref="DialogOwner.ToWin32Owner"/> tests, which wrap
+    /// the owner of a folder dialog (#8568), use a real WPF window on an STA thread.
     /// </summary>
     public class DialogOwnerTests
     {
@@ -89,6 +94,57 @@ namespace Servy.UI.UnitTests.Services
 
             // Assert
             Assert.Null(owner);
+        }
+
+        [Fact]
+        public void ToWin32Owner_NullOwner_ReturnsNull()
+        {
+            // Arrange
+            Window window = null;
+
+            // Act
+            var owner = DialogOwner.ToWin32Owner(window);
+
+            // Assert
+            Assert.Null(owner);
+        }
+
+        [Fact]
+        public void ToWin32Owner_WindowWithoutNativeHandle_ReturnsNull()
+        {
+            // Arrange & Act
+            var hasOwner = Helper.RunOnSTA(() =>
+            {
+                var window = new Window();
+                return DialogOwner.ToWin32Owner(window) != null;
+            });
+
+            // Assert
+            Assert.False(hasOwner);
+        }
+
+        [Fact]
+        public void ToWin32Owner_WindowWithNativeHandle_ReturnsAnOwnerWithThatHandle()
+        {
+            // Arrange & Act
+            var (expected, actual) = Helper.RunOnSTA(() =>
+            {
+                var window = new Window();
+                var handle = new WindowInteropHelper(window).EnsureHandle();
+                try
+                {
+                    var owner = DialogOwner.ToWin32Owner(window);
+                    return (handle, owner?.Handle ?? IntPtr.Zero);
+                }
+                finally
+                {
+                    window.Close();
+                }
+            });
+
+            // Assert
+            Assert.NotEqual(IntPtr.Zero, expected);
+            Assert.Equal(expected, actual);
         }
     }
 }

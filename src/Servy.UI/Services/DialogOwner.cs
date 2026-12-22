@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Windows;
+using System.Windows.Interop;
 
 namespace Servy.UI.Services
 {
@@ -58,6 +59,27 @@ namespace Servy.UI.Services
         }
 
         /// <summary>
+        /// Wraps the native handle of a WPF window as a Windows Forms <see cref="System.Windows.Forms.IWin32Window"/>,
+        /// so that a Windows Forms dialog such as <see cref="System.Windows.Forms.FolderBrowserDialog"/> can be owned by it.
+        /// Call it on the UI thread.
+        /// </summary>
+        /// <param name="owner">The WPF window that should own the dialog, or <c>null</c>.</param>
+        /// <returns>
+        /// A window whose <see cref="System.Windows.Forms.IWin32Window.Handle"/> is the native handle of <paramref name="owner"/>,
+        /// or <c>null</c> when <paramref name="owner"/> is <c>null</c> or has no native window yet.
+        /// </returns>
+        public static System.Windows.Forms.IWin32Window ToWin32Owner(Window owner)
+        {
+            if (owner == null)
+            {
+                return null;
+            }
+
+            var handle = new WindowInteropHelper(owner).Handle;
+            return handle != IntPtr.Zero ? new Win32Owner(handle) : null;
+        }
+
+        /// <summary>
         /// Shows a modal message box owned by the window <see cref="Resolve"/> returns, or an unowned one
         /// when it returns <c>null</c>. Call it on the UI thread.
         /// </summary>
@@ -79,6 +101,26 @@ namespace Servy.UI.Services
             return ModalDialogCursor.ShowModal(() => owner != null
                 ? MessageBox.Show(owner, message, caption, buttons, image)
                 : MessageBox.Show(message, caption, buttons, image));
+        }
+
+        /// <summary>
+        /// A Windows Forms window that stands for a native window handle, used as the owner of a Windows Forms dialog.
+        /// </summary>
+        private sealed class Win32Owner : System.Windows.Forms.IWin32Window
+        {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="Win32Owner"/> class.
+            /// </summary>
+            /// <param name="handle">The native handle of the owner window.</param>
+            public Win32Owner(IntPtr handle)
+            {
+                Handle = handle;
+            }
+
+            /// <summary>
+            /// Gets the native handle of the owner window.
+            /// </summary>
+            public IntPtr Handle { get; }
         }
     }
 }

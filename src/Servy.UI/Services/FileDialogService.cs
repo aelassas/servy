@@ -17,6 +17,10 @@ namespace Servy.UI.Services
         /// <param name="filter">The file extension filter string (e.g., "Text files (*.txt)|*.txt").</param>
         /// <param name="title">The text to display in the title bar of the dialog.</param>
         /// <returns>The full path of the selected file if the user clicks OK; otherwise, <see langword="null"/>.</returns>
+        /// <remarks>
+        /// The dialog is owned by the window <see cref="DialogOwner.Resolve"/> returns (the active window, else the visible
+        /// main window), so it takes that window's icon and stays modal to it; it is unowned when there is no such window.
+        /// </remarks>
         private static string ShowOpenDialog(string filter, string title)
         {
             var dlg = new Microsoft.Win32.OpenFileDialog
@@ -24,7 +28,9 @@ namespace Servy.UI.Services
                 Filter = filter,
                 Title = title
             };
-            return dlg.ShowDialog() == true ? dlg.FileName : null;
+            var owner = DialogOwner.Resolve();
+            var result = owner != null ? dlg.ShowDialog(owner) : dlg.ShowDialog();
+            return result == true ? dlg.FileName : null;
         }
 
         /// <summary>
@@ -33,6 +39,10 @@ namespace Servy.UI.Services
         /// <param name="filter">The file extension filter string (e.g., "JSON files (*.json)|*.json").</param>
         /// <param name="title">The text to display in the title bar of the dialog.</param>
         /// <returns>The full path where the file should be saved if the user clicks OK; otherwise, <see langword="null"/>.</returns>
+        /// <remarks>
+        /// The dialog is owned by the window <see cref="DialogOwner.Resolve"/> returns (the active window, else the visible
+        /// main window), so it takes that window's icon and stays modal to it; it is unowned when there is no such window.
+        /// </remarks>
         private static string ShowSaveDialog(string filter, string title)
         {
             var dlg = new Microsoft.Win32.SaveFileDialog
@@ -40,7 +50,9 @@ namespace Servy.UI.Services
                 Filter = filter,
                 Title = title
             };
-            return dlg.ShowDialog() == true ? dlg.FileName : null;
+            var owner = DialogOwner.Resolve();
+            var result = owner != null ? dlg.ShowDialog(owner) : dlg.ShowDialog();
+            return result == true ? dlg.FileName : null;
         }
 
         #endregion
@@ -58,6 +70,11 @@ namespace Servy.UI.Services
             ShowOpenDialog(Strings.FileFilter_Json, title ?? Strings.Title_SelectJson);
 
         /// <inheritdoc />
+        /// <remarks>
+        /// The dialog is owned by the window <see cref="DialogOwner.Resolve"/> returns, wrapped by
+        /// <see cref="DialogOwner.ToWin32Owner"/>, so it takes that window's icon and stays modal to it;
+        /// it is unowned when there is no such window.
+        /// </remarks>
         public string OpenFolder(string title = null)
         {
             using (var dlg = new System.Windows.Forms.FolderBrowserDialog
@@ -66,7 +83,9 @@ namespace Servy.UI.Services
                 ShowNewFolderButton = true
             })
             {
-                return dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK ? dlg.SelectedPath : null;
+                var owner = DialogOwner.ToWin32Owner(DialogOwner.Resolve());
+                var result = owner != null ? dlg.ShowDialog(owner) : dlg.ShowDialog();
+                return result == System.Windows.Forms.DialogResult.OK ? dlg.SelectedPath : null;
             }
         }
 
