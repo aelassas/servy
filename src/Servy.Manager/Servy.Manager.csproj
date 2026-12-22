@@ -40,7 +40,6 @@
     <Content Include="appsettings.manager.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="servy.ico" />
   </ItemGroup>
 
   <ItemGroup>

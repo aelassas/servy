@@ -56,7 +56,6 @@
     <Content Include="appsettings.cli.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="servy.ico" />
   </ItemGroup>
 
   <ItemGroup>

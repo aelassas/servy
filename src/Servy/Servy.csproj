@@ -37,7 +37,6 @@
     <Content Include="appsettings.desktop.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="servy.ico" />
   </ItemGroup>
 
   <ItemGroup>
