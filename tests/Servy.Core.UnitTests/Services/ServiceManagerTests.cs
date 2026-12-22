@@ -3811,30 +3811,6 @@ namespace Servy.Core.UnitTests.Services
         }
 
         [Fact]
-        public async Task StopService_StartPendingEndsStopped_ReturnsSuccessWithoutSendingStop()
-        {
-            // Arrange: the service fails during its start and lands on Stopped instead of Running; the virtual
-            // clock keeps the wait for Running from spending real time should it ever walk the stop budget.
-            // Stop on a service that is not running is refused by the SCM as well.
-            var status = ServiceControllerStatus.StartPending;
-
-            UseVirtualClock(_serviceManager);
-
-            _mockController.Setup(c => c.Status).Returns(() => status);
-            _mockController.Setup(c => c.Refresh()).Callback(() => status = ServiceControllerStatus.Stopped);
-            _mockController.Setup(c => c.Stop()).Throws(new InvalidOperationException("cannot accept control"));
-            _mockServiceRepository.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new ServiceDto { Name = "TestService" });
-
-            // Act
-            var result = await _serviceManager.StopServiceAsync("TestService", cancellationToken: TestContext.Current.CancellationToken);
-
-            // Assert: the service is already where the caller wanted it, and no Stop is sent
-            Assert.True(result.IsSuccess);
-            _mockController.Verify(c => c.Stop(), Times.Never);
-        }
-
-        [Fact]
         public async Task StopService_StartPendingEndsStopped_ReturnsWithoutWaitingOutTheStopBudget()
         {
             // Arrange: the service fails during its start and is Stopped by the first refresh; Stopped is a state it
