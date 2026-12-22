@@ -418,7 +418,7 @@ namespace Servy.Core.UnitTests.Helpers
         }
 
         /// <summary>
-        /// Covers Branch 3a: serviceName.IndexOfAny(InvalidServiceChars) >= 0
+        /// Covers Branch 4a: IsValidServiceNameCharset's name.IndexOfAny(InvalidServiceChars) >= 0
         /// </summary>
         [Theory]
         [InlineData(@"My\Service")]
@@ -442,7 +442,7 @@ namespace Servy.Core.UnitTests.Helpers
         }
 
         /// <summary>
-        /// Covers Branch 3b: IsValidServiceNameCharset's name.Any(IsDisallowedNameChar) (Unicode control, format, line and paragraph separator categories)
+        /// Covers Branch 4b: IsValidServiceNameCharset's name.Any(IsDisallowedNameChar) (Unicode control, format, line and paragraph separator categories)
         /// </summary>
         [Theory]
         [InlineData("My\nService")] // Newline
