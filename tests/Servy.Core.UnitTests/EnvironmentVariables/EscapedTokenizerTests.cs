@@ -66,7 +66,8 @@ namespace Servy.Core.UnitTests.EnvironmentVariables
         }
 
         /// <summary>
-        /// Verifies that newlines and carriage returns can be used as unescaped delimiters or escaped to keep segments together.
+        /// Verifies that a line feed preceded by a backslash is not a split point, so the segment that
+        /// contains it stays whole and keeps the backslash for <see cref="EscapedTokenizer.Unescape"/>.
         /// </summary>
         [Fact]
         public void SplitByUnescapedDelimiters_EscapedNewlines_KeepsSegmentsTogether()
