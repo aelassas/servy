@@ -157,7 +157,8 @@ namespace Servy.Core.UnitTests.Logging
             // Arrange
             // A NUL character passes Path.Combine, which does not validate characters, and is
             // then rejected with an ArgumentException by the managed path check in the writer's
-            // new FileInfo(path), before any Win32 CreateFile call is made.
+            // constructor (the Path.GetFullPath(path) its reparse-point check runs first), before
+            // any Win32 CreateFile call is made.
             string illegalFileName = "Invalid\0Char.log";
 
             // Act
