@@ -604,7 +604,8 @@ namespace Servy.Core.UnitTests.Services
             // Act
             var ex = await Assert.ThrowsAsync<ArgumentException>(act);
 
-            // Assert: the guard in the preserved-type lookup answers (lower-case message), not the plain operation's own check
+            // Assert: the guard in the preserved-type lookup answers, not the plain operation's own check. Both throw the same
+            // lower-case message, so the message cannot tell them apart; the repository read that never happens does.
             Assert.Equal("serviceName", ex.ParamName);
             Assert.StartsWith("service name cannot be null or whitespace.", ex.Message, StringComparison.Ordinal);
             _serviceRepository.Verify(x => x.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
