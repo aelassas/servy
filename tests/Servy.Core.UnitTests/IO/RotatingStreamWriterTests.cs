@@ -2254,7 +2254,7 @@ namespace Servy.Core.UnitTests.IO
     /// of their own rather than taking the whole of <see cref="RotatingStreamWriterTests"/> out of parallel
     /// execution.
     /// </summary>
-    [Collection(LoggerCollection.Name)] // the escalation is asserted through the static Logger
+    [Collection(LoggerCollection.Name)] // the cases that assert on log output read it through the static Logger
     public class RotatingStreamWriterRetentionAlarmTests : TempDirectoryTestBase
     {
         /// <summary>
