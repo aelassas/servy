@@ -3559,6 +3559,29 @@ namespace Servy.Core.UnitTests.Services
         }
 
         [Fact]
+        public async Task StartService_CancelledWhileWaitingOutAStopInProgress_Rethrows()
+        {
+            // Arrange: the service never leaves StopPending, so Start waits for Stopped before sending Start
+            _mockController.Setup(c => c.Status).Returns(ServiceControllerStatus.StopPending);
+            _mockServiceRepository.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = "TestService" });
+
+            using (var cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken))
+            {
+                var polls = UseClockCancelledOnFirstPoll(_serviceManager, cts);
+
+                // Act
+                var ex = await Record.ExceptionAsync(() =>
+                    _serviceManager.StartServiceAsync("TestService", cancellationToken: cts.Token));
+
+                // Assert: the cancellation ends the pre-start wait on the first poll, and Start is never sent
+                Assert.IsAssignableFrom<OperationCanceledException>(ex);
+                Assert.Equal(1, polls());
+                _mockController.Verify(c => c.Start(), Times.Never);
+            }
+        }
+
+        [Fact]
         public async Task StartService_AlreadyStartPending_JoinsTheStartWithoutSendingStart()
         {
             // Arrange: the service is already starting; the SCM refuses a second Start with
@@ -3928,6 +3951,29 @@ namespace Servy.Core.UnitTests.Services
                 Assert.IsAssignableFrom<OperationCanceledException>(ex);
                 Assert.Equal(1, polls());
                 _mockController.Verify(c => c.Stop(), Times.Once);
+            }
+        }
+
+        [Fact]
+        public async Task StopService_CancelledWhileWaitingOutAStartInProgress_Rethrows()
+        {
+            // Arrange: the service never leaves StartPending, so Stop waits for Running before sending Stop
+            _mockController.Setup(c => c.Status).Returns(ServiceControllerStatus.StartPending);
+            _mockServiceRepository.Setup(r => r.GetByNameAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = "TestService" });
+
+            using (var cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken))
+            {
+                var polls = UseClockCancelledOnFirstPoll(_serviceManager, cts);
+
+                // Act
+                var ex = await Record.ExceptionAsync(() =>
+                    _serviceManager.StopServiceAsync("TestService", cancellationToken: cts.Token));
+
+                // Assert: the cancellation ends the pre-stop wait on the first poll, and Stop is never sent
+                Assert.IsAssignableFrom<OperationCanceledException>(ex);
+                Assert.Equal(1, polls());
+                _mockController.Verify(c => c.Stop(), Times.Never);
             }
         }
 
