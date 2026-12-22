@@ -557,7 +557,8 @@ namespace Servy.Core.UnitTests.Security
             Assert.All(v2Enc, b => Assert.Equal(0, b));
             Assert.All(v2Hmac, b => Assert.Equal(0, b));
 
-            // Act 2: Second Dispose (Covers the 'if (_disposed) return' branch)
+            // Act 2: Second Dispose (covers SecureDisposable.Dispose(bool)'s early return when
+            // Interlocked.Exchange(ref _disposed, 1) finds the flag already set)
             // This should not throw or cause any side effects
             var record = Record.Exception(() => secureData.Dispose());
 
