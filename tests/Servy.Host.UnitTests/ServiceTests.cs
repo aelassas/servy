@@ -768,14 +768,15 @@ namespace Servy.Host.UnitTests
             _repository.Setup(r => r.GetAllAsync(false, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new[] { new ServiceDto { Name = "a", RunAsLocalSystem = false, UserAccount = @"CONTOSO\deleted-user" } });
 
-            // Act
+            var gaveUp = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _logger.Setup(l => l.Warn(It.Is<string>(m => m.Contains("No further retry")), It.IsAny<Exception>()))
+                .Callback(() => gaveUp.TrySetResult(true));
+
+            // Act: wait for the line that ends the retries, not for the lookup count to stop moving, which a stalled
+            // thread pool can do between two retries (#8564); then leave time for a retry that should not come
             _sut.StartListening();
-            var last = -1;
-            for (var i = 0; i < 100 && last != Volatile.Read(ref lookups); i++)
-            {
-                last = Volatile.Read(ref lookups);
-                await Task.Delay(100, CancellationToken.None);
-            }
+            await Task.WhenAny(gaveUp.Task, Task.Delay(TestTimeouts.CiGenerousMs, CancellationToken.None));
+            await Task.Delay(100, CancellationToken.None);
             _sut.StopListening();
 
             // Assert: the first build plus the configured retries, then nothing until the next refresh
