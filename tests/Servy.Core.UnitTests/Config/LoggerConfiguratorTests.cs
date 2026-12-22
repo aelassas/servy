@@ -11,7 +11,7 @@ namespace Servy.Core.UnitTests.Config
 {
     /// <summary>
     /// Unit tests for <see cref="LoggerConfigurator"/>, the single logging configuration entry point
-    /// shared by the CLI, Restarter, Service, Manager and Desktop processes.
+    /// shared by the CLI, Restarter, Service, Host, Manager and Desktop processes.
     /// </summary>
     /// <remarks>
     /// Shares <see cref="LoggerCollection"/> with the <c>Logger</c> tests: <c>ConfigureFromAppSettings</c>
