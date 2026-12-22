@@ -314,9 +314,11 @@ namespace Servy.UI.Theming
                 ["ControlBorderIdleOpacity"] = 1.0,
                 ["ControlBorderHoverOpacity"] = 1.0,
                 ["ColumnHeaderDividerOpacity"] = 1.0,
+                ["MenuDividerOpacity"] = 1.0,
                 ["RowHoverBrush"] = SystemColors.ControlBrush,
                 ["CheckedRowBackgroundBrush"] = SystemColors.ControlBrush,
                 ["GraphGridBrush"] = Brushes.Transparent,
+                ["MenuGutterBrush"] = Brushes.Transparent,
                 ["PrimaryTextBrush"] = SystemColors.WindowTextBrush,
                 ["SecondaryTextBrush"] = SystemColors.GrayTextBrush,
                 ["ErrorTextBrush"] = SystemColors.WindowTextBrush,
@@ -350,14 +352,6 @@ namespace Servy.UI.Theming
                 ["ConsoleSelectionBackgroundBrush"] = SystemColors.HighlightBrush,
                 ["ConsoleHoverBackgroundBrush"] = SystemColors.ControlBrush,
                 ["SplitterBrush"] = SystemColors.ControlDarkBrush,
-                ["ControlBorderIdleOpacity"] = 1.0,
-                ["ControlBorderHoverOpacity"] = 1.0,
-                ["ColumnHeaderDividerOpacity"] = 1.0,
-                ["MenuDividerOpacity"] = 1.0,
-                ["RowHoverBrush"] = SystemColors.ControlBrush,
-                ["CheckedRowBackgroundBrush"] = SystemColors.ControlBrush,
-                ["GraphGridBrush"] = Brushes.Transparent,
-                ["MenuGutterBrush"] = Brushes.Transparent,
             };
 
             return dictionary;
