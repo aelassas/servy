@@ -820,7 +820,12 @@ namespace Servy.Service.UnitTests
 
             // The same flag bypasses stdout/stderr redirection, which is what the notice announces
             mockProcess.VerifyAdd(p => p.OutputDataReceived += It.IsAny<DataReceivedEventHandler>(), Times.Never);
+            mockProcess.VerifyAdd(p => p.ErrorDataReceived += It.IsAny<DataReceivedEventHandler>(), Times.Never);
             mockProcess.Verify(p => p.BeginOutputReadLine(), Times.Never);
+            mockProcess.Verify(p => p.BeginErrorReadLine(), Times.Never);
+
+            // ... while the exit handler that drives recovery is still attached
+            mockProcess.VerifyAdd(p => p.Exited += It.IsAny<EventHandler>(), Times.Once);
         }
 
         /// <summary>
