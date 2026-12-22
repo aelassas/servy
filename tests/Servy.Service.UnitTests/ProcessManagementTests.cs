@@ -423,7 +423,6 @@ namespace Servy.Service.UnitTests
             }
         }
 
-
         private const string PreStopExe = @"C:\hooks\prestop.exe";
 
         /// <summary>

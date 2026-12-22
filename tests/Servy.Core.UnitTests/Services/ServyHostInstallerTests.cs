@@ -1236,7 +1236,6 @@ namespace Servy.Core.UnitTests.Services
             }
         }
 
-
         [Theory]
         [InlineData(false, ServiceControllerStatus.Running)]      // StopAsync, waiting for Stopped
         [InlineData(false, ServiceControllerStatus.StartPending)] // StopAsync, waiting out a pending start
