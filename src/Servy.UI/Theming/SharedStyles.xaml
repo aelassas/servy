@@ -350,10 +350,65 @@
 
   <!-- Compact Menu Separator -->
   <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
-    <Setter Property="Margin" Value="28,2,2,2" />
+    <Setter Property="Margin" Value="2,2,2,2" />
     <Setter Property="Height" Value="1" />
     <Setter Property="Background" Value="{DynamicResource TabItemBorderBrush}" />
     <Setter Property="Opacity" Value="0.3" />
+  </Style>
+
+  <!-- Implicit Aero-style ContextMenu (matches Menu dropdowns) -->
+  <Style TargetType="ContextMenu">
+    <Setter Property="Background" Value="{DynamicResource MenuBarBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource TabItemBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="1,1,1,2" />
+    <Setter Property="HasDropShadow" Value="False" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <Border Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  Padding="{TemplateBinding Padding}"
+                  UseLayoutRounding="True"
+                  SnapsToDevicePixels="True">
+            <Grid Grid.IsSharedSizeScope="True" UseLayoutRounding="True">
+              <!-- Slightly darker 27px left gutter (1px item border + 26px icon column) -->
+              <Rectangle Width="27"
+                         Panel.ZIndex="0"
+                         HorizontalAlignment="Left"
+                         VerticalAlignment="Stretch"
+                         Fill="Black"
+                         Opacity="0.03"
+                         IsHitTestVisible="False"
+                         SnapsToDevicePixels="True" />
+
+              <ScrollViewer Panel.ZIndex="1"
+                            CanContentScroll="False"
+                            VerticalScrollBarVisibility="Auto">
+                <StackPanel IsItemsHost="True"
+                            KeyboardNavigation.DirectionalNavigation="Cycle" />
+              </ScrollViewer>
+
+              <!-- Continuous vertical divider pinned to the right edge of the 27px gutter -->
+              <Rectangle Width="1"
+                         Panel.ZIndex="2"
+                         HorizontalAlignment="Left"
+                         VerticalAlignment="Stretch"
+                         Margin="27,0,0,0"
+                         Fill="{TemplateBinding BorderBrush}"
+                         Opacity="0.3"
+                         IsHitTestVisible="False"
+                         SnapsToDevicePixels="True" />
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
   </Style>
 
   <!-- Implicit Aero-style Button Style -->
@@ -466,7 +521,7 @@
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-              <Setter TargetName="CheckBoxBorder" Property="Opacity" Value="1" />
+              <Setter TargetName="CheckBoxBorder" Property="Opacity" Value="{DynamicResource ControlBorderHoverOpacity}" />
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
               <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
@@ -547,7 +602,7 @@
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="OuterCircleBorder" Property="Stroke" Value="{DynamicResource AccentBrush}" />
-              <Setter TargetName="OuterCircleBorder" Property="Opacity" Value="1" />
+              <Setter TargetName="OuterCircleBorder" Property="Opacity" Value="{DynamicResource ControlBorderHoverOpacity}" />
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
               <Setter TargetName="OuterCircleBorder" Property="Stroke" Value="{DynamicResource AccentBrush}" />

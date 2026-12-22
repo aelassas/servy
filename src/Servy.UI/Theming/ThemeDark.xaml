@@ -7,11 +7,11 @@
   <SolidColorBrush x:Key="AccentPressedBrush" Color="#146078" />
   <SolidColorBrush x:Key="AccentTextBrush" Color="#5CC8E8" />
   <SolidColorBrush x:Key="OnAccentTextBrush" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="ControlBorderBrush" Color="#5A5A5A" />
+  <SolidColorBrush x:Key="ControlBorderBrush" Color="#6E6E6E" />
   <!-- Opacity of an idle control outline in SharedStyles.xaml (the high-contrast palette uses 1) -->
-  <sys:Double x:Key="ControlBorderIdleOpacity">0.7</sys:Double>
-  <!-- Opacity of a hovered text box or password box outline in SharedStyles.xaml (the high-contrast palette uses 1) -->
-  <sys:Double x:Key="ControlBorderHoverOpacity">0.6</sys:Double>
+  <sys:Double x:Key="ControlBorderIdleOpacity">0.65</sys:Double>
+  <!-- Opacity of a hovered control outline in SharedStyles.xaml (the high-contrast palette uses 1) -->
+  <sys:Double x:Key="ControlBorderHoverOpacity">0.55</sys:Double>
   <!-- Opacity of the divider lines of the Servy Manager select-all column header (the high-contrast palette uses 1) -->
   <sys:Double x:Key="ColumnHeaderDividerOpacity">0.5</sys:Double>
 
