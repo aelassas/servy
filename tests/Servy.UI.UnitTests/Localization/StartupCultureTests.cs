@@ -927,6 +927,36 @@ namespace Servy.UI.UnitTests.Localization
         }
 
         [Fact]
+        public void ApplyFormattingCulture_ProductionOverloadWithNothingToApply_ChangesNothing()
+        {
+            // Arrange
+            var previousCurrent = CultureInfo.CurrentCulture;
+            var previousDefault = CultureInfo.DefaultThreadCurrentCulture;
+            var system = new StartupCultureResult(AppLanguage.System, Culture("de"), null, null);
+            var noCulture = new StartupCultureResult(AppLanguage.French, null, null, null);
+
+            try
+            {
+                // Act
+                var appliedForNoResult = StartupCulture.ApplyFormattingCulture(null);
+                var appliedForSystem = StartupCulture.ApplyFormattingCulture(system);
+                var appliedForNoCulture = StartupCulture.ApplyFormattingCulture(noCulture);
+
+                // Assert
+                Assert.Null(appliedForNoResult);
+                Assert.Null(appliedForSystem);
+                Assert.Null(appliedForNoCulture);
+                Assert.Equal(previousCurrent.Name, CultureInfo.CurrentCulture.Name);
+                Assert.Same(previousDefault, CultureInfo.DefaultThreadCurrentCulture);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCurrent;
+                CultureInfo.DefaultThreadCurrentCulture = previousDefault;
+            }
+        }
+
+        [Fact]
         public void ApplyFormattingCulture_NullOverride_ThrowsArgumentNullException()
         {
             // Arrange & Act
