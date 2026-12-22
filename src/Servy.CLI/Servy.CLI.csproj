@@ -153,6 +153,7 @@
     <Content Include="App.config">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="servy.ico" />
     <EmbeddedResource Include="Resources\Servy.Host.Net48.pdb" />
     <EmbeddedResource Include="Resources\Servy.Host.Net48.exe" />
     <EmbeddedResource Include="Resources\Dapper.dll" />
@@ -188,9 +189,6 @@
     <None Include="Servy.psm1" />
     <None Include="Servy.test.ps1" />
     <None Include="TestCommon.ps1" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="servy.ico" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Resources\Strings.resx">

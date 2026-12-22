@@ -292,6 +292,7 @@
     <Content Include="App.config">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Resource Include="servy.ico" />
     <EmbeddedResource Include="Resources\Servy.Host.Net48.pdb" />
     <EmbeddedResource Include="Resources\Servy.Host.Net48.exe" />
     <EmbeddedResource Include="Resources\Dapper.dll" />
@@ -317,7 +318,6 @@
     <Resource Include="Resources\Icons\Error.png" />
     <Resource Include="Resources\Icons\Info.png" />
     <Resource Include="Resources\Icons\Warning.png" />
-    <Resource Include="servy.ico" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Servy.Core\Servy.Core.csproj">
