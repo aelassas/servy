@@ -415,7 +415,6 @@ namespace Servy.Service.UnitTests
                 It.IsAny<Exception>()), Times.Once);
         }
 
-
         private const string PreStopExe = @"C:\hooks\prestop.exe";
 
         /// <summary>
