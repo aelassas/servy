@@ -2,6 +2,7 @@ using Servy.Core.Config;
 using Servy.Testing;
 using Servy.UI.Theming;
 using System.Windows;
+using System.Windows.Media;
 using System.Xml.Linq;
 
 namespace Servy.UI.UnitTests.Theming
@@ -16,7 +17,8 @@ namespace Servy.UI.UnitTests.Theming
     /// with the hover foreground (issue #8532), and that a later trigger that replaces that background replaces the
     /// foreground too (issue #8538), and that every window root uses the keyed window style that sets the base font size
     /// (issue #8547), and that no literal opacity outside disabled-state triggers fades system colours in High Contrast
-    /// (issue #8560).
+    /// (issue #8560), and that the context-menu gutter takes its tint from the palette, which the high-contrast palette
+    /// makes transparent (issue #8560).
     /// </summary>
     public class SharedStylesTests
     {
@@ -497,6 +499,45 @@ namespace Servy.UI.UnitTests.Theming
 
             // Assert
             Assert.Equal(expected, Assert.IsType<double>(actual));
+        }
+
+        /// <summary>
+        /// Verifies that the context-menu gutter takes its tint from the palette instead of a literal color, so the
+        /// high-contrast palette can make it transparent (issue #8560).
+        /// </summary>
+        [Fact]
+        public void ContextMenuGutter_TakesItsFillFromThePalette()
+        {
+            // Arrange
+            var style = SharedImplicitStyle("ContextMenu");
+
+            // Act
+            var gutter = style.Descendants(Presentation + "Rectangle")
+                .Single(rectangle => rectangle.Attribute("Width")?.Value == "27");
+
+            // Assert
+            Assert.Equal("{DynamicResource MenuGutterBrush}", gutter.Attribute("Fill")?.Value);
+        }
+
+        /// <summary>
+        /// Verifies that the high-contrast palette makes the context-menu gutter transparent, so it never draws a tint
+        /// that is not one of the system colors the user picked (issue #8560).
+        /// </summary>
+        [Fact]
+        public void HighContrastDictionary_MenuGutterBrush_IsTransparent()
+        {
+            // Arrange
+            var expected = Colors.Transparent;
+
+            // Act
+            var actual = Helper.RunOnSTA(() =>
+            {
+                var dictionary = (ResourceDictionary)TestReflection.InvokeNonPublicStatic(typeof(ThemeManager), "CreateHighContrastDictionary")!;
+                return Assert.IsType<SolidColorBrush>(dictionary["MenuGutterBrush"]).Color;
+            });
+
+            // Assert
+            Assert.Equal(expected, actual);
         }
 
         /// <summary>
