@@ -349,7 +349,15 @@ namespace Servy.UI.Theming
                 ["ConsoleErrorTextBrush"] = SystemColors.ControlTextBrush,
                 ["ConsoleSelectionBackgroundBrush"] = SystemColors.HighlightBrush,
                 ["ConsoleHoverBackgroundBrush"] = SystemColors.ControlBrush,
-                ["SplitterBrush"] = SystemColors.ControlDarkBrush
+                ["SplitterBrush"] = SystemColors.ControlDarkBrush,
+                ["ControlBorderIdleOpacity"] = 1.0,
+                ["ControlBorderHoverOpacity"] = 1.0,
+                ["ColumnHeaderDividerOpacity"] = 1.0,
+                ["MenuDividerOpacity"] = 1.0,
+                ["RowHoverBrush"] = SystemColors.ControlBrush,
+                ["CheckedRowBackgroundBrush"] = SystemColors.ControlBrush,
+                ["GraphGridBrush"] = Brushes.Transparent,
+                ["MenuGutterBrush"] = Brushes.Transparent,
             };
 
             return dictionary;

@@ -103,7 +103,7 @@
                        VerticalAlignment="Stretch"
                        Margin="27,0,0,0"
                        Fill="{DynamicResource TabItemBorderBrush}"
-                       Opacity="0.3"
+                       Opacity="{DynamicResource MenuDividerOpacity}"
                        IsHitTestVisible="False"
                        SnapsToDevicePixels="True" />
           </Grid>
@@ -301,7 +301,7 @@
                        VerticalAlignment="Stretch"
                        Margin="27,0,0,0"
                        Fill="{DynamicResource TabItemBorderBrush}"
-                       Opacity="0.3"
+                       Opacity="{DynamicResource MenuDividerOpacity}"
                        IsHitTestVisible="False"
                        SnapsToDevicePixels="True" />
           </Grid>
@@ -353,7 +353,7 @@
     <Setter Property="Margin" Value="2,2,2,2" />
     <Setter Property="Height" Value="1" />
     <Setter Property="Background" Value="{DynamicResource TabItemBorderBrush}" />
-    <Setter Property="Opacity" Value="0.3" />
+    <Setter Property="Opacity" Value="{DynamicResource MenuDividerOpacity}"/>
   </Style>
 
   <!-- Implicit Aero-style ContextMenu (matches Menu dropdowns) -->
@@ -379,13 +379,12 @@
             <Grid Grid.IsSharedSizeScope="True" UseLayoutRounding="True">
               <!-- Slightly darker 27px left gutter (1px item border + 26px icon column) -->
               <Rectangle Width="27"
-                         Panel.ZIndex="0"
-                         HorizontalAlignment="Left"
-                         VerticalAlignment="Stretch"
-                         Fill="Black"
-                         Opacity="0.03"
-                         IsHitTestVisible="False"
-                         SnapsToDevicePixels="True" />
+                      Panel.ZIndex="0"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Stretch"
+                      Fill="{DynamicResource MenuGutterBrush}"
+                      IsHitTestVisible="False"
+                      SnapsToDevicePixels="True" />
 
               <ScrollViewer Panel.ZIndex="1"
                             CanContentScroll="False"
@@ -401,7 +400,7 @@
                          VerticalAlignment="Stretch"
                          Margin="27,0,0,0"
                          Fill="{TemplateBinding BorderBrush}"
-                         Opacity="0.3"
+                         Opacity="{DynamicResource MenuDividerOpacity}"
                          IsHitTestVisible="False"
                          SnapsToDevicePixels="True" />
             </Grid>

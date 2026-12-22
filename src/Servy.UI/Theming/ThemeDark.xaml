@@ -14,6 +14,10 @@
   <sys:Double x:Key="ControlBorderHoverOpacity">0.55</sys:Double>
   <!-- Opacity of the divider lines of the Servy Manager select-all column header (the high-contrast palette uses 1) -->
   <sys:Double x:Key="ColumnHeaderDividerOpacity">0.5</sys:Double>
+  <!-- Opacity of the menu dropdown and context-menu divider/separator lines (the high-contrast palette uses 1) -->
+  <sys:Double x:Key="MenuDividerOpacity">0.3</sys:Double>
+  <!-- Subtle tint for the 27px ContextMenu left gutter (~3% black, transparent in high contrast) -->
+  <SolidColorBrush x:Key="MenuGutterBrush" Color="#08000000" />
 
   <!-- Application surfaces and text -->
   <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#202020" />

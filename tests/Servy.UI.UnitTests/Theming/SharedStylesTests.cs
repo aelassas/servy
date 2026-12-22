@@ -15,7 +15,8 @@ namespace Servy.UI.UnitTests.Theming
     /// hover triggers do the same for the hovered outlines (issue #8529), and that every hover background is paired
     /// with the hover foreground (issue #8532), and that a later trigger that replaces that background replaces the
     /// foreground too (issue #8538), and that every window root uses the keyed window style that sets the base font size
-    /// (issue #8547).
+    /// (issue #8547), and that no literal opacity outside disabled-state triggers fades system colours in High Contrast
+    /// (issue #8560).
     /// </summary>
     public class SharedStylesTests
     {
@@ -441,14 +442,47 @@ namespace Servy.UI.UnitTests.Theming
         }
 
         /// <summary>
-        /// Verifies that the high-contrast palette draws the hovered text box and password box outlines and the Servy
-        /// Manager select-all column header dividers fully opaque, so they keep the system color the user picked instead
-        /// of a blend of it with the background (issue #8529).
+        /// Verifies that every <c>Opacity</c> attribute and <c>Opacity</c> setter in the shared dictionary is either 1 or
+        /// a palette resource (apart from disabled-state <c>IsEnabled="False"</c> dimming), so High Contrast never fades a
+        /// system color through a literal (issues #8525, #8529, #8560).
+        /// </summary>
+        [Fact]
+        public void SharedStyles_OpacityValues_AreOneOrAPaletteResource()
+        {
+            // Arrange
+            var document = LoadXaml("src", "Servy.UI", "Theming", "SharedStyles.xaml");
+
+            // Act
+            var attributeLiterals = document.Descendants()
+                .Select(element => element.Attribute("Opacity")?.Value)
+                .Where(value => value != null);
+
+            var setterLiterals = document.Descendants(Presentation + "Setter")
+                .Where(setter => setter.Attribute("Property")?.Value == "Opacity")
+                .Where(setter => !(setter.Parent?.Name == Presentation + "Trigger"
+                                   && setter.Parent.Attribute("Property")?.Value == "IsEnabled"
+                                   && setter.Parent.Attribute("Value")?.Value == "False"))
+                .Select(setter => setter.Attribute("Value")?.Value);
+
+            var literals = attributeLiterals
+                .Concat(setterLiterals)
+                .Where(value => value != null && value != "1" && !value.StartsWith("{DynamicResource ", StringComparison.Ordinal))
+                .ToArray();
+
+            // Assert
+            Assert.Empty(literals);
+        }
+
+        /// <summary>
+        /// Verifies that the high-contrast palette draws the hovered text box and password box outlines, the Servy Manager
+        /// select-all column header dividers and the menu dividers fully opaque, so they keep the system color the user
+        /// picked instead of a blend of it with the background (issues #8529, #8560).
         /// </summary>
         /// <param name="key">The opacity resource key.</param>
         [Theory]
         [InlineData("ControlBorderHoverOpacity")]
         [InlineData("ColumnHeaderDividerOpacity")]
+        [InlineData("MenuDividerOpacity")]
         public void HighContrastDictionary_HoverAndDividerOpacity_IsFullyOpaque(string key)
         {
             // Arrange
