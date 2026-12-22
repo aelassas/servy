@@ -906,8 +906,9 @@ namespace Servy.Core.UnitTests.Helpers
             // The first Status read (after the unconditional entry Refresh()) must be StartPending so
             // the method enters the settle loop instead of the early "already stopped" check. The
             // SECOND Refresh() is the one inside the settle loop body; make that one observe Stopped,
-            // so the loop exits NORMALLY - the path both existing settle-loop tests miss, since each
-            // pins Status to StartPending forever and can only leave the loop by throwing.
+            // so the loop exits NORMALLY onto Stopped - the path no other settle-loop test takes: the
+            // two StartPending tests below pin Status forever and can only leave the loop by throwing,
+            // and the PausePending/ContinuePending theory settles on a state that still needs Stop().
             scMock.Setup(x => x.Status).Returns(() => refreshCount < 2 ? ServiceControllerStatus.StartPending : ServiceControllerStatus.Stopped);
             scMock.Setup(x => x.Refresh()).Callback(() => refreshCount++);
 
