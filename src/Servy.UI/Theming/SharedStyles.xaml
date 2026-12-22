@@ -993,4 +993,15 @@
       </Setter.Value>
     </Setter>
   </Style>
+
+  <!-- Keep DataGrid selected cells aligned with the Servy accent palette -->
+  <Style TargetType="DataGridCell">
+    <Style.Triggers>
+      <Trigger Property="IsSelected" Value="True">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
 </ResourceDictionary>
