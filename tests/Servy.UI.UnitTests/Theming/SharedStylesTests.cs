@@ -474,9 +474,9 @@ namespace Servy.UI.UnitTests.Theming
         }
 
         /// <summary>
-        /// Verifies that the high-contrast palette draws the hovered text box and password box outlines, the Servy Manager
-        /// select-all column header dividers and the menu dividers fully opaque, so they keep the system color the user
-        /// picked instead of a blend of it with the background (issues #8529, #8560).
+        /// Verifies that the high-contrast palette draws the hovered text box, password box, combo box, check box and radio
+        /// button outlines, the Servy Manager select-all column header dividers and the menu dividers fully opaque, so they
+        /// keep the system color the user picked instead of a blend of it with the background (issues #8529, #8560).
         /// </summary>
         /// <param name="key">The opacity resource key.</param>
         [Theory]
