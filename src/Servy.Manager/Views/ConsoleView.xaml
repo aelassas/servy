@@ -16,7 +16,7 @@
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
   </views:ServiceSearchUserControl.Resources>
 
-  <Grid>
+  <Grid Background="Transparent" PreviewMouseDown="RootGrid_PreviewMouseDown">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="300" />
       <ColumnDefinition Width="4*" />
@@ -92,7 +92,8 @@
                        VerticalAlignment="Center"
                        Margin="5,0" />
 
-            <TextBox Text="{Binding ConsoleSearchText, UpdateSourceTrigger=PropertyChanged}"
+            <TextBox x:Name="ConsoleFilterTextBox"
+                     Text="{Binding ConsoleSearchText, UpdateSourceTrigger=PropertyChanged}"
                      Background="#3C3C3C"
                      Foreground="White"
                      BorderThickness="0"
