@@ -1083,7 +1083,7 @@ namespace Servy.Core.Services
                         return OperationResult.Failure(string.Format(Strings.Msg_UninstallOpenServiceFailed, serviceName, openErr));
                     }
 
-                    // 2. The Wait Loop: Now fully cancellable
+                    // 2. Stop the service and wait for Stopped; the token cancels every wait
                     ServiceDto? service;
                     using (var sc = _controllerFactory(serviceName))
                     {
