@@ -3409,6 +3409,34 @@ namespace Servy.Core.UnitTests.Services
             }
         }
 
+        [Fact]
+        public async Task UninstallService_CancelledWhileWaitingOutAStartInProgress_RethrowsWithoutSendingStop()
+        {
+            // Arrange: the service never leaves StartPending, so the uninstall waits for Running before sending the stop
+            var serviceName = "ServiceName";
+            var scmHandle = _handles.Scm(123);
+            var serviceHandle = _handles.Service(456);
+
+            _mockController.Setup(c => c.Status).Returns(ServiceControllerStatus.StartPending);
+            _mockWindowsServiceApi.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>())).Returns(scmHandle);
+            _mockWindowsServiceApi.Setup(x => x.OpenService(scmHandle, serviceName, It.IsAny<uint>())).Returns(serviceHandle);
+
+            using (var cts = new CancellationTokenSource())
+            {
+                var polls = UseClockCancelledOnFirstPoll(_serviceManager, cts);
+
+                // Act
+                var ex = await Record.ExceptionAsync(() =>
+                    _serviceManager.UninstallServiceAsync(serviceName, cts.Token));
+
+                // Assert: the cancellation ends the pre-stop wait on the first poll; neither the stop nor the delete is sent
+                Assert.IsAssignableFrom<OperationCanceledException>(ex);
+                Assert.Equal(1, polls());
+                _mockWindowsServiceApi.Verify(x => x.ControlService(It.IsAny<SafeServiceHandle>(), It.IsAny<uint>(), ref It.Ref<SERVICE_STATUS>.IsAny), Times.Never);
+                _mockWindowsServiceApi.Verify(x => x.DeleteService(It.IsAny<SafeServiceHandle>()), Times.Never);
+            }
+        }
+
         [Theory]
         [InlineData(null)]
         [InlineData("")]
