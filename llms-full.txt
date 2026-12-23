@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-21T21:12:05Z
+> Generated on: 2026-12-23T06:53:08Z
 
 ---
 
@@ -764,9 +764,9 @@ Check **Preserve service state across system reboots**, directly under **Startup
 With the option on, Servy sets the Windows Startup Type of the service as follows:
 
 - **Install:** a new service is created with the **Manual** startup type. Installing over an existing service sets the selected automatic type if the service is running and **Manual** if it is stopped. While it is starting, stopping or paused, its startup type is left unchanged.
-- **Start:** sets the selected automatic type before the service is started, and sets **Manual** again if the start fails. A service that was set to **Disabled** outside Servy is started the same way instead of being refused.
+- **Start:** sets the selected automatic type before the service is started, and sets **Manual** again if the start fails. A start that times out while the service is still starting keeps the automatic type, because the service can still reach the running state. A service that was set to **Disabled** outside Servy is started the same way instead of being refused.
 - **Stop:** sets **Manual** once the service has stopped. A stop that fails or times out leaves the startup type unchanged.
-- **Restart:** never sets **Manual** while the service stops, and sets the selected automatic type before it starts again (**Manual** again if that start fails). A stopped **Manual** service that you restart therefore ends up running with its automatic type.
+- **Restart:** never sets **Manual** while the service stops, and sets the selected automatic type before it starts again (**Manual** again if that start fails, but not if it times out while the service is still starting). A stopped **Manual** service that you restart therefore ends up running with its automatic type.
 
 If the startup type cannot be changed after a successful start or stop, the operation still succeeds and a warning is written to the log. The same rules apply to Start, Stop and Restart in [Servy Manager](https://github.com/aelassas/servy/wiki/Servy-Manager), to `servy-cli start`, `stop` and `restart` (see [Servy CLI](https://github.com/aelassas/servy/wiki/Servy-CLI)), and to `Start-ServyService`, `Stop-ServyService` and `Restart-ServyService` (see [Servy PowerShell Module](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module)). With the option off, these actions leave the startup type alone, as before.
 
@@ -978,7 +978,7 @@ The Manager provides a central place to view all installed services, their statu
 
 <img alt="servy-manager-services" src="https://github.com/user-attachments/assets/bed472ea-35b5-4b78-9f19-3377f2a73342" />
 
-**Start**, **Stop** and **Restart**, and **Start Selected**, **Stop Selected** and **Restart Selected** for several services at once, follow each service's **Preserve service state across system reboots** option (see [Preserve Service State Across System Reboots](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#preserve-service-state-across-system-reboots)). For a service with the option on, Start and Restart set its configured automatic startup type before the service starts (and **Manual** again if the start fails), and Stop sets **Manual** once the service has stopped, so it comes back after a reboot in the state you left it in. Such a service is started even if it was set to **Disabled** outside Servy. The **Startup Type** column shows the live Windows startup type (**Manual** after a stop), while Servy's database keeps the configured automatic type. Starts and stops outside Servy (`services.msc`, `sc.exe`, crashes) do not change the startup type, and a service that another **Automatic** service depends on can still be started at boot.
+**Start**, **Stop** and **Restart**, and **Start Selected**, **Stop Selected** and **Restart Selected** for several services at once, follow each service's **Preserve service state across system reboots** option (see [Preserve Service State Across System Reboots](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#preserve-service-state-across-system-reboots)). For a service with the option on, Start and Restart set its configured automatic startup type before the service starts (and **Manual** again if the start fails, but not if it times out while the service is still starting), and Stop sets **Manual** once the service has stopped, so it comes back after a reboot in the state you left it in. Such a service is started even if it was set to **Disabled** outside Servy. The **Startup Type** column shows the live Windows startup type (**Manual** after a stop), while Servy's database keeps the configured automatic type. Starts and stops outside Servy (`services.msc`, `sc.exe`, crashes) do not change the startup type, and a service that another **Automatic** service depends on can still be started at boot.
 
 ### Performance
 
@@ -1805,7 +1805,7 @@ backup-agent  Backup Agent  Nightly backup job  Manual        Stopped  -
 * `show`: Show a Servy Windows service configuration in a human-readable form, or list all services when no name is given. Encrypted fields are masked unless `--decrypt` is passed.
 * `--version`: Show CLI version (it's a global flag).
 
-For a service installed with `--preserveServiceState`, `start` and `restart` set the startup type given by `--preservedStartupType` before the service starts and set it back to `Manual` if the start fails, and `stop` sets `Manual` once the service has stopped (a stop that fails or times out leaves it unchanged). `restart` never sets `Manual` in its stop phase. `start` and `restart` also start such a service when it was set to `Disabled` outside Servy, which they refuse for any other service. Starts and stops through `services.msc` or `sc.exe`, and crashes, leave the startup type unchanged, and the option does not change dependent services. See [Preserve Service State Across System Reboots](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#preserve-service-state-across-system-reboots).
+For a service installed with `--preserveServiceState`, `start` and `restart` set the startup type given by `--preservedStartupType` before the service starts and set it back to `Manual` if the start fails (a start that times out while the service is still starting keeps the automatic type), and `stop` sets `Manual` once the service has stopped (a stop that fails or times out leaves it unchanged). `restart` never sets `Manual` in its stop phase. `start` and `restart` also start such a service when it was set to `Disabled` outside Servy, which they refuse for any other service. Starts and stops through `services.msc` or `sc.exe`, and crashes, leave the startup type unchanged, and the option does not change dependent services. See [Preserve Service State Across System Reboots](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#preserve-service-state-across-system-reboots).
 
 ## Non-ASCII Characters in the Console
 
