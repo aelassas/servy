@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-23T06:53:08Z
+> Generated on: 2026-12-23T07:35:57Z
 
 ---
 
@@ -1795,7 +1795,7 @@ backup-agent  Backup Agent  Nightly backup job  Manual        Stopped  -
 > A dash (`-`) in any field means the value is not set. The `STATUS` column reports `NotInstalled` for a service that is in Servy's database but no longer registered with the Windows Service Control Manager, and `Unknown` for one that is registered but whose status cannot be read. Status and startup-type values are invariant enum names that are never localized, so they stay safe to parse in scripts; the status values are the same tokens the [`status`](https://github.com/aelassas/servy/wiki/Servy-CLI#additional-commands) command prints.
 
 ## Additional Commands
-* `uninstall`: Uninstall an existing service by name.
+* `uninstall`: Uninstall an existing service by name. A Windows service that is not in Servy's database is removed only if it runs a Servy service executable; any other service is refused and left untouched.
 * `start`: Start a Windows service by name.
 * `stop`: Stop a Windows service by name.
 * `restart`: Restart a Windows service by name.
@@ -2109,7 +2109,7 @@ Uninstall-ServyService @uninstallParams
 | --- | --- | --- |
 | `Set-ServyConfig` | `-TimeoutSeconds` (int, optional, Default: 600)<br>`-MaxBufferChars` (int, optional, **no longer used** since 9.9; accepted for compatibility) | **Configures module-level execution settings for the Servy CLI.**<br>Sets the execution timeout used by every cmdlet. This is useful for exceptionally long-running operations.<br><br>**Example:**<br>- `Set-ServyConfig -TimeoutSeconds 1200` |
 | `Install-ServyService` | `-Name` (string, **required**)<br>`-Path` (string, **required**)<br>*(See [Install-ServyService Parameters](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module#install-servyservice-parameter-reference) for the complete parameter list)* | **Installs a new Windows service with advanced configuration.**<br><br>Wraps the Servy CLI `install` command to turn any executable into a managed Windows service. It supports complex lifecycle management, logging, and self-healing features.<br><br>**Key Features:**<br>- **Logging:** Redirect output to files with rotation by size or date.<br>- **Health:** Automated recovery actions (e.g., `RestartService`) based on failed heartbeats.<br>- **Lifecycle:** Execute tasks *before* (`PreLaunch`) or *after* (`PostLaunch`) startup.<br><br>**Examples:**<br>- `Install-ServyService -Name "MyApp" -Path "C:\App\app.exe"`<br>- `Install-ServyService -Name "MyApp" -DisplayName "My App" -Path "C:\App\app.exe"`<br>- `Install-ServyService -Name "LogApp" -Path "C:\App\app.exe" -Stdout "C:\App\stdout.log" -EnableSizeRotation -RotationSize 10`<br>- `Install-ServyService -Name "SecureApp" -Path "C:\App\app.exe" -EnvVars "API_KEY=12345;DB_PORT=5432"` |
-| `Uninstall-ServyService` | `-Name` (string, **required**)<br>`-Quiet` (switch, optional) | **Uninstalls a Windows service by name.**<br>Completely removes the service entry from the Windows Service Control Manager (SCM) and the Servy internal database.<br><br>**Example:**<br>- `Uninstall-ServyService -Name "MyApp" -Quiet` |
+| `Uninstall-ServyService` | `-Name` (string, **required**)<br>`-Quiet` (switch, optional) | **Uninstalls a Windows service by name.**<br>Completely removes the service entry from the Windows Service Control Manager (SCM) and the Servy internal database. A service that is not in Servy's database is removed only if it runs a Servy service executable; any other service is refused and left untouched.<br><br>**Example:**<br>- `Uninstall-ServyService -Name "MyApp" -Quiet` |
 | `Start-ServyService` | `-Name` (string, **required**)<br>`-Quiet` (switch, optional) | **Starts a Windows service.**<br>Triggers the service start signal. If any `PreLaunch` settings were defined during installation, the pre-launch process will be executed and must succeed before the main service starts (unless `PreLaunchIgnoreFailure` was used).<br><br>**Example:**<br>- `Start-ServyService -Name "MyApp"` |
 | `Stop-ServyService` | `-Name` (string, **required**)<br>`-Quiet` (switch, optional) | **Stops a Windows service.**<br>Sends a termination signal to the service process. It respects the `StopTimeout` value set during installation, allowing the application to shut down gracefully before forcing termination.<br><br>**Example:**<br>- `Stop-ServyService -Name "MyApp" -Quiet` |
 | `Restart-ServyService` | `-Name` (string, **required**)<br>`-Quiet` (switch, optional) | **Restarts a Windows service.**<br>Performs a full stop operation followed by a start operation. This is the recommended way to apply configuration changes after an import.<br><br>**Example:**<br>- `Restart-ServyService -Name "MyApp"` |
@@ -7875,6 +7875,7 @@ Possible causes & fixes:
 Possible causes & fixes:
 
 * **Active process locks:** Another tool (Task Manager, monitoring agent, antivirus) might still be holding a handle to the process. Stop the service manually first.
+* **Not a Servy service:** `servy-cli uninstall` and `Uninstall-ServyService` report `Service '<name>' was not found in the repository.` for a Windows service that is not in Servy's database and does not run a Servy service executable. Servy leaves it untouched; check the name.
 * **Insufficient privileges:** Run Servy Manager in administrator mode.
 * **Service marked for deletion:** Check if Windows marked the service for deletion; if so, a reboot is required before it can be reinstalled.
 
