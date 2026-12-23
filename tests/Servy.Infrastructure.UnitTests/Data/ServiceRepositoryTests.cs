@@ -2010,6 +2010,65 @@ namespace Servy.Infrastructure.UnitTests.Data
             Assert.True(DecryptionFailureMarker.HasDecryptionFailure(dto));
         }
 
+        [Fact]
+        public async Task GetByNameAsync_FieldThatDoesNotDecrypt_LogsTheFieldAndTheService()
+        {
+            // Arrange: only Password fails, so the log must name that field and not simply the first one
+            var row = new ServiceDto { Name = "PoisonRow", Parameters = "args_enc", Password = "corrupt_payload" };
+            _mockDapper
+                .Setup(d => d.QuerySingleOrDefaultAsync<ServiceDto>(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(row);
+            SetupDecryptPassthrough();
+            _mockSecureData.Setup(s => s.Decrypt("corrupt_payload")).Throws(new CryptographicException("bad key"));
+            var repo = CreateRepository();
+
+            // Act
+            var (_, log) = await LogCapture.RunAsync(() => repo.GetByNameAsync("PoisonRow", decrypt: true, TestContext.Current.CancellationToken));
+
+            // Assert: the description marker names only the exception type, so this line is the one place that names the field
+            Assert.Contains("Failed to decrypt field 'Password' for service 'PoisonRow'.", log);
+            Assert.Contains("bad key", log);
+            Assert.DoesNotContain("corrupt_payload", log);
+        }
+
+        [Fact]
+        public async Task GetByNameAsync_FieldRefusedByTheLegacyPolicy_LogsAWarningThatNamesTheService()
+        {
+            // Arrange
+            var row = new ServiceDto { Name = "LegacyRow", Password = "legacy_payload" };
+            _mockDapper
+                .Setup(d => d.QuerySingleOrDefaultAsync<ServiceDto>(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(row);
+            _mockSecureData.Setup(s => s.Decrypt("legacy_payload")).Throws(new SecureDataLegacyBlockedException("v1 payload refused"));
+            var repo = CreateRepository();
+
+            // Act
+            var (_, log) = await LogCapture.RunAsync(() => repo.GetByNameAsync("LegacyRow", decrypt: true, TestContext.Current.CancellationToken));
+
+            // Assert: a policy refusal is a warning with its own text, not the decryption failure
+            Assert.Contains("Legacy ciphertext refused by policy for service 'LegacyRow'. v1 payload refused", log);
+            Assert.DoesNotContain("Failed to decrypt field", log);
+        }
+
+        [Fact]
+        public async Task UpsertAsync_FieldThatDoesNotEncrypt_LogsTheFieldAndTheService()
+        {
+            // Arrange: Parameters encrypts and Password does not
+            var service = new ServiceDto { Name = "FaultyService", Parameters = "args_plain", Password = "secret_value" };
+            SetupEncryptPassthrough();
+            _mockSecureData.Setup(s => s.Encrypt("secret_value")).Throws(new CryptographicException("key missing"));
+            var repo = CreateRepository();
+
+            // Act
+            var (refusal, log) = await LogCapture.RunAsync(() => Assert.ThrowsAsync<InvalidOperationException>(() =>
+                repo.UpsertAsync(service, preserveExistingRuntimeState: false, preserveExistingCredentials: false, TestContext.Current.CancellationToken)));
+
+            // Assert
+            Assert.Equal("Encryption failed for field 'Password' on service 'FaultyService'.", refusal.Message);
+            Assert.Contains("Failed to encrypt field 'Password' for service 'FaultyService'.", log);
+            Assert.DoesNotContain("secret_value", log);
+        }
+
         #endregion
     }
 }
