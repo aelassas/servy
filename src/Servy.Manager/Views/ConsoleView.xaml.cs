@@ -42,6 +42,22 @@ namespace Servy.Manager.Views
         private const double AutoFollowBandPx = 50;
 
         /// <summary>
+        /// The <see cref="ScrollViewer"/> that raised the last scroll event of the log list,
+        /// or <see langword="null"/> before the first one.
+        /// </summary>
+        private ScrollViewer _logScrollViewer;
+
+        /// <summary>
+        /// The vertical offset the log list was last scrolled to, kept so it can be restored on a replacement <see cref="ScrollViewer"/>.
+        /// </summary>
+        private double _logScrollOffset;
+
+        /// <summary>
+        /// Set while <see cref="RestoreScrollOffset"/> scrolls, so that scroll does not change the paused state.
+        /// </summary>
+        private bool _isRestoringScrollOffset;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="ConsoleView"/> class.
         /// Sets up the data context change listener to wire up ViewModel events and manages selection changes.
         /// </summary>
@@ -135,17 +151,39 @@ namespace Servy.Manager.Views
         /// Monitors user-initiated scrolling within the log list.
         /// Pauses the console if the user scrolls up or has an active selection.
         /// Automatically resumes tailing only if the user scrolls to the bottom with no items selected.
+        /// When a theme change rebuilt the list template, the replacement <see cref="ScrollViewer"/> starts at the top:
+        /// it is scrolled back to the bottom, or to the last known offset while the console is paused.
         /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data; its original source is the <see cref="ScrollViewer"/> that scrolled.</param>
         private void LogList_ScrollChanged(object sender, ScrollChangedEventArgs e)
         {
+            var sv = e.OriginalSource as ScrollViewer;
+            if (sv == null) return;
+
+            // The first ScrollViewer is only recorded: nothing has been scrolled yet.
+            bool isReplacement = _logScrollViewer != null && !ReferenceEquals(_logScrollViewer, sv);
+            _logScrollViewer = sv;
+
+            if (isReplacement && DataContext is ConsoleViewModel currentVm)
+            {
+                if (currentVm.IsPaused)
+                    RestoreScrollOffset();
+                else
+                    OnRequestScroll(true);
+                return;
+            }
+
             if (Math.Abs(e.VerticalChange) < ScrollTolerance)
+                return;
+
+            _logScrollOffset = sv.VerticalOffset;
+
+            if (_isRestoringScrollOffset)
                 return;
 
             if (DataContext is ConsoleViewModel vm)
             {
-                var sv = e.OriginalSource as ScrollViewer;
-                if (sv == null) return;
-
                 bool isAtBottom = sv.VerticalOffset >= (sv.ScrollableHeight - ResumeAtBottomThresholdPx);
 
                 // UI/UX Logic: Resume only if at the bottom AND nothing is selected.
@@ -153,6 +191,27 @@ namespace Servy.Manager.Views
                 // SetPaused is a no-op when the state already matches.
                 vm.SetPaused(!(isAtBottom && LogList.SelectedItems.Count == 0));
             }
+        }
+
+        /// <summary>
+        /// Scrolls a replacement <see cref="ScrollViewer"/> back to the last known offset without changing the paused state.
+        /// </summary>
+        private void RestoreScrollOffset()
+        {
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                _isRestoringScrollOffset = true;
+                try
+                {
+                    // UpdateLayout raises the resulting ScrollChanged event here, while the flag is still set.
+                    _logScrollViewer?.ScrollToVerticalOffset(_logScrollOffset);
+                    _logScrollViewer?.UpdateLayout();
+                }
+                finally
+                {
+                    _isRestoringScrollOffset = false;
+                }
+            }), DispatcherPriority.DataBind);
         }
 
         /// <summary>
