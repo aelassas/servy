@@ -1,6 +1,7 @@
 using Moq;
 using Servy.Core.Config;
 using Servy.Core.Data;
+using Servy.Core.DTOs;
 using Servy.Core.Enums;
 using Servy.Core.Logging;
 using Servy.Core.Native;
@@ -237,12 +238,17 @@ namespace Servy.Core.UnitTests.Services
             var controller = new Mock<IServiceControllerWrapper>();
             controller.Setup(c => c.Status).Returns(ServiceControllerStatus.Stopped);
 
+            // A stored row, so the uninstall does not have to read the service's executable
+            var repository = new Mock<IServiceRepository>();
+            repository.Setup(x => x.GetByNameAsync(It.IsAny<string>(), false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto());
+
             return new ServiceManager(
                 _ => controller.Object,
                 new Mock<IServiceControllerProvider>().Object,
                 api.Object,
                 errors.Object,
-                new Mock<IServiceRepository>().Object);
+                repository.Object);
         }
 
         /// <summary>

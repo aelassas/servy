@@ -1056,8 +1056,9 @@ namespace Servy.Core.Services
                     return OperationResult.Failure(Strings.Msg_ScmOpenFailed);
                 }
 
-                // SERVICE_CHANGE_CONFIG to permit the start-type modification.
-                uint uninstallRights = SERVICE_STOP | SERVICE_QUERY_STATUS | SERVICE_DELETE | SERVICE_CHANGE_CONFIG;
+                // SERVICE_CHANGE_CONFIG to permit the start-type modification, SERVICE_QUERY_CONFIG to read the executable
+                // of a service without a Servy record.
+                uint uninstallRights = SERVICE_STOP | SERVICE_QUERY_STATUS | SERVICE_DELETE | SERVICE_CHANGE_CONFIG | SERVICE_QUERY_CONFIG;
 
                 using (var serviceHandle = _windowsServiceApi.OpenService(scmHandle, serviceName, uninstallRights))
                 {
@@ -1088,6 +1089,15 @@ namespace Servy.Core.Services
                     using (var sc = _controllerFactory(serviceName))
                     {
                         service = await _serviceRepository.GetByNameAsync(serviceName, decrypt: false, cancellationToken: cancellationToken);
+
+                        // Without a Servy record the name alone proves nothing: only a service that runs a Servy wrapper is
+                        // removed, so a wrong name cannot stop and delete a service Servy did not install (#8580).
+                        if (service == null && !RunsServyWrapper(serviceHandle))
+                        {
+                            Logger.Warn($"Service '{serviceName}' has no Servy record and does not run a Servy wrapper. It is left untouched.");
+                            return OperationResult.Failure(string.Format(Strings.Msg_ServiceNotInRepository, serviceName));
+                        }
+
                         int waitTimeout = ServiceHelper.CalculateStopTimeout(
                             service?.StopTimeout,
                             service?.PreviousStopTimeout,
@@ -1924,6 +1934,31 @@ namespace Servy.Core.Services
                     return Marshal.PtrToStringAuto(config.lpServiceStartName);
                 },
                 "account configuration");
+        }
+
+        /// <summary>
+        /// Determines whether the executable a service is registered with is one of Servy's service wrappers, of either build.
+        /// </summary>
+        /// <param name="svcHandle">A handle to the service, opened with <c>SERVICE_QUERY_CONFIG</c>.</param>
+        /// <returns><c>true</c> when the service runs a Servy wrapper; otherwise, <c>false</c>.</returns>
+        /// <exception cref="Win32Exception">Thrown when the service configuration cannot be read.</exception>
+        private bool RunsServyWrapper(SafeServiceHandle svcHandle)
+        {
+            var commandLine = QueryServiceConfigString(
+                svcHandle,
+                (SafeServiceHandle handle, IntPtr buffer, int bufferSize, out int bytesNeeded) =>
+                    _windowsServiceApi.QueryServiceConfig(handle, buffer, bufferSize, out bytesNeeded),
+                ptr =>
+                {
+                    var config = Marshal.PtrToStructure<QUERY_SERVICE_CONFIG>(ptr);
+                    return Marshal.PtrToStringAuto(config.lpBinaryPathName);
+                },
+                "service executable");
+
+            var executable = string.IsNullOrWhiteSpace(commandLine) ? null : Helper.GetServiceExecutable(commandLine!);
+
+            return executable != null
+                && ServiceHelper.WrapperExecutableNames.Contains(Path.GetFileName(executable), StringComparer.OrdinalIgnoreCase);
         }
 
         /// <summary>
