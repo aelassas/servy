@@ -6,6 +6,7 @@ using Servy.Testing;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -31,6 +32,9 @@ namespace Servy.Core.UnitTests.Validation
 
             [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
             public static extern SafeFileHandle CreateFile(string lpFileName, uint dwDesiredAccess, uint dwShareMode, IntPtr lpSecurityAttributes, uint dwCreationDisposition, uint dwFlagsAndAttributes, IntPtr hTemplateFile);
+
+            [DllImport("kernel32.dll", SetLastError = true)]
+            public static extern bool DeviceIoControl(SafeFileHandle hDevice, uint dwIoControlCode, byte[] lpInBuffer, uint nInBufferSize, IntPtr lpOutBuffer, uint nOutBufferSize, out uint lpBytesReturned, IntPtr lpOverlapped);
         }
 
         #region Common Security Rules
@@ -509,6 +513,167 @@ namespace Servy.Core.UnitTests.Validation
             {
                 try { File.Delete(realFilePath); } catch { }
                 NativeTestMethods.DefineDosDevice(2, drivePath, null);
+            }
+        }
+
+        [Theory]
+        [InlineData(FileMode.Open, nameof(Strings.Msg_SecurityDirReparsePointProhibited))]
+        [InlineData(FileMode.OpenOrCreate, nameof(Strings.Msg_SecurityDirReparsePointExportProhibited))]
+        public void ValidatePathOnly_AncestorJunction_UnderFrenchUi_ReturnsTheMessageOfItsModeAndLogsEnglish(FileMode mode, string resourceName)
+        {
+            // Arrange: a junction needs no symlink privilege, so this never has a reason to be skipped
+            using (new UiCultureScope("fr"))
+            {
+                string realDir = Path.Combine(TempDirectory, "real_dir");
+                string linkDir = Path.Combine(TempDirectory, "link_dir");
+                Directory.CreateDirectory(realDir);
+                File.WriteAllText(Path.Combine(realDir, "config.json"), "{}");
+                CreateJunction(linkDir, realDir);
+
+                // Act
+                var (result, log) = LogCapture.Run(() => PathSecurityGuard.ValidatePathOnly(Path.Combine(linkDir, "config.json"), mode));
+
+                // Assert
+                AssertRefusalIsLocalizedAndLoggedInEnglish(result, log, resourceName);
+            }
+        }
+
+        [Theory]
+        [InlineData(FileMode.Open, nameof(Strings.Msg_SecurityFileReparsePointProhibited))]
+        [InlineData(FileMode.OpenOrCreate, nameof(Strings.Msg_SecurityFileReparsePointExportProhibited))]
+        public void ValidatePathOnly_ReparseTaggedFile_UnderFrenchUi_ReturnsTheMessageOfItsModeAndLogsEnglish(FileMode mode, string resourceName)
+        {
+            // Arrange
+            using (new UiCultureScope("fr"))
+            {
+                string tagged = Path.Combine(TempDirectory, "third_party_tagged.json");
+                if (!CreateFileWithThirdPartyReparseTag(tagged))
+                {
+                    return;
+                }
+
+                // Act
+                var (result, log) = LogCapture.Run(() => PathSecurityGuard.ValidatePathOnly(tagged, mode));
+
+                // Assert
+                AssertRefusalIsLocalizedAndLoggedInEnglish(result, log, resourceName);
+            }
+        }
+
+        [Theory]
+        [InlineData(FileMode.Open, nameof(Strings.Msg_SecurityDirReparsePointProhibited))]
+        [InlineData(FileMode.OpenOrCreate, nameof(Strings.Msg_SecurityDirReparsePointExportProhibited))]
+        public void ValidatePath_HandleResolvesToAnotherPath_UnderFrenchUi_ReturnsTheMessageOfItsModeAndLogsEnglish(FileMode mode, string resourceName)
+        {
+            // Arrange: the virtual-drive fixture of ValidatePath_HandleResolvesToAnotherPath_ReturnsFail
+            using (new UiCultureScope("fr"))
+            {
+                const string fileName = "redirected_target.json";
+                File.WriteAllText(Path.Combine(TempDirectory, fileName), "{}");
+
+                char driveLetter = GetUnusedDriveLetter();
+                if (driveLetter == '\0')
+                {
+                    // xUnit v2 has no Assert.Skip: return early, as the other subst tests here do
+                    return;
+                }
+
+                string drivePath = $"{driveLetter}:";
+                if (!NativeTestMethods.DefineDosDevice(0, drivePath, TempDirectory))
+                {
+                    return;
+                }
+
+                try
+                {
+                    string substFilePath = Path.Combine($"{drivePath}\\", fileName);
+
+                    // Act
+                    var (result, log) = LogCapture.Run(() =>
+                    {
+                        var r = PathSecurityGuard.ValidatePath(substFilePath, mode, FileAccess.Read, FileShare.Read, out var stream);
+                        stream?.Dispose();
+                        return r;
+                    });
+
+                    // Assert
+                    AssertRefusalIsLocalizedAndLoggedInEnglish(result, log, resourceName);
+                    Assert.Contains($"Validated '{substFilePath}', opened '", log);
+                }
+                finally
+                {
+                    // Clean up virtual DOS drive mapping (DDD_REMOVE_DEFINITION = 0x2)
+                    NativeTestMethods.DefineDosDevice(2, drivePath, null);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Asserts that a refusal carries the display-language text of <paramref name="resourceName"/> while the log
+        /// carries its English text.
+        /// </summary>
+        /// <param name="result">The refusal returned by the guard.</param>
+        /// <param name="log">The captured log text.</param>
+        /// <param name="resourceName">The name of the <see cref="Strings"/> resource the refusal must use.</param>
+        private static void AssertRefusalIsLocalizedAndLoggedInEnglish(PathSecurityResult result, string log, string resourceName)
+        {
+            string localized = Strings.ResourceManager.GetString(resourceName, CultureInfo.CurrentUICulture);
+            string english = Strings.ResourceManager.GetString(resourceName, CultureInfo.InvariantCulture);
+
+            Assert.NotEqual(english, localized);
+            Assert.False(result.IsValid);
+            Assert.Equal(PathSecurityFailureKind.Security, result.FailureKind);
+            Assert.Equal(localized, result.ErrorMessage);
+            Assert.Contains(english, log);
+            Assert.DoesNotContain(localized, log);
+        }
+
+        /// <summary>
+        /// Writes a file and tags it with a third-party (non-Microsoft, non-name-surrogate) reparse point, so the
+        /// file carries <see cref="FileAttributes.ReparsePoint"/> without being a link.
+        /// </summary>
+        /// <param name="path">The file to create and tag.</param>
+        /// <returns><c>false</c> when the runner refuses the tag; otherwise <c>true</c>.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when opening the file handle fails.</exception>
+        /// <remarks>
+        /// The data is a <c>REPARSE_GUID_DATA_BUFFER</c>-sized block (tag, data length, reserved, GUID, payload)
+        /// whose data length field counts the payload only. The caller returns early when the runner refuses the
+        /// tag anyway.
+        /// </remarks>
+        private static bool CreateFileWithThirdPartyReparseTag(string path)
+        {
+            const uint GENERIC_WRITE = 0x40000000;
+            const uint OPEN_EXISTING = 3;
+            const uint FILE_FLAG_OPEN_REPARSE_POINT = 0x00200000;
+            const uint FSCTL_SET_REPARSE_POINT = 0x000900A4;
+
+            // Bit 31 (0x80000000) clear: not a Microsoft tag. Bit 29 (0x20000000) clear: not a name surrogate, so no link semantics.
+            const uint thirdPartyTag = 0x00000BAD;
+            byte[] payload = { 0x01, 0x02, 0x03, 0x04 };
+
+            File.WriteAllText(path, "{}");
+
+            // Header (tag 4 + length 2 + reserved 2) + GUID (16) + payload; the length field covers the payload only.
+            byte[] buffer = new byte[24 + payload.Length];
+            BitConverter.GetBytes(thirdPartyTag).CopyTo(buffer, 0);
+            BitConverter.GetBytes((ushort)payload.Length).CopyTo(buffer, 4);
+            Guid.NewGuid().ToByteArray().CopyTo(buffer, 8);
+            payload.CopyTo(buffer, 24);
+
+            using (SafeFileHandle handle = NativeTestMethods.CreateFile(path, GENERIC_WRITE, 0, IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, IntPtr.Zero))
+            {
+                if (handle.IsInvalid)
+                {
+                    throw new InvalidOperationException($"CreateFile failed for '{path}': {Marshal.GetLastWin32Error()}");
+                }
+
+                if (!NativeTestMethods.DeviceIoControl(handle, FSCTL_SET_REPARSE_POINT, buffer, (uint)buffer.Length, IntPtr.Zero, 0, out _, IntPtr.Zero))
+                {
+                    // xUnit v2 has no Assert.Skip: report the refusal so the test returns early
+                    return false;
+                }
+
+                return true;
             }
         }
 
