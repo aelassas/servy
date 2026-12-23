@@ -119,8 +119,9 @@ namespace Servy.Core.Services
         /// Starts the specified service through an explicit Start action (Desktop App, Manager, CLI, PowerShell). When the stored
         /// service has <see cref="ServiceDto.PreserveServiceState"/> on, the Service Control Manager is first set to its preserved
         /// automatic startup type (<see cref="ServiceDto.PreservedStartupType"/>, with the delayed auto-start flag), then the service
-        /// is started, and the startup type is set back to Manual if the start fails (#8384). Otherwise this is exactly
-        /// <see cref="StartServiceAsync"/>.
+        /// is started, and the startup type is set back to Manual if the start fails (#8384). A start that times out while the
+        /// service is still starting, or that finds it running after all, keeps the automatic startup type (#8579). Otherwise
+        /// this is exactly <see cref="StartServiceAsync"/>.
         /// </summary>
         /// <param name="serviceName">The unique name of the service to start.</param>
         /// <param name="logSuccessfulStart">Indicates whether to log a success message once the service has reached the running state.</param>
