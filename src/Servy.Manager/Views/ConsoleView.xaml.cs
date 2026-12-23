@@ -8,7 +8,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace Servy.Manager.Views
@@ -79,36 +78,10 @@ namespace Servy.Manager.Views
         {
             if (ConsoleFilterTextBox.IsKeyboardFocusWithin &&
                 e.OriginalSource is DependencyObject source &&
-                !IsInsideElement(source, ConsoleFilterTextBox))
+                !Helper.IsSelfOrDescendantOf(source, ConsoleFilterTextBox))
             {
                 Keyboard.ClearFocus();
             }
-        }
-
-        /// <summary>
-        /// Determines whether <paramref name="source"/> is the same element as <paramref name="target"/>
-        /// or a visual descendant of it.
-        /// </summary>
-        /// <param name="source">The starting element in the visual tree.</param>
-        /// <param name="target">The ancestor element to search for.</param>
-        /// <returns>
-        /// <see langword="true"/> if <paramref name="source"/> equals <paramref name="target"/> or lies inside its visual tree;
-        /// otherwise, <see langword="false"/>.
-        /// </returns>
-        private static bool IsInsideElement(DependencyObject source, DependencyObject target)
-        {
-            var current = source;
-            while (current != null)
-            {
-                if (ReferenceEquals(current, target))
-                {
-                    return true;
-                }
-
-                current = VisualTreeHelper.GetParent(current);
-            }
-
-            return false;
         }
 
         /// <summary>
