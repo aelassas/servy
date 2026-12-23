@@ -139,11 +139,14 @@ $testCases = @(
     @{ Name = "SAS URL: sig"; Input = "azcopy copy . https://acct.blob.core.windows.net/c?sv=2022-11-02&sp=rw&sig=AbC123%3D --recursive"; Expected = "azcopy copy . https://acct.blob.core.windows.net/c?sv=2022-11-02&sp=rw&sig=******** --recursive" },
     @{ Name = "Words containing sig stay"; Input = "--signal=TERM --design=flat"; Expected = "--signal=TERM --design=flat" },
 
-    # --- secretKey and authKey written without a separator (Issue #8588) ---
+    # --- secretKey, authKey, sessionKey, jwtKey and sasKey written without a separator (Issues #8588, #8589) ---
     # Arrange (the loop below is the Act and the Assert)
     @{ Name = "Unseparated flag: --secretKey"; Input = "myapp.exe --secretKey abc123 --verbose"; Expected = "myapp.exe --secretKey ******** --verbose" },
     @{ Name = "Unseparated JSON key: secretKey"; Input = '{"secretKey":"abc123","user":"bob"}'; Expected = '{"secretKey":********,"user":"bob"}' },
     @{ Name = "Unseparated name: TS_AUTHKEY"; Input = "TS_AUTHKEY=abc123"; Expected = "TS_AUTHKEY=********" },
+    @{ Name = "Unseparated JSON key: sessionKey"; Input = '{"sessionKey":"abc123","user":"bob"}'; Expected = '{"sessionKey":********,"user":"bob"}' },
+    @{ Name = "Unseparated flag: --jwtKey"; Input = "myapp.exe --jwtKey abc123 --verbose"; Expected = "myapp.exe --jwtKey ******** --verbose" },
+    @{ Name = "Unseparated name: SASKEY"; Input = "SASKEY=abc123"; Expected = "SASKEY=********" },
 
     # --- Credentials inside a URL, which no key name announces (Issue #8583) ---
     # Arrange (the loop below is the Act and the Assert)

@@ -1470,6 +1470,10 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("STRIPE_SECRETKEY=abc123", "STRIPE_SECRETKEY=********")]
         [InlineData("TS_AUTHKEY=abc123", "TS_AUTHKEY=********")]
         [InlineData("authKey: abc123", "authKey: ********")]
+        [InlineData("{\"sessionKey\":\"abc123\",\"user\":\"bob\"}", "{\"sessionKey\":********,\"user\":\"bob\"}")]
+        [InlineData("myapp.exe --jwtKey abc123 --verbose", "myapp.exe --jwtKey ******** --verbose")]
+        [InlineData("APP_JWTKEY=abc123", "APP_JWTKEY=********")]
+        [InlineData("SASKEY=abc123", "SASKEY=********")]
         public void MaskRawArguments_CompoundWithoutSeparator_MasksTheValue(string input, string expected)
         {
             // Arrange & Act
