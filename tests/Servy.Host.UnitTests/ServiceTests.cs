@@ -1210,16 +1210,21 @@ namespace Servy.Host.UnitTests
             _repository.Setup(r => r.GetAllAsync(false, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new[] { new ServiceDto { Name = "a", RunAsLocalSystem = false, UserAccount = @"CONTOSO\svc-gmsa$" } });
 
-            // Act: stop while the first retry waits, then start again with a short delay
+            // Act: stop while the first retry waits, let its cancelled wait release the pending flag (a stalled thread pool
+            // can take longer than any fixed delay), then start again with a short delay
             _sut.StartListening();
             _sut.StopListening();
-            await Task.Delay(200, CancellationToken.None);
+            var waited = Stopwatch.StartNew();
+            while (TestReflection.GetField<bool>(_sut, "_unresolvedRetryPending") && waited.ElapsedMilliseconds < TestTimeouts.CiGenerousMs)
+                await Task.Delay(10, CancellationToken.None);
+            var released = !TestReflection.GetField<bool>(_sut, "_unresolvedRetryPending");
             _sut.UnresolvedAccountRetryDelayMs = 10;
             _sut.StartListening();
             var granted = await WaitUntilGrantedAsync(localService);
             _sut.StopListening();
 
             // Assert: the cancelled wait released the pending flag, so the restarted host retried and granted the account
+            Assert.True(released, "The cancelled retry delay never released the pending flag.");
             Assert.True(granted);
             Assert.Equal(3, Volatile.Read(ref lookups));
         }
