@@ -83,6 +83,7 @@
       <Setter Property="HorizontalAlignment" Value="Center" />
       <Setter Property="VerticalAlignment" Value="Top" />
       <Setter Property="MinHeight" Value="{StaticResource TabGridMinHeight}" />
+      <Setter Property="Background" Value="Transparent" />
     </Style>
 
     <!-- Field Label Style (wraps long localized labels in Column 0) -->
@@ -357,7 +358,7 @@
                  AutomationProperties.Name="{x:Static resx:Strings.Label_MainTab}"
                  AutomationProperties.AutomationId="TabItemMain"
                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_TabItemMain_HelpText}">
-          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" FocusVisualStyle="{x:Null}">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" FocusVisualStyle="{x:Null}">
             <Grid Style="{StaticResource TabGridStyle}">
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -602,7 +603,7 @@
                  AutomationProperties.Name="{x:Static resx:Strings.Label_LoggingTab}"
                  AutomationProperties.AutomationId="TabItemLogging"
                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_TabItemLogging_HelpText}">
-          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" FocusVisualStyle="{x:Null}">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" FocusVisualStyle="{x:Null}">
             <Grid Style="{StaticResource TabGridStyle}">
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -751,7 +752,7 @@
                  AutomationProperties.Name="{x:Static resx:Strings.Label_RecoveryTab}"
                  AutomationProperties.AutomationId="TabItemRecovery"
                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_TabItemRecovery_HelpText}">
-          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" FocusVisualStyle="{x:Null}">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" FocusVisualStyle="{x:Null}">
             <Grid Style="{StaticResource TabGridStyle}">
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -988,7 +989,7 @@
                  AutomationProperties.Name="{x:Static resx:Strings.Label_AdvancedTab}"
                  AutomationProperties.AutomationId="TabItemAdvanced"
                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_TabItemAdvanced_HelpText}">
-          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" FocusVisualStyle="{x:Null}">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" FocusVisualStyle="{x:Null}">
             <Grid Style="{StaticResource TabGridStyle}">
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -1067,7 +1068,7 @@
                  AutomationProperties.Name="{x:Static resx:Strings.Label_LogOnTab}"
                  AutomationProperties.AutomationId="TabItemLogOn"
                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_TabItemLogOn_HelpText}">
-          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" FocusVisualStyle="{x:Null}">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" FocusVisualStyle="{x:Null}">
             <Grid Style="{StaticResource TabGridStyle}">
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -1145,7 +1146,7 @@
                  AutomationProperties.Name="{x:Static resx:Strings.Label_PreLaunchTab}"
                  AutomationProperties.AutomationId="TabItemPreLaunch"
                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_TabItemPreLaunch_HelpText}">
-          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" FocusVisualStyle="{x:Null}">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" FocusVisualStyle="{x:Null}">
             <Grid Style="{StaticResource TabGridStyle}">
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -1332,7 +1333,7 @@
                  AutomationProperties.Name="{x:Static resx:Strings.Label_PostLaunchTab}"
                  AutomationProperties.AutomationId="TabItemPostLaunch"
                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_TabItemPostLaunch_HelpText}">
-          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" FocusVisualStyle="{x:Null}">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" FocusVisualStyle="{x:Null}">
             <Grid Style="{StaticResource TabGridStyle}">
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -1427,7 +1428,7 @@
                  AutomationProperties.Name="{x:Static resx:Strings.Label_PreStopTab}"
                  AutomationProperties.AutomationId="TabItemPreStop"
                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_TabItemPreStop_HelpText}">
-          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" FocusVisualStyle="{x:Null}">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" FocusVisualStyle="{x:Null}">
             <Grid Style="{StaticResource TabGridStyle}">
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -1547,7 +1548,7 @@
                  AutomationProperties.Name="{x:Static resx:Strings.Label_PostStopTab}"
                  AutomationProperties.AutomationId="TabItemPostStop"
                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_TabItemPostStop_HelpText}">
-          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" FocusVisualStyle="{x:Null}">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" FocusVisualStyle="{x:Null}">
             <Grid Style="{StaticResource TabGridStyle}">
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />

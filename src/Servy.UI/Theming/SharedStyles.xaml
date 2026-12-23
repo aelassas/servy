@@ -938,6 +938,21 @@
     </Setter>
   </Style>
 
+  <!-- Thin inset keyboard-focus cue for TabItem headers (shown only on keyboard input, never on mouse click) -->
+  <Style x:Key="TabItemFocusVisualStyle">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Rectangle Margin="3"
+                     Stroke="{DynamicResource SecondaryTextBrush}"
+                     StrokeThickness="1"
+                     StrokeDashArray="1 2"
+                     SnapsToDevicePixels="True" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <Style TargetType="TabItem">
     <Setter Property="Background" Value="{DynamicResource TabItemBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource TabItemBorderBrush}" />
@@ -946,7 +961,7 @@
     <Setter Property="Padding" Value="10,5" />
     <!-- -1 right margin collapses adjacent vertical borders into a single 1px line with zero gap -->
     <Setter Property="Margin" Value="0,0,-1,0" />
-    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource TabItemFocusVisualStyle}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TabItem">
