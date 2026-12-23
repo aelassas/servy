@@ -110,29 +110,24 @@ function Protect-SensitiveString {
     $keyBoundary = "(?i)(?:(?<![a-zA-Z0-9])(?<key>[A-Za-z0-9]*(?:$loosePattern)S?[0-9]*(?:_[A-Za-z0-9]+)*)(?![a-zA-Z0-9])|(?<![a-zA-Z0-9])(?<key>(?:$strictPattern)S?(?:_[A-Za-z0-9]+)*)(?![a-zA-Z0-9]))"
 
     # Constructed via concatenation to avoid multi-line here-string whitespace issues.
-    # Branch B (space separator) consumes multi-word unquoted values up to the next
-    # command-flag delimiter (-x / /x). To maintain security guarantees, any matched
-    # value is fully redacted as ********.
+    # WARNING: keep in sync with the value constants and MaskingRegex in the parity twin (ServiceHelper.cs).
+    # A value is either a complete quoted string, or every word up to the next command-flag
+    # delimiter (-x / /x, or the same behind a quote), with any quotes inside those words.
+    # To maintain security guarantees, any matched value is fully redacted as ********.
     # Suffix matching logic pulled inside the (?<key>...) group boundary to protect composite keys.
-    # Entire choice blocks are wrapped in atomic groups (?>...) to eliminate catastrophic backtracking timeouts.
+    # The choice blocks are wrapped in atomic groups (?>...) to eliminate catastrophic backtracking timeouts.
+    $dq   = "(?>`"(?:\\[\s\S]?|[^`"\\])*(?:`"|\z))"   # Double quoted: \" is escaped, \\ is a backslash, a missing closing quote runs to the end of the text
+    $sq   = "'[^']*'"                                 # Single quoted
+    $end  = "(?=[\s,;}\]]|\z)"                        # A quoted value is complete only when nothing is glued to its closing quote
+    # One word, with any quotes inside it. After its first character an apostrophe is a plain character, and a
+    # double quote that ends the word closes an argument that was opened before the key ("--password=abc").
+    $word = "(?>(?:$dq|$sq|[^\s`"])(?:`"$end|$dq|[^\s`"])*)"
+    # Directly after another key inside the value ("token": "-abc", token "-abc"): what follows is the value of that key, not a flag
+    $afterKey = "(?<=(?:$loosePattern|(?<![a-zA-Z0-9])(?:$strictPattern))[A-Za-z0-9_]*(?:(?:\\?[`"'])?\s*[:=]|(?=\s+[`"'])))"
     $regexPattern = $keyBoundary +
-        "(?>(?:" +
-            # BRANCH A: Explicit Separators (:, =, /)
-            "(?<sep>\s*[:=]\s*|/)" +
-            "(?>(?:" +
-                "(?<val>`"[^`"]*`")|" +             # Double quoted: captures quotes so the whole string gets masked cleanly
-                "(?<val>'[^']*')|" +                # Single quoted: captures quotes so the whole string gets masked cleanly
-                "(?<val>[^\s`"']+(?:\s+(?![\-/]+[a-zA-Z])[^\s`"']+)*)" + # Unquoted: isolates spaces cleanly without nested loops
-            "))" +
-            "|" +
-            # BRANCH B: Space Separator
-            "(?<sep>\s+)(?![\-/]+[a-zA-Z])" +
-            "(?>(?:" +
-                "(?<val>`"[^`"]*`")|" +             # Double quoted: captures quotes so the whole string gets masked cleanly
-                "(?<val>'[^']*')|" +                # Single quoted: captures quotes so the whole string gets masked cleanly
-                "(?<val>[^\s`"']+(?:\s+(?![\-/]+[a-zA-Z])[^\s`"']+)*)" + # Unquoted: isolates spaces cleanly without nested loops
-            "))" +
-        "))"
+        # Separator: ':', '=' or '/' (':' and '=' also after the closing quote of a quoted key, " or \"), or whitespace before a non-flag
+        "(?>(?<sep>(?:\\?[`"'])?\s*[:=]\s*|/)|(?<sep>\s+)(?![\-/]+[a-zA-Z]))" +
+        "(?<val>(?>$dq$end|$sq$end|$word(?:(?:$afterKey\s+|\s+(?![`"']?[\-/]+[a-zA-Z]))$word)*))"
 
     $maskingRegex = New-Object System.Text.RegularExpressions.Regex (
         $regexPattern,

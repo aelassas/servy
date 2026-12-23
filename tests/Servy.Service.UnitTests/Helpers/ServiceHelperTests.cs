@@ -1357,6 +1357,39 @@ namespace Servy.Service.UnitTests.Helpers
             Assert.Equal(expected, result);
         }
 
+        [Theory]
+        [InlineData("PASSWORD=it's-secret", "PASSWORD=********")]
+        [InlineData("PASSWORD=ab\"cd\"ef", "PASSWORD=********")]
+        [InlineData("myapp.exe --password \"abc def", "myapp.exe --password ********")]
+        [InlineData("myapp.exe --password \"my\\\"secret\" --verbose", "myapp.exe --password ******** --verbose")]
+        [InlineData("myapp.exe --password \"my\\\" -secret\" --verbose", "myapp.exe --password ******** --verbose")]
+        [InlineData("--config {\"password\":\"hunter2\",\"user\":\"bob\"}", "--config {\"password\":********,\"user\":\"bob\"}")]
+        [InlineData("--config \"{\\\"password\\\":\\\"hunter2\\\"}\" --verbose", "--config \"{\\\"password\\\":******** --verbose")]
+        [InlineData("{\"pin\": 1234, \"password\": \"-abc\"}", "{\"pin\": ********")]
+        [InlineData("PASSWORD=it's, token= -abc", "PASSWORD=********")]
+        public void MaskRawArguments_QuoteInsideOrAroundTheValue_MasksTheWholeValue(string input, string expected)
+        {
+            // Arrange & Act
+            var result = ServiceHelper.MaskRawArguments(input);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        [Theory]
+        [InlineData("PASSWORD=it's-secret --user o'neil", "PASSWORD=******** --user o'neil")]
+        [InlineData("\"--password=abc def\" --name \"x y\"", "\"--password=******** --name \"x y\"")]
+        [InlineData("--password \"dir\\\\\" --user \"bob\"", "--password ******** --user \"bob\"")]
+        [InlineData("\"--password=abc\" \"--name=x y\"", "\"--password=******** \"--name=x y\"")]
+        public void MaskRawArguments_QuoteInsideTheValue_DoesNotSwallowTheNextFlag(string input, string expected)
+        {
+            // Arrange & Act
+            var result = ServiceHelper.MaskRawArguments(input);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
         [Fact]
         public void MaskRawArguments_FalsePositiveBoundaryExemption_DoesNotMaskNonSensitiveExtensions()
         {

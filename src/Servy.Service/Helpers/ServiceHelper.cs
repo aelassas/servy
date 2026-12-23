@@ -101,42 +101,62 @@ namespace Servy.Service.Helpers
             AppConfig.InputRegexTimeout);
 
         /// <summary>
+        /// A double-quoted string: <c>\"</c> is an escaped quote, <c>\\</c> is a backslash, and a missing closing
+        /// quote runs to the end of the text.
+        /// </summary>
+        /// <remarks>
+        /// The value patterns are mirrored by <c>Protect-SensitiveString</c> in <c>setup/taskschd/ServySecurity.ps1</c>. Keep in sync.
+        /// </remarks>
+        private const string DoubleQuotedPattern = @"(?>""(?:\\[\s\S]?|[^""\\])*(?:""|\z))";
+
+        /// <summary>
+        /// A single-quoted string.
+        /// </summary>
+        private const string SingleQuotedPattern = "'[^']*'";
+
+        /// <summary>
+        /// The end of a quoted value: it is complete only when nothing is glued to its closing quote.
+        /// </summary>
+        private const string ValueEndPattern = @"(?=[\s,;}\]]|\z)";
+
+        /// <summary>
+        /// The position directly after another key and its separator inside a value (<c>"token": "-abc"</c>
+        /// or <c>token "-abc"</c>): what follows is the value of that key, not a flag.
+        /// </summary>
+        private static readonly string AfterKeyPattern =
+            "(?<=(?:" + string.Join("|", LooseKeyWords.Select(Regex.Escape)) +
+            "|(?<![a-zA-Z0-9])(?:" + string.Join("|", StrictKeyWords.Select(Regex.Escape)) + @"))[A-Za-z0-9_]*(?:(?:\\?[""'])?\s*[:=]|(?=\s+[""'])))";
+
+        /// <summary>
+        /// One word, with any quotes inside it. After its first character an apostrophe is a plain character, and a
+        /// double quote that ends the word closes an argument that was opened before the key (<c>"--password=abc"</c>).
+        /// </summary>
+        private const string WordPattern =
+            "(?>(?:" + DoubleQuotedPattern + "|" + SingleQuotedPattern + @"|[^\s""])" +
+            @"(?:""" + ValueEndPattern + "|" + DoubleQuotedPattern + @"|[^\s""])*)";
+
+        /// <summary>
         /// A compiled regular expression designed to identify and mask sensitive credentials
         /// within raw command-line argument strings.
         /// </summary>
         /// <remarks>
-        /// The value pattern handles both quoted strings and standard tokens, including
-        /// multi-word values that do not look like subsequent CLI flags.
+        /// The value pattern handles both complete quoted strings and words with quotes inside them, including
+        /// multi-word values that do not look like subsequent CLI flags. The key may be quoted, as in JSON.
         /// </remarks>
         private static readonly Regex MaskingRegex = new Regex(
              // 1. Unified Keyword Pattern
              KeywordBoundaryPattern +
 
-             // 2. Separator & Value (Two Branches)
-             // Entire branch choice block is wrapped in an outer atomic group (?>...) to prevent catastrophic backtracking timeouts.
-             @"(?>(?:" +
-                 // BRANCH A: Explicit Separators (:, =, /)
-                 // Aggressively consumes spaces for unquoted strings (e.g., "KEY=---BEGIN RSA---")
-                 // as long as the next word isn't another CLI flag.
-                 // Entire choice block is wrapped in an atomic group (?>...) to prevent catastrophic backtracking.
-                 @"(?<sep>\s*[:=]\s*|/)" +
-                 @"(?>(?:" +
-                     @"(?<val>""[^""]*"")|" +            // Double quoted: captures quotes so the whole string gets masked cleanly
-                     @"(?<val>'[^']*')|" +               // Single quoted: captures quotes so the whole string gets masked cleanly
-                     @"(?<val>[^\s""']+(?:\s+(?![\-/]+[a-zA-Z])[^\s""']+)*)" + // Unquoted: isolates spaces cleanly without nested loops
-                 @"))" +
-                 @"|" +
-                 // BRANCH B: Space Separator
-                 // Consumes unquoted strings, supporting multi-word values (e.g., "my secret pass")
-                 // but stops consuming if it detects a subsequent CLI flag.
-                 // Entire choice block is wrapped in an atomic group (?>...) to prevent catastrophic backtracking.
-                 @"(?<sep>\s+)(?![\-/]+[a-zA-Z])" +
-                 @"(?>(?:" +
-                     @"(?<val>""[^""]*"")|" +            // Double quoted: captures quotes so the whole string gets masked cleanly
-                     @"(?<val>'[^']*')|" +               // Single quoted: captures quotes so the whole string gets masked cleanly
-                     @"(?<val>[^\s""']+(?:\s+(?![\-/]+[a-zA-Z])[^\s""']+)*)" + // Unquoted: isolates spaces cleanly without nested loops
-                 @"))" +
-             @"))",
+             // 2. Separator: ':', '=' or '/' (':' and '=' also after the closing quote of a quoted key, " or \"), or whitespace before a non-flag
+             @"(?>(?<sep>(?:\\?[""'])?\s*[:=]\s*|/)|(?<sep>\s+)(?![\-/]+[a-zA-Z]))" +
+
+             // 3. Value: a complete quoted string, or every word up to the next CLI flag, with any quotes inside them
+             // The flag may be quoted. Directly after another key and its separator it is not a flag but the value of that key.
+             // The choice blocks are wrapped in atomic groups (?>...) to prevent catastrophic backtracking timeouts.
+             "(?<val>(?>" +
+                 DoubleQuotedPattern + ValueEndPattern + "|" +
+                 SingleQuotedPattern + ValueEndPattern + "|" +
+                 WordPattern + "(?:(?:" + AfterKeyPattern + @"\s+|\s+(?![""']?[\-/]+[a-zA-Z]))" + WordPattern + ")*))",
              RegexOptions.Compiled,
              AppConfig.InputRegexTimeout);
 
