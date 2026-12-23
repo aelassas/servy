@@ -18,7 +18,7 @@ namespace Servy.UI.UnitTests.Theming
     /// foreground too (issue #8538), and that every window root uses the keyed window style that sets the base font size
     /// (issue #8547), and that no literal opacity outside disabled-state triggers fades system colours in High Contrast
     /// (issue #8560), and that the context-menu gutter takes its tint from the palette, which the high-contrast palette
-    /// makes transparent (issue #8560).
+    /// makes transparent (issue #8560), and that the tab headers keep a keyboard-focus cue (issue #8590).
     /// </summary>
     public class SharedStylesTests
     {
@@ -637,6 +637,31 @@ namespace Servy.UI.UnitTests.Theming
             // Assert
             Assert.Equal(9, tabStops.Length);
             Assert.All(tabStops, value => Assert.Equal("False", value));
+        }
+
+        /// <summary>
+        /// Verifies that the tab headers keep a keyboard-focus cue: the implicit <c>TabItem</c> style uses the shared
+        /// focus visual, and that visual draws its outline with a palette brush (issue #8590).
+        /// </summary>
+        [Fact]
+        public void TabItemStyle_UsesTheTabItemFocusVisualStyle()
+        {
+            // Arrange
+            var document = LoadXaml("src", "Servy.UI", "Theming", "SharedStyles.xaml");
+            var tabItemStyle = SharedImplicitStyle("TabItem");
+
+            // Act
+            var focusVisual = tabItemStyle.Elements(Presentation + "Setter")
+                .Single(setter => setter.Attribute("Property")?.Value == "FocusVisualStyle")
+                .Attribute("Value")?.Value;
+            var outline = document.Descendants(Presentation + "Style")
+                .Single(style => style.Attribute(Xaml + "Key")?.Value == "TabItemFocusVisualStyle")
+                .Descendants(Presentation + "Rectangle")
+                .Single();
+
+            // Assert
+            Assert.Equal("{StaticResource TabItemFocusVisualStyle}", focusVisual);
+            Assert.Equal("{DynamicResource SecondaryTextBrush}", outline.Attribute("Stroke")?.Value);
         }
     }
 }
