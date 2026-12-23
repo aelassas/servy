@@ -58,7 +58,8 @@ function Protect-SensitiveString {
     # Entries are matched with '_' or '-' as a word boundary on both sides, so a broad keyword
     # (SECRET, TOKEN, PASSWORD, API) already covers PREFIX_KEYWORD and KEYWORD_SUFFIX
     # (e.g. CLIENT_SECRET, APP_SECRET, SECRET_KEY, DATABASE_PASSWORD, API_KEY, TELEGRAM_TOKEN, DISCORD_TOKEN).
-    # Only add a compound entry when neither of its constituent parts is listed (e.g. PRIVATE_KEY, SSH_KEY).
+    # Only add a compound entry when neither of its constituent parts is listed (e.g. PRIVATE_KEY, SSH_KEY),
+    # or when it is also written without a separator (secretKey, authKey).
 
     # Long/unambiguous: a letter/digit prefix is allowed (e.g. DBPASSWORD, PGPASSWORD, APITOKEN, APIKEY, MY_PASSWORD)
     $looseKeys = @(
@@ -77,6 +78,7 @@ function Protect-SensitiveString {
 
         # --- Cryptography & Identity (Specific KEY variants) ---
         "PRIVATE_KEY", "SSH_KEY", "APIKEY", "ENCRYPTION_KEY", "SIGNING_KEY", "MASTER_KEY",
+        "SECRET_KEY", "AUTH_KEY",
         "CERTIFICATE", "THUMBPRINT",
 
         # --- API & Integration Tokens ---

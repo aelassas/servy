@@ -290,6 +290,7 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("JAVA_OPTS", "-Dhttp.proxyPassword=s3cr3t -Xmx1g", "-Dhttp.proxyPassword=******** -Xmx1g")]
         [InlineData("APP_DB", "Server=x;User Id=sa;Password=s3cr3t", "Server=x;User Id=sa;Password=********")]
         [InlineData("APP_ARGS", "--token s3cr3t --verbose", "--token ******** --verbose")]
+        [InlineData("TS_AUTHKEY", "s3cr3t", "********")]
         public void LogStartupArguments_EnvironmentVariableValueWithSecret_LogsMaskedValue(string name, string value, string expected)
         {
             // Arrange
@@ -1474,6 +1475,11 @@ namespace Servy.Service.UnitTests.Helpers
         [InlineData("jwtSigningKey=abc123", "jwtSigningKey=********")]
         [InlineData("SSHKEY=abc123", "SSHKEY=********")]
         [InlineData("webhookUrl=https://hooks.example.com/abc123", "webhookUrl=********")]
+        [InlineData("myapp.exe --secretKey abc123 --verbose", "myapp.exe --secretKey ******** --verbose")]
+        [InlineData("{\"secretKey\":\"abc123\",\"user\":\"bob\"}", "{\"secretKey\":********,\"user\":\"bob\"}")]
+        [InlineData("STRIPE_SECRETKEY=abc123", "STRIPE_SECRETKEY=********")]
+        [InlineData("TS_AUTHKEY=abc123", "TS_AUTHKEY=********")]
+        [InlineData("authKey: abc123", "authKey: ********")]
         public void MaskRawArguments_CompoundWithoutSeparator_MasksTheValue(string input, string expected)
         {
             // Arrange & Act
