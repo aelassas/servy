@@ -34,7 +34,7 @@ namespace Servy.Service.Helpers
         private static readonly string[] LooseKeyWords = new string[]
         {
             // --- Core Credentials ---
-            "PASSWORD", "PASSPHRASE", "USERPWD",
+            "PASSWORD", "PASSWD", "PASSCODE", "PASSPHRASE", "USERPWD",
 
             // --- Web & Mobile Auth (JWT/OAuth/Personal Tokens) ---
             "TOKEN", "CREDENTIAL",
@@ -47,7 +47,7 @@ namespace Servy.Service.Helpers
             "PROVIDER_CONNECTION_STRING",
 
             // --- Cryptography & Identity (Specific KEY variants) ---
-            "PRIVATE_KEY", "SSH_KEY", "APIKEY",
+            "PRIVATE_KEY", "SSH_KEY", "APIKEY", "ENCRYPTION_KEY", "SIGNING_KEY", "MASTER_KEY",
             "CERTIFICATE", "THUMBPRINT",
 
             // --- API & Integration Tokens ---
@@ -62,10 +62,10 @@ namespace Servy.Service.Helpers
         private static readonly string[] StrictKeyWords = new string[]
         {
             // --- Short Core Credentials ---
-            "PWD", "PIN",
+            "PWD", "PASS", "PIN",
 
             // --- Web & Mobile Auth ---
-            "AUTH", "BEARER", "JWT", "SESSION", "COOKIE", "PAT",
+            "AUTH", "AUTHORIZATION", "BEARER", "JWT", "SESSION", "COOKIE", "PAT",
 
             // --- Cloud & Infrastructure ---
             "SAS", "SKEY", "TENANT_ID",
