@@ -1,8 +1,10 @@
 using Servy.Testing;
 using Servy.UI.Services;
 using System;
+using System.Threading;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Threading;
 using Xunit;
 
 namespace Servy.UI.UnitTests.Services
@@ -11,7 +13,9 @@ namespace Servy.UI.UnitTests.Services
     /// Tests for <see cref="DialogOwner.SelectOwner{T}"/>, the choice of the window that owns a modal message box
     /// or dialog (#8453). They use <see cref="FakeWindow"/> instead of a WPF window, whose active and visible
     /// states only a running desktop session can set. The <see cref="DialogOwner.ToWin32Owner"/> tests, which wrap
-    /// the owner of a folder dialog (#8568), use a real WPF window on an STA thread.
+    /// the owner of a folder dialog (#8568), use a real WPF window on an STA thread. The
+    /// <see cref="DialogOwner.RunOnDispatcher{T}"/> tests, which cover dialogs requested from a background thread (#8575),
+    /// use the dispatcher of the shared test application and show no dialog.
     /// </summary>
     public class DialogOwnerTests
     {
@@ -145,6 +149,99 @@ namespace Servy.UI.UnitTests.Services
             // Assert
             Assert.NotEqual(IntPtr.Zero, expected);
             Assert.Equal(expected, actual);
+        }
+
+        /// <summary>
+        /// Calls <see cref="DialogOwner.RunOnDispatcher{T}"/> on a new background thread and waits for it, at most
+        /// <see cref="TestTimeouts.CiGenerous"/>.
+        /// </summary>
+        /// <typeparam name="T">The type of the callback result.</typeparam>
+        /// <param name="dispatcher">The dispatcher to run the callback on.</param>
+        /// <param name="callback">The callback to run.</param>
+        /// <returns>The returned value, the exception the caller saw, and the managed id of the calling thread.</returns>
+        private static (T Result, Exception Error, int CallerThreadId) CallFromBackgroundThread<T>(Dispatcher dispatcher, Func<T> callback)
+        {
+            T result = default(T);
+            Exception error = null;
+            var caller = new Thread(() =>
+            {
+                error = Record.Exception(() =>
+                {
+                    result = DialogOwner.RunOnDispatcher(dispatcher, callback);
+                });
+            })
+            {
+                IsBackground = true
+            };
+
+            caller.Start();
+            Assert.True(caller.Join(TestTimeouts.CiGenerous), "RunOnDispatcher did not return in time.");
+            return (result, error, caller.ManagedThreadId);
+        }
+
+        [Fact]
+        public void RunOnDispatcher_CalledFromAnotherThread_RunsOnTheDispatcherThreadAndReturnsTheResult()
+        {
+            // Arrange
+            var dispatcher = Helper.EnsureApplication().Dispatcher;
+
+            // Act
+            var (callbackThreadId, error, callerThreadId) =
+                CallFromBackgroundThread(dispatcher, () => Thread.CurrentThread.ManagedThreadId);
+
+            // Assert
+            Assert.Null(error);
+            Assert.Equal(dispatcher.Thread.ManagedThreadId, callbackThreadId);
+            Assert.NotEqual(callerThreadId, callbackThreadId);
+        }
+
+        [Fact]
+        public void RunOnDispatcher_CallbackThrowsOnTheDispatcherThread_TheExceptionReachesTheCaller()
+        {
+            // Arrange
+            var dispatcher = Helper.EnsureApplication().Dispatcher;
+            var expected = new NotSupportedException("dialog failed");
+
+            // Act
+            var (_, error, _) = CallFromBackgroundThread<string>(dispatcher, () => throw expected);
+
+            // Assert
+            Assert.Same(expected, error);
+        }
+
+        [Fact]
+        public void RunOnDispatcher_CalledOnTheDispatcherThread_RunsDirectly()
+        {
+            // Arrange & Act
+            // Dispatcher.Invoke installs its own synchronization context around the callback, a direct call does not.
+            var (result, before, during) = Helper.RunOnSTA(() =>
+            {
+                var contextBefore = SynchronizationContext.Current;
+                SynchronizationContext contextDuring = null;
+                var value = DialogOwner.RunOnDispatcher(Dispatcher.CurrentDispatcher, () =>
+                {
+                    contextDuring = SynchronizationContext.Current;
+                    return "picked";
+                });
+                return (value, contextBefore, contextDuring);
+            });
+
+            // Assert
+            Assert.Equal("picked", result);
+            Assert.Same(before, during);
+        }
+
+        [Fact]
+        public void RunOnDispatcher_NoDispatcher_RunsDirectlyOnTheCallingThread()
+        {
+            // Arrange
+            Dispatcher dispatcher = null;
+
+            // Act
+            var callbackThreadId = DialogOwner.RunOnDispatcher(dispatcher, () => Thread.CurrentThread.ManagedThreadId);
+
+            // Assert
+            Assert.Equal(Thread.CurrentThread.ManagedThreadId, callbackThreadId);
         }
     }
 }

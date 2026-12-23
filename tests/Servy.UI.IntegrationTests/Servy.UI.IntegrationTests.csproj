@@ -133,6 +133,7 @@
     <Compile Include="Localization\ResourceParityTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\CursorServiceIntegrationTests.cs" />
+    <Compile Include="Services\DialogOwnerIntegrationTests.cs" />
     <Compile Include="Services\FileDialogServiceIntegrationTests.cs" />
     <Compile Include="Services\HelpServiceIntegrationTests.cs" />
     <Compile Include="Services\MessageBoxServiceDispatchTests.cs" />
