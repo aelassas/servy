@@ -1455,6 +1455,37 @@ namespace Servy.Service.UnitTests.Helpers
         }
 
         [Theory]
+        [InlineData("DB_PASS=abc123", "DB_PASS=********")]
+        [InlineData("myapp.exe --pass abc123 --verbose", "myapp.exe --pass ******** --verbose")]
+        [InlineData("MYSQL_PASSWD=abc123", "MYSQL_PASSWD=********")]
+        [InlineData("PASSCODE=abc123", "PASSCODE=********")]
+        [InlineData("Authorization: Basic dXNlcjpwYXNz", "Authorization: ********")]
+        [InlineData("ENCRYPTION_KEY=abc123", "ENCRYPTION_KEY=********")]
+        [InlineData("myapp.exe --master-key abc123", "myapp.exe --master-key ********")]
+        [InlineData("SIGNING_KEY=abc123", "SIGNING_KEY=********")]
+        public void MaskRawArguments_CommonCredentialName_MasksTheValue(string input, string expected)
+        {
+            // Arrange & Act
+            var result = ServiceHelper.MaskRawArguments(input);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        [Theory]
+        [InlineData("BYPASS=1 COMPASS=2")]
+        [InlineData("AUTHORIZED=yes")]
+        [InlineData("FOREIGN_KEY=id")]
+        public void MaskRawArguments_NameThatOnlyContainsAKeyword_IsUnchanged(string input)
+        {
+            // Arrange & Act
+            var result = ServiceHelper.MaskRawArguments(input);
+
+            // Assert
+            Assert.Equal(input, result);
+        }
+
+        [Theory]
         [InlineData("--db postgres://bob:s3cr3t@db:5432/app --port 80", "--db postgres://********@db:5432/app --port 80")]
         [InlineData("REDIS_URL=redis://:s3cr3t@cache:6379/0", "REDIS_URL=redis://********@cache:6379/0")]
         [InlineData("curl -xhttp://bob:s3cr3t@proxy:8080", "curl -xhttp://********@proxy:8080")]

@@ -191,7 +191,7 @@ foreach ($k in $engineLooseKeys) {
 # is a deliberate classification decision); adding a loose keyword needs nothing, it is swept
 # straight from the engine.
 $pinnedStrictKeys = @(
-    "PWD", "PIN", "AUTH", "BEARER", "JWT", "SESSION", "COOKIE", "PAT",
+    "PWD", "PASS", "PIN", "AUTH", "AUTHORIZATION", "BEARER", "JWT", "SESSION", "COOKIE", "PAT",
     "SAS", "SKEY", "TENANT_ID", "DSN", "CERT", "PFX", "PEM", "SALT", "PEPPER", "API"
 )
 $strictDrift = @(Compare-Object -ReferenceObject $pinnedStrictKeys -DifferenceObject $engineStrictKeys)

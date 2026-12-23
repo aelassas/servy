@@ -63,7 +63,7 @@ function Protect-SensitiveString {
     # Long/unambiguous: a letter/digit prefix is allowed (e.g. DBPASSWORD, PGPASSWORD, APITOKEN, APIKEY, MY_PASSWORD)
     $looseKeys = @(
         # --- Core Credentials ---
-        "PASSWORD", "PASSPHRASE", "USERPWD",
+        "PASSWORD", "PASSWD", "PASSCODE", "PASSPHRASE", "USERPWD",
 
         # --- Web & Mobile Auth (JWT/OAuth/Personal Tokens) ---
         "TOKEN", "CREDENTIAL",
@@ -76,7 +76,7 @@ function Protect-SensitiveString {
         "PROVIDER_CONNECTION_STRING",
 
         # --- Cryptography & Identity (Specific KEY variants) ---
-        "PRIVATE_KEY", "SSH_KEY", "APIKEY",
+        "PRIVATE_KEY", "SSH_KEY", "APIKEY", "ENCRYPTION_KEY", "SIGNING_KEY", "MASTER_KEY",
         "CERTIFICATE", "THUMBPRINT",
 
         # --- API & Integration Tokens ---
@@ -87,10 +87,10 @@ function Protect-SensitiveString {
     # Short/ambiguous: keep strict leading boundary to avoid false positives (e.g., COMPAT, CONCERT, ARKANSAS)
     $strictKeys = @(
         # --- Short Core Credentials ---
-        "PWD", "PIN",
+        "PWD", "PASS", "PIN",
 
         # --- Web & Mobile Auth ---
-        "AUTH", "BEARER", "JWT", "SESSION", "COOKIE", "PAT",
+        "AUTH", "AUTHORIZATION", "BEARER", "JWT", "SESSION", "COOKIE", "PAT",
 
         # --- Cloud & Infrastructure ---
         "SAS", "SKEY", "TENANT_ID",
