@@ -366,6 +366,7 @@ namespace Servy.Service.UnitTests
             // Arrange: timeoutMs 0 and a PID that owns no descendants make the safety budget
             // AppConfig.SafeKillProcessSafetyBufferMs (10 s), which two pulse intervals cross.
             var service = _ctx.Build();
+            TestReflection.SetField(service, "_scmAdditionalTimeMs", 2500);
 
             using (var release = new ManualResetEventSlim(false))
             using (var laterFaultLogged = new ManualResetEventSlim(false))
@@ -392,9 +393,9 @@ namespace Servy.Service.UnitTests
 
                     // Assert: the wait pulsed the SCM before it gave up, with the service's wait hint and no other value
                     _ctx.Helper.Verify(h => h.RequestAdditionalTime(
-                        service, AppConfig.DefaultScmAdditionalTimeMs, null), Times.AtLeastOnce);
+                        service, 2500, null), Times.AtLeastOnce);
                     _ctx.Helper.Verify(h => h.RequestAdditionalTime(
-                        service, It.Is<int>(ms => ms != AppConfig.DefaultScmAdditionalTimeMs), null), Times.Never);
+                        service, It.Is<int>(ms => ms != 2500), null), Times.Never);
                     _ctx.Logger.Verify(l => l.Error(
                         "Stop operation exceeded safety limit. The process tree may be hung at the kernel level.",
                         It.IsAny<Exception>()), Times.Once);
@@ -509,6 +510,31 @@ namespace Servy.Service.UnitTests
             // Assert: a slow hook keeps the service from timing out of SERVICE_STOP_PENDING
             Assert.True(result);
             _ctx.Helper.Verify(h => h.RequestAdditionalTime(service, AppConfig.DefaultScmAdditionalTimeMs, null), Times.Once);
+        }
+
+        [Fact]
+        public void StartPreStopProcess_ConfiguredTimings_SetTheWaitChunkAndTheScmWaitHint()
+        {
+            // Arrange: neither value is its AppConfig default, so a hand-over that falls back to the default is visible
+            var service = _ctx.Build();
+            TestReflection.SetField(service, "_waitChunkMs", 1500);
+            TestReflection.SetField(service, "_scmAdditionalTimeMs", 2500);
+
+            var preStop = new Mock<IProcessWrapper>();
+            preStop.Setup(p => p.Start()).Returns(true);
+            preStop.SetupSequence(p => p.WaitForExit(It.IsAny<int>())).Returns(false).Returns(true);
+            preStop.Setup(p => p.ExitCode).Returns(0);
+            _ctx.ProcessFactory
+                .Setup(f => f.Create(It.IsAny<ProcessStartInfo>(), It.IsAny<IServyLogger>()))
+                .Returns(preStop.Object);
+
+            // Act
+            var result = service.InvokeStartPreStopProcess(CreatePreStopOptions());
+
+            // Assert
+            Assert.True(result);
+            preStop.Verify(p => p.WaitForExit(1500), Times.Exactly(2));
+            _ctx.Helper.Verify(h => h.RequestAdditionalTime(service, 2500, null), Times.Once);
         }
 
         [Theory]
