@@ -306,7 +306,7 @@ Copyright © {2} Akram El Assas. Todos los derechos reservados.</value>
   <data name="Info_PreserveServiceState" xml:space="preserve">
     <value>Cuando "Conservar el estado del servicio tras los reinicios del sistema" está activado, Servy mantiene el tipo de inicio de este servicio de acuerdo con el estado en que lo dejó por última vez, de modo que el servicio vuelva en el mismo estado después de un reinicio.
 
-El modo de inicio automático seleccionado aquí (Automático o Automático (inicio retrasado)) se aplica cada vez que se inicia el servicio: Iniciar y Reiniciar lo establecen antes de iniciar el servicio y vuelven a establecer el tipo de inicio en Manual si el inicio falla. Detener establece el tipo de inicio en Manual una vez que el servicio se ha detenido.
+El modo de inicio automático seleccionado aquí (Automático o Automático (inicio retrasado)) se aplica cada vez que se inicia el servicio: Iniciar y Reiniciar lo establecen antes de iniciar el servicio y vuelven a establecer el tipo de inicio en Manual si el inicio falla. Si el tiempo de espera del inicio se agota mientras el servicio todavía se está iniciando, se conserva el modo de inicio automático. Detener establece el tipo de inicio en Manual una vez que el servicio se ha detenido.
 
 Solo las acciones Iniciar, Reiniciar y Detener ejecutadas a través de Servy actualizan el tipo de inicio. Iniciar o detener el servicio mediante services.msc o sc.exe, o un bloqueo, lo deja sin cambios.
 

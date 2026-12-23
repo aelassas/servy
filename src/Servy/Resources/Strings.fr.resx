@@ -306,7 +306,7 @@ Copyright © {2} Akram El Assas. Tous droits réservés.</value>
   <data name="Info_PreserveServiceState" xml:space="preserve">
     <value>Lorsque « Conserver l'état du service après les redémarrages du système » est coché, Servy aligne le type de démarrage de ce service sur l'état dans lequel vous l'avez laissé en dernier, afin que le service revienne dans le même état après un redémarrage.
 
-Le mode de démarrage automatique sélectionné ici (Automatique ou Automatique (début différé)) est appliqué chaque fois que le service est démarré : Démarrer et Redémarrer l'appliquent avant de démarrer le service, et remettent le type de démarrage sur Manuel si le démarrage échoue. Arrêter met le type de démarrage sur Manuel une fois le service arrêté.
+Le mode de démarrage automatique sélectionné ici (Automatique ou Automatique (début différé)) est appliqué chaque fois que le service est démarré : Démarrer et Redémarrer l'appliquent avant de démarrer le service, et remettent le type de démarrage sur Manuel si le démarrage échoue. Si le délai d'expiration du démarrage est atteint alors que le service est encore en cours de démarrage, le mode de démarrage automatique est conservé. Arrêter met le type de démarrage sur Manuel une fois le service arrêté.
 
 Seules les actions Démarrer, Redémarrer et Arrêter lancées depuis Servy modifient le type de démarrage. Démarrer ou arrêter le service avec services.msc ou sc.exe, ou un plantage, le laisse inchangé.
 

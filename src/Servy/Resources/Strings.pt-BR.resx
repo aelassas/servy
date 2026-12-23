@@ -306,7 +306,7 @@ Copyright © {2} Akram El Assas. Todos os direitos reservados.</value>
   <data name="Info_PreserveServiceState" xml:space="preserve">
     <value>Quando "Preservar o estado do serviço entre reinicializações do sistema" está marcado, o Servy mantém o tipo de inicialização deste serviço de acordo com o estado em que você o deixou por último, para que o serviço volte no mesmo estado após uma reinicialização.
 
-O modo de inicialização automática selecionado aqui (Automático ou Automático (Atraso na Inicialização)) é aplicado sempre que o serviço é iniciado: Iniciar e Reiniciar o definem antes de iniciar o serviço e retornam o tipo de inicialização para Manual se a inicialização falhar. Parar define o tipo de inicialização como Manual depois que o serviço é parado.
+O modo de inicialização automática selecionado aqui (Automático ou Automático (Atraso na Inicialização)) é aplicado sempre que o serviço é iniciado: Iniciar e Reiniciar o definem antes de iniciar o serviço e retornam o tipo de inicialização para Manual se a inicialização falhar. Se o tempo limite de início se esgotar enquanto o serviço ainda estiver sendo iniciado, o modo de inicialização automática será mantido. Parar define o tipo de inicialização como Manual depois que o serviço é parado.
 
 Somente as ações Iniciar, Reiniciar e Parar executadas pelo Servy atualizam o tipo de inicialização. Iniciar ou parar o serviço pelo services.msc ou sc.exe, ou uma falha, o mantém inalterado.
 

@@ -1890,7 +1890,7 @@ namespace Servy.Resources {
         /// <summary>
         ///   Looks up a localized string similar to When &quot;Preserve service state across system reboots&quot; is checked, Servy keeps the Startup Type of this service in step with how you last left it, so the service comes back after a reboot in the same state.
         ///
-        ///The automatic startup mode selected here (Automatic or Automatic (delayed start)) is applied whenever the service is started: Start and Restart set it before the service is started, and set the Startup Type back to Manual if the start fails. Stop sets the Startup Type to Manual once the service has stopp [rest of string was truncated]&quot;;.
+        ///The automatic startup mode selected here (Automatic or Automatic (delayed start)) is applied whenever the service is started: Start and Restart set it before the service is started, and set the Startup Type back to Manual if the start fails. A start that times out while the service is still starting keep [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Info_PreserveServiceState {
             get {
