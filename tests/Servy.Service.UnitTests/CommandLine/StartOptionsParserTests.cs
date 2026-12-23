@@ -418,7 +418,8 @@ namespace Servy.Service.UnitTests.CommandLine
             // Arrange
             // The RecoveryAction fallback sits behind the EnableHealthMonitoring ternary, and
             // DefaultEnableHealthMonitoring is false, so the defaults test above takes the None arm
-            // and never reaches ParseEnum. This is the only arrangement that does.
+            // and never reaches ParseEnum. A null value with monitoring on takes its missing-value fallback;
+            // Parse_OutOfRangeRecoveryAction_FallsBackToAppConfigDefault takes the out-of-range one.
             string serviceName = "MonitoredService";
             string[] args = { "Servy.Service.exe", serviceName };
 
