@@ -18,7 +18,9 @@ namespace Servy.UI.UnitTests.Theming
     /// foreground too (issue #8538), and that every window root uses the keyed window style that sets the base font size
     /// (issue #8547), and that no literal opacity outside disabled-state triggers fades system colours in High Contrast
     /// (issue #8560), and that the context-menu gutter takes its tint from the palette, which the high-contrast palette
-    /// makes transparent (issue #8560), and that the tab headers keep a keyboard-focus cue (issue #8590).
+    /// makes transparent (issue #8560), and that the tab headers keep a keyboard-focus cue (issue #8590) and take their
+    /// hover colors from the dedicated tab hover brushes (issue #8512), and that the tab content viewers of the desktop
+    /// app are not Tab stops (issue #8592).
     /// </summary>
     public class SharedStylesTests
     {
