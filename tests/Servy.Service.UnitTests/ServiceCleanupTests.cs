@@ -662,6 +662,7 @@ namespace Servy.Service.UnitTests
                 hasExited: _ => false,
                 waitForExit: (_, ms) => { waits.Add(ms); return false; },
                 hookCleanupTimeoutMs: 12_000);
+            TestReflection.SetField(service, "_scmAdditionalTimeMs", 2500);
             service.StartForTest();
             using var hookProcess = new Process();
             SetTrackedHooks(service, new Hook { OperationName = "Post-Launch", Process = hookProcess });
@@ -675,7 +676,7 @@ namespace Servy.Service.UnitTests
             Assert.Equal(new[] { 5_000, 5_000, 2_000 }, waits);
 
             // One pulse per wait: three waits, three pulses, each with the service's wait hint.
-            _ctx.Helper.Verify(h => h.RequestAdditionalTime(service, AppConfig.DefaultScmAdditionalTimeMs, null), Times.Exactly(3));
+            _ctx.Helper.Verify(h => h.RequestAdditionalTime(service, 2500, null), Times.Exactly(3));
         }
 
         /// <summary>

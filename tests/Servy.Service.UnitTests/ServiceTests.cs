@@ -1535,6 +1535,55 @@ namespace Servy.Service.UnitTests
         }
 
         [Fact]
+        public void StartPreLaunchProcess_ConfiguredTimings_SetTheWaitChunkAndTheScmWaitHint()
+        {
+            // Arrange: neither value is its AppConfig default, so a hand-over that falls back to the default is visible
+            TestReflection.SetField(_service, "_waitChunkMs", 1500);
+            TestReflection.SetField(_service, "_scmAdditionalTimeMs", 2500);
+            var options = new StartOptions
+            {
+                ServiceName = "TestService",
+                ExecutablePath = "test.exe",
+                PreLaunchExecutablePath = "prelaunch.exe",
+                PreLaunchTimeoutInSeconds = 10,
+                PreLaunchRetryAttempts = 0
+            };
+
+            var preLaunch = new Mock<IProcessWrapper>();
+            preLaunch.Setup(p => p.Start()).Returns(true);
+            preLaunch.SetupSequence(p => p.WaitForExit(It.IsAny<int>())).Returns(false).Returns(true);
+            preLaunch.Setup(p => p.ExitCode).Returns(0);
+            _ctx.ProcessFactory.Setup(f => f.Create(It.Is<ProcessStartInfo>(psi => psi.FileName == "prelaunch.exe"), It.IsAny<IServyLogger>()))
+                .Returns(preLaunch.Object);
+
+            // Act
+            var result = (bool)TestReflection.InvokeNonPublic(_service, "StartPreLaunchProcess", options)!;
+
+            // Assert
+            Assert.True(result);
+            preLaunch.Verify(p => p.WaitForExit(1500), Times.Exactly(2));
+            _ctx.Helper.Verify(h => h.RequestAdditionalTime(_service, 2500, null), Times.Once);
+        }
+
+        [Fact]
+        public void OnStart_PreLaunchBackOff_ConfiguredTimings_SliceTheWaitAndSetTheScmWaitHint()
+        {
+            // Arrange: the 1,000 ms back-off is waited in slices of the configured chunk: 400, 400 and 200
+            Assert.Equal(1_000, AppConfig.PreLaunchRetryInitialDelayMs);
+            TestReflection.SetField(_service, "_waitChunkMs", 400);
+            TestReflection.SetField(_service, "_scmAdditionalTimeMs", 2500);
+            SetupStandardServiceStart(CreatePreLaunchRetryOptions());
+            _ctx.ProcessFactory.Setup(f => f.Create(It.Is<ProcessStartInfo>(psi => psi.FileName == "prelaunch.exe"), It.IsAny<IServyLogger>()))
+                .Returns(CreateFailingPreLaunch().Object);
+
+            // Act
+            _service.StartForTest();
+
+            // Assert: one pulse per slice, each with the configured hint
+            _ctx.Helper.Verify(h => h.RequestAdditionalTime(_service, 2500, null), Times.Exactly(3));
+        }
+
+        [Fact]
         public void OnStart_PreLaunchSynchronousTornDownDuringBackOff_AbortsWithoutASecondAttempt()
         {
             // Arrange
