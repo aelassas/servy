@@ -1989,13 +1989,18 @@ namespace Servy.Core.UnitTests.Services
             };
 
             // Only the first value is consumed: the pre-install check in InstallServiceAsync is the only read with
-            // decrypt: true. UninstallServiceAsync reads "serviceä" with decrypt: false, and the post-uninstall
-            // lookup in InstallServiceAsync reads with decrypt: false too, so both get Moq's default null.
+            // decrypt: true. UninstallServiceAsync reads "serviceä" with decrypt: false, set up below, and the post-uninstall
+            // lookup in InstallServiceAsync reads "serviceÄ" with decrypt: false, so it gets Moq's default null.
             _mockServiceRepository
                 .SetupSequence(x => x.GetByNameAsync(options.ServiceName, true, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(legacyDbRecord)   // The pre-install check
                 .ReturnsAsync(legacyDbRecord)   // Never reached
                 .ReturnsAsync((ServiceDto)null); // Never reached
+
+            // The record UninstallServiceAsync reads for the legacy variant
+            _mockServiceRepository
+                .Setup(x => x.GetByNameAsync("serviceä", false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(legacyDbRecord);
 
             // Simulate that the Windows SCM currently registers the lowercase variant name
             _mockWindowsServiceApi
@@ -2302,6 +2307,11 @@ namespace Servy.Core.UnitTests.Services
                 .Setup(x => x.GetByNameAsync(options.ServiceName, true, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(legacyDbRecord);
 
+            // The record UninstallServiceAsync reads for the legacy variant
+            _mockServiceRepository
+                .Setup(x => x.GetByNameAsync("serviceä", false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(legacyDbRecord);
+
             _mockWindowsServiceApi
                 .Setup(x => x.GetServices())
                 .Returns(new[] { new WindowsServiceInfo { ServiceName = "serviceä" } });
@@ -2397,12 +2407,17 @@ namespace Servy.Core.UnitTests.Services
             var legacyDbRecord = new ServiceDto { Name = "serviceä", Description = "Recoverable Metadata Payload" };
 
             // Only the first value is consumed: the pre-install check in InstallServiceAsync is the only read with
-            // decrypt: true. The reads inside UninstallServiceAsync and after it use decrypt: false and get Moq's default null.
+            // decrypt: true. The read inside UninstallServiceAsync uses decrypt: false, set up below.
             _mockServiceRepository
                 .SetupSequence(x => x.GetByNameAsync(It.IsAny<string>(), true, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(legacyDbRecord)  // The pre-install check
                 .ReturnsAsync(legacyDbRecord)  // Never reached
                 .ReturnsAsync((ServiceDto)null); // Never reached
+
+            // The record UninstallServiceAsync reads for the legacy variant
+            _mockServiceRepository
+                .Setup(x => x.GetByNameAsync("serviceä", false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(legacyDbRecord);
 
             _mockWindowsServiceApi
                 .Setup(x => x.GetServices())
@@ -2475,7 +2490,7 @@ namespace Servy.Core.UnitTests.Services
             };
 
             // Only the first value is consumed: the pre-install check in InstallServiceAsync is the only read with
-            // decrypt: true. The reads inside UninstallServiceAsync and after it use decrypt: false and get Moq's default null.
+            // decrypt: true. The read inside UninstallServiceAsync uses decrypt: false, set up below.
             _mockServiceRepository
                 .SetupSequence(x => x.GetByNameAsync(It.IsAny<string>(), true, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(legacyDbRecord)  // The pre-install check
@@ -2486,6 +2501,11 @@ namespace Servy.Core.UnitTests.Services
             _mockServiceRepository
                 .Setup(x => x.UpsertAsync(It.IsAny<ServiceDto>(), false, false, It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new InvalidOperationException("Database disk image is corrupt or file descriptor leaked."));
+
+            // The record UninstallServiceAsync reads for the legacy variant
+            _mockServiceRepository
+                .Setup(x => x.GetByNameAsync("serviceä", false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(legacyDbRecord);
 
             _mockWindowsServiceApi
                 .Setup(x => x.GetServices())
@@ -2930,6 +2950,9 @@ namespace Servy.Core.UnitTests.Services
             var scmHandle = _handles.Scm(123);
             var serviceHandle = _handles.Service(456);
 
+            _mockServiceRepository.Setup(x => x.GetByNameAsync(serviceName, false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = serviceName });
+
             _mockWindowsServiceApi.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>()))
                 .Returns(scmHandle);
 
@@ -2998,6 +3021,9 @@ namespace Servy.Core.UnitTests.Services
             var serviceName = "ServiceName";
             var scmHandle = _handles.Scm(123);
             var serviceHandle = _handles.Service(456);
+
+            _mockServiceRepository.Setup(x => x.GetByNameAsync(serviceName, false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = serviceName });
 
             _mockWindowsServiceApi.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>()))
                 .Returns(scmHandle);
@@ -3073,6 +3099,9 @@ namespace Servy.Core.UnitTests.Services
             var scmHandle = _handles.Scm(123);
             var serviceHandle = _handles.Service(456);
 
+            _mockServiceRepository.Setup(x => x.GetByNameAsync(serviceName, false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = serviceName });
+
             _mockWindowsServiceApi.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>()))
                 .Returns(scmHandle);
 
@@ -3136,6 +3165,9 @@ namespace Servy.Core.UnitTests.Services
             var serviceName = "ServiceName";
             var scmHandle = _handles.Scm(123);
             var serviceHandle = _handles.Service(456);
+
+            _mockServiceRepository.Setup(x => x.GetByNameAsync(serviceName, false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = serviceName });
 
             _mockWindowsServiceApi.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>()))
                 .Returns(scmHandle);
@@ -3215,6 +3247,9 @@ namespace Servy.Core.UnitTests.Services
             var scmHandle = _handles.Scm(123);
             var serviceHandle = _handles.Service(456);
 
+            _mockServiceRepository.Setup(x => x.GetByNameAsync(serviceName, false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = serviceName });
+
             _mockWindowsServiceApi.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>()))
                 .Returns(scmHandle);
 
@@ -3225,7 +3260,7 @@ namespace Servy.Core.UnitTests.Services
                 .Returns(true);
 
             // The service never reaches Stopped, so the wait loop runs to the end of its budget.
-            // With no database row the budget is CalculateStopTimeout(null, null, 0), i.e. the
+            // The database row sets no stop timeout, so the budget is CalculateStopTimeout(null, null, 0), i.e. the
             // 5s floor plus the 15s SCM buffer, polled every 500 ms. The clock and the delay are
             // both substituted below, so the loop still walks the whole budget one poll interval
             // at a time and still leaves through the same timeout arm, in milliseconds of
@@ -3280,6 +3315,9 @@ namespace Servy.Core.UnitTests.Services
             var status = ServiceControllerStatus.StartPending;
             var statusAtStop = new List<ServiceControllerStatus>();
 
+            _mockServiceRepository.Setup(x => x.GetByNameAsync(serviceName, false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = serviceName });
+
             UseVirtualClock(_serviceManager);
 
             _mockController.Setup(c => c.Status).Returns(() => status);
@@ -3318,6 +3356,9 @@ namespace Servy.Core.UnitTests.Services
             var serviceHandle = _handles.Service(456);
             var expectedTimeout = ServiceHelper.CalculateStopTimeout(null, null, 0);
 
+            _mockServiceRepository.Setup(x => x.GetByNameAsync(serviceName, false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = serviceName });
+
             UseVirtualClock(_serviceManager);
 
             _mockController.Setup(c => c.Status).Returns(ServiceControllerStatus.StartPending);
@@ -3343,6 +3384,9 @@ namespace Servy.Core.UnitTests.Services
             var scmHandle = _handles.Scm(123);
             var serviceHandle = _handles.Service(456);
             var status = ServiceControllerStatus.StartPending;
+
+            _mockServiceRepository.Setup(x => x.GetByNameAsync(serviceName, false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = serviceName });
 
             var polls = UseVirtualClock(_serviceManager);
 
@@ -3370,6 +3414,9 @@ namespace Servy.Core.UnitTests.Services
             var serviceName = "ServiceName";
             var scmHandle = _handles.Scm(123);
             var serviceHandle = _handles.Service(456);
+
+            _mockServiceRepository.Setup(x => x.GetByNameAsync(serviceName, false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = serviceName });
 
             _mockWindowsServiceApi.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>()))
                 .Returns(scmHandle);
@@ -3417,6 +3464,9 @@ namespace Servy.Core.UnitTests.Services
             var scmHandle = _handles.Scm(123);
             var serviceHandle = _handles.Service(456);
 
+            _mockServiceRepository.Setup(x => x.GetByNameAsync(serviceName, false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = serviceName });
+
             _mockController.Setup(c => c.Status).Returns(ServiceControllerStatus.StartPending);
             _mockWindowsServiceApi.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>())).Returns(scmHandle);
             _mockWindowsServiceApi.Setup(x => x.OpenService(scmHandle, serviceName, It.IsAny<uint>())).Returns(serviceHandle);
@@ -3435,6 +3485,148 @@ namespace Servy.Core.UnitTests.Services
                 _mockWindowsServiceApi.Verify(x => x.ControlService(It.IsAny<SafeServiceHandle>(), It.IsAny<uint>(), ref It.Ref<SERVICE_STATUS>.IsAny), Times.Never);
                 _mockWindowsServiceApi.Verify(x => x.DeleteService(It.IsAny<SafeServiceHandle>()), Times.Never);
             }
+        }
+
+        /// <summary>
+        /// Arranges an installed, stopped service without a Servy record. Its stop, start-type change and delete all succeed.
+        /// </summary>
+        /// <param name="serviceName">The name of the service.</param>
+        /// <returns>The handle the service is opened with.</returns>
+        private SafeServiceHandle ArrangeUninstallWithoutRecord(string serviceName)
+        {
+            var scmHandle = _handles.Scm(123);
+            var serviceHandle = _handles.Service(456);
+
+            _mockController.Setup(c => c.Status).Returns(ServiceControllerStatus.Stopped);
+            _mockServiceRepository.Setup(x => x.GetByNameAsync(serviceName, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((ServiceDto)null);
+            _mockWindowsServiceApi.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>())).Returns(scmHandle);
+            _mockWindowsServiceApi.Setup(x => x.OpenService(scmHandle, serviceName, It.IsAny<uint>())).Returns(serviceHandle);
+            _mockWindowsServiceApi.Setup(x => x.ControlService(serviceHandle, It.IsAny<uint>(), ref It.Ref<SERVICE_STATUS>.IsAny)).Returns(true);
+            _mockWindowsServiceApi.Setup(x => x.ChangeServiceConfig(serviceHandle, It.IsAny<uint>(), It.IsAny<uint>(), It.IsAny<uint>(),
+                null, null, IntPtr.Zero, null, null, null, null)).Returns(true);
+            _mockWindowsServiceApi.Setup(x => x.DeleteService(serviceHandle)).Returns(true);
+
+            return serviceHandle;
+        }
+
+        /// <summary>
+        /// Arranges the command line the Service Control Manager reports for a service, through the two-pass query.
+        /// </summary>
+        /// <param name="serviceHandle">The handle the service is opened with.</param>
+        /// <param name="commandLine">The command line the service is registered with.</param>
+        private void ArrangeServiceCommandLine(SafeServiceHandle serviceHandle, string commandLine)
+        {
+            // As the SCM does, the string is placed in the same buffer, right behind the structure
+            int structSize = Marshal.SizeOf<QUERY_SERVICE_CONFIG>();
+            var text = (commandLine + "\0").ToCharArray();
+            int totalSize = structSize + text.Length * sizeof(char);
+
+            _mockWindowsServiceApi
+                .Setup(x => x.QueryServiceConfig(serviceHandle, It.IsAny<IntPtr>(), It.IsAny<int>(), out It.Ref<int>.IsAny))
+                .Returns(new QueryConfigDelegate((SafeServiceHandle h, IntPtr buf, int size, out int bytesNeeded) =>
+                {
+                    bytesNeeded = totalSize;
+                    if (buf == IntPtr.Zero)
+                        return false; // Win32 size-probe behavior
+
+                    var textPtr = IntPtr.Add(buf, structSize);
+                    Marshal.StructureToPtr(new QUERY_SERVICE_CONFIG { lpBinaryPathName = textPtr }, buf, false);
+                    Marshal.Copy(text, 0, textPtr, text.Length);
+                    return true;
+                }));
+        }
+
+        /// <summary>
+        /// Verifies that an uninstall sent no stop, no start-type change and no delete, and removed no record.
+        /// </summary>
+        private void VerifyServiceLeftUntouched()
+        {
+            _mockWindowsServiceApi.Verify(x => x.ControlService(It.IsAny<SafeServiceHandle>(), It.IsAny<uint>(), ref It.Ref<SERVICE_STATUS>.IsAny), Times.Never);
+            _mockWindowsServiceApi.Verify(x => x.ChangeServiceConfig(It.IsAny<SafeServiceHandle>(), It.IsAny<uint>(), It.IsAny<uint>(), It.IsAny<uint>(),
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IntPtr>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            _mockWindowsServiceApi.Verify(x => x.DeleteService(It.IsAny<SafeServiceHandle>()), Times.Never);
+            _mockServiceRepository.Verify(x => x.DeleteAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Theory]
+        [InlineData(@"C:\Windows\System32\spoolsv.exe")]
+        [InlineData(@"""C:\Tools\Other.exe"" ""C:\ProgramData\Servy\Servy.Service.exe""")] // a wrapper as an argument only
+        [InlineData("")]
+        public async Task UninstallService_ForeignServiceWithoutRecord_IsLeftUntouched(string commandLine)
+        {
+            // Arrange
+            var serviceName = "Spooler";
+            var serviceHandle = ArrangeUninstallWithoutRecord(serviceName);
+            ArrangeServiceCommandLine(serviceHandle, commandLine);
+
+            // Act
+            var (result, log) = await LogCapture.RunAsync(() => _serviceManager.UninstallServiceAsync(serviceName, CancellationToken.None));
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(string.Format(Strings.Msg_ServiceNotInRepository, serviceName), result.ErrorMessage);
+            Assert.Contains($"Service '{serviceName}' has no Servy record and does not run a Servy wrapper. It is left untouched.", log);
+            VerifyServiceLeftUntouched();
+        }
+
+        [Theory]
+        [InlineData(@"""C:\ProgramData\Servy\" + AppConfig.ServyServiceUIFileName + @".exe"" ""MyService""")]
+        [InlineData(@"C:\ProgramData\Servy\" + AppConfig.ServyServiceCLIFileName + ".exe MyService")]
+        [InlineData(@"""C:/Program Files/Servy/" + AppConfig.ServyServiceCLIFileName + @".EXE"" ""MyService""")]
+        public async Task UninstallService_LostRecordOfAServyWrapper_StillRemovesTheService(string commandLine)
+        {
+            // Arrange
+            var serviceName = "MyService";
+            var serviceHandle = ArrangeUninstallWithoutRecord(serviceName);
+            ArrangeServiceCommandLine(serviceHandle, commandLine);
+
+            // Act
+            var result = await _serviceManager.UninstallServiceAsync(serviceName, CancellationToken.None);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            _mockWindowsServiceApi.Verify(x => x.DeleteService(serviceHandle), Times.Once);
+
+            // Without SERVICE_QUERY_CONFIG on the handle the SCM refuses to report the executable
+            _mockWindowsServiceApi.Verify(x => x.OpenService(It.IsAny<SafeScmHandle>(), serviceName,
+                It.Is<uint>(access => (access & SERVICE_QUERY_CONFIG) != 0)), Times.Once);
+        }
+
+        [Theory]
+        [InlineData(AppConfig.OtherBuildServiceUIExe)]
+        [InlineData(AppConfig.OtherBuildServiceCLIExe)]
+        public async Task UninstallService_LostRecordOfTheOtherBuildsWrapper_IsRemovedToo(string wrapperExe)
+        {
+            // Arrange
+            var serviceName = "MyService";
+            var serviceHandle = ArrangeUninstallWithoutRecord(serviceName);
+            ArrangeServiceCommandLine(serviceHandle, $@"""C:\ProgramData\Servy\{wrapperExe}"" ""{serviceName}""");
+
+            // Act
+            var result = await _serviceManager.UninstallServiceAsync(serviceName, CancellationToken.None);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            _mockWindowsServiceApi.Verify(x => x.DeleteService(serviceHandle), Times.Once);
+        }
+
+        [Fact]
+        public async Task UninstallService_UnreadableConfigurationWithoutRecord_FailsAndDeletesNothing()
+        {
+            // Arrange: the size probe of the configuration query is denied, so the executable stays unknown
+            var serviceName = "MyService";
+            const int accessDenied = 5;
+            ArrangeUninstallWithoutRecord(serviceName);
+            _mockWin32ErrorProvider.Setup(x => x.GetLastWin32Error()).Returns(accessDenied);
+
+            // Act
+            var result = await _serviceManager.UninstallServiceAsync(serviceName, CancellationToken.None);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(string.Format(Strings.Msg_UninstallServiceFailed, serviceName, new Win32Exception(accessDenied).Message), result.ErrorMessage);
+            VerifyServiceLeftUntouched();
         }
 
         [Theory]

@@ -61,6 +61,11 @@ namespace Servy.Core.Services
         /// <returns>An <see cref="OperationResult"/> indicating whether the uninstallation was successful or providing diagnostic info if it failed.</returns>
         /// <exception cref="ArgumentException">Thrown if <paramref name="serviceName"/> is null, empty, or only contains whitespace.</exception>
         /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
+        /// <remarks>
+        /// A service that has no record in the local database is removed only when it runs one of Servy's service wrappers,
+        /// so a Servy service whose record was lost stays removable. Any other service is left untouched and a failed
+        /// <see cref="OperationResult"/> is returned; the same goes for a service whose executable cannot be read.
+        /// </remarks>
         Task<OperationResult> UninstallServiceAsync(string serviceName, CancellationToken cancellationToken = default);
 
         /// <summary>
