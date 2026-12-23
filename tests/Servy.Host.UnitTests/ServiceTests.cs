@@ -1251,6 +1251,71 @@ namespace Servy.Host.UnitTests
         }
 
         [Fact]
+        public async Task RefreshPipeSecurityAsync_RefreshAfterTheRetriesAreSpent_StartsANewSeriesOfRetries()
+        {
+            // Arrange: the services are never readable, so every series of retries ends at the bound
+            var reads = 0;
+            var count = AppConfig.ServyHostUnresolvedAccountRetryCount;
+            _sut.UnresolvedAccountRetryDelayMs = 1;
+            _sut.ServerStreamFactory = (name, security) => throw new IOException("All pipe instances are busy.");
+            _repository.Setup(r => r.GetAllAsync(false, It.IsAny<CancellationToken>()))
+                .Callback(() => Interlocked.Increment(ref reads))
+                .ThrowsAsync(new IOException("database is locked"));
+            using (var gaveUp = new SemaphoreSlim(0))
+            {
+                _logger.Setup(l => l.Warn(It.Is<string>(m => m.Contains("No further retry")), It.IsAny<Exception>()))
+                    .Callback(() => gaveUp.Release());
+
+                // Act: let the first series end, then refresh the way an install does, and let that series end too
+                _sut.StartListening();
+                var firstEnded = await gaveUp.WaitAsync(TestTimeouts.CiGenerousMs, CancellationToken.None);
+                await _sut.RefreshPipeSecurityAsync(CancellationToken.None);
+                var secondEnded = await gaveUp.WaitAsync(TestTimeouts.CiGenerousMs, CancellationToken.None);
+                _sut.StopListening();
+
+                // Assert: the refresh got the full number of retries again, counted from 1
+                Assert.True(firstEnded, "The first series of retries never ended.");
+                Assert.True(secondEnded, "The refresh did not start a new series of retries.");
+                Assert.Equal(2 * (1 + count), Volatile.Read(ref reads));
+                _logger.Verify(l => l.Warn(It.Is<string>(m => m.Contains($"(attempt 1 of {count})")), It.IsAny<Exception>()), Times.Exactly(2));
+            }
+        }
+
+        [Fact]
+        public async Task RefreshPipeSecurityAsync_ARecheckThatReadsTheServices_ResetsTheRetryCounter()
+        {
+            // Arrange: a former account lingers, so the rechecks go on; the second and the fourth read fail, and the
+            // third, a recheck, succeeds between them
+            var localService = new SecurityIdentifier(WellKnownSidType.LocalServiceSid, null);
+            var networkService = new SecurityIdentifier(WellKnownSidType.NetworkServiceSid, null);
+            var reads = 0;
+            var count = AppConfig.ServyHostUnresolvedAccountRetryCount;
+            _sut.ResolveAccount = _ => localService;
+            _sut.ResolveProcessAccount = pid => pid == ServicePid ? networkService : null;
+            _sut.UnresolvedAccountRetryDelayMs = 1;
+            _sut.ServerStreamFactory = (name, security) => throw new IOException("All pipe instances are busy.");
+            _repository.Setup(r => r.GetAllAsync(false, It.IsAny<CancellationToken>()))
+                .Returns<bool, CancellationToken>((decrypt, ct) =>
+                {
+                    var read = Interlocked.Increment(ref reads);
+                    return read == 2 || read == 4
+                        ? Task.FromException<IEnumerable<ServiceDto>>(new IOException("database is locked"))
+                        : Task.FromResult<IEnumerable<ServiceDto>>(new[] { new ServiceDto { Name = ServiceName, RunAsLocalSystem = false, UserAccount = @"NT AUTHORITY\LocalService" } });
+                });
+
+            // Act
+            _sut.StartListening();
+            for (var i = 0; i < 500 && Volatile.Read(ref reads) < 5; i++)
+                await Task.Delay(10, CancellationToken.None);
+            _sut.StopListening();
+
+            // Assert: both failures are the first of their own series
+            Assert.True(Volatile.Read(ref reads) >= 5);
+            _logger.Verify(l => l.Warn(It.Is<string>(m => m.Contains($"(attempt 1 of {count})")), It.IsAny<Exception>()), Times.Exactly(2));
+            _logger.Verify(l => l.Warn(It.Is<string>(m => m.Contains($"(attempt 2 of {count})")), It.IsAny<Exception>()), Times.Never);
+        }
+
+        [Fact]
         public async Task RefreshPipeSecurityAsync_OvertakenByALaterRead_DoesNotReplaceTheNewerDacl()
         {
             // Arrange: rebuild A reads one service and then blocks resolving its account, the way a domain lookup does
