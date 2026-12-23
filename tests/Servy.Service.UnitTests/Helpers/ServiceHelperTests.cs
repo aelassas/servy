@@ -277,6 +277,31 @@ namespace Servy.Service.UnitTests.Helpers
             Assert.Contains("/normalArg test", textLogOutput);
         }
 
+        [Theory]
+        [InlineData("HTTPS_PROXY", "http://corp%5Cbob:s3cr3t@proxy:8080", "http://********@proxy:8080")]
+        [InlineData("REDIS_URLS", "redis://:s3cr3t@c1:6379/0,redis://:s3cr3t@c2:6379/0", "redis://********@c1:6379/0,redis://********@c2:6379/0")]
+        public void LogStartupArguments_EnvironmentVariableUrlWithCredentials_LogsMaskedUserInfo(string name, string value, string expected)
+        {
+            // Arrange
+            var mockEventLog = new Mock<IServyLogger>();
+            var options = new StartOptions
+            {
+                ServiceName = "SecureService",
+                EnableDebugLogs = true,
+                EnvironmentVariables = new List<EnvironmentVariable>
+                {
+                    new EnvironmentVariable { Name = name, Value = value }
+                }
+            };
+
+            // Act
+            string textLogOutput = LogCapture.Run(() => _helper.LogStartupArguments(options, mockEventLog.Object));
+
+            // Assert
+            Assert.Contains($"{name}={expected}", textLogOutput);
+            Assert.DoesNotContain("s3cr3t", textLogOutput);
+        }
+
         #endregion
 
         #region EnsureValidStartupDirectory Tests
@@ -1427,6 +1452,51 @@ namespace Servy.Service.UnitTests.Helpers
 
             // Assert
             Assert.Equal(input, result); // The regex timeout would replace the whole text
+        }
+
+        [Theory]
+        [InlineData("--db postgres://bob:s3cr3t@db:5432/app --port 80", "--db postgres://********@db:5432/app --port 80")]
+        [InlineData("REDIS_URL=redis://:s3cr3t@cache:6379/0", "REDIS_URL=redis://********@cache:6379/0")]
+        [InlineData("curl -xhttp://bob:s3cr3t@proxy:8080", "curl -xhttp://********@proxy:8080")]
+        [InlineData("--proxy http://bob:p@ss@proxy:8080", "--proxy http://********@proxy:8080")]
+        [InlineData("--proxy http://bob:it's@proxy:8080", "--proxy http://********@proxy:8080")]
+        [InlineData("--hosts amqp://bob:s1@h1,amqp://eve:s2@h2", "--hosts amqp://********@h1,amqp://********@h2")]
+        [InlineData("MONGO_URI=mongodb://bob:s3cr3t@m1:27017,m2:27017/app", "MONGO_URI=mongodb://********@m1:27017,m2:27017/app")]
+        [InlineData("--db jdbc:sqlserver://db:1433;user=sa;password=p@ss", "--db jdbc:sqlserver://db:1433;user=sa;password=********")]
+        [InlineData("DATABASE_URL=postgres://bob:s3cr3t@db/app", "DATABASE_URL=********")]
+        public void MaskRawArguments_UrlWithCredentials_MasksOnlyTheUserInfo(string input, string expected)
+        {
+            // Arrange & Act
+            var result = ServiceHelper.MaskRawArguments(input);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        [Theory]
+        [InlineData("--url https://host:80/a@b?x=c@d")]
+        [InlineData("{\"url\":\"https://host:80\",\"mail\":\"bob@example.com\"}")]
+        [InlineData("--mail bob@example.com")]
+        public void MaskRawArguments_AtSignOutsideTheUserInfo_IsUnchanged(string input)
+        {
+            // Arrange & Act
+            var result = ServiceHelper.MaskRawArguments(input);
+
+            // Assert
+            Assert.Equal(input, result);
+        }
+
+        [Fact]
+        public void MaskRawArguments_LongRunOfUrlStarts_DoesNotTimeOut()
+        {
+            // Arrange
+            string start = string.Concat(Enumerable.Repeat("a://b:", 15000));
+
+            // Act
+            var result = ServiceHelper.MaskRawArguments(start + "c@h");
+
+            // Assert
+            Assert.Equal(start.Substring(0, start.Length - 2) + "********@h", result); // The regex timeout would replace the whole text
         }
 
         [Fact]

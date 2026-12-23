@@ -172,6 +172,23 @@ namespace Servy.Service.Helpers
              RegexOptions.Compiled,
              AppConfig.InputRegexTimeout);
 
+        /// <summary>
+        /// Matches the credentials of a URL (<c>scheme://user:password@host</c>), which no key name announces.
+        /// </summary>
+        /// <remarks>
+        /// Runs after the key-based pass, which must see the original text to find where a value ends.
+        /// Mirrored by <c>Protect-SensitiveString</c> in <c>setup/taskschd/ServySecurity.ps1</c>. Keep in sync.
+        /// </remarks>
+        private static readonly Regex UrlUserInfoRegex = new Regex(
+            @"://[^\s/?#""]*@",
+            RegexOptions.Compiled,
+            AppConfig.InputRegexTimeout);
+
+        /// <summary>
+        /// The replacement for a match of <see cref="UrlUserInfoRegex"/>: the scheme and the host stay readable.
+        /// </summary>
+        private const string MaskedUrlUserInfo = "://********@";
+
         #endregion
 
         #region Private Fields
@@ -616,7 +633,7 @@ namespace Servy.Service.Helpers
 
         /// <summary>
         /// Converts a collection of environment variables into a single formatted string,
-        /// automatically masking values for keys recognized as sensitive.
+        /// automatically masking values for keys recognized as sensitive and credentials inside URLs.
         /// </summary>
         /// <param name="vars">The collection of environment variables to process.</param>
         /// <returns>A semicolon-separated string of key-value pairs, or "None" if the collection is null or empty.</returns>
@@ -630,29 +647,28 @@ namespace Servy.Service.Helpers
 
         /// <summary>
         /// Evaluates a key-value pair and returns a masked string if the key matches
-        /// known sensitive patterns.
+        /// known sensitive patterns. Otherwise only the credentials of the URLs in the value are masked.
         /// </summary>
         /// <param name="key">The name of the variable or setting.</param>
         /// <param name="value">The raw value to potentially mask.</param>
-        /// <returns>The original value, or "********" if the key is deemed sensitive.</returns>
+        /// <returns>The value without URL credentials, or "********" if the key is deemed sensitive.</returns>
         private static string MaskSensitiveValue(string key, string value)
         {
             if (string.IsNullOrWhiteSpace(value)) return value;
             if (string.IsNullOrWhiteSpace(key)) return value;
 
-            bool isSensitive;
             try
             {
                 // Use the strict key matcher to avoid greedy substring matches
-                isSensitive = KeyMatcherRegex.IsMatch(key);
+                if (KeyMatcherRegex.IsMatch(key)) return "********";
+
+                return UrlUserInfoRegex.Replace(value, MaskedUrlUserInfo);
             }
             catch (RegexMatchTimeoutException)
             {
-                Logger.Warn($"Regex timeout while classifying key '{key}'. Defaulting to masked.");
+                Logger.Warn($"Regex timeout while masking the value of key '{key}'. Defaulting to masked.");
                 return "********";
             }
-
-            return isSensitive ? "********" : value;
         }
 
         /// <summary>
@@ -667,7 +683,7 @@ namespace Servy.Service.Helpers
 
             try
             {
-                return MaskingRegex.Replace(args, m =>
+                string masked = MaskingRegex.Replace(args, m =>
                 {
                     string key = m.Groups["key"].Value;
                     string sep = m.Groups["sep"].Value;
@@ -675,6 +691,8 @@ namespace Servy.Service.Helpers
                     // Redact the entire captured value regardless of quotes or spaces to guarantee no credential leaks.
                     return $"{key}{sep}********";
                 });
+
+                return UrlUserInfoRegex.Replace(masked, MaskedUrlUserInfo);
             }
             catch (RegexMatchTimeoutException)
             {
