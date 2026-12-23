@@ -1468,6 +1468,35 @@ namespace Servy.Service.UnitTests.Helpers
         }
 
         [Theory]
+        [InlineData("myapp.exe --privateKey abc123 --verbose", "myapp.exe --privateKey ******** --verbose")]
+        [InlineData("{\"encryptionKey\":\"abc123\",\"user\":\"bob\"}", "{\"encryptionKey\":********,\"user\":\"bob\"}")]
+        [InlineData("MASTERKEY=abc123", "MASTERKEY=********")]
+        [InlineData("jwtSigningKey=abc123", "jwtSigningKey=********")]
+        [InlineData("SSHKEY=abc123", "SSHKEY=********")]
+        [InlineData("webhookUrl=https://hooks.example.com/abc123", "webhookUrl=********")]
+        public void MaskRawArguments_CompoundWithoutSeparator_MasksTheValue(string input, string expected)
+        {
+            // Arrange & Act
+            var result = ServiceHelper.MaskRawArguments(input);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        [Theory]
+        [InlineData("foreignKey=id primaryKey=id")]
+        [InlineData("--sortKey name")]
+        [InlineData("--ssh-keygen id")]
+        public void MaskRawArguments_OtherCamelCaseKey_IsUnchanged(string input)
+        {
+            // Arrange & Act
+            var result = ServiceHelper.MaskRawArguments(input);
+
+            // Assert
+            Assert.Equal(input, result);
+        }
+
+        [Theory]
         [InlineData("DB_PASS=abc123", "DB_PASS=********")]
         [InlineData("myapp.exe --pass abc123 --verbose", "myapp.exe --pass ******** --verbose")]
         [InlineData("MYSQL_PASSWD=abc123", "MYSQL_PASSWD=********")]
