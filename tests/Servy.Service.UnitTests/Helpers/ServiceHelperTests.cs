@@ -136,7 +136,7 @@ namespace Servy.Service.UnitTests.Helpers
             _helper.LogStartupArguments(options, mockLog.Object);
 
             // Assert
-            // The public dump is a report now, so the title is its own argument and the composed
+            // The public dump is a report, so the title is its own argument and the composed
             // sections arrive in the body rather than flattened into one Info message.
             mockLog.Verify(l => l.Report(LogLevel.Info, It.Is<string>(t =>
                 t.IndexOf("Startup Parameters", StringComparison.OrdinalIgnoreCase) >= 0), It.IsAny<string>()),
@@ -636,7 +636,7 @@ namespace Servy.Service.UnitTests.Helpers
 
             // Assert
             // Stop() itself succeeds here; only the descendant sweep fails, which is the inner of the
-            // two nested "log and keep going" catches and, unlike its sibling, had no test at all.
+            // two nested "log and keep going" catches.
             mockProcess.Verify(p => p.Stop(1000), Times.Once);
             mockLog.Verify(l => l.Warn(It.Is<string>(s => s.Contains("descendant cleanup failed")), It.IsAny<Exception>()), Times.Once);
             mockProcess.Verify(p => p.Dispose(), Times.Once);
