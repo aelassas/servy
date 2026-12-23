@@ -1811,6 +1811,41 @@ namespace Servy.Host.UnitTests
         }
 
         [Fact]
+        public void HandleConnectionAsync_ClientClosesWithoutARequest_ReleasesTheClientAndLogsNothing()
+        {
+            // Arrange: the read returns null, as it does for a client that disconnects before sending a frame
+            var logger = new Mock<IServyLogger>();
+            var pipeName = "ServyHostUnit_" + Guid.NewGuid().ToString("N");
+            _pipes.Setup(p => p.ReadAsync<IpcRequestDto>(It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((IpcRequestDto?)null);
+            using (var released = new ManualResetEventSlim())
+            {
+                var processHandle = new Mock<IDisposable>();
+                processHandle.Setup(h => h.Dispose()).Callback(() => released.Set());
+                _identifier.Setup(i => i.Pin(It.IsAny<NamedPipeServerStream>())).Returns(new PipeClientPin(ServicePid, processHandle.Object));
+                using (var host = ListeningHost(logger, pipeName, requestTimeoutMs: 5000))
+                {
+                    // Act
+                    bool observed;
+                    using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
+                    {
+                        client.Connect(3000);
+                        observed = released.WaitHandle.WaitOne(TimeSpan.FromSeconds(10));
+                    }
+
+                    host.StopListening();
+
+                    // Assert: the connection ends quietly, with nothing processed and nothing answered
+                    Assert.True(observed);
+                    _identifier.Verify(i => i.Identify(It.IsAny<NamedPipeServerStream>(), It.IsAny<PipeClientPin>()), Times.Never);
+                    _pipes.Verify(p => p.WriteAsync(It.IsAny<Stream>(), It.IsAny<IpcResponseDto>(), It.IsAny<CancellationToken>()), Times.Never);
+                    logger.Verify(l => l.Warn(It.IsAny<string>(), It.IsAny<Exception>()), Times.Never);
+                    logger.Verify(l => l.Error(It.IsAny<string>(), It.IsAny<Exception>()), Times.Never);
+                }
+            }
+        }
+
+        [Fact]
         public void ListenForPipeConnectionsAsync_PipeCreationFails_BacksOffThenAcceptsTheNextClient()
         {
             // Arrange
