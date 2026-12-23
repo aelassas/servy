@@ -94,6 +94,25 @@ $testCases = @(
     @{ Name = "Branch A: Multi-Word Stops At Dash Flag"; Input = "PASSWORD=my secret --verbose"; Expected = "PASSWORD=******** --verbose" },
     @{ Name = "Branch A: Multi-Word Stops At Slash Flag"; Input = "PASSWORD=my secret /verbose"; Expected = "PASSWORD=******** /verbose" },
 
+    # --- A quote inside or around the value (Issue #8578) ---
+    # Arrange (the loop below is the Act and the Assert)
+    @{ Name = "Apostrophe inside an unquoted value"; Input = "PASSWORD=it's-secret"; Expected = 'PASSWORD=********' },
+    @{ Name = "Quoted run inside an unquoted value"; Input = 'PASSWORD=ab"cd"ef'; Expected = 'PASSWORD=********' },
+    @{ Name = "Unmatched opening quote"; Input = 'myapp.exe --password "abc def'; Expected = 'myapp.exe --password ********' },
+    @{ Name = "Escaped quote inside a quoted value"; Input = 'myapp.exe --password "my\"secret" --verbose'; Expected = 'myapp.exe --password ******** --verbose' },
+    @{ Name = "Escaped quote before a space in a quoted value"; Input = 'myapp.exe --password "my\" -secret" --verbose'; Expected = 'myapp.exe --password ******** --verbose' },
+    @{ Name = "Quoted JSON key"; Input = '--config {"password":"hunter2","user":"bob"}'; Expected = '--config {"password":********,"user":"bob"}' },
+    @{ Name = "Quoted JSON key with escaped quotes"; Input = '--config "{\"password\":\"hunter2\"}" --verbose'; Expected = '--config "{\"password\":******** --verbose' },
+    @{ Name = "Quoted JSON value that looks like a flag"; Input = '{"pin": 1234, "password": "-abc"}'; Expected = '{"pin": ********' },
+    @{ Name = "Second key whose value looks like a flag"; Input = "PASSWORD=it's, token= -abc"; Expected = 'PASSWORD=********' },
+
+    # --- A quote inside the value does not swallow the next flag (Issue #8578) ---
+    # Arrange (the loop below is the Act and the Assert)
+    @{ Name = "Apostrophe does not pair with a later argument"; Input = "PASSWORD=it's-secret --user o'neil"; Expected = "PASSWORD=******** --user o'neil" },
+    @{ Name = "Closing quote of the enclosing argument"; Input = '"--password=abc def" --name "x y"'; Expected = '"--password=******** --name "x y"' },
+    @{ Name = "Escaped backslash before the closing quote"; Input = '--password "dir\\" --user "bob"'; Expected = '--password ******** --user "bob"' },
+    @{ Name = "Quoted flag after the value"; Input = '"--password=abc" "--name=x y"'; Expected = '"--password=******** "--name=x y"' },
+
     @{ Name = "False Positive Boundary Exemption"; Input = "PASSWORDLESS login attempt"; Expected = "PASSWORDLESS login attempt" }
 )
 
