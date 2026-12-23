@@ -31,7 +31,8 @@
               Margin="5,0,0,0"
               Padding="4"
               Background="Transparent"
-              BorderThickness="0"
+              BorderBrush="Transparent"
+              BorderThickness="1"
               Cursor="Hand"
               ToolTip="{x:Static resx:Strings.Button_CopyPid}"
               FocusVisualStyle="{x:Null}"
@@ -43,6 +44,9 @@
             <Setter Property="Opacity" Value="0.5" />
             <Style.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Opacity" Value="1.0" />
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
                 <Setter Property="Opacity" Value="1.0" />
               </Trigger>
             </Style.Triggers>
