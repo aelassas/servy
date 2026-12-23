@@ -618,5 +618,25 @@ namespace Servy.UI.UnitTests.Theming
             Assert.Equal("Window", windowStyle.Attribute("TargetType")?.Value);
             Assert.Equal("12", fontSize);
         }
+
+        /// <summary>
+        /// Verifies that the tab content viewers of the desktop app, which show no focus visual, are not Tab stops.
+        /// </summary>
+        [Fact]
+        public void MainWindow_TabScrollViewers_AreNotTabStops()
+        {
+            // Arrange
+            var document = LoadXaml("src", "Servy", "Views", "MainWindow.xaml");
+
+            // Act
+            var tabStops = document.Descendants(Presentation + "TabItem")
+                .Select(tab => tab.Element(Presentation + "ScrollViewer")!)
+                .Select(viewer => viewer.Attribute("IsTabStop")?.Value)
+                .ToArray();
+
+            // Assert
+            Assert.Equal(9, tabStops.Length);
+            Assert.All(tabStops, value => Assert.Equal("False", value));
+        }
     }
 }
