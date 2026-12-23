@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-23T07:35:57Z
+> Generated on: 2026-12-23T07:37:25Z
 
 ---
 
@@ -4741,7 +4741,7 @@ Keep the following in mind:
 - **`install` on an existing service** updates its configuration in place instead of failing, so it is safe to run again on a repair or an upgrade. A running service picks up the new configuration the next time it starts.
 - **`start`** succeeds at once when the service is already running, and fails when the service does not reach the `Running` state within its start timeout.
 - **`stop`** succeeds at once when the service is already stopped. It fails with exit code `1` when Servy does not know the service.
-- **`uninstall`** stops the service itself and waits for it to stop before deleting it; if the service does not stop within its stop timeout, the uninstall is aborted with exit code `1` rather than leaving the service marked for deletion. It fails with exit code `1` when the service does not exist. Running `stop` first, as in the samples above, keeps the stop explicit in the setup log.
+- **`uninstall`** stops the service itself and waits for it to stop before deleting it; if the service does not stop within its stop timeout, the uninstall is aborted with exit code `1` rather than leaving the service marked for deletion. It fails with exit code `1` when the service does not exist, and also when it is neither in Servy's database nor running a Servy service executable; such a service is left untouched. Running `stop` first, as in the samples above, keeps the stop explicit in the setup log.
 - **No console interaction is needed.** The spinner is turned off automatically when there is no interactive console, as in a hidden custom action; `--quiet` (`-q`) turns it off explicitly.
 - **What uninstalling your service leaves behind.** `servy-cli uninstall` removes your service from the Service Control Manager and from `Servy.db`, and takes back the access its service account was granted (see [Executable Permission Hardening](https://github.com/aelassas/servy/wiki/Security#executable-permission-hardening)). It does not remove the `Servy` host service, the binaries extracted into `%ProgramData%\Servy`, the database, the encryption key or the logs (the log folder of your service, `logs\services\<ServiceName>\`, is kept for the administrators), because other Servy services on the machine may still use them. `servy-cli` has no command to remove the host service. Servy's own uninstaller removes the `Servy` host service and the extracted `*.exe` and `*.dll` files only when no Servy-managed service remains, and always keeps `db\`, `security\` and `logs\`; if you remove them from your own uninstaller, apply the same check. Never delete `security\aes_key.dat` while `Servy.db` is kept: the configuration in the database cannot be decrypted without it.
 
