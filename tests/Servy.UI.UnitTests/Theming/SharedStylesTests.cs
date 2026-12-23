@@ -21,7 +21,8 @@ namespace Servy.UI.UnitTests.Theming
     /// makes transparent (issue #8560), and that the tab headers keep a keyboard-focus cue (issue #8590) and take their
     /// hover colors from the dedicated tab hover brushes (issue #8512), and that the tab content viewers of the desktop
     /// app are not Tab stops (issue #8592), and that the console filter box of Servy Manager shows the keyboard focus on
-    /// its border (issue #8595).
+    /// its border (issue #8595), and that the Copy PID button of the PID badge keeps a keyboard-focus cue
+    /// (issue #8593).
     /// </summary>
     public class SharedStylesTests
     {
@@ -692,6 +693,33 @@ namespace Servy.UI.UnitTests.Theming
             Assert.True(
                 triggerOrder.IndexOf("IsKeyboardFocused") > triggerOrder.IndexOf("IsMouseOver"),
                 "The focus trigger must come after the hover trigger, because the last active trigger wins.");
+        }
+
+        /// <summary>
+        /// Verifies that the Copy PID button of the badge keeps a keyboard-focus cue: it turns off the default focus
+        /// visual, so it needs a border the shared button template can draw, and it shows its icon at full opacity
+        /// (issue #8593).
+        /// </summary>
+        [Fact]
+        public void PidBadgeCopyButton_ShowsKeyboardFocus()
+        {
+            // Arrange
+            var button = LoadXaml("src", "Servy.Manager", "Views", "Controls", "PidBadgeControl.xaml")
+                .Descendants(Presentation + "Button")
+                .Single();
+
+            // Act
+            var focusOpacity = button.Descendants(Presentation + "Trigger")
+                .Single(trigger => trigger.Attribute("Property")?.Value == "IsKeyboardFocused"
+                    && trigger.Attribute("Value")?.Value == "True")
+                .Elements(Presentation + "Setter")
+                .Single(setter => setter.Attribute("Property")?.Value == "Opacity")
+                .Attribute("Value")?.Value;
+
+            // Assert
+            Assert.Equal("{x:Null}", button.Attribute("FocusVisualStyle")?.Value);
+            Assert.Equal("1", button.Attribute("BorderThickness")?.Value);
+            Assert.Equal("1.0", focusOpacity);
         }
     }
 }
