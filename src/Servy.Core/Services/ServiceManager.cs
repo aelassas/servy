@@ -1474,7 +1474,8 @@ namespace Servy.Core.Services
         /// <summary>
         /// Starts a service that preserves its state across reboots (#8384): sets the Service Control Manager to the preserved
         /// automatic startup type first (so a Disabled service can start), starts the service, and sets it back to Manual
-        /// when the start fails. Servy.db is not written: it keeps the configured automatic type.
+        /// when the start fails, unless the service is then still starting or already running: a start that only timed out
+        /// keeps the automatic type (#8579). Servy.db is not written: it keeps the configured automatic type.
         /// </summary>
         /// <param name="serviceName">The name of the service to start.</param>
         /// <param name="preservedStartType">The automatic startup type to apply: Automatic or AutomaticDelayedStart.</param>
@@ -1503,9 +1504,13 @@ namespace Servy.Core.Services
                 throw;
             }
 
+            // A start that only ran out of time can still reach Running, so the automatic type is taken back
+            // only when the service is neither starting nor running any more (#8579)
             if (!result.IsSuccess)
             {
-                TrySetStartupType(serviceName, ServiceStartType.Manual);
+                var status = GetServiceStatus(serviceName);
+                if (status != ServiceControllerStatus.StartPending && status != ServiceControllerStatus.Running)
+                    TrySetStartupType(serviceName, ServiceStartType.Manual);
             }
 
             return result;

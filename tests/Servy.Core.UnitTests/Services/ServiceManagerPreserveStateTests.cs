@@ -165,6 +165,37 @@ namespace Servy.Core.UnitTests.Services
         }
 
         [Fact]
+        public async Task StartPreservingState_StartTimesOutWhileStillStarting_KeepsTheAutomaticType()
+        {
+            // Arrange: the start control is accepted, but the service is still StartPending when the budget runs out
+            ArrangeStoredService(true, ServiceStartType.AutomaticDelayedStart);
+            _controller.Setup(c => c.Start()).Callback(() => { _calls.Add("Start"); _status = ServiceControllerStatus.StartPending; });
+
+            // Act
+            var result = await _serviceManager.StartServicePreservingStateAsync(ServiceName, cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert: the timeout is reported, and the service that may still reach Running keeps its automatic type (#8579)
+            Assert.False(result.IsSuccess);
+            Assert.Equal(new[] { "config:Auto", "delayed:True", "Start" }, _calls);
+        }
+
+        [Fact]
+        public async Task StartPreservingState_ServiceReachesRunningRightAfterTheTimeout_KeepsTheAutomaticType()
+        {
+            // Arrange: the wait gives up on StartPending, and the service is Running once the start has released its controller
+            ArrangeStoredService(true, ServiceStartType.AutomaticDelayedStart);
+            _controller.Setup(c => c.Start()).Callback(() => { _calls.Add("Start"); _status = ServiceControllerStatus.StartPending; });
+            _controller.Setup(c => c.Dispose()).Callback(() => _status = ServiceControllerStatus.Running);
+
+            // Act
+            var result = await _serviceManager.StartServicePreservingStateAsync(ServiceName, cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert: the timeout is still reported, and the running service keeps its automatic type (#8579)
+            Assert.False(result.IsSuccess);
+            Assert.Equal(new[] { "config:Auto", "delayed:True", "Start" }, _calls);
+        }
+
+        [Fact]
         public async Task StartPreservingState_StartupTypeChangeFails_StillStartsAndSucceeds()
         {
             // Arrange
@@ -374,6 +405,22 @@ namespace Servy.Core.UnitTests.Services
             Assert.True(result.IsSuccess, result.ErrorMessage);
             Assert.Equal(ServiceControllerStatus.Running, _status);
             Assert.Equal(new[] { "config:Auto", "delayed:False", "Start" }, _calls);
+        }
+
+        [Fact]
+        public async Task RestartPreservingState_StartPhaseTimesOutWhileStillStarting_KeepsTheAutomaticType()
+        {
+            // Arrange: the stop succeeds, but the service is still StartPending when the budget of the start phase runs out
+            ArrangeStoredService(true, ServiceStartType.AutomaticDelayedStart);
+            _status = ServiceControllerStatus.Running;
+            _controller.Setup(c => c.Start()).Callback(() => { _calls.Add("Start"); _status = ServiceControllerStatus.StartPending; });
+
+            // Act
+            var result = await _serviceManager.RestartServicePreservingStateAsync(ServiceName, cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert: the restart reports the timeout, and the service keeps its automatic type (#8579)
+            Assert.False(result.IsSuccess);
+            Assert.Equal(new[] { "Stop", "config:Auto", "delayed:True", "Start" }, _calls);
         }
 
         [Fact]
