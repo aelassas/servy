@@ -445,8 +445,8 @@ namespace Servy.Manager.UnitTests.ViewModels
                 Assert.Equal("Old", oldRow.Name);
 
                 // Act
-                // The second search rebuilds the collection, which is the only path that runs the
-                // dispose-and-unhook loop over the rows the first search created.
+                // The second search rebuilds the collection, which runs the search's own dispose-and-unhook
+                // loop over the rows the first search created. MainViewModel.Dispose has a separate loop.
                 RunOnPump(currentDispatcher, async () =>
                 {
                     await vm.SearchCommand.ExecuteAsync(null);
