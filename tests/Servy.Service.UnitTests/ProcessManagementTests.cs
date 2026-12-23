@@ -970,7 +970,7 @@ namespace Servy.Service.UnitTests
             /// <param name="serviceHelper">The SCM helper the base service reports through.</param>
             /// <param name="logger">The logger the base service writes to.</param>
             /// <param name="streamWriterFactory">The factory for the redirected output writers.</param>
-            /// <param name="timerFactory">The factory for the health-check and rotation timers.</param>
+            /// <param name="timerFactory">The factory for the health-check timer.</param>
             /// <param name="processFactory">The factory for the child process wrappers.</param>
             /// <param name="pathValidator">The validator the base service checks configured paths with.</param>
             /// <param name="namedPipesService">The named pipes service the base service uses.</param>
