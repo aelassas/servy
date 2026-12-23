@@ -54,7 +54,7 @@ function Protect-SensitiveString {
     # masks CLI option values (--password=…) and is kept in sync with the [Sensitive]
     # attribute on CLI option properties, not with this keyword list.
 
-    # Entries are matched with '_' as a word boundary on both sides, so a broad keyword
+    # Entries are matched with '_' or '-' as a word boundary on both sides, so a broad keyword
     # (SECRET, TOKEN, PASSWORD, API) already covers PREFIX_KEYWORD and KEYWORD_SUFFIX
     # (e.g. CLIENT_SECRET, APP_SECRET, SECRET_KEY, DATABASE_PASSWORD, API_KEY, TELEGRAM_TOKEN, DISCORD_TOKEN).
     # Only add a compound entry when neither of its constituent parts is listed (e.g. PRIVATE_KEY, SSH_KEY).
@@ -104,10 +104,18 @@ function Protect-SensitiveString {
         "API"
     )
 
-    $loosePattern  = [string]::Join('|', ($looseKeys  | ForEach-Object { [regex]::Escape($_) }))
-    $strictPattern = [string]::Join('|', ($strictKeys | ForEach-Object { [regex]::Escape($_) }))
+    # A hyphen counts as an underscore (private-key), and the compounds listed without a separator also match with one
+    # (api-key, connection_string). Parity: ToKeyPattern in ServiceHelper.cs.
+    $toKeyPattern = {
+        param($keyword)
+        [regex]::Escape($keyword).Replace('_', '[_\-]') -creplace '^(API|ACCESS|ACCOUNT|CONNECTION|CONN)(KEY|STRING|STR)$', '$1[_\-]?$2'
+    }
 
-    $keyBoundary = "(?i)(?:(?<![a-zA-Z0-9])(?<key>[A-Za-z0-9]*(?:$loosePattern)S?[0-9]*(?:_[A-Za-z0-9]+)*)(?![a-zA-Z0-9])|(?<![a-zA-Z0-9])(?<key>(?:$strictPattern)S?(?:_[A-Za-z0-9]+)*)(?![a-zA-Z0-9]))"
+    $loosePattern  = [string]::Join('|', ($looseKeys  | ForEach-Object { & $toKeyPattern $_ }))
+    $strictPattern = [string]::Join('|', ($strictKeys | ForEach-Object { & $toKeyPattern $_ }))
+
+    # The suffix group is atomic: a separator never starts with '_' or '-', so giving a suffix back cannot help.
+    $keyBoundary = "(?i)(?:(?<![a-zA-Z0-9])(?<key>[A-Za-z0-9]*(?:$loosePattern)S?[0-9]*(?>(?:[_\-][A-Za-z0-9]+)*))(?![a-zA-Z0-9])|(?<![a-zA-Z0-9])(?<key>(?:$strictPattern)S?(?>(?:[_\-][A-Za-z0-9]+)*))(?![a-zA-Z0-9]))"
 
     # Constructed via concatenation to avoid multi-line here-string whitespace issues.
     # WARNING: keep in sync with the value constants and MaskingRegex in the parity twin (ServiceHelper.cs).
@@ -123,7 +131,7 @@ function Protect-SensitiveString {
     # double quote that ends the word closes an argument that was opened before the key ("--password=abc").
     $word = "(?>(?:$dq|$sq|[^\s`"])(?:`"$end|$dq|[^\s`"])*)"
     # Directly after another key inside the value ("token": "-abc", token "-abc"): what follows is the value of that key, not a flag
-    $afterKey = "(?<=(?:$loosePattern|(?<![a-zA-Z0-9])(?:$strictPattern))[A-Za-z0-9_]*(?:(?:\\?[`"'])?\s*[:=]|(?=\s+[`"'])))"
+    $afterKey = "(?<=(?:$loosePattern|(?<![a-zA-Z0-9])(?:$strictPattern))[A-Za-z0-9_\-]*(?:(?:\\?[`"'])?\s*[:=]|(?=\s+[`"'])))"
     $regexPattern = $keyBoundary +
         # Separator: ':', '=' or '/' (':' and '=' also after the closing quote of a quoted key, " or \"), or whitespace before a non-flag
         "(?>(?<sep>(?:\\?[`"'])?\s*[:=]\s*|/)|(?<sep>\s+)(?![\-/]+[a-zA-Z]))" +

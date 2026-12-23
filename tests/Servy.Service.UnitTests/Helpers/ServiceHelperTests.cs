@@ -14,6 +14,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.ServiceProcess;
 using System.Threading;
 using Xunit;
@@ -1388,6 +1389,54 @@ namespace Servy.Service.UnitTests.Helpers
 
             // Assert
             Assert.Equal(expected, result);
+        }
+
+        [Theory]
+        [InlineData("myapp.exe --api-key abc123 --verbose", "myapp.exe --api-key ******** --verbose")]
+        [InlineData("myapp.exe --api-key=abc123", "myapp.exe --api-key=********")]
+        [InlineData("myapp.exe --access-key abc123", "myapp.exe --access-key ********")]
+        [InlineData("myapp.exe --private-key=abc123", "myapp.exe --private-key=********")]
+        [InlineData("X-Api-Key: abc123", "X-Api-Key: ********")]
+        [InlineData("myapp.exe --token-value abc123", "myapp.exe --token-value ********")]
+        [InlineData("{\"pin\": 1234, \"api-key\": \"-abc\"}", "{\"pin\": ********")]
+        [InlineData("{\"pin\": 1234, \"token-value\": \"-abc\"}", "{\"pin\": ********")]
+        [InlineData("ACCOUNT_KEY=abc123", "ACCOUNT_KEY=********")]
+        [InlineData("AZURE_STORAGE_CONNECTION_STRING=abc123", "AZURE_STORAGE_CONNECTION_STRING=********")]
+        [InlineData("myapp.exe --connection-string \"Server=x;Pwd=y\" --verbose", "myapp.exe --connection-string ******** --verbose")]
+        [InlineData("CONN_STR=abc123", "CONN_STR=********")]
+        public void MaskRawArguments_KeyWithHyphensOrSeparatedCompound_MasksTheValue(string input, string expected)
+        {
+            // Arrange & Act
+            var result = ServiceHelper.MaskRawArguments(input);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        [Theory]
+        [InlineData("myapp.exe --foreign-key id --sort-key name")]
+        [InlineData("myapp.exe --compat-mode on")]
+        [InlineData("myapp.exe --password --user-name bob")]
+        public void MaskRawArguments_HyphenatedNonSecretKey_IsUnchanged(string input)
+        {
+            // Arrange & Act
+            var result = ServiceHelper.MaskRawArguments(input);
+
+            // Assert
+            Assert.Equal(input, result);
+        }
+
+        [Fact]
+        public void MaskRawArguments_LongRunOfHyphenatedKeywords_DoesNotTimeOut()
+        {
+            // Arrange
+            string input = string.Concat(Enumerable.Repeat("PASSWORD-", 1800));
+
+            // Act
+            var result = ServiceHelper.MaskRawArguments(input);
+
+            // Assert
+            Assert.Equal(input, result); // The regex timeout would replace the whole text
         }
 
         [Fact]

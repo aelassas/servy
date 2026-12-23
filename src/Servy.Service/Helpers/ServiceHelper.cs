@@ -81,14 +81,31 @@ namespace Servy.Service.Helpers
         };
 
         /// <summary>
+        /// Converts a keyword to its regular expression: a hyphen counts as an underscore (<c>private-key</c>), and the
+        /// compounds listed without a separator also match with one (<c>api-key</c>, <c>connection_string</c>).
+        /// </summary>
+        /// <param name="keyword">An entry of <see cref="LooseKeyWords"/> or <see cref="StrictKeyWords"/>.</param>
+        /// <returns>The escaped sub-pattern for the keyword.</returns>
+        private static string ToKeyPattern(string keyword)
+            => Regex.Replace(
+                Regex.Escape(keyword).Replace("_", @"[_\-]"),
+                "^(API|ACCESS|ACCOUNT|CONNECTION|CONN)(KEY|STRING|STR)$",
+                @"$1[_\-]?$2",
+                RegexOptions.None,
+                AppConfig.InputRegexTimeout);
+
+        /// <summary>
         /// Centralized regular expression sub-pattern representing the optimized case-insensitive
         /// word boundaries and alternation maps for sensitive credential keys.
         /// </summary>
+        /// <remarks>
+        /// The suffix group is atomic: a separator never starts with '_' or '-', so giving a suffix back cannot help.
+        /// </remarks>
         private static readonly string KeywordBoundaryPattern =
             @"(?i)(?:" +
-                @"(?<![a-zA-Z0-9])(?<key>[A-Za-z0-9]*(?:" + string.Join("|", LooseKeyWords.Select(Regex.Escape)) + @")S?[0-9]*(?:_[A-Za-z0-9]+)*)(?![a-zA-Z0-9])" +
+                @"(?<![a-zA-Z0-9])(?<key>[A-Za-z0-9]*(?:" + string.Join("|", LooseKeyWords.Select(ToKeyPattern)) + @")S?[0-9]*(?>(?:[_\-][A-Za-z0-9]+)*))(?![a-zA-Z0-9])" +
                 @"|" +
-                @"(?<![a-zA-Z0-9])(?<key>(?:" + string.Join("|", StrictKeyWords.Select(Regex.Escape)) + @")S?(?:_[A-Za-z0-9]+)*)(?![a-zA-Z0-9])" +
+                @"(?<![a-zA-Z0-9])(?<key>(?:" + string.Join("|", StrictKeyWords.Select(ToKeyPattern)) + @")S?(?>(?:[_\-][A-Za-z0-9]+)*))(?![a-zA-Z0-9])" +
             @")";
 
         /// <summary>
@@ -124,8 +141,8 @@ namespace Servy.Service.Helpers
         /// or <c>token "-abc"</c>): what follows is the value of that key, not a flag.
         /// </summary>
         private static readonly string AfterKeyPattern =
-            "(?<=(?:" + string.Join("|", LooseKeyWords.Select(Regex.Escape)) +
-            "|(?<![a-zA-Z0-9])(?:" + string.Join("|", StrictKeyWords.Select(Regex.Escape)) + @"))[A-Za-z0-9_]*(?:(?:\\?[""'])?\s*[:=]|(?=\s+[""'])))";
+            "(?<=(?:" + string.Join("|", LooseKeyWords.Select(ToKeyPattern)) +
+            "|(?<![a-zA-Z0-9])(?:" + string.Join("|", StrictKeyWords.Select(ToKeyPattern)) + @"))[A-Za-z0-9_\-]*(?:(?:\\?[""'])?\s*[:=]|(?=\s+[""'])))";
 
         /// <summary>
         /// One word, with any quotes inside it. After its first character an apostrophe is a plain character, and a
