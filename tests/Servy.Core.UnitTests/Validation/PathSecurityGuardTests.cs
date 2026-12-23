@@ -602,6 +602,56 @@ namespace Servy.Core.UnitTests.Validation
             }
         }
 
+        [Theory]
+        [InlineData(FileMode.Open, nameof(Strings.Msg_SecurityProtectedDirectory))]
+        [InlineData(FileMode.OpenOrCreate, nameof(Strings.Msg_SecurityProtectedDirectoryExport))]
+        public void ValidatePath_HandleResolvesIntoProtectedFolder_UnderFrenchUi_ReturnsTheMessageOfItsModeAndLogsEnglish(FileMode mode, string resourceName)
+        {
+            // Arrange: the virtual drive hides the Windows directory from the pre-open check, as in
+            // ValidatePath_ResolvedProtectedFolder_ReturnsFail, so only the post-open re-check can refuse
+            using var french = new UiCultureScope("fr");
+            string winDir = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            string? targetFile = FindAnySystemConfigFile(winDir);
+
+            if (string.IsNullOrEmpty(targetFile))
+            {
+                Assert.Skip("No accessible system .json or .xml configuration file found in Windows directory.");
+            }
+
+            char driveLetter = GetUnusedDriveLetter();
+            if (driveLetter == '\0')
+            {
+                Assert.Skip("No unused drive letter available for subst mapping.");
+            }
+
+            string drivePath = $"{driveLetter}:";
+            if (!NativeTestMethods.DefineDosDevice(0, drivePath, Path.GetDirectoryName(targetFile)!))
+            {
+                Assert.Skip($"Failed to define virtual drive {drivePath}. Win32 Error: {Marshal.GetLastWin32Error()}");
+            }
+
+            try
+            {
+                string substFilePath = Path.Combine($"{drivePath}\\", Path.GetFileName(targetFile));
+
+                // Act
+                var (result, log) = LogCapture.Run(() =>
+                {
+                    var r = PathSecurityGuard.ValidatePath(substFilePath, mode, FileAccess.Read, FileShare.Read, out var stream);
+                    stream?.Dispose();
+                    return r;
+                });
+
+                // Assert
+                AssertRefusalIsLocalizedAndLoggedInEnglish(result, log, resourceName, winDir);
+            }
+            finally
+            {
+                // Clean up virtual DOS drive mapping (DDD_REMOVE_DEFINITION = 0x2)
+                NativeTestMethods.DefineDosDevice(2, drivePath, null);
+            }
+        }
+
         /// <summary>
         /// Asserts that a refusal carries the display-language text of <paramref name="resourceName"/> while the log
         /// carries its English text.
@@ -609,10 +659,11 @@ namespace Servy.Core.UnitTests.Validation
         /// <param name="result">The refusal returned by the guard.</param>
         /// <param name="log">The captured log text.</param>
         /// <param name="resourceName">The name of the <see cref="Strings"/> resource the refusal must use.</param>
-        private static void AssertRefusalIsLocalizedAndLoggedInEnglish(PathSecurityResult result, string log, string resourceName)
+        /// <param name="formatArgs">The values the resource's placeholders are filled with, if it has any.</param>
+        private static void AssertRefusalIsLocalizedAndLoggedInEnglish(PathSecurityResult result, string log, string resourceName, params object[] formatArgs)
         {
-            string localized = Strings.ResourceManager.GetString(resourceName, CultureInfo.CurrentUICulture)!;
-            string english = Strings.ResourceManager.GetString(resourceName, CultureInfo.InvariantCulture)!;
+            string localized = string.Format(Strings.ResourceManager.GetString(resourceName, CultureInfo.CurrentUICulture)!, formatArgs);
+            string english = string.Format(Strings.ResourceManager.GetString(resourceName, CultureInfo.InvariantCulture)!, formatArgs);
 
             Assert.NotEqual(english, localized);
             Assert.False(result.IsValid);
