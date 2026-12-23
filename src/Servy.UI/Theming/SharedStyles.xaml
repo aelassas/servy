@@ -981,10 +981,6 @@
               <Setter TargetName="HeaderBorder" Property="BorderThickness" Value="1,1,1,0" />
               <Setter Property="Panel.ZIndex" Value="2" />
             </Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="HeaderBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-              <Setter TargetName="HeaderBorder" Property="Opacity" Value="1" />
-            </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
             </Trigger>
