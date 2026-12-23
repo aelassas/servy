@@ -105,11 +105,11 @@ function Protect-SensitiveString {
         "API"
     )
 
-    # A hyphen counts as an underscore (private-key), and the compounds listed without a separator also match with one
-    # (api-key, connection_string). Parity: ToKeyPattern in ServiceHelper.cs.
+    # A hyphen counts as an underscore (private-key), a listed separator is optional (privateKey), and the compounds
+    # listed without a separator also match with one (api-key, connection_string). Parity: ToKeyPattern in ServiceHelper.cs.
     $toKeyPattern = {
         param($keyword)
-        [regex]::Escape($keyword).Replace('_', '[_\-]') -creplace '^(API|ACCESS|ACCOUNT|CONNECTION|CONN)(KEY|STRING|STR)$', '$1[_\-]?$2'
+        [regex]::Escape($keyword).Replace('_', '[_\-]?') -creplace '^(API|ACCESS|ACCOUNT|CONNECTION|CONN)(KEY|STRING|STR)$', '$1[_\-]?$2'
     }
 
     $loosePattern  = [string]::Join('|', ($looseKeys  | ForEach-Object { & $toKeyPattern $_ }))

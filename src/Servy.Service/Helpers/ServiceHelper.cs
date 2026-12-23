@@ -76,14 +76,15 @@ namespace Servy.Service.Helpers
         };
 
         /// <summary>
-        /// Converts a keyword to its regular expression: a hyphen counts as an underscore (<c>private-key</c>), and the
-        /// compounds listed without a separator also match with one (<c>api-key</c>, <c>connection_string</c>).
+        /// Converts a keyword to its regular expression: a hyphen counts as an underscore (<c>private-key</c>), a listed
+        /// separator is optional (<c>privateKey</c>), and the compounds listed without a separator also match with one
+        /// (<c>api-key</c>, <c>connection_string</c>).
         /// </summary>
         /// <param name="keyword">An entry of <see cref="LooseKeyWords"/> or <see cref="StrictKeyWords"/>.</param>
         /// <returns>The escaped sub-pattern for the keyword.</returns>
         private static string ToKeyPattern(string keyword)
             => Regex.Replace(
-                Regex.Escape(keyword).Replace("_", @"[_\-]"),
+                Regex.Escape(keyword).Replace("_", @"[_\-]?"),
                 "^(API|ACCESS|ACCOUNT|CONNECTION|CONN)(KEY|STRING|STR)$",
                 @"$1[_\-]?$2",
                 RegexOptions.None,

@@ -126,6 +126,14 @@ $testCases = @(
     @{ Name = "Hyphenated non-secret keys stay"; Input = "myapp.exe --foreign-key id --compat-mode on"; Expected = "myapp.exe --foreign-key id --compat-mode on" },
     @{ Name = "Long run of hyphenated keywords does not time out"; Input = "PASSWORD-" * 2500; Expected = "PASSWORD-" * 2500 },
 
+    # --- Compound keywords written without a separator: camelCase, or one word (Issue #8586) ---
+    # Arrange (the loop below is the Act and the Assert)
+    @{ Name = "Unseparated flag: --privateKey"; Input = "myapp.exe --privateKey abc123 --verbose"; Expected = "myapp.exe --privateKey ******** --verbose" },
+    @{ Name = "Unseparated JSON key: encryptionKey"; Input = '{"encryptionKey":"abc123","user":"bob"}'; Expected = '{"encryptionKey":********,"user":"bob"}' },
+    @{ Name = "Unseparated name: MASTERKEY"; Input = "MASTERKEY=abc123"; Expected = "MASTERKEY=********" },
+    @{ Name = "Unseparated name: SSHKEY"; Input = "SSHKEY=abc123"; Expected = "SSHKEY=********" },
+    @{ Name = "Unseparated non-secret keys stay"; Input = "foreignKey=id primaryKey=id"; Expected = "foreignKey=id primaryKey=id" },
+
     # --- Credentials inside a URL, which no key name announces (Issue #8583) ---
     # Arrange (the loop below is the Act and the Assert)
     @{ Name = "URL credentials after a flag"; Input = '--db postgres://bob:s3cr3t@db:5432/app --port 80'; Expected = '--db postgres://********@db:5432/app --port 80' },
