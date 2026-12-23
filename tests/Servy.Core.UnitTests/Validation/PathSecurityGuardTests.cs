@@ -4,6 +4,7 @@ using Servy.Core.UnitTests.Logging;
 using Servy.Core.Validation;
 using Servy.Testing;
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.AccessControl;
 using System.Security.Principal;
@@ -517,6 +518,108 @@ namespace Servy.Core.UnitTests.Validation
                 try { File.Delete(realFilePath); } catch { }
                 NativeTestMethods.DefineDosDevice(2, drivePath, null);
             }
+        }
+
+        [Theory]
+        [InlineData(FileMode.Open, nameof(Strings.Msg_SecurityDirReparsePointProhibited))]
+        [InlineData(FileMode.OpenOrCreate, nameof(Strings.Msg_SecurityDirReparsePointExportProhibited))]
+        public void ValidatePathOnly_AncestorJunction_UnderFrenchUi_ReturnsTheMessageOfItsModeAndLogsEnglish(FileMode mode, string resourceName)
+        {
+            // Arrange: a junction needs no symlink privilege, so this never has a reason to be skipped
+            using var french = new UiCultureScope("fr");
+            string realDir = Path.Combine(TempDirectory, "real_dir");
+            string linkDir = Path.Combine(TempDirectory, "link_dir");
+            Directory.CreateDirectory(realDir);
+            File.WriteAllText(Path.Combine(realDir, "config.json"), "{}");
+            CreateJunction(linkDir, realDir);
+
+            // Act
+            var (result, log) = LogCapture.Run(() => PathSecurityGuard.ValidatePathOnly(Path.Combine(linkDir, "config.json"), mode));
+
+            // Assert
+            AssertRefusalIsLocalizedAndLoggedInEnglish(result, log, resourceName);
+        }
+
+        [Theory]
+        [InlineData(FileMode.Open, nameof(Strings.Msg_SecurityFileReparsePointProhibited))]
+        [InlineData(FileMode.OpenOrCreate, nameof(Strings.Msg_SecurityFileReparsePointExportProhibited))]
+        public void ValidatePathOnly_ReparseTaggedFile_UnderFrenchUi_ReturnsTheMessageOfItsModeAndLogsEnglish(FileMode mode, string resourceName)
+        {
+            // Arrange
+            using var french = new UiCultureScope("fr");
+            string tagged = Path.Combine(TempDirectory, "third_party_tagged.json");
+            CreateFileWithThirdPartyReparseTag(tagged);
+
+            // Act
+            var (result, log) = LogCapture.Run(() => PathSecurityGuard.ValidatePathOnly(tagged, mode));
+
+            // Assert
+            AssertRefusalIsLocalizedAndLoggedInEnglish(result, log, resourceName);
+        }
+
+        [Theory]
+        [InlineData(FileMode.Open, nameof(Strings.Msg_SecurityDirReparsePointProhibited))]
+        [InlineData(FileMode.OpenOrCreate, nameof(Strings.Msg_SecurityDirReparsePointExportProhibited))]
+        public void ValidatePath_HandleResolvesToAnotherPath_UnderFrenchUi_ReturnsTheMessageOfItsModeAndLogsEnglish(FileMode mode, string resourceName)
+        {
+            // Arrange: the virtual-drive fixture of ValidatePath_HandleResolvesToAnotherPath_ReturnsFail
+            using var french = new UiCultureScope("fr");
+            const string fileName = "redirected_target.json";
+            File.WriteAllText(Path.Combine(TempDirectory, fileName), "{}");
+
+            char driveLetter = GetUnusedDriveLetter();
+            if (driveLetter == '\0')
+            {
+                Assert.Skip("No unused drive letter available for subst mapping.");
+            }
+
+            string drivePath = $"{driveLetter}:";
+            if (!NativeTestMethods.DefineDosDevice(0, drivePath, TempDirectory))
+            {
+                Assert.Skip($"Failed to define virtual drive {drivePath}. Win32 Error: {Marshal.GetLastWin32Error()}");
+            }
+
+            try
+            {
+                string substFilePath = Path.Combine($"{drivePath}\\", fileName);
+
+                // Act
+                var (result, log) = LogCapture.Run(() =>
+                {
+                    var r = PathSecurityGuard.ValidatePath(substFilePath, mode, FileAccess.Read, FileShare.Read, out var stream);
+                    stream?.Dispose();
+                    return r;
+                });
+
+                // Assert
+                AssertRefusalIsLocalizedAndLoggedInEnglish(result, log, resourceName);
+                Assert.Contains($"Validated '{substFilePath}', opened '", log);
+            }
+            finally
+            {
+                // Clean up virtual DOS drive mapping (DDD_REMOVE_DEFINITION = 0x2)
+                NativeTestMethods.DefineDosDevice(2, drivePath, null);
+            }
+        }
+
+        /// <summary>
+        /// Asserts that a refusal carries the display-language text of <paramref name="resourceName"/> while the log
+        /// carries its English text.
+        /// </summary>
+        /// <param name="result">The refusal returned by the guard.</param>
+        /// <param name="log">The captured log text.</param>
+        /// <param name="resourceName">The name of the <see cref="Strings"/> resource the refusal must use.</param>
+        private static void AssertRefusalIsLocalizedAndLoggedInEnglish(PathSecurityResult result, string log, string resourceName)
+        {
+            string localized = Strings.ResourceManager.GetString(resourceName, CultureInfo.CurrentUICulture)!;
+            string english = Strings.ResourceManager.GetString(resourceName, CultureInfo.InvariantCulture)!;
+
+            Assert.NotEqual(english, localized);
+            Assert.False(result.IsValid);
+            Assert.Equal(PathSecurityFailureKind.Security, result.FailureKind);
+            Assert.Equal(localized, result.ErrorMessage);
+            Assert.Contains(english, log);
+            Assert.DoesNotContain(localized, log);
         }
 
         [Fact]
