@@ -42,6 +42,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
         /// <summary>
         /// Takes a database <see cref="SQLiteDbInitializer.Initialize(DbConnection, string, Servy.Core.Security.ISecureData)"/> created back to version 9,
         /// before the restart attempts columns, so the next initialization runs the version 10 migration and its import.
+        /// The version 13 columns are left in place, so that migration finds them already present.
         /// </summary>
         /// <param name="conn">The open connection.</param>
         private static void DowngradeToVersion9(DbConnection conn)
@@ -90,7 +91,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
         {
             using (var conn = CreateConnection())
             {
-                // Arrange: a version 9 database, i.e. without the version 10 and 11 columns
+                // Arrange: a database at version 9, without the version 10 and 11 columns
                 SQLiteDbInitializer.Initialize(conn, legacyRecoveryFolderPath: null);
                 AddService(conn, "existing");
                 DowngradeToVersion9(conn);
