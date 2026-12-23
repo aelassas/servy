@@ -20,7 +20,8 @@ namespace Servy.UI.UnitTests.Theming
     /// (issue #8560), and that the context-menu gutter takes its tint from the palette, which the high-contrast palette
     /// makes transparent (issue #8560), and that the tab headers keep a keyboard-focus cue (issue #8590) and take their
     /// hover colors from the dedicated tab hover brushes (issue #8512), and that the tab content viewers of the desktop
-    /// app are not Tab stops (issue #8592).
+    /// app are not Tab stops (issue #8592), and that the console filter box of Servy Manager shows the keyboard focus on
+    /// its border (issue #8595).
     /// </summary>
     public class SharedStylesTests
     {
@@ -664,6 +665,33 @@ namespace Servy.UI.UnitTests.Theming
             // Assert
             Assert.Equal("{StaticResource TabItemFocusVisualStyle}", focusVisual);
             Assert.Equal("{DynamicResource SecondaryTextBrush}", outline.Attribute("Stroke")?.Value);
+        }
+
+        /// <summary>
+        /// Verifies that the console filter box highlights its border on keyboard focus, and that the focus trigger comes
+        /// after the hover trigger, so a focused box keeps its focus border while it is hovered (issue #8595).
+        /// </summary>
+        [Fact]
+        public void ConsoleFilterTextBox_KeyboardFocus_HighlightsTheBorderAfterTheHoverTrigger()
+        {
+            // Arrange
+            var filterBox = LoadXaml("src", "Servy.Manager", "Views", "ConsoleView.xaml")
+                .Descendants(Presentation + "TextBox")
+                .Single(textBox => textBox.Attribute(Xaml + "Name")?.Value == "ConsoleFilterTextBox");
+
+            // Act
+            var focusSetters = TriggerSetters(filterBox, "IsKeyboardFocused", "True");
+            var triggerOrder = filterBox.Descendants(Presentation + "Trigger")
+                .Select(trigger => trigger.Attribute("Property")?.Value)
+                .ToList();
+
+            // Assert
+            Assert.Equal("{DynamicResource ConsoleTextBrush}", focusSetters["RootBorder.BorderBrush"]);
+            Assert.Equal("1", focusSetters["RootBorder.Opacity"]);
+            Assert.Contains("IsMouseOver", triggerOrder);
+            Assert.True(
+                triggerOrder.IndexOf("IsKeyboardFocused") > triggerOrder.IndexOf("IsMouseOver"),
+                "The focus trigger must come after the hover trigger, because the last active trigger wins.");
         }
     }
 }

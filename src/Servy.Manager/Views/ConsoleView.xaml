@@ -134,11 +134,14 @@
                       <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource ConsoleMutedTextBrush}" />
                       <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
                     </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                      <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource ConsoleTextBrush}" />
+                      <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
+                    </Trigger>
                   </ControlTemplate.Triggers>
                 </ControlTemplate>
               </TextBox.Template>
             </TextBox>
-            
           </DockPanel>
         </Border>
 
