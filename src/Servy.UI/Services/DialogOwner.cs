@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Threading;
 
 namespace Servy.UI.Services
 {
@@ -12,6 +13,9 @@ namespace Servy.UI.Services
     /// The owner is the active window of the application, else its main window when that window is visible,
     /// else no window at all: a modal dialog shown before any window is visible (for example a startup check)
     /// stays unowned, as before.
+    /// WPF windows, and the list of them in <see cref="Application.Windows"/>, can only be used on the UI thread.
+    /// Callers such as the import and export commands run on a background thread, so everything here that touches
+    /// a window of the application goes through <see cref="RunOnUiThread{T}"/> (#8575).
     /// </remarks>
     public static class DialogOwner
     {
@@ -38,21 +42,61 @@ namespace Servy.UI.Services
         }
 
         /// <summary>
+        /// Runs <paramref name="showDialog"/> on the thread of <paramref name="dispatcher"/> and waits for its result.
+        /// It is called directly when the calling thread is already that thread, or when there is no dispatcher.
+        /// </summary>
+        /// <typeparam name="T">The type of the result.</typeparam>
+        /// <param name="dispatcher">The dispatcher of the UI thread, or <c>null</c> when there is no WPF application.</param>
+        /// <param name="showDialog">Shows the dialog, or reads the windows of the application, and returns the result.</param>
+        /// <returns>The value <paramref name="showDialog"/> returned.</returns>
+        /// <remarks>An exception that <paramref name="showDialog"/> throws reaches the caller on the calling thread.</remarks>
+        public static T RunOnDispatcher<T>(Dispatcher? dispatcher, Func<T> showDialog)
+        {
+            if (dispatcher == null || dispatcher.CheckAccess())
+            {
+                return showDialog();
+            }
+
+            return dispatcher.Invoke(showDialog);
+        }
+
+        /// <summary>
+        /// Runs <paramref name="showDialog"/> on the UI thread of the current WPF application and waits for its result,
+        /// or runs it directly when there is no application. It can be called from any thread.
+        /// </summary>
+        /// <typeparam name="T">The type of the result.</typeparam>
+        /// <param name="showDialog">Shows the dialog, or reads the windows of the application, and returns the result.</param>
+        /// <returns>The value <paramref name="showDialog"/> returned.</returns>
+        /// <remarks>
+        /// Excluded from code coverage: it reads <see cref="Application.Current"/>, which only a running WPF application has.
+        /// The choice of thread is in <see cref="RunOnDispatcher{T}"/>.
+        /// </remarks>
+        [ExcludeFromCodeCoverage]
+        public static T RunOnUiThread<T>(Func<T> showDialog)
+        {
+            return RunOnDispatcher(Application.Current?.Dispatcher, showDialog);
+        }
+
+        /// <summary>
         /// Resolves the owner for a modal dialog from the current WPF application: its active window,
-        /// else its main window when that window is visible, else <c>null</c>. Call it on the UI thread.
+        /// else its main window when that window is visible, else <c>null</c>. It can be called from any thread;
+        /// the windows are read on the UI thread, and the returned window must be used there.
         /// </summary>
         /// <returns>The window that should own the dialog, or <c>null</c> when there is no application or no such window.</returns>
         /// <remarks>Excluded from code coverage: it reads <see cref="Application.Current"/>, which only a running WPF application has.</remarks>
         [ExcludeFromCodeCoverage]
         public static Window? Resolve()
         {
-            var app = Application.Current;
-            if (app == null)
+            return RunOnUiThread(() =>
             {
-                return null;
-            }
+                var app = Application.Current;
+                if (app == null)
+                {
+                    return null;
+                }
 
-            return SelectOwner(app.Windows.OfType<Window>(), app.MainWindow, w => w.IsActive, w => w.IsVisible);
+                return SelectOwner(app.Windows.OfType<Window>(), app.MainWindow, w => w.IsActive, w => w.IsVisible);
+            });
         }
 
         /// <summary>
@@ -78,7 +122,7 @@ namespace Servy.UI.Services
 
         /// <summary>
         /// Shows a modal message box owned by the window <see cref="Resolve"/> returns, or an unowned one
-        /// when it returns <c>null</c>. Call it on the UI thread.
+        /// when it returns <c>null</c>. It can be called from any thread; the message box is shown on the UI thread.
         /// </summary>
         /// <param name="message">The body text to display.</param>
         /// <param name="caption">The title of the message box.</param>
@@ -94,10 +138,13 @@ namespace Servy.UI.Services
         [ExcludeFromCodeCoverage]
         public static MessageBoxResult ShowMessageBox(string? message, string? caption, MessageBoxButton buttons, MessageBoxImage image)
         {
-            var owner = Resolve();
-            return ModalDialogCursor.ShowModal(() => owner != null
-                ? MessageBox.Show(owner, message, caption, buttons, image)
-                : MessageBox.Show(message, caption, buttons, image));
+            return RunOnUiThread(() =>
+            {
+                var owner = Resolve();
+                return ModalDialogCursor.ShowModal(() => owner != null
+                    ? MessageBox.Show(owner, message, caption, buttons, image)
+                    : MessageBox.Show(message, caption, buttons, image));
+            });
         }
 
         /// <summary>

@@ -6,6 +6,10 @@ namespace Servy.UI.Services
     /// <summary>
     /// Concrete implementation of <see cref="IFileDialogService"/> that uses standard Windows dialogs.
     /// </summary>
+    /// <remarks>
+    /// Every method can be called from any thread: the dialog is created, owned and shown on the UI thread through
+    /// <see cref="DialogOwner.RunOnUiThread{T}"/>, and the calling thread waits until it closes (#8575).
+    /// </remarks>
     [ExcludeFromCodeCoverage]
     public class FileDialogService : IFileDialogService
     {
@@ -23,14 +27,17 @@ namespace Servy.UI.Services
         /// </remarks>
         private static string? ShowOpenDialog(string filter, string title)
         {
-            var dlg = new Microsoft.Win32.OpenFileDialog
+            return DialogOwner.RunOnUiThread(() =>
             {
-                Filter = filter,
-                Title = title
-            };
-            var owner = DialogOwner.Resolve();
-            var result = owner != null ? dlg.ShowDialog(owner) : dlg.ShowDialog();
-            return result == true ? dlg.FileName : null;
+                var dlg = new Microsoft.Win32.OpenFileDialog
+                {
+                    Filter = filter,
+                    Title = title
+                };
+                var owner = DialogOwner.Resolve();
+                var result = owner != null ? dlg.ShowDialog(owner) : dlg.ShowDialog();
+                return result == true ? dlg.FileName : null;
+            });
         }
 
         /// <summary>
@@ -45,14 +52,17 @@ namespace Servy.UI.Services
         /// </remarks>
         private static string? ShowSaveDialog(string filter, string title)
         {
-            var dlg = new Microsoft.Win32.SaveFileDialog
+            return DialogOwner.RunOnUiThread(() =>
             {
-                Filter = filter,
-                Title = title
-            };
-            var owner = DialogOwner.Resolve();
-            var result = owner != null ? dlg.ShowDialog(owner) : dlg.ShowDialog();
-            return result == true ? dlg.FileName : null;
+                var dlg = new Microsoft.Win32.SaveFileDialog
+                {
+                    Filter = filter,
+                    Title = title
+                };
+                var owner = DialogOwner.Resolve();
+                var result = owner != null ? dlg.ShowDialog(owner) : dlg.ShowDialog();
+                return result == true ? dlg.FileName : null;
+            });
         }
 
         #endregion
@@ -77,16 +87,19 @@ namespace Servy.UI.Services
         /// </remarks>
         public string? OpenFolder(string? title = null)
         {
-            using (var dlg = new System.Windows.Forms.FolderBrowserDialog
+            return DialogOwner.RunOnUiThread(() =>
             {
-                Description = title ?? Strings.Title_SelectStartupDirectory,
-                ShowNewFolderButton = true
-            })
-            {
-                var owner = DialogOwner.ToWin32Owner(DialogOwner.Resolve());
-                var result = owner != null ? dlg.ShowDialog(owner) : dlg.ShowDialog();
-                return result == System.Windows.Forms.DialogResult.OK ? dlg.SelectedPath : null;
-            }
+                using (var dlg = new System.Windows.Forms.FolderBrowserDialog
+                {
+                    Description = title ?? Strings.Title_SelectStartupDirectory,
+                    ShowNewFolderButton = true
+                })
+                {
+                    var owner = DialogOwner.ToWin32Owner(DialogOwner.Resolve());
+                    var result = owner != null ? dlg.ShowDialog(owner) : dlg.ShowDialog();
+                    return result == System.Windows.Forms.DialogResult.OK ? dlg.SelectedPath : null;
+                }
+            });
         }
 
         /// <inheritdoc />
