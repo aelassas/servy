@@ -94,7 +94,7 @@
 
             <TextBox x:Name="ConsoleFilterTextBox"
                      Text="{Binding ConsoleSearchText, UpdateSourceTrigger=PropertyChanged}"
-                     Background="#3C3C3C"
+                     Background="#4E4E4E"
                      Foreground="White"
                      BorderThickness="0"
                      Padding="3"
