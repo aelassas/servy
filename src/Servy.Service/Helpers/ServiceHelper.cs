@@ -49,7 +49,7 @@ namespace Servy.Service.Helpers
 
             // --- Cryptography & Identity (Specific KEY variants) ---
             "PRIVATE_KEY", "SSH_KEY", "APIKEY", "ENCRYPTION_KEY", "SIGNING_KEY", "MASTER_KEY",
-            "SECRET_KEY", "AUTH_KEY",
+            "SECRET_KEY", "AUTH_KEY", "SESSION_KEY", "JWT_KEY", "SAS_KEY",
             "CERTIFICATE", "THUMBPRINT",
 
             // --- API & Integration Tokens ---
