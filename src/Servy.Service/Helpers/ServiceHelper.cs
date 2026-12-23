@@ -68,7 +68,7 @@ namespace Servy.Service.Helpers
             "AUTH", "AUTHORIZATION", "BEARER", "JWT", "SESSION", "COOKIE", "PAT",
 
             // --- Cloud & Infrastructure ---
-            "SAS", "SKEY", "TENANT_ID",
+            "SAS", "SIG", "SKEY", "TENANT_ID",
 
             // --- Databases & Storage ---
             "DSN",

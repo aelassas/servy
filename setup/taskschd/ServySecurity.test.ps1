@@ -134,6 +134,11 @@ $testCases = @(
     @{ Name = "Unseparated name: SSHKEY"; Input = "SSHKEY=abc123"; Expected = "SSHKEY=********" },
     @{ Name = "Unseparated non-secret keys stay"; Input = "foreignKey=id primaryKey=id"; Expected = "foreignKey=id primaryKey=id" },
 
+    # --- The signature of an Azure SAS URL, whose parameter is named sig (Issue #8587) ---
+    # Arrange (the loop below is the Act and the Assert)
+    @{ Name = "SAS URL: sig"; Input = "azcopy copy . https://acct.blob.core.windows.net/c?sv=2022-11-02&sp=rw&sig=AbC123%3D --recursive"; Expected = "azcopy copy . https://acct.blob.core.windows.net/c?sv=2022-11-02&sp=rw&sig=******** --recursive" },
+    @{ Name = "Words containing sig stay"; Input = "--signal=TERM --design=flat"; Expected = "--signal=TERM --design=flat" },
+
     # --- Credentials inside a URL, which no key name announces (Issue #8583) ---
     # Arrange (the loop below is the Act and the Assert)
     @{ Name = "URL credentials after a flag"; Input = '--db postgres://bob:s3cr3t@db:5432/app --port 80'; Expected = '--db postgres://********@db:5432/app --port 80' },
@@ -200,7 +205,7 @@ foreach ($k in $engineLooseKeys) {
 # straight from the engine.
 $pinnedStrictKeys = @(
     "PWD", "PASS", "PIN", "AUTH", "AUTHORIZATION", "BEARER", "JWT", "SESSION", "COOKIE", "PAT",
-    "SAS", "SKEY", "TENANT_ID", "DSN", "CERT", "PFX", "PEM", "SALT", "PEPPER", "API"
+    "SAS", "SIG", "SKEY", "TENANT_ID", "DSN", "CERT", "PFX", "PEM", "SALT", "PEPPER", "API"
 )
 $strictDrift = @(Compare-Object -ReferenceObject $pinnedStrictKeys -DifferenceObject $engineStrictKeys)
 if ($strictDrift.Count -gt 0) {

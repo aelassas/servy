@@ -1528,6 +1528,36 @@ namespace Servy.Service.UnitTests.Helpers
         }
 
         [Theory]
+        [InlineData("azcopy copy . https://acct.blob.core.windows.net/c?sv=2022-11-02&sp=rw&sig=AbC123%3D --recursive", "azcopy copy . https://acct.blob.core.windows.net/c?sv=2022-11-02&sp=rw&sig=******** --recursive")]
+        [InlineData("https://acct.blob.core.windows.net/c?sig=AbC123%3D", "https://acct.blob.core.windows.net/c?sig=********")]
+        public void MaskRawArguments_SasUrlSignature_MasksTheValue(string input, string expected)
+        {
+            // Arrange
+            var arguments = input;
+
+            // Act
+            var result = ServiceHelper.MaskRawArguments(arguments);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        [Theory]
+        [InlineData("--signal=TERM --sigterm-timeout 5")]
+        [InlineData("--design=flat --config=a.json")]
+        public void MaskRawArguments_WordContainingSig_IsUnchanged(string input)
+        {
+            // Arrange
+            var arguments = input;
+
+            // Act
+            var result = ServiceHelper.MaskRawArguments(arguments);
+
+            // Assert
+            Assert.Equal(arguments, result);
+        }
+
+        [Theory]
         [InlineData("--db postgres://bob:s3cr3t@db:5432/app --port 80", "--db postgres://********@db:5432/app --port 80")]
         [InlineData("REDIS_URL=redis://:s3cr3t@cache:6379/0", "REDIS_URL=redis://********@cache:6379/0")]
         [InlineData("curl -xhttp://bob:s3cr3t@proxy:8080", "curl -xhttp://********@proxy:8080")]
