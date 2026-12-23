@@ -113,6 +113,19 @@ $testCases = @(
     @{ Name = "Escaped backslash before the closing quote"; Input = '--password "dir\\" --user "bob"'; Expected = '--password ******** --user "bob"' },
     @{ Name = "Quoted flag after the value"; Input = '"--password=abc" "--name=x y"'; Expected = '"--password=******** "--name=x y"' },
 
+    # --- Keys written with hyphens, and compound keywords written with a separator (Issue #8581) ---
+    # Arrange (the loop below is the Act and the Assert)
+    @{ Name = "Hyphenated flag: --api-key"; Input = "myapp.exe --api-key abc123 --verbose"; Expected = "myapp.exe --api-key ******** --verbose" },
+    @{ Name = "Hyphenated flag: --private-key="; Input = "myapp.exe --private-key=abc123"; Expected = "myapp.exe --private-key=********" },
+    @{ Name = "Hyphenated suffix: --token-value"; Input = "myapp.exe --token-value abc123"; Expected = "myapp.exe --token-value ********" },
+    @{ Name = "Hyphenated header: X-Api-Key"; Input = "X-Api-Key: abc123"; Expected = "X-Api-Key: ********" },
+    @{ Name = "Hyphenated flag: --connection-string"; Input = 'myapp.exe --connection-string "Server=x;Pwd=y" --verbose'; Expected = 'myapp.exe --connection-string ******** --verbose' },
+    @{ Name = "Hyphenated second key whose value looks like a flag"; Input = '{"pin": 1234, "token-value": "-abc"}'; Expected = '{"pin": ********' },
+    @{ Name = "Underscored compound: AZURE_STORAGE_CONNECTION_STRING"; Input = "AZURE_STORAGE_CONNECTION_STRING=abc123"; Expected = "AZURE_STORAGE_CONNECTION_STRING=********" },
+    @{ Name = "Underscored compound: ACCOUNT_KEY"; Input = "ACCOUNT_KEY=abc123"; Expected = "ACCOUNT_KEY=********" },
+    @{ Name = "Hyphenated non-secret keys stay"; Input = "myapp.exe --foreign-key id --compat-mode on"; Expected = "myapp.exe --foreign-key id --compat-mode on" },
+    @{ Name = "Long run of hyphenated keywords does not time out"; Input = "PASSWORD-" * 2500; Expected = "PASSWORD-" * 2500 },
+
     @{ Name = "False Positive Boundary Exemption"; Input = "PASSWORDLESS login attempt"; Expected = "PASSWORDLESS login attempt" }
 )
 
