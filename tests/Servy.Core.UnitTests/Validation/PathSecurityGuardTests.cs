@@ -528,8 +528,9 @@ namespace Servy.Core.UnitTests.Validation
             FileStream stream;
 
             // Act: the FileShare.None request cannot be granted while the handle below is open, so the
-            // FileStream constructor throws a sharing violation and the catch runs. That is the only way to
-            // reach the finally's cleanup branch on a path that existed before the call.
+            // FileStream constructor throws a sharing violation and the catch runs. The finally then has to leave
+            // a path that existed before the call alone. A refusal after a successful open, as in
+            // ValidatePath_TargetHasASecondHardLink_ReturnsFailAndKeepsTheFile, reaches the same condition.
             using (new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             {
                 result = PathSecurityGuard.ValidatePath(
