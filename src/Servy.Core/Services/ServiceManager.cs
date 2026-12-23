@@ -1083,17 +1083,6 @@ namespace Servy.Core.Services
                         return OperationResult.Failure(string.Format(Strings.Msg_UninstallOpenServiceFailed, serviceName, openErr));
                     }
 
-                    // Trigger the stop command
-                    var status = new SERVICE_STATUS();
-                    if (!_windowsServiceApi.ControlService(serviceHandle, SERVICE_CONTROL_STOP, ref status))
-                    {
-                        int controlErr = _win32ErrorProvider.GetLastWin32Error();
-                        if (controlErr == ERROR_SERVICE_NOT_ACTIVE)
-                            Logger.Info($"Service '{serviceName}' is already stopped; skipping stop command.");
-                        else
-                            Logger.Warn($"ControlService(STOP) for '{serviceName}' returned false. Win32 error: {controlErr}. Proceeding to wait loop.");
-                    }
-
                     // 2. The Wait Loop: Now fully cancellable
                     ServiceDto? service;
                     using (var sc = _controllerFactory(serviceName))
@@ -1104,7 +1093,24 @@ namespace Servy.Core.Services
                             service?.PreviousStopTimeout,
                             ServiceHelper.ResolvePreStopTimeout(service));
 
-                        if (!await WaitForStatusAsync(sc, ServiceControllerStatus.Stopped, waitTimeout, cancellationToken))
+                        // The SCM accepts no control while the service is still starting, so a start in progress is waited out first.
+                        // A service that fails during its start lands on Stopped, which is where the uninstall wants it.
+                        bool startSettled = sc.Status != ServiceControllerStatus.StartPending
+                            || await WaitForStatusAsync(sc, ServiceControllerStatus.Running, waitTimeout, cancellationToken, giveUpOn: ServiceControllerStatus.Stopped)
+                            || sc.Status == ServiceControllerStatus.Stopped;
+
+                        // Trigger the stop command
+                        var status = new SERVICE_STATUS();
+                        if (startSettled && !_windowsServiceApi.ControlService(serviceHandle, SERVICE_CONTROL_STOP, ref status))
+                        {
+                            int controlErr = _win32ErrorProvider.GetLastWin32Error();
+                            if (controlErr == ERROR_SERVICE_NOT_ACTIVE)
+                                Logger.Info($"Service '{serviceName}' is already stopped; skipping stop command.");
+                            else
+                                Logger.Warn($"ControlService(STOP) for '{serviceName}' returned false. Win32 error: {controlErr}. Proceeding to wait loop.");
+                        }
+
+                        if (!startSettled || !await WaitForStatusAsync(sc, ServiceControllerStatus.Stopped, waitTimeout, cancellationToken))
                         {
                             var msg = $"Service '{serviceName}' did not reach 'Stopped' within the {waitTimeout}s timeout. Aborting uninstall to avoid SCM 'marked for delete' state.";
                             Logger.Warn(msg);
