@@ -633,7 +633,7 @@ namespace Servy.Service.Helpers
 
         /// <summary>
         /// Converts a collection of environment variables into a single formatted string,
-        /// automatically masking values for keys recognized as sensitive and credentials inside URLs.
+        /// automatically masking values for keys recognized as sensitive and any secret named inside another value.
         /// </summary>
         /// <param name="vars">The collection of environment variables to process.</param>
         /// <returns>A semicolon-separated string of key-value pairs, or "None" if the collection is null or empty.</returns>
@@ -647,11 +647,12 @@ namespace Servy.Service.Helpers
 
         /// <summary>
         /// Evaluates a key-value pair and returns a masked string if the key matches
-        /// known sensitive patterns. Otherwise only the credentials of the URLs in the value are masked.
+        /// known sensitive patterns. Otherwise the value is masked like command-line arguments: the secrets it names itself
+        /// (<c>-Ddb.password=...</c>, a connection string) and the credentials of its URLs.
         /// </summary>
         /// <param name="key">The name of the variable or setting.</param>
         /// <param name="value">The raw value to potentially mask.</param>
-        /// <returns>The value without URL credentials, or "********" if the key is deemed sensitive.</returns>
+        /// <returns>The value with the secrets inside it masked, or "********" if the key is deemed sensitive.</returns>
         private static string MaskSensitiveValue(string key, string value)
         {
             if (string.IsNullOrWhiteSpace(value)) return value;
@@ -662,7 +663,8 @@ namespace Servy.Service.Helpers
                 // Use the strict key matcher to avoid greedy substring matches
                 if (KeyMatcherRegex.IsMatch(key)) return "********";
 
-                return UrlUserInfoRegex.Replace(value, MaskedUrlUserInfo);
+                // The value may name a secret itself (JAVA_OPTS=-Ddb.password=..., a connection string)
+                return MaskRawArguments(value)!;
             }
             catch (RegexMatchTimeoutException)
             {

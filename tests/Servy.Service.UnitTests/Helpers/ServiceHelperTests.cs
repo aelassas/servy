@@ -280,7 +280,10 @@ namespace Servy.Service.UnitTests.Helpers
         [Theory]
         [InlineData("HTTPS_PROXY", "http://corp%5Cbob:s3cr3t@proxy:8080", "http://********@proxy:8080")]
         [InlineData("REDIS_URLS", "redis://:s3cr3t@c1:6379/0,redis://:s3cr3t@c2:6379/0", "redis://********@c1:6379/0,redis://********@c2:6379/0")]
-        public void LogStartupArguments_EnvironmentVariableUrlWithCredentials_LogsMaskedUserInfo(string name, string value, string expected)
+        [InlineData("JAVA_OPTS", "-Dhttp.proxyPassword=s3cr3t -Xmx1g", "-Dhttp.proxyPassword=******** -Xmx1g")]
+        [InlineData("APP_DB", "Server=x;User Id=sa;Password=s3cr3t", "Server=x;User Id=sa;Password=********")]
+        [InlineData("APP_ARGS", "--token s3cr3t --verbose", "--token ******** --verbose")]
+        public void LogStartupArguments_EnvironmentVariableValueWithSecret_LogsMaskedValue(string name, string value, string expected)
         {
             // Arrange
             var mockEventLog = new Mock<IServyLogger>();
