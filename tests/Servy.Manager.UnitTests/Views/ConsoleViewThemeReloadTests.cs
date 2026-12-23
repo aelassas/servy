@@ -1,0 +1,227 @@
+using Moq;
+using Servy.Core.Data;
+using Servy.Manager.Config;
+using Servy.Manager.Models;
+using Servy.Manager.Services;
+using Servy.Manager.ViewModels;
+using Servy.Manager.Views;
+using Servy.Testing;
+using Servy.UI.Services;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Markup;
+using System.Windows.Threading;
+using Helper = Servy.Testing.Helper;
+
+namespace Servy.Manager.UnitTests.Views
+{
+    /// <summary>
+    /// Tests that the console log list keeps its scroll position and paused state when a live theme change rebuilds its
+    /// template and so replaces its inner <see cref="ScrollViewer"/> (issue #8599). The view is laid out without a window,
+    /// on the thread of the shared test <see cref="Application"/>, and a new template instance stands in for the theme change.
+    /// </summary>
+    [Collection(AmbientTestCollection.Name)]
+    public class ConsoleViewThemeReloadTests
+    {
+        /// <summary>
+        /// The number of log lines added to the view, enough to scroll at <see cref="ViewSize"/>.
+        /// </summary>
+        private const int LineCount = 300;
+
+        /// <summary>
+        /// An offset well away from both the top and the bottom of the log list.
+        /// </summary>
+        private const double MiddleOffset = 100;
+
+        /// <summary>
+        /// The size the view is laid out at.
+        /// </summary>
+        private static readonly Size ViewSize = new Size(1000, 600);
+
+        /// <summary>
+        /// Builds a laid-out <see cref="ConsoleView"/> filled with log lines on the thread of the shared test application
+        /// and runs <paramref name="test"/> on it there. The keyed styles the view takes from the Servy Manager
+        /// <c>App.xaml</c> are replaced by empty ones for the duration of the call.
+        /// </summary>
+        /// <param name="test">The test body.</param>
+        private static void OnConsoleView(Action<ConsoleView, ConsoleViewModel> test)
+        {
+            var app = Helper.EnsureApplication();
+            app.Dispatcher.Invoke(() =>
+            {
+                var styles = new ResourceDictionary
+                {
+                    { "ToolbarPillButtonStyle", new Style(typeof(Button)) },
+                    { "DataGridSelectionColorsStyle", new Style(typeof(DataGrid)) },
+                };
+                app.Resources.MergedDictionaries.Add(styles);
+                try
+                {
+                    var appConfig = new Mock<IAppConfiguration>();
+                    appConfig.Setup(c => c.ConsoleMaxLines).Returns(LineCount);
+                    appConfig.Setup(c => c.ConsoleRefreshIntervalMs).Returns(100);
+
+                    using (var vm = new ConsoleViewModel(
+                        new Mock<IServiceRepository>().Object,
+                        new Mock<IServiceCommands>().Object,
+                        new Mock<IMessageBoxService>().Object,
+                        appConfig.Object,
+                        new Mock<ICursorService>().Object,
+                        new Mock<IUiDispatcher>().Object))
+                    {
+                        vm.RawLines.AddRange(Enumerable.Range(1, LineCount).Select(i => new LogLine("line " + i, LogType.StdOut)));
+
+                        var view = new ConsoleView { DataContext = vm };
+                        view.Measure(ViewSize);
+                        view.Arrange(new Rect(ViewSize));
+                        Settle(view);
+
+                        test(view, vm);
+                    }
+                }
+                finally
+                {
+                    app.Resources.MergedDictionaries.Remove(styles);
+                }
+            });
+        }
+
+        /// <summary>
+        /// Completes the pending layout of the view and the dispatcher work it queued, including the resulting layout.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        private static void Settle(ConsoleView view)
+        {
+            view.UpdateLayout();
+            view.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+            view.UpdateLayout();
+        }
+
+        /// <summary>
+        /// Gets the current inner <see cref="ScrollViewer"/> of the log list.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <returns>The scroll viewer.</returns>
+        private static ScrollViewer GetLogScrollViewer(ConsoleView view)
+        {
+            var scrollViewer = UI.Helpers.Helper.GetVisualChild<ScrollViewer>(view.LogList);
+            Assert.NotNull(scrollViewer);
+            return scrollViewer;
+        }
+
+        /// <summary>
+        /// Gives the log list a new template, as a live theme change does, and checks that its
+        /// <see cref="ScrollViewer"/> really was replaced.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <returns>The replacement scroll viewer.</returns>
+        private static ScrollViewer ReplaceLogListTemplate(ConsoleView view)
+        {
+            var previous = GetLogScrollViewer(view);
+
+            view.LogList.Template = (ControlTemplate)XamlReader.Parse(
+                "<ControlTemplate TargetType=\"ListBox\" xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\">"
+                + "<ScrollViewer Focusable=\"False\"><ItemsPresenter /></ScrollViewer></ControlTemplate>");
+            Settle(view);
+
+            var replacement = GetLogScrollViewer(view);
+            Assert.NotSame(previous, replacement);
+            return replacement;
+        }
+
+        /// <summary>
+        /// Verifies that the first <see cref="ScrollViewer"/> of the log list is not taken for a replacement: the pending
+        /// first-load scroll stays pending and the list stays where it is.
+        /// </summary>
+        [Fact]
+        public void FirstScrollViewer_IsOnlyRecorded()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                var scrollViewer = GetLogScrollViewer(view);
+
+                // Act
+                var recorded = TestReflection.GetField<ScrollViewer>(view, "_logScrollViewer");
+                var isFirstLoad = TestReflection.GetField<bool>(view, "_isFirstLoad");
+
+                // Assert
+                Assert.Same(scrollViewer, recorded);
+                Assert.True(isFirstLoad);
+                Assert.Equal(0, scrollViewer.VerticalOffset);
+                Assert.False(vm.IsPaused);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that a log list that follows the log is scrolled back to the bottom and stays unpaused.
+        /// </summary>
+        [Fact]
+        public void TemplateReplaced_WhenNotPaused_StaysAtTheBottom()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                GetLogScrollViewer(view).ScrollToEnd();
+                Settle(view);
+                Assert.False(vm.IsPaused);
+
+                // Act
+                var replacement = ReplaceLogListTemplate(view);
+
+                // Assert
+                Assert.True(replacement.ScrollableHeight > MiddleOffset);
+                Assert.Equal(replacement.ScrollableHeight, replacement.VerticalOffset, 3);
+                Assert.False(vm.IsPaused);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that a log list the user scrolled up keeps its offset and stays paused.
+        /// </summary>
+        [Fact]
+        public void TemplateReplaced_WhenPaused_KeepsTheOffsetAndStaysPaused()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                GetLogScrollViewer(view).ScrollToEnd();
+                Settle(view);
+                GetLogScrollViewer(view).ScrollToVerticalOffset(MiddleOffset);
+                Settle(view);
+                Assert.True(vm.IsPaused);
+
+                // Act
+                var replacement = ReplaceLogListTemplate(view);
+
+                // Assert
+                Assert.Equal(MiddleOffset, replacement.VerticalOffset, 3);
+                Assert.True(vm.IsPaused);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that restoring the offset does not resume a console that is paused at the bottom with nothing selected,
+        /// where a scroll by the user would resume it.
+        /// </summary>
+        [Fact]
+        public void TemplateReplaced_WhenPausedAtTheBottom_DoesNotResume()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                GetLogScrollViewer(view).ScrollToEnd();
+                Settle(view);
+                vm.SetPaused(true);
+
+                // Act
+                var replacement = ReplaceLogListTemplate(view);
+
+                // Assert
+                Assert.True(replacement.ScrollableHeight > MiddleOffset);
+                Assert.Equal(replacement.ScrollableHeight, replacement.VerticalOffset, 3);
+                Assert.True(vm.IsPaused);
+            });
+        }
+    }
+}
