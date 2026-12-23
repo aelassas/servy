@@ -472,6 +472,27 @@ namespace Servy.Host.UnitTests
                 It.IsAny<CancellationToken>()), Times.Once);
         }
 
+        [Fact]
+        public async Task UpdateRuntimeState_ActiveStdoutPathIsTheStoredOneAfterAConfigurationEdit_IsStoredAsReported()
+        {
+            // Arrange: the stdout mirror of the stderr test - the configured path was edited while the service ran, so the
+            // wrapper still reports its start-time path, and only the stored active path matches it
+            _repository.Setup(r => r.GetByNameAsync(ServiceName, false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = ServiceName, StdoutPath = @"D:\New\out.log", ActiveStdoutPath = @"C:\Old\out.log" });
+            var request = Request(AppConfig.ServyHostUpdateRuntimeStateAction);
+            request.RuntimeState = new ServiceRuntimeStateDto { Pid = 78, ActiveStdoutPath = @"C:\Old\out.log" };
+
+            // Act
+            var response = await _sut.ProcessRequestAsync(request, TheServiceProcess, CancellationToken.None);
+
+            // Assert: the start-time path is kept, and nothing is reported as refused
+            Assert.True(response.Success, response.ErrorMessage);
+            _repository.Verify(r => r.UpdateRuntimeStateAsync(ServiceName,
+                It.Is<ServiceRuntimeStateDto>(s => s.Pid == 78 && s.ActiveStdoutPath == @"C:\Old\out.log"),
+                It.IsAny<CancellationToken>()), Times.Once);
+            _logger.Verify(l => l.Warn(It.IsAny<string>(), It.IsAny<Exception>()), Times.Never);
+        }
+
         [Theory]
         [InlineData("bad\0path.log", @"C:\Logs\out.log")]
         [InlineData(@"C:\Logs\out.log", "bad\0configured.log")]
