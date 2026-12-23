@@ -275,6 +275,82 @@ namespace Servy.Infrastructure.IntegrationTests.Data
             }
         }
 
+        /// <summary>
+        /// Concrete test double that opens a real <see cref="SQLiteConnection"/> and then runs a hook with the token it was
+        /// opened with, so a test can record that token and cancel it before the command runs.
+        /// </summary>
+        private class HookedOpenDbConnection : TestDbConnectionBase
+        {
+            /// <summary>
+            /// The real SQLite connection that serves the state, the commands and the transactions.
+            /// </summary>
+            private readonly SQLiteConnection _realConnection;
+
+            /// <summary>
+            /// The hook run once the real connection is open, with the token given to <see cref="OpenAsync"/>.
+            /// </summary>
+            private readonly Action<CancellationToken> _onOpened;
+
+            /// <summary>
+            /// Initializes a new instance of the <see cref="HookedOpenDbConnection"/> class.
+            /// </summary>
+            /// <param name="realConnectionString">The connection string of the real SQLite database.</param>
+            /// <param name="onOpened">The hook run once the connection is open, with the token it was opened with.</param>
+            public HookedOpenDbConnection(string realConnectionString, Action<CancellationToken> onOpened)
+            {
+                _realConnection = new SQLiteConnection(realConnectionString);
+                _onOpened = onOpened;
+            }
+
+            /// <summary>
+            /// Gets the state of the real connection.
+            /// </summary>
+            public override ConnectionState State => _realConnection.State;
+
+            /// <summary>
+            /// Opens the real connection without running the hook.
+            /// </summary>
+            public override void Open() => _realConnection.Open();
+
+            /// <summary>
+            /// Opens the real connection and then runs the hook with <paramref name="cancellationToken"/>.
+            /// </summary>
+            /// <param name="cancellationToken">The token handed to the hook; it does not stop the open itself.</param>
+            /// <returns>A completed task.</returns>
+            public override Task OpenAsync(CancellationToken cancellationToken)
+            {
+                _realConnection.Open();
+                _onOpened(cancellationToken);
+                return Task.CompletedTask;
+            }
+
+            /// <summary>
+            /// Creates a command on the real connection.
+            /// </summary>
+            /// <returns>The new command.</returns>
+            protected override DbCommand CreateDbCommand() => _realConnection.CreateCommand();
+
+            /// <summary>
+            /// Begins a transaction on the real connection.
+            /// </summary>
+            /// <param name="isolationLevel">The isolation level of the transaction.</param>
+            /// <returns>The new transaction.</returns>
+            protected override DbTransaction BeginDbTransaction(IsolationLevel isolationLevel) => _realConnection.BeginTransaction(isolationLevel);
+
+            /// <summary>
+            /// Disposes the real connection and then the base double.
+            /// </summary>
+            /// <param name="disposing">True when called from <see cref="IDisposable.Dispose"/>.</param>
+            protected override void Dispose(bool disposing)
+            {
+                if (disposing)
+                {
+                    _realConnection.Dispose();
+                }
+                base.Dispose(disposing);
+            }
+        }
+
         #endregion
 
         private readonly Mock<IAppDbContext> _mockDbContext;
@@ -437,6 +513,56 @@ namespace Servy.Infrastructure.IntegrationTests.Data
                 // The cancelled call must not have mutated state
                 long remaining = _executor.ExecuteScalar<long>("SELECT COUNT(*) FROM TestServices;");
                 Assert.Equal(2, remaining);
+            }
+        }
+
+        /// <summary>
+        /// Runs one asynchronous <see cref="DapperExecutor"/> member with the given token.
+        /// </summary>
+        /// <param name="verb">The name of the member to run.</param>
+        /// <param name="token">The token to hand to it.</param>
+        /// <returns>A task that completes with the member.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown if <paramref name="verb"/> names no known member.</exception>
+        private async Task RunAsyncVerb(string verb, CancellationToken token)
+        {
+            const string sql = "SELECT Status FROM TestServices WHERE ServiceName = 'ServyEngine';";
+            switch (verb)
+            {
+                case "ExecuteAsync": await _executor.ExecuteAsync("UPDATE TestServices SET Status = 7;", cancellationToken: token); break;
+                case "ExecuteScalarAsync": await _executor.ExecuteScalarAsync<int>(sql, cancellationToken: token); break;
+                case "QueryAsync": await _executor.QueryAsync<int>(sql, cancellationToken: token); break;
+                case "QuerySingleOrDefaultAsync": await _executor.QuerySingleOrDefaultAsync<int>(sql, cancellationToken: token); break;
+                case "QueryFirstOrDefaultAsync": await _executor.QueryFirstOrDefaultAsync<int>(sql, cancellationToken: token); break;
+                case "BeginTransactionAsync": (await _executor.BeginTransactionAsync(token)).Dispose(); break;
+                default: throw new ArgumentOutOfRangeException(nameof(verb), verb, "Unknown member.");
+            }
+        }
+
+        [Theory]
+        [InlineData("ExecuteAsync")]
+        [InlineData("ExecuteScalarAsync")]
+        [InlineData("QueryAsync")]
+        [InlineData("QuerySingleOrDefaultAsync")]
+        [InlineData("QueryFirstOrDefaultAsync")]
+        [InlineData("BeginTransactionAsync")]
+        public async Task AsyncVerb_CancelledOnceTheConnectionIsOpen_OpensWithTheCallersTokenAndRunsNoCommand(string verb)
+        {
+            // Arrange: the token is cancelled right after the open, so only the token given to the command can stop it
+            using (var cts = new CancellationTokenSource())
+            {
+                var openedWith = CancellationToken.None;
+                _mockDbContext.Setup(db => db.CreateConnection()).Returns(() => new HookedOpenDbConnection(_connectionString, token =>
+                {
+                    openedWith = token;
+                    cts.Cancel();
+                }));
+
+                // Act
+                var ex = await Record.ExceptionAsync(() => RunAsyncVerb(verb, cts.Token));
+
+                // Assert
+                Assert.Equal(cts.Token, openedWith);
+                Assert.IsAssignableFrom<OperationCanceledException>(ex);
             }
         }
 
