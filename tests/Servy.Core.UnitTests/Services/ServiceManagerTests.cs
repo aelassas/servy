@@ -3059,9 +3059,10 @@ namespace Servy.Core.UnitTests.Services
             // Assert
             Assert.True(result.IsSuccess);
 
-            // Running -> Stopped resolves on the pre-loop Refresh, so the wait loop never iterates
+            // Running -> Stopped resolves on the pre-loop Refresh, so the wait loop never iterates.
+            // The first Status read is the check for a start in progress.
             mockController.Verify(c => c.Refresh(), Times.Once);
-            mockController.Verify(c => c.Status, Times.Once);
+            mockController.Verify(c => c.Status, Times.Exactly(2));
         }
 
         [Fact]
@@ -3200,9 +3201,10 @@ namespace Servy.Core.UnitTests.Services
             Assert.True(result.IsSuccess);
 
             // Three states means the wait loop must iterate once past the pre-loop Refresh,
-            // which is the only thing that distinguishes this test from its plain sibling
+            // which is the only thing that distinguishes this test from its plain sibling.
+            // The first Status read is the check for a start in progress.
             mockController.Verify(sc => sc.Refresh(), Times.Exactly(2));
-            mockController.Verify(sc => sc.Status, Times.Exactly(2));
+            mockController.Verify(sc => sc.Status, Times.Exactly(3));
         }
 
         [Fact]
@@ -3266,6 +3268,99 @@ namespace Servy.Core.UnitTests.Services
                 It.IsAny<string>(),
                 It.IsAny<string>()), Times.Never);
             _mockWindowsServiceApi.Verify(x => x.DeleteService(It.IsAny<SafeServiceHandle>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task UninstallService_StartPending_WaitsForRunningBeforeSendingStop()
+        {
+            // Arrange: the service is still starting; the SCM refuses every control until it is Running
+            var serviceName = "ServiceName";
+            var scmHandle = _handles.Scm(123);
+            var serviceHandle = _handles.Service(456);
+            var status = ServiceControllerStatus.StartPending;
+            var statusAtStop = new List<ServiceControllerStatus>();
+
+            UseVirtualClock(_serviceManager);
+
+            _mockController.Setup(c => c.Status).Returns(() => status);
+            _mockController.Setup(c => c.Refresh()).Callback(() =>
+            {
+                if (status == ServiceControllerStatus.StartPending) status = ServiceControllerStatus.Running;
+            });
+            _mockWindowsServiceApi.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>())).Returns(scmHandle);
+            _mockWindowsServiceApi.Setup(x => x.OpenService(scmHandle, serviceName, It.IsAny<uint>())).Returns(serviceHandle);
+            _mockWindowsServiceApi.Setup(x => x.ControlService(serviceHandle, It.IsAny<uint>(), ref It.Ref<SERVICE_STATUS>.IsAny))
+                .Returns(() =>
+                {
+                    statusAtStop.Add(status);
+                    if (status != ServiceControllerStatus.Running) return false;
+                    status = ServiceControllerStatus.Stopped;
+                    return true;
+                });
+            _mockWindowsServiceApi.Setup(x => x.DeleteService(serviceHandle)).Returns(true);
+
+            // Act
+            var result = await _serviceManager.UninstallServiceAsync(serviceName, CancellationToken.None);
+
+            // Assert: the stop is sent once, after the service reached Running, and the service is deleted
+            Assert.True(result.IsSuccess);
+            Assert.Equal(new[] { ServiceControllerStatus.Running }, statusAtStop);
+            _mockWindowsServiceApi.Verify(x => x.DeleteService(serviceHandle), Times.Once);
+        }
+
+        [Fact]
+        public async Task UninstallService_StartPendingNeverSettles_ReturnsTheStopTimeoutMessageWithoutSendingStop()
+        {
+            // Arrange: the service never leaves StartPending, so the wait for Running runs to the end of the
+            // stop budget; the virtual clock walks that budget without spending real time
+            var serviceName = "ServiceName";
+            var scmHandle = _handles.Scm(123);
+            var serviceHandle = _handles.Service(456);
+            var expectedTimeout = ServiceHelper.CalculateStopTimeout(null, null, 0);
+
+            UseVirtualClock(_serviceManager);
+
+            _mockController.Setup(c => c.Status).Returns(ServiceControllerStatus.StartPending);
+            _mockWindowsServiceApi.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>())).Returns(scmHandle);
+            _mockWindowsServiceApi.Setup(x => x.OpenService(scmHandle, serviceName, It.IsAny<uint>())).Returns(serviceHandle);
+
+            // Act
+            var result = await _serviceManager.UninstallServiceAsync(serviceName, CancellationToken.None);
+
+            // Assert: the timeout message, with neither the stop nor the delete sent
+            Assert.False(result.IsSuccess);
+            Assert.Equal(string.Format(Strings.Msg_UninstallStopTimeout, serviceName, expectedTimeout), result.ErrorMessage);
+            _mockWindowsServiceApi.Verify(x => x.ControlService(It.IsAny<SafeServiceHandle>(), It.IsAny<uint>(), ref It.Ref<SERVICE_STATUS>.IsAny), Times.Never);
+            _mockWindowsServiceApi.Verify(x => x.DeleteService(It.IsAny<SafeServiceHandle>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task UninstallService_StartPendingEndsStopped_DeletesWithoutWaitingOutTheStopBudget()
+        {
+            // Arrange: the service fails during its start and is Stopped by the first refresh; Stopped is a state it
+            // cannot leave by itself, so the wait for Running must end there instead of walking the stop budget
+            var serviceName = "ServiceName";
+            var scmHandle = _handles.Scm(123);
+            var serviceHandle = _handles.Service(456);
+            var status = ServiceControllerStatus.StartPending;
+
+            var polls = UseVirtualClock(_serviceManager);
+
+            _mockController.Setup(c => c.Status).Returns(() => status);
+            _mockController.Setup(c => c.Refresh()).Callback(() => status = ServiceControllerStatus.Stopped);
+            _mockWindowsServiceApi.Setup(x => x.OpenSCManager(null, null, It.IsAny<uint>())).Returns(scmHandle);
+            _mockWindowsServiceApi.Setup(x => x.OpenService(scmHandle, serviceName, It.IsAny<uint>())).Returns(serviceHandle);
+            _mockWindowsServiceApi.Setup(x => x.ControlService(serviceHandle, It.IsAny<uint>(), ref It.Ref<SERVICE_STATUS>.IsAny)).Returns(false);
+            _mockWin32ErrorProvider.Setup(x => x.GetLastWin32Error()).Returns(Errors.ERROR_SERVICE_NOT_ACTIVE);
+            _mockWindowsServiceApi.Setup(x => x.DeleteService(serviceHandle)).Returns(true);
+
+            // Act
+            var result = await _serviceManager.UninstallServiceAsync(serviceName, CancellationToken.None);
+
+            // Assert: deleted without a single poll delay, so the stop budget was never walked
+            Assert.True(result.IsSuccess);
+            Assert.Equal(0, polls());
+            _mockWindowsServiceApi.Verify(x => x.DeleteService(serviceHandle), Times.Once);
         }
 
         [Fact]
