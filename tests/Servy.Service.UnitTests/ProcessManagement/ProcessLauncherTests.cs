@@ -267,8 +267,8 @@ namespace Servy.Service.UnitTests.ProcessManagement
         public void TryOpenAppendWriter_FinalPathExpandsAShortNameComponent_AcceptsTheOpenedNameLikeRotatingStreamWriter()
         {
             // Arrange
-            // The caller's path keeps an 8.3 component; the normalized final path of the same handle is the long form.
-            // Path.GetFullPath does not expand 8.3 names, so only the handle's opened name still equals the full path.
+            // The resolver reports a long form that differs from the requested path, as the normalized final path does for
+            // a handle opened by an 8.3 name. The handle's opened name still equals the full path, so only that one matches.
             var path = Path.Combine(_tempDir, "out.log");
             var longForm = Path.Combine(_tempDir, "LongDirectoryName", "out.log");
             ProcessLauncher.FinalPathResolver resolvesToLongForm = (SafeFileHandle handle, out string finalPath) =>
@@ -306,7 +306,8 @@ namespace Servy.Service.UnitTests.ProcessManagement
             {
                 // An exclusive open throws IOException while the failed writer's handle is still open, so it
                 // witnesses the fs?.Dispose() in the catch-all. This is the only arm that reaches that call
-                // with fs non-null: every earlier refusal returns before the FileStream is opened.
+                // with fs non-null: the two refusals after the open dispose the stream themselves, and an
+                // exception thrown before the open finds fs still null.
             }
             _logger.Verify(
                 l => l.Error(
