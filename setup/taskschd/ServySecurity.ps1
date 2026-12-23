@@ -7,7 +7,8 @@
 .DESCRIPTION
     Uses a lookaround-based regular expression to identify and mask sensitive
     configuration keys or environment variable names without destroying the
-    surrounding text or original separators.
+    surrounding text or original separators. The credentials of a URL
+    (scheme://user:password@host) are masked as well, whatever the key is.
 
     Maintained in strict parity with the Servy.Service C# MaskingRegex implementation
     (src/Servy.Service/Helpers/ServiceHelper.cs) to ensure logs and email notifications
@@ -143,6 +144,15 @@ function Protect-SensitiveString {
         [TimeSpan]::FromMilliseconds($TimeoutMs)
     )
 
+    # The credentials of a URL (scheme://user:password@host), which no key name announces.
+    # Runs after the key-based pass, which must see the original text to find where a value ends.
+    # WARNING: keep in sync with UrlUserInfoRegex in the parity twin (ServiceHelper.cs).
+    $urlUserInfoRegex = New-Object System.Text.RegularExpressions.Regex (
+        '://[^\s/?#"]*@',
+        [System.Text.RegularExpressions.RegexOptions]::None,
+        [TimeSpan]::FromMilliseconds($TimeoutMs)
+    )
+
     # Use MatchEvaluator to extract key and separator groups and redact the value completely
     $evaluator = [System.Text.RegularExpressions.MatchEvaluator] {
         param($m)
@@ -154,7 +164,8 @@ function Protect-SensitiveString {
     }
 
     try {
-        return $maskingRegex.Replace($Text, $evaluator)
+        $masked = $maskingRegex.Replace($Text, $evaluator)
+        return $urlUserInfoRegex.Replace($masked, '://********@')
     } catch [System.Text.RegularExpressions.RegexMatchTimeoutException] {
         # Safety: a malformed/oversized payload triggered the ReDoS guard.
         # Fail closed: redact the whole payload rather than crash the caller.

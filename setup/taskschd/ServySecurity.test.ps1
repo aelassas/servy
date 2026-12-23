@@ -126,6 +126,22 @@ $testCases = @(
     @{ Name = "Hyphenated non-secret keys stay"; Input = "myapp.exe --foreign-key id --compat-mode on"; Expected = "myapp.exe --foreign-key id --compat-mode on" },
     @{ Name = "Long run of hyphenated keywords does not time out"; Input = "PASSWORD-" * 2500; Expected = "PASSWORD-" * 2500 },
 
+    # --- Credentials inside a URL, which no key name announces (Issue #8583) ---
+    # Arrange (the loop below is the Act and the Assert)
+    @{ Name = "URL credentials after a flag"; Input = '--db postgres://bob:s3cr3t@db:5432/app --port 80'; Expected = '--db postgres://********@db:5432/app --port 80' },
+    @{ Name = "URL credentials without a user name"; Input = 'REDIS_URL=redis://:s3cr3t@cache:6379/0'; Expected = 'REDIS_URL=redis://********@cache:6379/0' },
+    @{ Name = "URL glued to a short flag"; Input = 'curl -xhttp://bob:s3cr3t@proxy:8080'; Expected = 'curl -xhttp://********@proxy:8080' },
+    @{ Name = "Unescaped at sign in the URL password"; Input = '--proxy http://bob:p@ss@proxy:8080'; Expected = '--proxy http://********@proxy:8080' },
+    @{ Name = "Apostrophe in the URL password"; Input = '--proxy http://bob:it''s@proxy:8080'; Expected = '--proxy http://********@proxy:8080' },
+    @{ Name = "Several URLs in one value"; Input = '--hosts amqp://bob:s1@h1,amqp://eve:s2@h2'; Expected = '--hosts amqp://********@h1,amqp://********@h2' },
+    @{ Name = "Several hosts in one URL"; Input = 'MONGO_URI=mongodb://bob:s3cr3t@m1:27017,m2:27017/app'; Expected = 'MONGO_URI=mongodb://********@m1:27017,m2:27017/app' },
+    @{ Name = "Key value with an at sign inside a URL"; Input = '--db jdbc:sqlserver://db:1433;user=sa;password=p@ss'; Expected = '--db jdbc:sqlserver://db:1433;user=sa;password=********' },
+    @{ Name = "Sensitive key keeps its whole value masked"; Input = 'DATABASE_URL=postgres://bob:s3cr3t@db/app'; Expected = 'DATABASE_URL=********' },
+    @{ Name = "At sign in the path or the query of a URL stays"; Input = '--url https://host:80/a@b?x=c@d'; Expected = '--url https://host:80/a@b?x=c@d' },
+    @{ Name = "JSON with a URL and a mail address stays"; Input = '{"url":"https://host:80","mail":"bob@example.com"}'; Expected = '{"url":"https://host:80","mail":"bob@example.com"}' },
+    @{ Name = "Mail address stays"; Input = '--mail bob@example.com'; Expected = '--mail bob@example.com' },
+    @{ Name = "Long run of URL starts does not time out"; Input = ("a://b:" * 15000) + "c@h"; Expected = ("a://b:" * 14999) + "a://********@h" },
+
     @{ Name = "False Positive Boundary Exemption"; Input = "PASSWORDLESS login attempt"; Expected = "PASSWORDLESS login attempt" }
 )
 
