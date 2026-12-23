@@ -18,8 +18,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 
 namespace Servy.Manager.Views
@@ -717,27 +715,10 @@ namespace Servy.Manager.Views
         /// <param name="e">Mouse button event arguments containing click information.</param>
         private void Window_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.OriginalSource is DependencyObject source && !IsDescendantOf(source, ServicesDataGrid))
+            if (e.OriginalSource is DependencyObject source && !UI.Helpers.Helper.IsSelfOrDescendantOf(source, ServicesDataGrid))
             {
                 ServicesDataGrid.SelectedItems.Clear();
             }
-        }
-
-        /// <summary>
-        /// Helper to check if a visual element is a child of a parent
-        /// </summary>
-        private bool IsDescendantOf(DependencyObject source, DependencyObject parent)
-        {
-            while (source != null)
-            {
-                if (source == parent)
-                    return true;
-
-                source = (source is Visual || source is Visual3D)
-                    ? VisualTreeHelper.GetParent(source)
-                    : LogicalTreeHelper.GetParent(source);
-            }
-            return false;
         }
 
         /// <summary>

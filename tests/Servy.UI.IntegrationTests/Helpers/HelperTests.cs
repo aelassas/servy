@@ -3,6 +3,7 @@ using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Linq;
 using Servy.UI.Resources;
 using Xunit;
@@ -111,6 +112,113 @@ namespace Servy.UI.IntegrationTests.Helpers
 
                 // Assert
                 Assert.Same(scrollViewer, result);
+            });
+        }
+
+        #endregion
+
+        #region IsSelfOrDescendantOf Tests
+
+        [Fact]
+        public void IsSelfOrDescendantOf_SameElement_ReturnsTrue()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                var border = new Border();
+
+                // Act
+                var result = UI.Helpers.Helper.IsSelfOrDescendantOf(border, border);
+
+                // Assert
+                Assert.True(result);
+            });
+        }
+
+        [Fact]
+        public void IsSelfOrDescendantOf_TemplateChild_ReturnsTrue()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                // A template child has no logical parent, so only the visual tree leads to the button.
+                var button = new Button
+                {
+                    Template = new ControlTemplate(typeof(Button))
+                    {
+                        VisualTree = new FrameworkElementFactory(typeof(Border))
+                    }
+                };
+                button.ApplyTemplate();
+                var border = UI.Helpers.Helper.GetVisualChild<Border>(button);
+                Assert.NotNull(border);
+
+                // Act
+                var result = UI.Helpers.Helper.IsSelfOrDescendantOf(border, button);
+
+                // Assert
+                Assert.True(result);
+            });
+        }
+
+        [Fact]
+        public void IsSelfOrDescendantOf_RunInsideTextBlock_ReturnsTrue()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                // A Run is not a visual, so only the logical tree leads to the grid.
+                var run = new Run("text");
+                var textBlock = new TextBlock(run);
+                var grid = new Grid();
+                grid.Children.Add(textBlock);
+
+                // Act
+                var result = UI.Helpers.Helper.IsSelfOrDescendantOf(run, grid);
+
+                // Assert
+                Assert.True(result);
+            });
+        }
+
+        [Fact]
+        public void IsSelfOrDescendantOf_HyperlinkInsideTextBlock_ReturnsTrue()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                // A Hyperlink is not a visual either, and here it is the parent of the Run that was clicked.
+                var run = new Run("text");
+                var hyperlink = new Hyperlink(run);
+                var textBlock = new TextBlock(hyperlink);
+                var grid = new Grid();
+                grid.Children.Add(textBlock);
+
+                // Act
+                var result = UI.Helpers.Helper.IsSelfOrDescendantOf(run, grid);
+
+                // Assert
+                Assert.True(result);
+            });
+        }
+
+        [Fact]
+        public void IsSelfOrDescendantOf_UnrelatedElement_ReturnsFalse()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                var grid = new Grid();
+                var source = new Border();
+                var sibling = new Border();
+                grid.Children.Add(source);
+                grid.Children.Add(sibling);
+
+                // Act
+                var result = UI.Helpers.Helper.IsSelfOrDescendantOf(source, sibling);
+
+                // Assert
+                Assert.False(result);
             });
         }
 
