@@ -306,7 +306,7 @@ Copyright © {2} Akram El Assas. Alle Rechte vorbehalten.</value>
   <data name="Info_PreserveServiceState" xml:space="preserve">
     <value>Wenn "Dienststatus über Systemneustarts hinweg beibehalten" aktiviert ist, hält Servy den Starttyp dieses Dienstes in Übereinstimmung mit dem Zustand, in dem Sie ihn zuletzt belassen haben, sodass der Dienst nach einem Neustart im selben Zustand zurückkehrt.
 
-Der hier ausgewählte automatische Startmodus (Automatisch oder Automatisch (Verzögerter Start)) wird bei jedem Start des Dienstes angewendet: Starten und Neu starten setzen ihn, bevor der Dienst gestartet wird, und setzen den Starttyp wieder auf Manuell, wenn der Start fehlschlägt. Beenden setzt den Starttyp auf Manuell, sobald der Dienst beendet wurde.
+Der hier ausgewählte automatische Startmodus (Automatisch oder Automatisch (Verzögerter Start)) wird bei jedem Start des Dienstes angewendet: Starten und Neu starten setzen ihn, bevor der Dienst gestartet wird, und setzen den Starttyp wieder auf Manuell, wenn der Start fehlschlägt. Läuft das Timeout eines Starts ab, während der Dienst noch gestartet wird, bleibt der automatische Startmodus erhalten. Beenden setzt den Starttyp auf Manuell, sobald der Dienst beendet wurde.
 
 Nur über Servy ausgelöste Aktionen zum Starten, Neustarten und Beenden ändern den Starttyp. Das Starten oder Beenden des Dienstes über services.msc oder sc.exe sowie ein Absturz lassen ihn unverändert.
 

@@ -306,7 +306,7 @@ Copyright © {2} Akram El Assas. Tutti i diritti riservati.</value>
   <data name="Info_PreserveServiceState" xml:space="preserve">
     <value>Quando "Mantieni lo stato del servizio dopo i riavvii del sistema" è selezionato, Servy mantiene il tipo di avvio di questo servizio allineato allo stato in cui è stato lasciato l'ultima volta, così che dopo un riavvio il servizio torni nello stesso stato.
 
-La modalità di avvio automatico selezionata qui (Automatico o Automatico (avvio ritardato)) viene applicata ogni volta che il servizio viene avviato: Avvia e Riavvia la impostano prima di avviare il servizio e reimpostano il tipo di avvio su Manuale se l'avvio non riesce. Arresta imposta il tipo di avvio su Manuale una volta che il servizio si è arrestato.
+La modalità di avvio automatico selezionata qui (Automatico o Automatico (avvio ritardato)) viene applicata ogni volta che il servizio viene avviato: Avvia e Riavvia la impostano prima di avviare il servizio e reimpostano il tipo di avvio su Manuale se l'avvio non riesce. Se il timeout di avvio scade mentre il servizio è ancora in fase di avvio, la modalità di avvio automatico viene mantenuta. Arresta imposta il tipo di avvio su Manuale una volta che il servizio si è arrestato.
 
 Solo le azioni Avvia, Riavvia e Arresta eseguite tramite Servy aggiornano il tipo di avvio. L'avvio o l'arresto del servizio tramite services.msc o sc.exe, o un arresto anomalo, lo lasciano invariato.
 
