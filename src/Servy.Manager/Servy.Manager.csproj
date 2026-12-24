@@ -145,6 +145,7 @@
     <Compile Include="Utils\ColumnIds.cs" />
     <Compile Include="Utils\ColumnWidths.cs" />
     <Compile Include="Utils\DataGridColumnWidths.cs" />
+    <Compile Include="Utils\DataGridHeaderCorner.cs" />
     <Compile Include="Utils\HistoryResult.cs" />
     <Compile Include="Utils\LogLineSplitter.cs" />
     <Compile Include="Utils\LogTailer.cs" />

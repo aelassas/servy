@@ -4,6 +4,7 @@
         xmlns:resx="clr-namespace:Servy.Manager.Resources"
         xmlns:uires="clr-namespace:Servy.UI.Resources;assembly=Servy.UI"
         xmlns:views="clr-namespace:Servy.Manager.Views"
+        xmlns:utils="clr-namespace:Servy.Manager.Utils"
         xmlns:managerConverters="clr-namespace:Servy.Manager.Converters"
         xmlns:converters="clr-namespace:Servy.UI.Converters;assembly=Servy.UI"
         xmlns:loc="clr-namespace:Servy.UI.Localization;assembly=Servy.UI"
@@ -342,6 +343,12 @@
                           AutomationProperties.AutomationId="ToggleRamColumnMenuItem"
                           AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ToggleColumnMenuItem_HelpText}" />
               </ContextMenu>
+
+              <!-- The header row must not span the corner above the vertical scrollbar: this grid scrolls sideways, so a cut-off
+                   column header would show there -->
+              <Style TargetType="DataGridColumnHeadersPresenter">
+                <Setter Property="utils:DataGridHeaderCorner.IsFilled" Value="True" />
+              </Style>
             </DataGrid.Resources>
 
             <DataGrid.ColumnHeaderStyle>
