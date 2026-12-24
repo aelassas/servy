@@ -53,6 +53,7 @@ namespace Servy.Manager.UnitTests.Views
                 {
                     { "ToolbarPillButtonStyle", new Style(typeof(Button)) },
                     { "DataGridSelectionColorsStyle", new Style(typeof(DataGrid)) },
+                    { "ToolbarFocusVisualStyle", new Style(typeof(Control)) },
                 };
                 app.Resources.MergedDictionaries.Add(styles);
                 try

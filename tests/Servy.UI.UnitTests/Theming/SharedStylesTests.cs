@@ -22,7 +22,8 @@ namespace Servy.UI.UnitTests.Theming
     /// hover colors from the dedicated tab hover brushes (issue #8512), and that the tab content viewers of the desktop
     /// app are not Tab stops (issue #8592), and that the console filter box of Servy Manager shows the keyboard focus on
     /// its border (issue #8595), and that the Copy PID button of the PID badge keeps a keyboard-focus cue
-    /// (issue #8593).
+    /// (issue #8593), and that no focusable panel of the Servy Manager views is a Tab stop without a focus visual
+    /// (issue #8600).
     /// </summary>
     public class SharedStylesTests
     {
@@ -720,6 +721,34 @@ namespace Servy.UI.UnitTests.Theming
             Assert.Equal("{x:Null}", button.Attribute("FocusVisualStyle")?.Value);
             Assert.Equal("1", button.Attribute("BorderThickness")?.Value);
             Assert.Equal("1.0", focusOpacity);
+        }
+
+        /// <summary>
+        /// Verifies that no element of the Servy Manager views is a Tab stop without a focus visual: an element that is
+        /// made focusable and turns its focus visual off must also leave the Tab order (issue #8600).
+        /// </summary>
+        /// <param name="relativePath">The view file under <c>src/Servy.Manager/Views</c>.</param>
+        [Theory]
+        [InlineData("MainWindow.xaml")]
+        [InlineData("LogsView.xaml")]
+        [InlineData("Controls/ServiceListControl.xaml")]
+        public void ManagerView_FocusablePanel_IsNotAnInvisibleTabStop(string relativePath)
+        {
+            // Arrange
+            var document = LoadXaml(new[] { "src", "Servy.Manager", "Views" }.Concat(relativePath.Split('/')).ToArray());
+
+            // Act
+            var focusable = document.Descendants()
+                .Where(element => element.Attribute("Focusable")?.Value == "True")
+                .ToArray();
+            var invisibleTabStops = focusable
+                .Where(element => element.Attribute("FocusVisualStyle")?.Value == "{x:Null}"
+                    && element.Attribute("KeyboardNavigation.IsTabStop")?.Value != "False")
+                .ToArray();
+
+            // Assert
+            Assert.NotEmpty(focusable);
+            Assert.Empty(invisibleTabStops);
         }
     }
 }

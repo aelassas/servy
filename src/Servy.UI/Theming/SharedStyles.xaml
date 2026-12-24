@@ -953,6 +953,22 @@
     </Setter>
   </Style>
 
+  <!-- Keyboard-focus cue for the focusable toolbar panels of Servy Manager (shown only on keyboard input);
+       drawn outside the panel so it does not cross the controls inside -->
+  <Style x:Key="ToolbarFocusVisualStyle">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Rectangle Margin="-3"
+                     Stroke="{DynamicResource SecondaryTextBrush}"
+                     StrokeThickness="1"
+                     StrokeDashArray="1 2"
+                     SnapsToDevicePixels="True" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <Style TargetType="TabItem">
     <Setter Property="Background" Value="{DynamicResource TabItemBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource TabItemBorderBrush}" />
