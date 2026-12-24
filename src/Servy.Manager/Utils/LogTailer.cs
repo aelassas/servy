@@ -48,6 +48,13 @@ namespace Servy.Manager.Utils
         /// </summary>
         private int _isDisposed;   // 0 = alive, 1 = disposed
 
+        private volatile LogCheckpoint? _checkpoint;
+
+        /// <summary>
+        /// Gets how far the live tail has read its file, or <see langword="null"/> before it started.
+        /// </summary>
+        internal LogCheckpoint? Checkpoint => _checkpoint;
+
         /// <summary>
         /// Delegate for handling a batch of new log lines.
         /// </summary>
@@ -214,6 +221,7 @@ namespace Servy.Manager.Utils
 
                 long lastPosition = startPos;
                 DateTime lastCreationTime = startCreated;
+                _checkpoint = new LogCheckpoint(lastPosition, lastCreationTime);
                 FileIdentity? knownIdentity = null;
                 int consecutiveFailures = 0;
 
@@ -341,6 +349,8 @@ namespace Servy.Manager.Utils
                                     //     terminator - which may be this same pass, since the bytes are only
                                     //     split where a terminator actually is.
                                     lastPosition = fs.Position - splitter.PendingByteCount;
+                                    if (_checkpoint.Position != lastPosition || _checkpoint.CreationTimeUtc != lastCreationTime)
+                                        _checkpoint = new LogCheckpoint(lastPosition, lastCreationTime);
 
                                     if (batch.Count > 0) OnNewLines?.Invoke(batch);
 

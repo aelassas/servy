@@ -9,6 +9,7 @@ using Servy.Manager.Views;
 using Servy.Manager.Views.Controls;
 using Servy.Testing;
 using Servy.UI.Services;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
@@ -25,7 +26,8 @@ namespace Servy.Manager.UnitTests.Views
     /// template and so replaces its inner <see cref="ScrollViewer"/> (issue #8599), and which scroll events pause the console
     /// (issue #8601), that a click outside the console filter box takes its logical focus away for good (issue #8613),
     /// that a click outside the PID badge does the same for its Copy PID button (issue #8625), that no blank space is
-    /// left below the last log line (issue #8615), and that a pause ends with a switch to another service (issue #8628).
+    /// left below the last log line (issue #8615), that a pause ends with a switch to another service (issue #8628),
+    /// and that a return to the paused service restores its scroll position, selected lines and Resume button (issue #8633).
     /// The view is laid out without a window, on the thread of the shared test <see cref="Application"/>, and a new
     /// template instance stands in for the theme change.
     /// </summary>
@@ -940,6 +942,257 @@ namespace Servy.Manager.UnitTests.Views
                     WaitUntil(view, () => ShowsLogOf(vm, second));
                     AssertLiveTailing(view, vm);
                 }, repository);
+            }
+        }
+
+        /// <summary>
+        /// Selects log lines by their index in the log list, which pauses the console.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <param name="indexes">The indexes of the lines.</param>
+        private static void SelectLines(ConsoleView view, params int[] indexes)
+        {
+            foreach (var index in indexes)
+            {
+                view.LogList.SelectedItems.Add(view.LogList.Items[index]);
+            }
+            Settle(view);
+        }
+
+        /// <summary>
+        /// Selects a service in the service list and waits until its paused state is back.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <param name="vm">The view model.</param>
+        /// <param name="service">The service, which was paused when it was left.</param>
+        private static void ReturnToPaused(ConsoleView view, ConsoleViewModel vm, ConsoleService service)
+        {
+            SelectInList(view, vm, service);
+            Assert.False(vm.IsPaused);
+            WaitUntil(view, () => vm.IsPaused && ShowsLogOf(vm, service));
+        }
+
+        /// <summary>
+        /// Checks that the console is paused at an offset with the given lines selected, and that Resume is visible.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <param name="vm">The view model.</param>
+        /// <param name="offset">The expected index of the first line in view.</param>
+        /// <param name="selected">The expected text of the selected lines, in order.</param>
+        private static void AssertPausedAt(ConsoleView view, ConsoleViewModel vm, double offset, params string[] selected)
+        {
+            Assert.True(vm.IsPaused);
+            Assert.Equal(Visibility.Visible, GetResumeButton(view).Visibility);
+            Assert.Equal(offset, GetLogScrollViewer(view).VerticalOffset, 3);
+            Assert.Equal(selected, view.LogList.SelectedItems.OfType<LogLine>().Select(l => l.Text));
+        }
+
+        /// <summary>
+        /// Verifies that a paused running service is shown as it was left after another running service was tailed live,
+        /// also when it wrote more lines in the meantime (issue #8633).
+        /// </summary>
+        /// <param name="withSelection">Whether log lines are selected.</param>
+        /// <param name="filter">The console filter, or <see langword="null"/> for none.</param>
+        [Theory]
+        [InlineData(false, null)]
+        [InlineData(true, null)]
+        [InlineData(true, "line")]
+        public void ReturnToPausedService_FromRunningService_RestoresItsState(bool withSelection, string? filter)
+        {
+            using (var firstLog = new TempFile(".log").Write(CreateLog("First")))
+            using (var secondLog = new TempFile(".log").Write(CreateLog("Second")))
+            {
+                OnConsoleView((view, vm) =>
+                {
+                    // Arrange
+                    var first = new ConsoleService { Name = "First", Pid = 1 };
+                    var second = new ConsoleService { Name = "Second", Pid = 2 };
+                    vm.Services.AddRange(new[] { first, second });
+                    vm.ConsoleSearchText = filter;
+                    SelectAndLoad(view, vm, first);
+                    PauseByScrollingUp(view, vm);
+                    if (withSelection) SelectLines(view, 105, 102);
+                    SelectAndLoad(view, vm, second);
+                    AssertLiveTailing(view, vm);
+                    Assert.Empty(view.LogList.SelectedItems);
+                    File.AppendAllText(firstLog.Path, "First new line" + Environment.NewLine);
+
+                    // Act
+                    ReturnToPaused(view, vm, first);
+
+                    // Assert
+                    AssertPausedAt(view, vm, MiddleOffset, withSelection ? new[] { "First line 106", "First line 103" } : new string[0]);
+                }, CreateRepository(("First", 1, firstLog.Path), ("Second", 2, secondLog.Path)));
+            }
+        }
+
+        /// <summary>
+        /// Verifies that a paused running service is shown as it was left after a stopped service, which itself has no
+        /// Resume button (issue #8633).
+        /// </summary>
+        [Fact]
+        public void ReturnToPausedService_FromStoppedService_RestoresItsState()
+        {
+            using (var log = new TempFile(".log").Write(CreateLog("Running")))
+            {
+                OnConsoleView((view, vm) =>
+                {
+                    // Arrange
+                    var running = new ConsoleService { Name = "Running", Pid = 1 };
+                    var stopped = new ConsoleService { Name = "Stopped" };
+                    vm.Services.AddRange(new[] { running, stopped });
+                    SelectAndLoad(view, vm, running);
+                    PauseByScrollingUp(view, vm);
+                    SelectLines(view, 101);
+                    SelectInList(view, vm, stopped);
+                    WaitUntil(view, () => vm.RawLines.Count == 0);
+                    Assert.False(vm.IsPaused);
+                    Assert.Equal(Visibility.Collapsed, GetResumeButton(view).Visibility);
+
+                    // Act
+                    ReturnToPaused(view, vm, running);
+
+                    // Assert
+                    AssertPausedAt(view, vm, MiddleOffset, "Running line 102");
+                }, CreateRepository(("Running", 1, log.Path), ("Stopped", null, null)));
+            }
+        }
+
+        /// <summary>
+        /// Verifies that two paused services keep their own state, and that resuming one of them snaps it to the bottom and
+        /// leaves the other one paused (issue #8633).
+        /// </summary>
+        [Fact]
+        public void TwoPausedServices_KeepTheirOwnState_AndResumeEndsOnlyOne()
+        {
+            using (var firstLog = new TempFile(".log").Write(CreateLog("First")))
+            using (var secondLog = new TempFile(".log").Write(CreateLog("Second")))
+            {
+                OnConsoleView((view, vm) =>
+                {
+                    // Arrange
+                    const double secondOffset = 40;
+                    var first = new ConsoleService { Name = "First", Pid = 1 };
+                    var second = new ConsoleService { Name = "Second", Pid = 2 };
+                    vm.Services.AddRange(new[] { first, second });
+                    SelectAndLoad(view, vm, first);
+                    PauseByScrollingUp(view, vm);
+                    SelectLines(view, 101);
+                    SelectAndLoad(view, vm, second);
+                    GetLogScrollViewer(view).ScrollToVerticalOffset(secondOffset);
+                    Settle(view);
+
+                    // Act & Assert: each service comes back as it was left
+                    ReturnToPaused(view, vm, first);
+                    AssertPausedAt(view, vm, MiddleOffset, "First line 102");
+                    ReturnToPaused(view, vm, second);
+                    AssertPausedAt(view, vm, secondOffset);
+
+                    // Act: resume the first service only
+                    ReturnToPaused(view, vm, first);
+                    vm.ClearSelectionCommand.Execute(null);
+                    WaitUntil(view, () => ShowsLogOf(vm, first));
+
+                    // Assert
+                    AssertLiveTailing(view, vm);
+                    Assert.Empty(view.LogList.SelectedItems);
+                    ReturnToPaused(view, vm, second);
+                    AssertPausedAt(view, vm, secondOffset);
+                    SelectAndLoad(view, vm, first);
+                    AssertLiveTailing(view, vm);
+                }, CreateRepository(("First", 1, firstLog.Path), ("Second", 2, secondLog.Path)));
+            }
+        }
+
+        /// <summary>
+        /// Verifies that a scroll to the end that was queued for the previous service does not move, and so resume, a
+        /// restored console (issue #8633).
+        /// </summary>
+        [Fact]
+        public void ScrollQueuedBeforeTheRestore_DoesNotMoveOrResumeTheConsole()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange: both ways to queue a scroll to the end, not yet dispatched
+                GetLogScrollViewer(view).ScrollToEnd();
+                Settle(view);
+                var state = new ConsolePausedState(1, null, null, vm.RawLines) { TopLine = vm.RawLines[(int)MiddleOffset] };
+                vm.SetPaused(true);
+                TestReflection.SetField(vm, "_isPaused", false);
+                TestReflection.InvokeNonPublic(view, "OnVmPropertyChanged", vm, new PropertyChangedEventArgs(nameof(ConsoleViewModel.IsPaused)));
+                RequestScroll(view, true);
+                TestReflection.SetField(vm, "_isPaused", true);
+
+                // Act
+                TestReflection.InvokeNonPublic(view, "OnPausedStateRestored", state);
+                Settle(view);
+
+                // Assert
+                Assert.True(vm.IsPaused);
+                Assert.Equal(MiddleOffset, GetLogScrollViewer(view).VerticalOffset, 3);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that a filter that was changed while another service was shown restores the visible part of the
+        /// selection, and the next visible line at the top when the first line in view is hidden (issue #8633).
+        /// </summary>
+        [Fact]
+        public void ReturnToPausedService_AfterAFilterChange_RestoresWhatIsVisible()
+        {
+            using (var firstLog = new TempFile(".log").Write(CreateLog("First")))
+            using (var secondLog = new TempFile(".log").Write(CreateLog("Second")))
+            {
+                OnConsoleView((view, vm) =>
+                {
+                    // Arrange
+                    var first = new ConsoleService { Name = "First", Pid = 1 };
+                    var second = new ConsoleService { Name = "Second", Pid = 2 };
+                    vm.Services.AddRange(new[] { first, second });
+                    SelectAndLoad(view, vm, first);
+                    PauseByScrollingUp(view, vm);
+                    SelectLines(view, 101, 249);
+                    SelectAndLoad(view, vm, second);
+                    vm.ConsoleSearchText = "line 2";
+                    vm.VisibleLines.Refresh();
+
+                    // Act
+                    ReturnToPaused(view, vm, first);
+
+                    // Assert: lines 2 and 20 to 29 come before the old first line 101, so line 200 is at the top
+                    AssertPausedAt(view, vm, 11, "First line 250");
+                    Assert.Equal("First line 200", ((LogLine)view.LogList.Items[11]).Text);
+                }, CreateRepository(("First", 1, firstLog.Path), ("Second", 2, secondLog.Path)));
+            }
+        }
+
+        /// <summary>
+        /// Verifies that a selection of the whole log is restored (issue #8633).
+        /// </summary>
+        [Fact]
+        public void ReturnToPausedService_WithEveryLineSelected_SelectsEveryLineAgain()
+        {
+            using (var firstLog = new TempFile(".log").Write(CreateLog("First")))
+            using (var secondLog = new TempFile(".log").Write(CreateLog("Second")))
+            {
+                OnConsoleView((view, vm) =>
+                {
+                    // Arrange
+                    var first = new ConsoleService { Name = "First", Pid = 1 };
+                    var second = new ConsoleService { Name = "Second", Pid = 2 };
+                    vm.Services.AddRange(new[] { first, second });
+                    SelectAndLoad(view, vm, first);
+                    PauseByScrollingUp(view, vm);
+                    view.LogList.SelectAll();
+                    SelectAndLoad(view, vm, second);
+
+                    // Act
+                    ReturnToPaused(view, vm, first);
+
+                    // Assert
+                    Assert.Equal(LineCount, view.LogList.SelectedItems.Count);
+                    Assert.Equal(MiddleOffset, GetLogScrollViewer(view).VerticalOffset, 3);
+                }, CreateRepository(("First", 1, firstLog.Path), ("Second", 2, secondLog.Path)));
             }
         }
     }
