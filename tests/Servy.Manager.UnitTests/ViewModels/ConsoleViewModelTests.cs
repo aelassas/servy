@@ -2447,6 +2447,36 @@ namespace Servy.Manager.UnitTests.ViewModels
             });
         }
 
+        [Fact]
+        public async Task HandleTailFailure_ConsoleIsNotPaused_DoesNotReloadTheLogs()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - the console of a running service shows live output
+                using (var log = new TempFile(".log").Write("one\r\ntwo\r\n"))
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    SetupRunning("App", 1, log.Path);
+                    await SelectAndLoadAsync(vm, new ConsoleService { Name = "App", Pid = 1, StdoutPath = log.Path });
+                    Assert.False(vm.IsPaused);
+                    int sessionId = TestReflection.GetField<int>(vm, "_currentSessionId");
+                    var tailer = TestReflection.GetField<LogTailer>(vm, "_activeStdoutTailer");
+                    Assert.NotNull(tailer);
+
+                    // Act
+                    TestReflection.InvokeNonPublic(vm, "HandleTailFailure", new IOException("disk error"), sessionId);
+
+                    // Assert - no new session was started and the lines and the tailer are the same
+                    Assert.Equal(sessionId, TestReflection.GetField<int>(vm, "_currentSessionId"));
+                    Assert.Same(tailer, TestReflection.GetField<LogTailer>(vm, "_activeStdoutTailer"));
+                    Assert.False(vm.IsPaused);
+                    Assert.Equal(2, vm.RawLines.Count);
+                }
+            });
+        }
+
         /// <summary>
         /// Makes the repository report a running service <c>App</c> with process ID 1 and two logs.
         /// </summary>
