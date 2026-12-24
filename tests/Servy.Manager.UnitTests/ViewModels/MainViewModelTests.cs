@@ -3434,8 +3434,9 @@ namespace Servy.Manager.UnitTests.ViewModels
                 var vm = CreateViewModel();
                 var collection = TestReflection.GetField<BulkObservableCollection<ServiceRowViewModel>>(vm, "_services");
 
-                var childRow1 = new ServiceRowViewModel(new Service { Name = "S1" }, _serviceCommandsMock.Object, _cursorServiceMock.Object);
-                var childRow2 = new ServiceRowViewModel(new Service { Name = "S2" }, _serviceCommandsMock.Object, _cursorServiceMock.Object);
+                // Both rows are highlighted, so the IsSelected assertions below can only pass if the setter clears them
+                var childRow1 = new ServiceRowViewModel(new Service { Name = "S1" }, _serviceCommandsMock.Object, _cursorServiceMock.Object) { IsSelected = true };
+                var childRow2 = new ServiceRowViewModel(new Service { Name = "S2" }, _serviceCommandsMock.Object, _cursorServiceMock.Object) { IsSelected = true };
                 collection.Add(childRow1);
                 collection.Add(childRow2);
 
@@ -3452,6 +3453,7 @@ namespace Servy.Manager.UnitTests.ViewModels
                 Assert.True(childRow1.IsChecked);
                 Assert.True(childRow2.IsChecked);
                 Assert.False(childRow1.IsSelected);
+                Assert.False(childRow2.IsSelected);
                 Assert.True(selectAllNotified);
 
                 // Act - Idempotent re-assignment should no-op and not re-notify
