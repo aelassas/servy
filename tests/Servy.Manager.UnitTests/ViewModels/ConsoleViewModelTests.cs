@@ -2454,6 +2454,170 @@ namespace Servy.Manager.UnitTests.ViewModels
             });
         }
 
+        /// <summary>
+        /// Makes the repository report a running service <c>App</c> with process ID 1 and two logs.
+        /// </summary>
+        /// <param name="stdoutPath">The active standard output path.</param>
+        /// <param name="stderrPath">The active standard error path.</param>
+        private void SetupAppStateWithStderr(string stdoutPath, string stderrPath)
+        {
+            _serviceRepoMock.Setup(r => r.GetServiceConsoleStateAsync(It.Is<string>(name => name.ToLowerInvariant() == "app"), It.IsAny<CancellationToken>()))
+                            .ReturnsAsync(new ServiceConsoleStateDto { Pid = 1, ActiveStdoutPath = stdoutPath, ActiveStderrPath = stderrPath });
+        }
+
+        /// <summary>
+        /// Selects the service <c>App</c> with two logs, waits until they are loaded and pauses its console.
+        /// </summary>
+        /// <param name="vm">The view model.</param>
+        /// <param name="stdoutPath">The path of its standard output log, which has lines.</param>
+        /// <param name="stderrPath">The path of its standard error log, which has lines.</param>
+        /// <returns>The paused service, which is still selected.</returns>
+        private async Task<ConsoleService> SelectAndPauseWithStderrAsync(ConsoleViewModel vm, string stdoutPath, string stderrPath)
+        {
+            SetupAppStateWithStderr(stdoutPath, stderrPath);
+            var service = new ConsoleService { Name = "App", Pid = 1, StdoutPath = stdoutPath, StderrPath = stderrPath };
+            await SelectAndLoadAsync(vm, service);
+            vm.SetPaused(true);
+            Assert.True(vm.IsPaused);
+            return service;
+        }
+
+        [Fact]
+        public async Task SelectedService_ReturnToAPausedServiceWithAStderrLog_RestoresBothStreams()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - a paused service with two logs was left
+                using (var outLog = new TempFile(".log").Write("out one\r\nout two\r\n"))
+                using (var errLog = new TempFile(".log").Write("err one\r\nerr two\r\n"))
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    await SelectAndPauseWithStderrAsync(vm, outLog.Path, errLog.Path);
+                    var lines = vm.RawLines.ToList();
+                    Assert.Equal(4, lines.Count);
+                    await SelectAndLoadAsync(vm, new ConsoleService { Name = "Other", Pid = 2 });
+                    var item = new ConsoleService { Name = "App", Pid = 1 };
+
+                    // Act
+                    await SelectAndLoadAsync(vm, item);
+
+                    // Assert - the lines of both logs are back, and the new list item has both paths again
+                    Assert.True(vm.IsPaused);
+                    Assert.Equal(lines, vm.RawLines);
+                    Assert.Equal(outLog.Path, item.StdoutPath);
+                    Assert.Equal(errLog.Path, item.StderrPath);
+                    Assert.Null(TestReflection.GetField<LogTailer>(vm, "_activeStderrTailer"));
+                }
+            });
+        }
+
+        [Theory]
+        [InlineData("other stderr log", 4)]
+        [InlineData("stderr log cleared", 3)]
+        [InlineData("stderr log deleted", 2)]
+        public async Task SelectedService_ReturnAfterTheStderrLogChanged_IsNotPaused(string change, int expectedLines)
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - a paused service with two logs was left
+                using (var outLog = new TempFile(".log").Write("out one\r\nout two\r\n"))
+                using (var errLog = new TempFile(".log").Write("err one\r\nerr two\r\n"))
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var service = await SelectAndPauseWithStderrAsync(vm, outLog.Path, errLog.Path);
+                    await SelectAndLoadAsync(vm, new ConsoleService { Name = "Other", Pid = 2 });
+
+                    switch (change)
+                    {
+                        case "other stderr log": SetupAppStateWithStderr(outLog.Path, errLog.Path + ".new"); break;
+                        case "stderr log cleared": File.WriteAllText(errLog.Path, "new\r\n"); break;
+                        case "stderr log deleted": File.Delete(errLog.Path); break;
+                    }
+
+                    // Act
+                    await SelectAndLoadAsync(vm, service);
+
+                    // Assert - the console loaded the logs as they are now, and the old state is gone
+                    Assert.False(vm.IsPaused);
+                    Assert.Empty(TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates"));
+                    Assert.Equal(expectedLines, vm.RawLines.Count);
+                }
+            });
+        }
+
+        [Theory]
+        [InlineData("stderr log cleared", true, 3)]
+        [InlineData("stderr log cleared", false, 3)]
+        [InlineData("stderr log deleted", true, 2)]
+        [InlineData("stderr log deleted", false, 2)]
+        public async Task OnTickAsync_StderrLogOfTheSelectedPausedServiceIsLost_DropsItsPause(string change, bool wasLeft, int expectedLines)
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - the selected service is paused with two logs, with or without a saved state
+                using (var outLog = new TempFile(".log").Write("out one\r\nout two\r\n"))
+                using (var errLog = new TempFile(".log").Write("err one\r\nerr two\r\n"))
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var service = await SelectAndPauseWithStderrAsync(vm, outLog.Path, errLog.Path);
+                    if (wasLeft)
+                    {
+                        await SelectAndLoadAsync(vm, null);
+                        await SelectAndLoadAsync(vm, service);
+                        Assert.True(vm.IsPaused);
+                    }
+
+                    switch (change)
+                    {
+                        case "stderr log cleared": File.WriteAllText(errLog.Path, "new\r\n"); break;
+                        case "stderr log deleted": File.Delete(errLog.Path); break;
+                    }
+
+                    // Act
+                    await (Task)TestReflection.InvokeNonPublic(vm, "OnTickAsync");
+
+                    // Assert - the console shows the logs as they are now
+                    Assert.False(vm.IsPaused);
+                    Assert.Empty(TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates"));
+                    await WaitUntilAsync(() => vm.RawLines.Count == expectedLines);
+                }
+            });
+        }
+
+        [Fact]
+        public async Task OnTickAsync_StderrLogClearedAfterAReturnFromAnotherPausedService_DropsItsPause()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - a service with one log was paused between leaving App and returning to it
+                using (var outLog = new TempFile(".log").Write("out one\r\nout two\r\n"))
+                using (var errLog = new TempFile(".log").Write("err one\r\nerr two\r\n"))
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var service = await SelectAndPauseWithStderrAsync(vm, outLog.Path, errLog.Path);
+                    await SelectAndPauseAsync(vm, "Other", outLog.Path);
+                    await SelectAndLoadAsync(vm, service);
+                    Assert.True(vm.IsPaused);
+                    File.WriteAllText(errLog.Path, "new\r\n");
+
+                    // Act
+                    await (Task)TestReflection.InvokeNonPublic(vm, "OnTickAsync");
+
+                    // Assert - the checkpoint of the restored state is checked, not that of the other service
+                    Assert.False(vm.IsPaused);
+                    await WaitUntilAsync(() => vm.RawLines.Count == 3);
+                }
+            });
+        }
+
         #endregion
     }
 }
