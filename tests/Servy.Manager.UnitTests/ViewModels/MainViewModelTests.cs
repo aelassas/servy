@@ -1034,6 +1034,44 @@ namespace Servy.Manager.UnitTests.ViewModels
         }
 
         [Fact]
+        public async Task RefreshAllServicesAsync_RunningRowWhosePidIsUnchanged_KeepsThePid()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange: the row already shows the PID the database holds, so the tick has no PID update to apply
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_processKillerMock.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var service = new Service { Name = "TestService", Status = ServiceStatus.Running, Pid = 4321 };
+
+                    var collection = TestReflection.GetField<BulkObservableCollection<ServiceRowViewModel>>(vm, "_services");
+                    collection.Add(new ServiceRowViewModel(service, _serviceCommandsMock.Object, _cursorServiceMock.Object));
+
+                    _serviceManagerMock
+                        .Setup(m => m.GetAllServices(It.IsAny<CancellationToken>()))
+                        .Returns(new List<ServiceInfo> { new ServiceInfo { Name = "TestService", Status = ServiceStatus.Running } });
+
+                    _serviceRepositoryMock
+                        .Setup(r => r.GetAllAsync(It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                        .ReturnsAsync(new List<ServiceDto> { new ServiceDto { Name = "TestService", Pid = 4321 } });
+
+                    _processHelperMock
+                        .Setup(p => p.GetProcessTreeMetrics(4321))
+                        .Returns(new ProcessMetrics(10.0, 1024));
+
+                    // Act
+                    var task = (Task)TestReflection.InvokeNonPublic(vm, "RefreshAllServicesAsync", CancellationToken.None);
+                    await task;
+
+                    // Assert: the tick ran (the metrics arrived) and left the PID alone
+                    Assert.Equal(10.0, service.CpuUsage);
+                    Assert.Equal(4321, service.Pid);
+                }
+            }, createApp: true);
+        }
+
+        [Fact]
         public async Task RefreshAllServicesAsync_ScmDisplayNameDiffersFromRow_UpdatesTheRowDisplayName()
         {
             // Arrange, Act & Assert
@@ -3585,6 +3623,128 @@ namespace Servy.Manager.UnitTests.ViewModels
                     Assert.Equal(2048576, updateInfo.RamUsage);
                     _processHelperMock.Verify(p => p.MaintainCache(), Times.Once);
                     _processHelperMock.Verify(p => p.GetProcessTreeMetrics(4321), Times.Once);
+                }
+            }, createApp: true);
+        }
+
+        [Fact]
+        public void GetServiceUpdateInfo_RowPidDiffersFromStoredPid_UsesTheStoredPid()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_processKillerMock.Object)))
+                {
+                    // Arrange
+                    var vm = CreateViewModel();
+                    var service = new Service { Name = "Svc", Pid = 1111, Status = ServiceStatus.Running };
+                    var allServices = new Dictionary<string, ServiceInfo>(StringComparer.OrdinalIgnoreCase)
+                    {
+                        { "Svc", new ServiceInfo { Name = "Svc", Status = ServiceStatus.Running } }
+                    };
+                    var serviceDto = new ServiceDto { Name = "Svc", Pid = 2222 };
+                    _processHelperMock.Setup(p => p.GetProcessTreeMetrics(2222)).Returns(new ProcessMetrics(1.5, 4096));
+
+                    // Act
+                    var result = TestReflection.InvokeNonPublic(vm, "GetServiceUpdateInfo", service, allServices, serviceDto, CancellationToken.None);
+
+                    // Assert
+                    Assert.NotNull(result);
+                    var updateInfo = (ServiceUpdateInfo)result.GetType().GetField("Item1").GetValue(result);
+                    Assert.True(updateInfo.RequiresPidUpdate);
+                    Assert.Equal(2222, updateInfo.NewPid);
+                    Assert.Equal(1.5, updateInfo.CpuUsage);
+                    _processHelperMock.Verify(p => p.GetProcessTreeMetrics(2222), Times.Once);
+                    _processHelperMock.Verify(p => p.GetProcessTreeMetrics(1111), Times.Never);
+                }
+            }, createApp: true);
+        }
+
+        [Fact]
+        public void GetServiceUpdateInfo_StoredPidIsNull_FallsBackToTheRowPid()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_processKillerMock.Object)))
+                {
+                    // Arrange
+                    var vm = CreateViewModel();
+                    var service = new Service { Name = "Svc", Pid = 1111, Status = ServiceStatus.Running };
+                    var allServices = new Dictionary<string, ServiceInfo>(StringComparer.OrdinalIgnoreCase)
+                    {
+                        { "Svc", new ServiceInfo { Name = "Svc", Status = ServiceStatus.Running } }
+                    };
+                    var serviceDto = new ServiceDto { Name = "Svc", Pid = null };
+                    _processHelperMock.Setup(p => p.GetProcessTreeMetrics(1111)).Returns(new ProcessMetrics(2.5, 8192));
+
+                    // Act
+                    var result = TestReflection.InvokeNonPublic(vm, "GetServiceUpdateInfo", service, allServices, serviceDto, CancellationToken.None);
+
+                    // Assert
+                    Assert.NotNull(result);
+                    var updateInfo = (ServiceUpdateInfo)result.GetType().GetField("Item1").GetValue(result);
+                    Assert.False(updateInfo.RequiresPidUpdate);
+                    Assert.Equal(2.5, updateInfo.CpuUsage);
+                    _processHelperMock.Verify(p => p.GetProcessTreeMetrics(1111), Times.Once);
+                }
+            }, createApp: true);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void GetServiceUpdateInfo_StoredPidIsNotPositive_CollectsNoMetrics(int storedPid)
+        {
+            Helper.RunOnSTA(() =>
+            {
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_processKillerMock.Object)))
+                {
+                    // Arrange
+                    var vm = CreateViewModel();
+                    var service = new Service { Name = "Svc", Status = ServiceStatus.Running };
+                    var allServices = new Dictionary<string, ServiceInfo>(StringComparer.OrdinalIgnoreCase)
+                    {
+                        { "Svc", new ServiceInfo { Name = "Svc", Status = ServiceStatus.Running } }
+                    };
+                    var serviceDto = new ServiceDto { Name = "Svc", Pid = storedPid };
+
+                    // Act
+                    var result = TestReflection.InvokeNonPublic(vm, "GetServiceUpdateInfo", service, allServices, serviceDto, CancellationToken.None);
+
+                    // Assert
+                    Assert.NotNull(result);
+                    var updateInfo = (ServiceUpdateInfo)result.GetType().GetField("Item1").GetValue(result);
+                    Assert.Null(updateInfo.CpuUsage);
+                    Assert.Null(updateInfo.RamUsage);
+                    _processHelperMock.Verify(p => p.MaintainCache(), Times.Never);
+                    _processHelperMock.Verify(p => p.GetProcessTreeMetrics(It.IsAny<int>()), Times.Never);
+                }
+            }, createApp: true);
+        }
+
+        [Fact]
+        public void GetServiceUpdateInfo_NotInstalledRowWithStoredPid_DropsThePidAndCollectsNoMetrics()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_processKillerMock.Object)))
+                {
+                    // Arrange: the SCM does not know the service, but the row and the database still hold a PID
+                    var vm = CreateViewModel();
+                    var service = new Service { Name = "Svc", Pid = 4321, Status = ServiceStatus.Running };
+                    var allServices = new Dictionary<string, ServiceInfo>(StringComparer.OrdinalIgnoreCase);
+                    var serviceDto = new ServiceDto { Name = "Svc", Pid = 4321 };
+
+                    // Act
+                    var result = TestReflection.InvokeNonPublic(vm, "GetServiceUpdateInfo", service, allServices, serviceDto, CancellationToken.None);
+
+                    // Assert
+                    Assert.NotNull(result);
+                    var updateInfo = (ServiceUpdateInfo)result.GetType().GetField("Item1").GetValue(result);
+                    Assert.Equal(ServiceStatus.NotInstalled, updateInfo.Status);
+                    Assert.True(updateInfo.RequiresPidUpdate);
+                    Assert.Null(updateInfo.NewPid);
+                    _processHelperMock.Verify(p => p.MaintainCache(), Times.Never);
+                    _processHelperMock.Verify(p => p.GetProcessTreeMetrics(It.IsAny<int>()), Times.Never);
                 }
             }, createApp: true);
         }
