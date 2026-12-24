@@ -1,6 +1,7 @@
 using Servy.Core.Config;
 using Servy.Testing;
 using Servy.UI.Theming;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media;
 using System.Xml.Linq;
@@ -23,7 +24,7 @@ namespace Servy.UI.UnitTests.Theming
     /// app are not Tab stops (issue #8592), and that the console filter box of Servy Manager shows the keyboard focus on
     /// its border (issue #8595), and that the Copy PID button of the PID badge keeps a keyboard-focus cue
     /// (issue #8593), and that no focusable panel of the Servy Manager views is a Tab stop without a focus visual
-    /// (issue #8600).
+    /// (issue #8600), and that every <c>StaticResource</c> key used by a XAML file is defined (issue #8612).
     /// </summary>
     public class SharedStylesTests
     {
@@ -749,6 +750,47 @@ namespace Servy.UI.UnitTests.Theming
             // Assert
             Assert.NotEmpty(focusable);
             Assert.Empty(invisibleTabStops);
+        }
+
+        /// <summary>
+        /// Verifies that every <c>StaticResource</c> key a XAML file of the project uses is defined in that file, in the
+        /// <c>App.xaml</c> of the project or in the shared theming dictionaries. An undefined key compiles and only fails
+        /// when the view is loaded (issue #8612).
+        /// </summary>
+        /// <param name="project">The project folder under <c>src</c>.</param>
+        [Theory]
+        [InlineData("Servy")]
+        [InlineData("Servy.Manager")]
+        [InlineData("Servy.UI")]
+        public void XamlFiles_StaticResourceKeys_AreDefined(string project)
+        {
+            // Arrange
+            var root = AppConfig.FindRepoRoot(AppContext.BaseDirectory);
+            var definition = new Regex("x:Key=\"([A-Za-z0-9_]+)\"");
+            var use = new Regex("\\{StaticResource ([A-Za-z0-9_]+)\\}");
+            string[] KeysOf(string text) => definition.Matches(text).Select(match => match.Groups[1].Value).ToArray();
+            var appXaml = Path.Combine(root, "src", project, "App.xaml");
+            var sharedKeys = Directory.GetFiles(Path.Combine(root, "src", "Servy.UI", "Theming"), "*.xaml")
+                .Concat(File.Exists(appXaml) ? new[] { appXaml } : Array.Empty<string>())
+                .SelectMany(path => KeysOf(File.ReadAllText(path)))
+                .ToArray();
+            var files = Directory.GetFiles(Path.Combine(root, "src", project), "*.xaml", SearchOption.AllDirectories)
+                .Where(path => !path.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)
+                    && !path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
+                .ToArray();
+
+            // Act
+            var used = files
+                .SelectMany(path => use.Matches(File.ReadAllText(path)).Select(match => (path, key: match.Groups[1].Value)))
+                .ToArray();
+            var undefined = used
+                .Where(item => !sharedKeys.Contains(item.key) && !KeysOf(File.ReadAllText(item.path)).Contains(item.key))
+                .Select(item => Path.GetFileName(item.path) + ": " + item.key)
+                .ToArray();
+
+            // Assert
+            Assert.NotEmpty(used);
+            Assert.Empty(undefined);
         }
     }
 }
