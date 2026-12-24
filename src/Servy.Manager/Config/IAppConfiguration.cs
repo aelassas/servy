@@ -28,6 +28,11 @@ namespace Servy.Manager.Config
         int ConsoleMaxLines { get; }
 
         /// <summary>
+        /// Gets the maximum number of services whose paused console state is kept in memory; <c>0</c> keeps none.
+        /// </summary>
+        int ConsoleMaxPausedServices { get; }
+
+        /// <summary>
         /// Gets the polling interval, in milliseconds, for fetching new standard output and standard error logs.
         /// </summary>
         int ConsoleRefreshIntervalMs { get; }

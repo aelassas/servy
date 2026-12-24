@@ -66,6 +66,7 @@ namespace Servy.Manager.UnitTests.ViewModels
             _appConfigMock.Setup(c => c.RefreshIntervalInSeconds).Returns(5);
             _appConfigMock.Setup(c => c.PerformanceRefreshIntervalMs).Returns(1000);
             _appConfigMock.Setup(c => c.ConsoleMaxLines).Returns(500);
+            _appConfigMock.Setup(c => c.ConsoleMaxPausedServices).Returns(10);
             _appConfigMock.Setup(c => c.DependenciesRefreshIntervalMs).Returns(1000);
             _appConfigMock.Setup(c => c.ConsoleRefreshIntervalMs).Returns(500);
             _appConfigMock.Setup(c => c.IsDesktopAppAvailable).Returns(true);

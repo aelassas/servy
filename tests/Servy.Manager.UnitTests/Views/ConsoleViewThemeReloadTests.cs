@@ -27,7 +27,8 @@ namespace Servy.Manager.UnitTests.Views
     /// (issue #8601), that a click outside the console filter box takes its logical focus away for good (issue #8613),
     /// that a click outside the PID badge does the same for its Copy PID button (issue #8625), that no blank space is
     /// left below the last log line (issue #8615), that a pause ends with a switch to another service (issue #8628),
-    /// and that a return to the paused service restores its scroll position, selected lines and Resume button (issue #8633).
+    /// and that a return to the paused service restores its scroll position, selected lines and Resume button (issue #8633),
+    /// unless its state was evicted or its log was cleared (issue #8634).
     /// The view is laid out without a window, on the thread of the shared test <see cref="Application"/>, and a new
     /// template instance stands in for the theme change.
     /// </summary>
@@ -38,6 +39,11 @@ namespace Servy.Manager.UnitTests.Views
         /// The number of log lines added to the view, enough to scroll at <see cref="ViewSize"/>.
         /// </summary>
         private const int LineCount = 300;
+
+        /// <summary>
+        /// The number of services whose paused state is kept.
+        /// </summary>
+        private const int MaxPausedServices = 2;
 
         /// <summary>
         /// An offset well away from both the top and the bottom of the log list.
@@ -75,6 +81,7 @@ namespace Servy.Manager.UnitTests.Views
                 {
                     var appConfig = new Mock<IAppConfiguration>();
                     appConfig.Setup(c => c.ConsoleMaxLines).Returns(LineCount);
+                    appConfig.Setup(c => c.ConsoleMaxPausedServices).Returns(MaxPausedServices);
                     appConfig.Setup(c => c.ConsoleRefreshIntervalMs).Returns(100);
 
                     using (var vm = new ConsoleViewModel(
@@ -1193,6 +1200,74 @@ namespace Servy.Manager.UnitTests.Views
                     Assert.Equal(LineCount, view.LogList.SelectedItems.Count);
                     Assert.Equal(MiddleOffset, GetLogScrollViewer(view).VerticalOffset, 3);
                 }, CreateRepository(("First", 1, firstLog.Path), ("Second", 2, secondLog.Path)));
+            }
+        }
+
+        /// <summary>
+        /// Verifies that a paused service whose state was evicted opens live at the bottom, without a selection or a
+        /// Resume button (issue #8634).
+        /// </summary>
+        [Fact]
+        public void ReturnToEvictedService_TailsLiveWithoutASelection()
+        {
+            using (var firstLog = new TempFile(".log").Write(CreateLog("First")))
+            using (var secondLog = new TempFile(".log").Write(CreateLog("Second")))
+            using (var thirdLog = new TempFile(".log").Write(CreateLog("Third")))
+            {
+                OnConsoleView((view, vm) =>
+                {
+                    // Arrange: one more paused service than is kept
+                    var first = new ConsoleService { Name = "First", Pid = 1 };
+                    var second = new ConsoleService { Name = "Second", Pid = 2 };
+                    var third = new ConsoleService { Name = "Third", Pid = 3 };
+                    var stopped = new ConsoleService { Name = "Stopped" };
+                    vm.Services.AddRange(new[] { first, second, third, stopped });
+                    foreach (var service in new[] { first, second, third })
+                    {
+                        SelectAndLoad(view, vm, service);
+                        PauseByScrollingUp(view, vm);
+                        SelectLines(view, 101);
+                    }
+                    SelectInList(view, vm, stopped);
+                    WaitUntil(view, () => vm.RawLines.Count == 0);
+
+                    // Act
+                    SelectAndLoad(view, vm, first);
+
+                    // Assert
+                    AssertLiveTailing(view, vm);
+                    Assert.Empty(view.LogList.SelectedItems);
+                }, CreateRepository(("First", 1, firstLog.Path), ("Second", 2, secondLog.Path), ("Third", 3, thirdLog.Path), ("Stopped", null, null)));
+            }
+        }
+
+        /// <summary>
+        /// Verifies that a paused console whose log is cleared goes back to live tailing at the bottom, without a selection
+        /// or a Resume button (issue #8634).
+        /// </summary>
+        [Fact]
+        public void LogOfThePausedServiceIsCleared_TailsLiveWithoutASelection()
+        {
+            using (var log = new TempFile(".log").Write(CreateLog("Running")))
+            {
+                OnConsoleView((view, vm) =>
+                {
+                    // Arrange
+                    var running = new ConsoleService { Name = "Running", Pid = 1 };
+                    vm.Services.AddRange(new[] { running });
+                    SelectAndLoad(view, vm, running);
+                    PauseByScrollingUp(view, vm);
+                    SelectLines(view, 101);
+                    var shorterLog = CreateLog("Running").Replace("line ", string.Empty);
+
+                    // Act: the monitoring timer finds the shorter log
+                    File.WriteAllText(log.Path, shorterLog);
+                    WaitUntil(view, () => ShowsLogOf(vm, running) && vm.RawLines[0].Text == "Running 1");
+
+                    // Assert
+                    AssertLiveTailing(view, vm);
+                    Assert.Empty(view.LogList.SelectedItems);
+                }, CreateRepository(("Running", 1, log.Path)));
             }
         }
     }

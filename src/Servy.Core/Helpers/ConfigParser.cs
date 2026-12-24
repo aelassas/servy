@@ -252,5 +252,31 @@ namespace Servy.Core.Helpers
             Logger.Warn($"Configuration value '{parsedValue}' for '{key}' is out of the safe range [{min}-{max}]. Falling back to default: {defaultValue}.");
             return defaultValue;
         }
+
+        /// <summary>
+        /// Extracts an integer from configuration and moves a value that is out of bounds to the nearest bound.
+        /// Logs a warning when the value is malformed or out of bounds.
+        /// </summary>
+        /// <param name="configuration">The configuration provider to read from.</param>
+        /// <param name="key">The configuration key to retrieve.</param>
+        /// <param name="defaultValue">The value to return if the setting is missing, empty or not a 32-bit integer.</param>
+        /// <param name="min">The minimum acceptable integer value inclusive.</param>
+        /// <param name="max">The maximum acceptable integer value inclusive.</param>
+        /// <returns>
+        /// The parsed integer, <paramref name="min"/> when it is lower, <paramref name="max"/> when it is higher,
+        /// or <paramref name="defaultValue"/> when it is missing or malformed.
+        /// </returns>
+        public static int GetConfigIntClamped(IConfiguration configuration, string key, int defaultValue, int min, int max)
+        {
+            var parsedValue = ParseInt(configuration[key], defaultValue, key);
+            var clampedValue = Math.Min(Math.Max(parsedValue, min), max);
+
+            if (clampedValue != parsedValue)
+            {
+                Logger.Warn($"Configuration value '{parsedValue}' for '{key}' is out of the allowed range [{min}-{max}]. Using the nearest allowed value: {clampedValue}.");
+            }
+
+            return clampedValue;
+        }
     }
 }

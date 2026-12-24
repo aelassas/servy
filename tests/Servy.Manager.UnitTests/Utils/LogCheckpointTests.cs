@@ -7,7 +7,7 @@ namespace Servy.Manager.UnitTests.Utils
 {
     /// <summary>
     /// Tests how <see cref="LogCheckpoint"/> tells a cleared log file from one that only grew, and that
-    /// <see cref="LogTailer"/> keeps its checkpoint up to date (issue #8633).
+    /// <see cref="LogTailer"/> keeps its checkpoint up to date (issues #8633 and #8634).
     /// </summary>
     public class LogCheckpointTests
     {
@@ -19,21 +19,24 @@ namespace Servy.Manager.UnitTests.Utils
         [InlineData(100, 99, 0, true)]    // cleared in place
         [InlineData(100, 250, 1, true)]   // replaced by another file
         [InlineData(0, 250, 1, false)]    // nothing had been read
-        public void WasClearedBefore_ComparesPositionAndCreationTime(long position, long currentPosition, int createdLater, bool expected)
+        public void WasClearedBefore_ComparesPositionAndCreationTime(long position, int currentLength, int createdLater, bool expected)
         {
             // Arrange
-            var checkpoint = new LogCheckpoint(position, Created);
-            var current = new HistoryResult(null, currentPosition, Created.AddSeconds(createdLater));
+            using (var log = new TempFile(".log").Write(new string('x', currentLength)))
+            {
+                File.SetCreationTimeUtc(log.Path, Created.AddSeconds(createdLater));
+                var checkpoint = new LogCheckpoint(position, Created);
 
-            // Act
-            var result = checkpoint.WasClearedBefore(current);
+                // Act
+                var result = checkpoint.WasClearedBefore(log.Path);
 
-            // Assert
-            Assert.Equal(expected, result);
+                // Assert
+                Assert.Equal(expected, result);
+            }
         }
 
         [Fact]
-        public void WasClearedBefore_FileNotReadAgain_IsTrue()
+        public void WasClearedBefore_NoPath_IsTrue()
         {
             // Arrange
             var checkpoint = new LogCheckpoint(100, Created);
@@ -43,6 +46,39 @@ namespace Servy.Manager.UnitTests.Utils
 
             // Assert
             Assert.True(result);
+        }
+
+        [Fact]
+        public void WasClearedBefore_DeletedFile_IsTrue()
+        {
+            // Arrange
+            using (var log = new TempFile(".log"))
+            {
+                var checkpoint = new LogCheckpoint(100, Created);
+
+                // Act
+                var result = checkpoint.WasClearedBefore(log.Path);
+
+                // Assert
+                Assert.True(result);
+            }
+        }
+
+        [Fact]
+        public void WasClearedBefore_LockedFile_Throws()
+        {
+            // Arrange
+            using (var log = new TempFile(".log").Write("one"))
+            using (new FileStream(log.Path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                var checkpoint = new LogCheckpoint(3, Created);
+
+                // Act
+                var exception = Record.Exception(() => checkpoint.WasClearedBefore(log.Path));
+
+                // Assert
+                Assert.IsType<IOException>(exception);
+            }
         }
 
         [Fact]

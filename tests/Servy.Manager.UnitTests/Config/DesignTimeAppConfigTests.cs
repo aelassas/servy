@@ -28,6 +28,7 @@ namespace Servy.Manager.UnitTests.Config
 
             // Assert - Limits and Thresholds
             Assert.Equal(AppConfig.DefaultConsoleMaxLines, config.ConsoleMaxLines);
+            Assert.Equal(AppConfig.DefaultConsoleMaxPausedServices, config.ConsoleMaxPausedServices);
             Assert.Equal(AppConfig.DefaultLogsWindowDays, config.LogsWindowDays);
             Assert.Equal(AppConfig.DefaultSearchDebounceDelayMs, config.SearchDebounceDelayMs);
             Assert.Equal(AppConfig.DefaultMaxBulkOperationParallelism, config.MaxBulkOperationParallelism);

@@ -1,4 +1,5 @@
 using Servy.Core.Data;
+using Servy.Core.DTOs;
 using Servy.Core.Logging;
 using Servy.Manager.Config;
 using Servy.Manager.Design;
@@ -45,6 +46,9 @@ namespace Servy.Manager.ViewModels
         // Consoles that were paused when another service was selected, by service name (Windows ignores its case)
         private readonly Dictionary<string, ConsolePausedState> _pausedStates =
             new Dictionary<string, ConsolePausedState>(StringComparer.OrdinalIgnoreCase);
+        // The names in _pausedStates, from the least to the most recently used
+        private readonly List<string> _pausedStateOrder = new List<string>();
+        private readonly int _maxPausedServices;
 
         // How far each log was read when the console was paused
         private LogCheckpoint? _pausedStdoutCheckpoint;
@@ -138,7 +142,8 @@ namespace Servy.Manager.ViewModels
         /// </item>
         /// <item>
         /// <description><b>Pause Reset:</b> Returns to live tailing, so a pause never carries over to another service (issue #8628).
-        /// The paused state of the previous service is kept, and restored when it is selected again (issue #8633).</description>
+        /// The paused state of the previous service is kept, and restored when it is selected again (issue #8633),
+        /// for up to <see cref="IAppConfiguration.ConsoleMaxPausedServices"/> services (issue #8634).</description>
         /// </item>
         /// <item>
         /// <description><b>File I/O:</b> Initiates <see cref="SwitchServiceAsync"/>, which clears the current log buffer,
@@ -157,6 +162,9 @@ namespace Servy.Manager.ViewModels
             {
                 if (ReferenceEquals(_selectedService, value)) return;
                 SavePausedState();
+                // Before the eviction, so a service is never evicted by the return to it
+                MarkPausedStateAsUsed(value?.Name);
+                EvictPausedStates();
                 _selectedService = value;
                 _stdoutPath = value?.StdoutPath;
                 _stderrPath = value?.StderrPath;
@@ -214,6 +222,7 @@ namespace Servy.Manager.ViewModels
 
             // Capture while on the UI thread during creation
             _maxLines = _appConfig.ConsoleMaxLines;
+            _maxPausedServices = _appConfig.ConsoleMaxPausedServices;
 
             InitTimer();
 
@@ -275,6 +284,7 @@ namespace Servy.Manager.ViewModels
 
             if (stateSnapshot?.Pid == null)
             {
+                RemovePausedState(currentSelection.Name);
                 if (currentSelection.Pid != null)      // only act on the running -> stopped transition
                 {
                     ResetConsole();
@@ -290,8 +300,16 @@ namespace Servy.Manager.ViewModels
                 || !string.Equals(_stdoutPath, stateSnapshot.ActiveStdoutPath, StringComparison.OrdinalIgnoreCase)
                 || !string.Equals(_stderrPath, stateSnapshot.ActiveStderrPath, StringComparison.OrdinalIgnoreCase))
             {
-                // The lines of a paused console belong to the process that is gone
-                if (currentSelection.Pid != stateSnapshot.Pid) ResetPaused();
+                // The lines of a paused console belong to the process or the logs that are gone
+                ResetPaused();
+
+                // Not for a state that is still being restored: a new list item has no paths yet, but its saved state fits
+                if (currentSelection.Name != null
+                    && _pausedStates.TryGetValue(currentSelection.Name, out var pausedState)
+                    && !IsStateOf(pausedState, stateSnapshot))
+                {
+                    RemovePausedState(currentSelection.Name);
+                }
 
                 currentSelection.Pid = stateSnapshot.Pid;
                 _stdoutPath = stateSnapshot.ActiveStdoutPath;
@@ -302,6 +320,10 @@ namespace Servy.Manager.ViewModels
                 _ = SwitchServiceAsync(stateSnapshot.ActiveStdoutPath, stateSnapshot.ActiveStderrPath);
                 CopyPidCommand.RaiseCanExecuteChanged();
                 SetPidText(currentSelection);
+            }
+            else if (_isPaused)
+            {
+                await LeavePauseIfLogsAreLostAsync(token);
             }
         }
 
@@ -402,7 +424,10 @@ namespace Servy.Manager.ViewModels
         /// </para>
         /// <para>
         /// When the selected service has a saved paused state that is still valid, its lines and its pause are restored
-        /// instead, and no live tailing starts: resuming reloads the logs.
+        /// instead: its logs are checked but not read, and no live tailing starts. Resuming reloads the logs.
+        /// </para>
+        /// <para>
+        /// When the switch fails, the saved paused state of the service is dropped and the console is left empty and unpaused.
         /// </para>
         /// </remarks>
         /// <param name="stdoutPath">Path to the standard output log file.</param>
@@ -433,7 +458,7 @@ namespace Servy.Manager.ViewModels
 
                     if (pausedState == null)
                     {
-                        _pausedStates.Remove(serviceName);
+                        RemovePausedState(serviceName);
                     }
                     else
                     {
@@ -462,6 +487,22 @@ namespace Servy.Manager.ViewModels
 
                 RawLines.Clear();
                 OnPropertyChanged(nameof(Pid));
+
+                if (pausedState != null)
+                {
+                    bool logsLost = await ArePausedLogsLostAsync(pausedState.StdoutCheckpoint, stdoutPath, pausedState.StderrCheckpoint, stderrPath, token);
+
+                    // Re-check: see the stale-session guard below.
+                    if (sessionId != _currentSessionId) return;
+
+                    if (!logsLost)
+                    {
+                        RestorePausedState(pausedState);
+                        return;
+                    }
+
+                    RemovePausedState(serviceName);
+                }
 
                 // 2. Load History in parallel
                 bool hasUniqueStderr = !string.IsNullOrWhiteSpace(stderrPath) &&
@@ -493,18 +534,6 @@ namespace Servy.Manager.ViewModels
 
                     var outRes = results[0];
                     var errRes = results[1];
-
-                    if (pausedState != null)
-                    {
-                        _pausedStates.Remove(serviceName);
-
-                        if (pausedState.StdoutCheckpoint?.WasClearedBefore(outRes) != true
-                            && pausedState.StderrCheckpoint?.WasClearedBefore(errRes) != true)
-                        {
-                            RestorePausedState(pausedState);
-                            return;
-                        }
-                    }
 
                     // 4. Merge and Sort history
                     var combinedHistory = new List<LogLine>();
@@ -583,6 +612,14 @@ namespace Servy.Manager.ViewModels
                 {
                     // Secondary catch blocks unhandled exception propagation if Logger itself fails
                 }
+
+                if (sessionId == _currentSessionId)
+                {
+                    RemovePausedState(_selectedService?.Name);
+                    ResetPaused();
+                    StopActiveTailers();
+                    RawLines.Clear();
+                }
             }
             finally
             {
@@ -646,10 +683,11 @@ namespace Servy.Manager.ViewModels
 
         /// <summary>
         /// Keeps the state of the console for the selected service when it is paused, so a return to that service can restore it.
+        /// Does nothing when <see cref="IAppConfiguration.ConsoleMaxPausedServices"/> is <c>0</c>.
         /// </summary>
         private void SavePausedState()
         {
-            if (!_isPaused || _selectedService?.Pid == null || string.IsNullOrEmpty(_selectedService.Name) || RawLines.Count == 0) return;
+            if (_maxPausedServices <= 0 || !_isPaused || _selectedService?.Pid == null || string.IsNullOrEmpty(_selectedService.Name) || RawLines.Count == 0) return;
 
             var state = new ConsolePausedState(_selectedService.Pid.Value, _stdoutPath, _stderrPath, RawLines)
             {
@@ -658,6 +696,106 @@ namespace Servy.Manager.ViewModels
             };
             PausedStateSaving?.Invoke(state);
             _pausedStates[_selectedService.Name] = state;
+            MarkPausedStateAsUsed(_selectedService.Name);
+        }
+
+        /// <summary>
+        /// Makes the saved paused state of a service the most recently used one, if there is one.
+        /// </summary>
+        /// <param name="serviceName">The name of the service, or <see langword="null"/>.</param>
+        private void MarkPausedStateAsUsed(string? serviceName)
+        {
+            if (string.IsNullOrEmpty(serviceName) || !_pausedStates.ContainsKey(serviceName)) return;
+
+            _pausedStateOrder.RemoveAll(name => string.Equals(name, serviceName, StringComparison.OrdinalIgnoreCase));
+            _pausedStateOrder.Add(serviceName);
+        }
+
+        /// <summary>
+        /// Drops the saved paused state of a service, if there is one, which frees its place for another service.
+        /// </summary>
+        /// <param name="serviceName">The name of the service, or <see langword="null"/>.</param>
+        private void RemovePausedState(string? serviceName)
+        {
+            if (string.IsNullOrEmpty(serviceName) || !_pausedStates.Remove(serviceName)) return;
+
+            _pausedStateOrder.RemoveAll(name => string.Equals(name, serviceName, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// Drops the least recently used paused states until no more than
+        /// <see cref="IAppConfiguration.ConsoleMaxPausedServices"/> are left.
+        /// </summary>
+        private void EvictPausedStates()
+        {
+            while (_pausedStates.Count > _maxPausedServices)
+            {
+                RemovePausedState(_pausedStateOrder[0]);
+            }
+        }
+
+        /// <summary>
+        /// Determines whether a saved paused state belongs to the process and the logs a service has now.
+        /// </summary>
+        /// <param name="state">The saved state.</param>
+        /// <param name="current">The current state of the service, or <see langword="null"/> when it is not installed.</param>
+        /// <returns><see langword="true"/> when the process ID and both log paths are the same.</returns>
+        private static bool IsStateOf(ConsolePausedState state, ServiceConsoleStateDto? current)
+        {
+            return current?.Pid == state.Pid
+                && string.Equals(current.ActiveStdoutPath, state.StdoutPath, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(current.ActiveStderrPath, state.StderrPath, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Checks, without reading log lines, whether a log of a paused console was cleared, deleted, replaced or cannot be opened.
+        /// </summary>
+        /// <param name="stdoutCheckpoint">How far the standard output log was read, or <see langword="null"/> when it was not.</param>
+        /// <param name="stdoutPath">The path of the standard output log, or <see langword="null"/>.</param>
+        /// <param name="stderrCheckpoint">How far the standard error log was read, or <see langword="null"/> when it was not.</param>
+        /// <param name="stderrPath">The path of the standard error log, or <see langword="null"/>.</param>
+        /// <param name="token">Cancellation token for the check.</param>
+        /// <returns><see langword="true"/> when the paused lines no longer match a log, or when that could not be checked.</returns>
+        private static async Task<bool> ArePausedLogsLostAsync(
+            LogCheckpoint? stdoutCheckpoint, string? stdoutPath, LogCheckpoint? stderrCheckpoint, string? stderrPath, CancellationToken token)
+        {
+            try
+            {
+                // Off the UI thread: a log can be on a slow drive
+                return await Task.Run(() => stdoutCheckpoint?.WasClearedBefore(stdoutPath) == true
+                    || stderrCheckpoint?.WasClearedBefore(stderrPath) == true, token);
+            }
+            catch (Exception ex) when (!(ex is OperationCanceledException))
+            {
+                Logger.Warn("Could not check the logs of a paused console; showing its live logs.", ex);
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// Leaves the paused state of the selected service when one of its logs was cleared, deleted, replaced or cannot be opened.
+        /// </summary>
+        /// <param name="token">Cancellation token for the check.</param>
+        /// <returns>A task that completes when the logs are checked.</returns>
+        private async Task LeavePauseIfLogsAreLostAsync(CancellationToken token)
+        {
+            int sessionId = _currentSessionId;
+            bool logsLost = await ArePausedLogsLostAsync(_pausedStdoutCheckpoint, _stdoutPath, _pausedStderrCheckpoint, _stderrPath, token);
+
+            // A resume or another selection in the meantime started a new session
+            if (logsLost && !token.IsCancellationRequested && sessionId == _currentSessionId) LeaveBrokenPause();
+        }
+
+        /// <summary>
+        /// Drops the paused state of the selected service and, when its console is paused, reloads its logs live.
+        /// </summary>
+        private void LeaveBrokenPause()
+        {
+            RemovePausedState(_selectedService?.Name);
+            if (!_isPaused) return;
+
+            ResetPaused();
+            _ = SwitchServiceAsync(_stdoutPath, _stderrPath);
         }
 
         /// <summary>
@@ -676,11 +814,7 @@ namespace Servy.Manager.ViewModels
             {
                 var current = await _serviceRepository.GetServiceConsoleStateAsync(serviceName, token);
 
-                return current?.Pid == state.Pid
-                    && string.Equals(current.ActiveStdoutPath, state.StdoutPath, StringComparison.OrdinalIgnoreCase)
-                    && string.Equals(current.ActiveStderrPath, state.StderrPath, StringComparison.OrdinalIgnoreCase)
-                    ? state
-                    : null;
+                return IsStateOf(state, current) ? state : null;
             }
             catch (Exception ex) when (!(ex is OperationCanceledException))
             {
@@ -783,16 +917,29 @@ namespace Servy.Manager.ViewModels
                 .ContinueWith(t =>
                 {
                     // OnlyOnFaulted guarantees t.IsFaulted, so t.Exception is non-null here.
-                    var innerEx = t.Exception!.Flatten().InnerException;
-
-                    if (innerEx is ObjectDisposedException)
-                    {
-                        Logger.Debug("LogTailer disposed.");
-                        return;
-                    }
-
-                    Logger.Warn($"Log tailing failed: {innerEx?.Message}");
+                    HandleTailFailure(t.Exception!.Flatten().InnerException, sessionId);
                 }, TaskContinuationOptions.OnlyOnFaulted);
+        }
+
+        /// <summary>
+        /// Logs the failure of a live tailer and ends the pause of the console it belongs to.
+        /// </summary>
+        /// <param name="exception">The exception that ended the tailer.</param>
+        /// <param name="sessionId">The session ID the tailer belongs to.</param>
+        private void HandleTailFailure(Exception? exception, int sessionId)
+        {
+            if (exception is ObjectDisposedException)
+            {
+                Logger.Debug("LogTailer disposed.");
+                return;
+            }
+
+            Logger.Warn($"Log tailing failed: {exception?.Message}");
+
+            _uiDispatcher.InvokeAsync(() =>
+            {
+                if (sessionId == _currentSessionId) LeaveBrokenPause();
+            }, DispatcherPriority.Background);
         }
 
         #endregion
@@ -833,6 +980,9 @@ namespace Servy.Manager.ViewModels
             // When the user "Resumes" (Selection cleared)
             if (!_isPaused)
             {
+                // Without this the switch below would restore the saved pause
+                RemovePausedState(_selectedService?.Name);
+
                 // Restart the process (This will reload history + start new tailer)
                 // Re-run the switch logic using the current paths.
                 // This will stop the old tailer, reload the merged history,

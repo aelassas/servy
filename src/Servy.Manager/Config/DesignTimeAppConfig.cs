@@ -23,6 +23,10 @@ namespace Servy.Manager.Config
         public int DependenciesRefreshIntervalMs => Core.Config.AppConfig.DefaultMonitoringRefreshIntervalMs;
 
         public int ConsoleMaxLines => Core.Config.AppConfig.DefaultConsoleMaxLines;
+
+        /// <inheritdoc />
+        public int ConsoleMaxPausedServices => Core.Config.AppConfig.DefaultConsoleMaxPausedServices;
+
         public int LogsWindowDays => Core.Config.AppConfig.DefaultLogsWindowDays;
         public int SearchDebounceDelayMs => Core.Config.AppConfig.DefaultSearchDebounceDelayMs; // Standard UI responsiveness delay
         public int MaxBulkOperationParallelism => Core.Config.AppConfig.DefaultMaxBulkOperationParallelism;

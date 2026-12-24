@@ -1,3 +1,5 @@
+using System.IO;
+
 namespace Servy.Manager.Utils
 {
     /// <summary>
@@ -27,18 +29,26 @@ namespace Servy.Manager.Utils
         }
 
         /// <summary>
-        /// Determines whether the log file was cleared, deleted or replaced after this checkpoint.
+        /// Determines whether the log file was cleared, deleted or replaced after this checkpoint. Only opens the file and
+        /// compares its length and creation time; no log lines are read.
         /// </summary>
-        /// <param name="current">The result of reading the file again, or <see langword="null"/> when it was not read.</param>
+        /// <param name="path">The path of the log file, or <see langword="null"/> when it may not be opened.</param>
         /// <returns>
         /// <see langword="true"/> when the file is gone, shorter than <see cref="Position"/> or another file;
         /// <see langword="false"/> otherwise, and always when nothing had been read from it.
         /// </returns>
-        public bool WasClearedBefore(HistoryResult? current)
+        /// <exception cref="IOException">Thrown when the file cannot be opened, for example because it is locked.</exception>
+        /// <exception cref="UnauthorizedAccessException">Thrown when access to the file is denied.</exception>
+        public bool WasClearedBefore(string? path)
         {
             if (Position <= 0) return false;
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return true;
 
-            return current == null || current.CreationTimeUtc != CreationTimeUtc || current.Position < Position;
+            // The open also finds a file that is locked or denied, which its metadata does not show
+            using (var log = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            {
+                return log.Length < Position || File.GetCreationTimeUtc(path) != CreationTimeUtc;
+            }
         }
     }
 }
