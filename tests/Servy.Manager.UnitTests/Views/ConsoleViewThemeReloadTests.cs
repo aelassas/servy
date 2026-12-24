@@ -26,8 +26,8 @@ namespace Servy.Manager.UnitTests.Views
     /// Tests that the console log list keeps its scroll position and paused state when a live theme change rebuilds its
     /// template and so replaces its inner <see cref="ScrollViewer"/> (issue #8599), and which scroll events pause the console
     /// (issue #8601), that a click outside the console filter box takes its logical focus away for good (issue #8613),
-    /// and that no blank space is left below the last log line (issue #8615). The view is laid out without a window, on the thread of the shared test <see cref="Application"/>, and a
-    /// new template instance stands in for the theme change.
+    /// and that no blank space is left below the last log line (issue #8615). The view is laid out without a window, on the
+    /// thread of the shared test <see cref="Application"/>, and a new template instance stands in for the theme change.
     /// </summary>
     [Collection(AmbientTestCollection.Name)]
     public class ConsoleViewThemeReloadTests
