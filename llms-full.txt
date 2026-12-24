@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-23T07:37:25Z
+> Generated on: 2026-12-24T19:00:02Z
 
 ---
 
@@ -993,6 +993,19 @@ Monitor service `stdout` and `stderr` output in real time from a single, unified
 The Console view automatically loads recent log history, continues tailing live output, and keeps both streams ordered by timestamp for accurate troubleshooting.
 
 You can filter logs instantly, pause updates while selecting or copying text, and resume live streaming without losing context.
+
+The pause belongs to one service. When you select another service while the console is paused, that service shows its own live output, and a return to the paused service brings back its scroll position, selected logs and **Resume** button. **Resume** ends only the pause of the service that is shown, and reloads its logs.
+
+Servy Manager keeps the paused state of up to 10 services in memory by default. When there are more, the least recently used one is dropped, and that service opens with live output the next time you select it. The `ConsoleMaxPausedServices` setting changes the limit, and `0` turns this off (see [Manager App Settings](https://github.com/aelassas/servy/wiki/Advanced-Configuration#manager-app-settings)).
+
+The paused state is also dropped, and the **Resume** button disappears, when:
+
+- the service is stopped, restarted (it has a new PID) or uninstalled,
+- the path of one of its logs changes,
+- one of its logs is cleared, rotated or deleted,
+- one of its logs cannot be opened or read, for example because it is locked or access is denied.
+
+The console then shows the live output again, or stays empty if the service is not running. For the service that is shown, this is checked while the console is paused. For the other services it is checked when you select them again.
 
 <img alt="servy-manager-console" src="https://github.com/user-attachments/assets/8734acde-b59c-478c-b4af-797ea99d5884" />
 
@@ -2428,6 +2441,7 @@ The `Servy` service (`Servy.Host.exe`, or `Servy.Host.Net48.exe` in the .NET Fra
 | `PerformanceRefreshIntervalInMs` | `800` | Frequency, in milliseconds, of CPU/RAM graph updates. Bounded to `[100, 300000]`. |
 | `ConsoleRefreshIntervalInMs` | `800` | Polling rate, in milliseconds, for `stdout`/`stderr` updates in the Console tab. Bounded to `[100, 300000]`. |
 | `ConsoleMaxLines` | `20000` | Maximum number of `stdout`/`stderr` lines retained in the Console tab buffer. Bounded to `[100, 40000]`. |
+| `ConsoleMaxPausedServices` | `10` | Maximum number of services whose paused Console tab state (log lines, scroll position and selected logs) is kept in memory while another service is shown. When the limit is passed, the least recently used one is dropped, and that service opens with live output the next time it is selected. Each state holds up to `ConsoleMaxLines` lines (`stdout` and `stderr` together), so a higher value can use more memory. `0` keeps none. Unlike the other numeric settings, a value outside `[0, 50]` is set to the nearest bound instead of the default; a value that is not a valid whole number falls back to `10`. Both cases log a warning at startup; a missing or empty value uses `10` without one. The key is the same in `appsettings.manager.json` (.NET 10 build) and in the Manager's `.exe.config` file (.NET Framework 4.8 build). |
 | `DependenciesRefreshIntervalInMs` | `800` | Polling rate, in milliseconds, for the Dependencies tab. Bounded to `[100, 300000]`. |
 | `MaxBulkOperationParallelism` | `8` | Maximum concurrent SCM operations during bulk tasks. Bounded to `[1, 64]`. |
 | `SearchDebounceDelayMs` | `300` | Debounce window, in milliseconds, before the search box re-runs the filter in the Console tab. Bounded to `[100, 2000]`. |
@@ -2567,6 +2581,10 @@ Servy provides flexible logging to monitor your services in real time, capturing
 - **Logs Tab**: Quickly search logs by log level, date, and keyword for easy monitoring and troubleshooting.
 - **Message Format**: Each log entry starts with `[ServiceName]` followed by the message.
   - Example: `[MyService] Health monitoring started.`
+- **Console Tab**: Follow a service's `stdout` and `stderr` logs live. See [Console](https://github.com/aelassas/servy/wiki/Servy-Manager#console).
+
+> [!NOTE]
+> A paused Console tab is tied to the log files it was reading. If one of them is cleared, truncated, rotated, deleted or cannot be opened, the pause ends and the console goes back to live output. To check this, Servy Manager opens the file and compares its size and creation time; it does not read the log again. A log that is emptied in place and then grows past its previous size before the check is not noticed.
 
 ## Event IDs
 
