@@ -24,7 +24,8 @@ namespace Servy.UI.UnitTests.Theming
     /// app are not Tab stops (issue #8592), and that the console filter box of Servy Manager shows the keyboard focus on
     /// its border (issue #8595), and that the Copy PID button of the PID badge keeps a keyboard-focus cue
     /// (issue #8593), and that no focusable panel of the Servy Manager views is a Tab stop without a focus visual
-    /// (issue #8600), and that every <c>StaticResource</c> key used by a XAML file is defined (issue #8612).
+    /// (issue #8600), and that every <c>StaticResource</c> key used by a XAML file is defined (issue #8612), and that the idle,
+    /// hovered and focused borders of the console filter box take their colors from the palette (issue #8613).
     /// </summary>
     public class SharedStylesTests
     {
@@ -695,6 +696,33 @@ namespace Servy.UI.UnitTests.Theming
             Assert.True(
                 triggerOrder.IndexOf("IsKeyboardFocused") > triggerOrder.IndexOf("IsMouseOver"),
                 "The focus trigger must come after the hover trigger, because the last active trigger wins.");
+        }
+
+        /// <summary>
+        /// Verifies that the console filter box takes its idle, hovered and focused border from three different palette
+        /// brushes through <c>DynamicResource</c>, so a live theme change and High Contrast recolor every state, and that
+        /// the focused border is also thicker, so it does not differ by color alone (issue #8613).
+        /// </summary>
+        [Fact]
+        public void ConsoleFilterTextBox_BorderStates_UseDistinctDynamicPaletteBrushes()
+        {
+            // Arrange
+            var filterBox = LoadXaml("src", "Servy.Manager", "Views", "ConsoleView.xaml")
+                .Descendants(Presentation + "TextBox")
+                .Single(textBox => textBox.Attribute(Xaml + "Name")?.Value == "ConsoleFilterTextBox");
+
+            // Act
+            var idleThickness = filterBox.Attribute("BorderThickness")?.Value;
+            var idleBrush = filterBox.Attribute("BorderBrush")?.Value;
+            var hoverBrush = TriggerSetters(filterBox, "IsMouseOver", "True")["RootBorder.BorderBrush"];
+            var focusSetters = TriggerSetters(filterBox, "IsKeyboardFocused", "True");
+
+            // Assert
+            Assert.Equal("{DynamicResource ConsoleInputBorderBrush}", idleBrush);
+            Assert.Equal("{DynamicResource ConsoleInputHoverBorderBrush}", hoverBrush);
+            Assert.Equal("{DynamicResource ConsoleTextBrush}", focusSetters["RootBorder.BorderBrush"]);
+            Assert.Equal("1", idleThickness);
+            Assert.Equal("2", focusSetters["RootBorder.BorderThickness"]);
         }
 
         /// <summary>

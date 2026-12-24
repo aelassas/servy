@@ -60,6 +60,34 @@ namespace Servy.UI.UnitTests.Theming
         }
 
         /// <summary>
+        /// Returns the relative luminance of a color as WCAG 2.x defines it.
+        /// </summary>
+        /// <param name="color">The opaque color.</param>
+        /// <returns>The luminance, from 0 for black to 1 for white.</returns>
+        private static double RelativeLuminance(System.Windows.Media.Color color)
+        {
+            double Linear(byte channel)
+            {
+                var value = channel / 255.0;
+                return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+            }
+
+            return 0.2126 * Linear(color.R) + 0.7152 * Linear(color.G) + 0.0722 * Linear(color.B);
+        }
+
+        /// <summary>
+        /// Returns the WCAG 2.x contrast ratio of two colors.
+        /// </summary>
+        /// <param name="first">The first opaque color.</param>
+        /// <param name="second">The second opaque color.</param>
+        /// <returns>The ratio, from 1 for equal luminance to 21 for black on white.</returns>
+        private static double ContrastRatio(System.Windows.Media.Color first, System.Windows.Media.Color second)
+        {
+            var luminances = new[] { RelativeLuminance(first), RelativeLuminance(second) };
+            return (luminances.Max() + 0.05) / (luminances.Min() + 0.05);
+        }
+
+        /// <summary>
         /// Verifies that the dark palette defines exactly the keys of the light palette.
         /// </summary>
         [Fact]
@@ -181,6 +209,72 @@ namespace Servy.UI.UnitTests.Theming
                 var dictionary = (ResourceDictionary)TestReflection.InvokeNonPublicStatic(typeof(ThemeManager), "CreateHighContrastDictionary")!;
                 return (((System.Windows.Media.SolidColorBrush)dictionary["TabItemHoverBackgroundBrush"]).Color,
                         ((System.Windows.Media.SolidColorBrush)dictionary["TabItemHoverForegroundBrush"]).Color);
+            });
+
+            // Assert
+            Assert.Equal(expected, actual);
+        }
+
+        /// <summary>
+        /// Verifies that the idle border of the console filter box, blended over the box background at the idle outline
+        /// opacity, has the 3:1 contrast WCAG asks of a control outline against the console toolbar and the box, and that
+        /// the hovered and focused borders each stand out further (issue #8613).
+        /// </summary>
+        /// <param name="fileName">The palette file name.</param>
+        [Theory]
+        [InlineData("ThemeLight.xaml")]
+        [InlineData("ThemeDark.xaml")]
+        public void Palette_ConsoleFilterBorderStates_AreVisibleAndDistinct(string fileName)
+        {
+            // Arrange
+            const double minimumOutlineContrast = 3.0;
+            const double minimumStepBetweenStates = 1.4;
+            System.Windows.Media.Color Read(string key) =>
+                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(PaletteBrushColor(fileName, key));
+            var toolbar = Read("ConsoleToolbarBackgroundBrush");
+            var box = Read("ConsoleInputBackgroundBrush");
+            var idleBrush = Read("ConsoleInputBorderBrush");
+            var hover = Read("ConsoleInputHoverBorderBrush");
+            var focus = Read("ConsoleTextBrush");
+            var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.UI", "Theming", fileName);
+            var idleOpacity = (double)XDocument.Load(path).Root!.Elements()
+                .Single(e => e.Attribute(Xaml + "Key")?.Value == "ControlBorderIdleOpacity");
+
+            // Act
+            byte Blend(byte over, byte under) => (byte)Math.Round(over * idleOpacity + under * (1 - idleOpacity));
+            var idle = System.Windows.Media.Color.FromRgb(
+                Blend(idleBrush.R, box.R), Blend(idleBrush.G, box.G), Blend(idleBrush.B, box.B));
+
+            // Assert
+            Assert.True(ContrastRatio(idle, toolbar) >= minimumOutlineContrast);
+            Assert.True(ContrastRatio(idle, box) >= minimumOutlineContrast);
+            Assert.True(RelativeLuminance(hover) > RelativeLuminance(idle));
+            Assert.True(ContrastRatio(hover, idle) >= minimumStepBetweenStates);
+            Assert.True(RelativeLuminance(focus) > RelativeLuminance(hover));
+            Assert.True(ContrastRatio(focus, hover) >= minimumStepBetweenStates);
+        }
+
+        /// <summary>
+        /// Verifies that the high-contrast palette draws the idle, hovered and focused borders of the console filter box
+        /// with <see cref="SystemColors.GrayTextBrush"/>, <see cref="SystemColors.HotTrackBrush"/> and
+        /// <see cref="SystemColors.WindowTextBrush"/>, three system text colors every contrast theme keeps legible on the
+        /// <see cref="SystemColors.WindowBrush"/> background of the box (issue #8613).
+        /// </summary>
+        [Fact]
+        public void HighContrastDictionary_ConsoleFilterBorderStates_UseSystemTextColors()
+        {
+            // Arrange
+            var expected = Helper.RunOnSTA(() =>
+                (SystemColors.WindowColor, SystemColors.GrayTextColor, SystemColors.HotTrackColor, SystemColors.WindowTextColor));
+
+            // Act
+            var actual = Helper.RunOnSTA(() =>
+            {
+                var dictionary = (ResourceDictionary)TestReflection.InvokeNonPublicStatic(typeof(ThemeManager), "CreateHighContrastDictionary")!;
+                return (((System.Windows.Media.SolidColorBrush)dictionary["ConsoleInputBackgroundBrush"]).Color,
+                        ((System.Windows.Media.SolidColorBrush)dictionary["ConsoleInputBorderBrush"]).Color,
+                        ((System.Windows.Media.SolidColorBrush)dictionary["ConsoleInputHoverBorderBrush"]).Color,
+                        ((System.Windows.Media.SolidColorBrush)dictionary["ConsoleTextBrush"]).Color);
             });
 
             // Assert

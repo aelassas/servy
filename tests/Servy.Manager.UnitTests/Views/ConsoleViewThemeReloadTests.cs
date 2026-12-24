@@ -5,11 +5,14 @@ using Servy.Manager.Models;
 using Servy.Manager.Services;
 using Servy.Manager.ViewModels;
 using Servy.Manager.Views;
+using Servy.Manager.Views.Controls;
 using Servy.Testing;
 using Servy.UI.Services;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Markup;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Helper = Servy.Testing.Helper;
 
@@ -18,7 +21,7 @@ namespace Servy.Manager.UnitTests.Views
     /// <summary>
     /// Tests that the console log list keeps its scroll position and paused state when a live theme change rebuilds its
     /// template and so replaces its inner <see cref="ScrollViewer"/> (issue #8599), and which scroll events pause the console
-    /// (issue #8601). The view is laid out without a window, on the thread of the shared test <see cref="Application"/>, and a
+    /// (issue #8601), and that a click outside the console filter box takes its logical focus away for good (issue #8613). The view is laid out without a window, on the thread of the shared test <see cref="Application"/>, and a
     /// new template instance stands in for the theme change.
     /// </summary>
     [Collection(AmbientTestCollection.Name)]
@@ -41,8 +44,8 @@ namespace Servy.Manager.UnitTests.Views
 
         /// <summary>
         /// Builds a laid-out <see cref="ConsoleView"/> filled with log lines on the thread of the shared test application
-        /// and runs <paramref name="test"/> on it there. The keyed styles the view takes from the Servy Manager
-        /// <c>App.xaml</c> are replaced by empty ones for the duration of the call.
+        /// and runs <paramref name="test"/> on it there. The keyed resources the view takes from the Servy Manager
+        /// <c>App.xaml</c> and the palette are replaced by placeholders for the duration of the call.
         /// </summary>
         /// <param name="test">The test body.</param>
         private static void OnConsoleView(Action<ConsoleView, ConsoleViewModel> test)
@@ -50,13 +53,15 @@ namespace Servy.Manager.UnitTests.Views
             var app = Helper.EnsureApplication();
             app.Dispatcher.Invoke(() =>
             {
-                var styles = new ResourceDictionary
+                var resources = new ResourceDictionary
                 {
                     { "ToolbarPillButtonStyle", new Style(typeof(Button)) },
                     { "DataGridSelectionColorsStyle", new Style(typeof(DataGrid)) },
                     { "ToolbarFocusVisualStyle", new Style(typeof(Control)) },
+                    { "ConsoleInputBorderBrush", Brushes.Gray },
+                    { "ConsoleInputHoverBorderBrush", Brushes.LightGray },
                 };
-                app.Resources.MergedDictionaries.Add(styles);
+                app.Resources.MergedDictionaries.Add(resources);
                 try
                 {
                     var appConfig = new Mock<IAppConfiguration>();
@@ -83,7 +88,7 @@ namespace Servy.Manager.UnitTests.Views
                 }
                 finally
                 {
-                    app.Resources.MergedDictionaries.Remove(styles);
+                    app.Resources.MergedDictionaries.Remove(resources);
                 }
             });
         }
@@ -290,6 +295,119 @@ namespace Servy.Manager.UnitTests.Views
                 Assert.True(scrolled.ViewportHeight < visibleShortLines);
                 Assert.True(scrolled.ExtentHeight - scrolled.ViewportHeight - scrolled.VerticalOffset >= 1);
                 Assert.False(vm.IsPaused);
+            });
+        }
+
+        /// <summary>
+        /// Makes the console filter box the focused element of its focus scope, as a click into it does. Keyboard focus
+        /// needs a window, so only the logical focus can be observed here.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <returns>The focus scope that holds the filter box.</returns>
+        private static DependencyObject FocusFilterBox(ConsoleView view)
+        {
+            var scope = FocusManager.GetFocusScope(view.ConsoleFilterTextBox);
+            FocusManager.SetFocusedElement(scope, view.ConsoleFilterTextBox);
+            Assert.True(view.ConsoleFilterTextBox.IsFocused);
+            return scope;
+        }
+
+        /// <summary>
+        /// Raises the tunneling mouse-down event of a left click on an element of the view.
+        /// </summary>
+        /// <param name="target">The clicked element.</param>
+        /// <returns>The event data after the event was routed.</returns>
+        private static MouseButtonEventArgs RaisePreviewMouseDown(UIElement target)
+        {
+            var args = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+            {
+                RoutedEvent = Mouse.PreviewMouseDownEvent,
+            };
+            target.RaiseEvent(args);
+            return args;
+        }
+
+        /// <summary>
+        /// Verifies that a click outside the filter box clears its logical focus, and that a new template, as a live theme
+        /// change gives it, does not bring that focus back (issue #8613).
+        /// </summary>
+        [Fact]
+        public void ClickOutsideFilterBox_ClearsItsLogicalFocus_AndThemeReloadDoesNotRestoreIt()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                var scope = FocusFilterBox(view);
+                var toolbar = (UIElement)LogicalTreeHelper.GetParent(view.ConsoleFilterTextBox);
+
+                // Act
+                RaisePreviewMouseDown(toolbar);
+                var focusedAfterClick = FocusManager.GetFocusedElement(scope);
+                view.ConsoleFilterTextBox.Template = (ControlTemplate)XamlReader.Parse(
+                    "<ControlTemplate TargetType=\"TextBox\" xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\""
+                    + " xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"><ScrollViewer x:Name=\"PART_ContentHost\" /></ControlTemplate>");
+                Settle(view);
+
+                // Assert
+                Assert.Null(focusedAfterClick);
+                Assert.Null(FocusManager.GetFocusedElement(scope));
+                Assert.False(view.ConsoleFilterTextBox.IsFocused);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that a click inside the filter box, on a part of its template, keeps its logical focus (issue #8613).
+        /// </summary>
+        [Fact]
+        public void ClickInsideFilterBox_KeepsItsLogicalFocus()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                var scope = FocusFilterBox(view);
+                var contentHost = UI.Helpers.Helper.GetVisualChild<ScrollViewer>(view.ConsoleFilterTextBox);
+                Assert.NotNull(contentHost);
+
+                // Act
+                RaisePreviewMouseDown(contentHost);
+
+                // Assert
+                Assert.Same(view.ConsoleFilterTextBox, FocusManager.GetFocusedElement(scope));
+            });
+        }
+
+        /// <summary>
+        /// Verifies that a click on an interactive control outside the filter box is not swallowed and leaves the focus
+        /// scope free, so the control the click then focuses becomes the focused element (issue #8613).
+        /// </summary>
+        [Fact]
+        public void ClickOutsideFilterBox_LetsTheClickedControlTakeTheFocus()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                var serviceList = UI.Helpers.Helper.GetVisualChild<ServiceListControl>(view);
+                Assert.NotNull(serviceList);
+                var targets = new Control[]
+                {
+                    UI.Helpers.Helper.GetVisualChild<Button>(serviceList)!,
+                    UI.Helpers.Helper.GetVisualChild<TextBox>(serviceList)!,
+                    UI.Helpers.Helper.GetVisualChild<DataGrid>(serviceList)!,
+                    view.LogList,
+                };
+
+                foreach (var target in targets)
+                {
+                    var scope = FocusFilterBox(view);
+
+                    // Act: the control takes the focus itself, in the mouse-down event that follows the tunneling one
+                    var args = RaisePreviewMouseDown(target);
+                    target.Focus();
+
+                    // Assert
+                    Assert.False(args.Handled);
+                    Assert.Same(target, FocusManager.GetFocusedElement(scope));
+                }
             });
         }
     }
