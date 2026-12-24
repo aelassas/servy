@@ -218,9 +218,9 @@ namespace Servy.UI.UnitTests.Theming
         /// <summary>
         /// Verifies that the idle, hovered and focused borders of the console filter box are each darker than the border
         /// that state had before issue #8613, as the maintainer asked there, and that they still differ clearly from the
-        /// box and from each other. The idle border, blended over the box at the idle outline opacity, is darker than the
-        /// console toolbar and the box, because a lighter one would fade into them. The focused border, which is 2px thick,
-        /// stays visible on the toolbar without glaring (issue #8619).
+        /// console toolbar and from each other. The idle border, blended over the box at the idle outline opacity, is a gray
+        /// slightly darker than the hovered one instead of near black, and the focused border, which is 1px thick like the
+        /// other two, is the darkest of the three (issue #8626).
         /// </summary>
         /// <param name="fileName">The palette file name.</param>
         [Theory]
@@ -230,8 +230,8 @@ namespace Servy.UI.UnitTests.Theming
         {
             // Arrange
             const double minimumStep = 1.3;
-            const double minimumFocusContrast = 3.0;
-            const double maximumFocusContrast = 5.0;
+            const double maximumIdleToHoverStep = 1.6;
+            const double minimumFocusToBoxStep = 1.1;
             System.Windows.Media.Color Read(string key) =>
                 (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(PaletteBrushColor(fileName, key));
             var toolbar = Read("ConsoleToolbarBackgroundBrush");
@@ -257,14 +257,16 @@ namespace Servy.UI.UnitTests.Theming
             Assert.True(RelativeLuminance(idle) < RelativeLuminance(previousIdle));
             Assert.True(RelativeLuminance(hover) < RelativeLuminance(previousHover));
             Assert.True(RelativeLuminance(focus) < RelativeLuminance(previousFocus));
-            Assert.True(RelativeLuminance(idle) < RelativeLuminance(toolbar));
-            Assert.True(RelativeLuminance(idle) < RelativeLuminance(box));
+            Assert.True(RelativeLuminance(idle) < RelativeLuminance(hover));
+            Assert.True(RelativeLuminance(focus) < RelativeLuminance(idle));
             Assert.True(ContrastRatio(idle, toolbar) >= minimumStep);
             Assert.True(ContrastRatio(idle, box) >= minimumStep);
             Assert.True(ContrastRatio(hover, box) >= minimumStep);
-            Assert.True(ContrastRatio(hover, idle) >= minimumStep);
+            Assert.True(ContrastRatio(focus, box) >= minimumFocusToBoxStep);
+            Assert.InRange(ContrastRatio(hover, idle), minimumStep, maximumIdleToHoverStep);
+            Assert.True(ContrastRatio(focus, idle) >= minimumStep);
             Assert.True(ContrastRatio(focus, hover) >= minimumStep);
-            Assert.InRange(ContrastRatio(focus, toolbar), minimumFocusContrast, maximumFocusContrast);
+            Assert.True(ContrastRatio(focus, toolbar) >= minimumStep);
         }
 
         /// <summary>

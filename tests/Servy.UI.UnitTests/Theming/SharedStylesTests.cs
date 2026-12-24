@@ -700,8 +700,8 @@ namespace Servy.UI.UnitTests.Theming
 
         /// <summary>
         /// Verifies that the console filter box takes its idle, hovered and focused border from three different palette
-        /// brushes through <c>DynamicResource</c>, so a live theme change and High Contrast recolor every state, and that
-        /// the focused border is also thicker, so it does not differ by color alone (issue #8613).
+        /// brushes through <c>DynamicResource</c>, so a live theme change and High Contrast recolor every state
+        /// (issue #8613), and that the focused border is as thin as the idle one (issue #8626).
         /// </summary>
         [Fact]
         public void ConsoleFilterTextBox_BorderStates_UseDistinctDynamicPaletteBrushes()
@@ -722,7 +722,7 @@ namespace Servy.UI.UnitTests.Theming
             Assert.Equal("{DynamicResource ConsoleInputHoverBorderBrush}", hoverBrush);
             Assert.Equal("{DynamicResource ConsoleInputFocusBorderBrush}", focusSetters["RootBorder.BorderBrush"]);
             Assert.Equal("1", idleThickness);
-            Assert.Equal("2", focusSetters["RootBorder.BorderThickness"]);
+            Assert.Equal("1", focusSetters["RootBorder.BorderThickness"]);
         }
 
         /// <summary>
