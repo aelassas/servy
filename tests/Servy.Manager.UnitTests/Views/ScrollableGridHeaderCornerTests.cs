@@ -24,10 +24,11 @@ namespace Servy.Manager.UnitTests.Views
 {
     /// <summary>
     /// Tests the corner above the vertical scrollbar of the services and logs grids, which scroll sideways (issue #8622): it
-    /// looks like the column headers in the light, dark and high-contrast themes, no divider separates it from the last column
-    /// header, and column headers that are scrolled out do not show in it. Each grid is loaded from the XAML of its view, and
-    /// laid out and rendered to a bitmap without a window, on the thread of the shared test <see cref="Application"/>. The
-    /// high-contrast case uses the high-contrast dictionaries with the system colors of the machine that runs the test.
+    /// looks like the column headers in the light, dark and high-contrast themes, it has no divider of its own, and column
+    /// headers that are scrolled out do not show in it. The last column header keeps its right border in the services grid
+    /// (issue #8627) and has none in the logs grid. Each grid is loaded from the XAML of its view, and laid out and rendered to
+    /// a bitmap without a window, on the thread of the shared test <see cref="Application"/>. The high-contrast case uses the
+    /// high-contrast dictionaries with the system colors of the machine that runs the test.
     /// </summary>
     [Collection(AmbientTestCollection.Name)]
     public class ScrollableGridHeaderCornerTests
@@ -297,8 +298,37 @@ namespace Servy.Manager.UnitTests.Views
         }
 
         /// <summary>
+        /// Gets the width of the divider at the right edge of the last visible column header. The services grid keeps that
+        /// divider, like the ones between the columns (issue #8627). The logs grid has none.
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        /// <returns>The width in device-independent pixels.</returns>
+        private static int GetLastDividerWidth(string gridName)
+        {
+            return gridName == ServicesGrid ? 1 : 0;
+        }
+
+        /// <summary>
+        /// Gets the colors in one row of a bitmap from just before the right edge of the last column header, without the divider
+        /// the header keeps there.
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        /// <param name="pixels">The bitmap.</param>
+        /// <param name="y">The row.</param>
+        /// <param name="lastHeaderRight">The right edge of the last column header.</param>
+        /// <param name="right">The column after the last one.</param>
+        /// <returns>The premultiplied ARGB value of each pixel, from left to right.</returns>
+        private static string[] GetRowAroundLastDivider(string gridName, int[][] pixels, int y, int lastHeaderRight, int right)
+        {
+            return GetRow(pixels, y, lastHeaderRight - 3, lastHeaderRight - GetLastDividerWidth(gridName))
+                .Concat(GetRow(pixels, y, lastHeaderRight, right))
+                .ToArray();
+        }
+
+        /// <summary>
         /// Verifies that, scrolled to the last column, every pixel row from the empty end of the last column header to the end of
-        /// the corner has one color. So the corner has the background and the bottom line of the header, without a divider.
+        /// the corner has one color, apart from the right border the last column header has in the services grid. So the corner has
+        /// the background and the bottom line of the header, without a divider of its own.
         /// </summary>
         /// <param name="gridName">The name of the grid.</param>
         /// <param name="theme">The theme.</param>
@@ -323,12 +353,14 @@ namespace Servy.Manager.UnitTests.Views
                 // Act
                 var pixels = Render(root);
                 var rows = Enumerable.Range((int)lastHeader.Top, (int)lastHeader.Height)
-                    .Select(y => GetRow(pixels, y, (int)lastHeader.Right - 3, right))
+                    .Select(y => GetRowAroundLastDivider(gridName, pixels, y, (int)lastHeader.Right, right))
                     .ToArray();
+                var dividerPixel = GetRow(pixels, (int)(lastHeader.Top + lastHeader.Height / 2), (int)lastHeader.Right - 1, (int)lastHeader.Right).Single();
 
                 // Assert
                 Assert.All(rows, row => Assert.Single(row.Distinct()));
                 Assert.NotEqual(rows[rows.Length / 2][0], rows.Last()[0]);
+                Assert.Equal(GetLastDividerWidth(gridName) > 0, dividerPixel != rows[rows.Length / 2][0]);
             });
         }
 
@@ -369,8 +401,9 @@ namespace Servy.Manager.UnitTests.Views
         }
 
         /// <summary>
-        /// Verifies that every column header but the last one has a divider at its right edge, that there is none up to and
-        /// including the corner after that, and that the bottom line has one color below all column headers and the corner.
+        /// Verifies that every column header has a divider at its right edge, except the last one of the logs grid, that there is
+        /// none up to and including the corner after that, and that the bottom line has one color below all column headers and the
+        /// corner.
         /// </summary>
         /// <param name="gridName">The name of the grid.</param>
         /// <param name="theme">The theme.</param>
@@ -390,9 +423,10 @@ namespace Servy.Manager.UnitTests.Views
 
                 // Act
                 var pixels = Render(root);
-                var dividers = headers.Take(headers.Length - 1).Select(header => pixels[middle][(int)header.Right - 1]).ToArray();
-                var backgrounds = headers.Take(headers.Length - 1).Select(header => pixels[middle][(int)header.Right - 3]).ToArray();
-                var afterLastColumn = GetRow(pixels, middle, (int)headers.Last().Right - 3, (int)scrollBar.Right);
+                var withDivider = headers.Take(headers.Length - 1 + GetLastDividerWidth(gridName)).ToArray();
+                var dividers = withDivider.Select(header => pixels[middle][(int)header.Right - 1]).ToArray();
+                var backgrounds = withDivider.Select(header => pixels[middle][(int)header.Right - 3]).ToArray();
+                var afterLastColumn = GetRowAroundLastDivider(gridName, pixels, middle, (int)headers.Last().Right, (int)scrollBar.Right);
                 var bottomLine = headers.Select(header => pixels[bottom][(int)header.Right - 3])
                     .Append(pixels[bottom][(int)scrollBar.Right - 3])
                     .ToArray();
@@ -405,16 +439,13 @@ namespace Servy.Manager.UnitTests.Views
         }
 
         /// <summary>
-        /// Verifies that only the last visible column header has no divider, also after that column is hidden and shown again and
-        /// after another column is moved behind it.
+        /// Verifies that in the logs grid only the last visible column header has no divider, also after that column is hidden and
+        /// shown again and after another column is moved behind it.
         /// </summary>
-        /// <param name="gridName">The name of the grid.</param>
-        [Theory]
-        [InlineData(ServicesGrid)]
-        [InlineData(LogsGrid)]
-        public void HiddenDivider_FollowsTheLastVisibleColumn(string gridName)
+        [Fact]
+        public void HiddenDivider_FollowsTheLastVisibleColumn()
         {
-            OnGrid(gridName, "Light", WideWidth, (root, grid) =>
+            OnGrid(LogsGrid, "Light", WideWidth, (root, grid) =>
             {
                 // Arrange
                 var columns = GetColumnHeaders(grid).Select(header => header.Column).ToArray();
@@ -441,6 +472,75 @@ namespace Servy.Manager.UnitTests.Views
                 Assert.Equal(new[] { previous }, afterHiding);
                 Assert.Equal(new[] { last }, afterShowing);
                 Assert.Equal(new[] { previous }, afterMoving);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that in the services grid, where empty space follows the columns, every visible column header has a divider at
+        /// its right edge and nothing after the last one has any: at first, after the last column is hidden and shown again, after
+        /// another column is moved behind it, and without a vertical scrollbar.
+        /// </summary>
+        /// <param name="theme">The theme.</param>
+        [Theory]
+        [InlineData("Light")]
+        [InlineData("Dark")]
+        [InlineData("HC")]
+        public void ServicesGrid_LastVisibleColumn_KeepsItsDivider(string theme)
+        {
+            OnGrid(ServicesGrid, theme, WideWidth, (root, grid) =>
+            {
+                // Arrange
+                var scrollBar = GetVerticalScrollBar(grid);
+                var corner = GetDescendants<Canvas>(grid).Single(canvas => canvas.Children.OfType<DataGridColumnHeader>().Any());
+                var columns = GetColumnHeaders(grid).Select(header => header.Column).ToArray();
+                var last = columns[columns.Length - 1];
+                var previous = columns[columns.Length - 2];
+                var lastColumns = new List<DataGridColumn>();
+                var missingDividers = new List<DataGridColumn>();
+                var afterLastColumn = new List<string[]>();
+                Assert.Equal(Visibility.Visible, scrollBar.Visibility);
+
+                void Record()
+                {
+                    UpdateLayout(root);
+                    var pixels = Render(root);
+                    var headers = GetColumnHeaders(grid);
+                    var lastBounds = GetBounds(headers.Last(), root);
+                    var middle = (int)(lastBounds.Top + lastBounds.Height / 2);
+
+                    // The rounded border of the grid is drawn over the last pixels at the top right
+                    var right = (int)GetBounds(corner, root).Right - 4;
+                    Assert.True(lastBounds.Right < right - 4, "No empty space follows the last column.");
+
+                    lastColumns.Add(headers.Last().Column);
+                    missingDividers.AddRange(headers.Where(header =>
+                    {
+                        var edge = (int)GetBounds(header, root).Right;
+                        return pixels[middle][edge - 1] == pixels[middle][edge - 3];
+                    }).Select(header => header.Column));
+                    afterLastColumn.Add(GetRowAroundLastDivider(ServicesGrid, pixels, middle, (int)lastBounds.Right, right));
+                }
+
+                // Act
+                Record();
+
+                last.Visibility = Visibility.Collapsed;
+                Record();
+
+                last.Visibility = Visibility.Visible;
+                Record();
+
+                previous.DisplayIndex = grid.Columns.Count - 1;
+                Record();
+
+                grid.ItemsSource = CreateRows(ServicesGrid, 1);
+                Record();
+
+                // Assert
+                Assert.NotEqual(Visibility.Visible, scrollBar.Visibility);
+                Assert.Equal(new[] { last, previous, last, previous, previous }, lastColumns);
+                Assert.Empty(missingDividers);
+                Assert.All(afterLastColumn, row => Assert.Single(row.Distinct()));
             });
         }
 

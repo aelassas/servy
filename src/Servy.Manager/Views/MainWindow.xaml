@@ -390,9 +390,10 @@
               </Style>
 
               <!-- The header row must not span the corner above the vertical scrollbar: this grid scrolls sideways, so a cut-off
-                   column header would show there -->
+                   column header would show there. The last column keeps its right border, whichever column that is -->
               <Style TargetType="DataGridColumnHeadersPresenter" BasedOn="{StaticResource {x:Type DataGridColumnHeadersPresenter}}">
                 <Setter Property="utils:DataGridHeaderCorner.IsFilled" Value="True" />
+                <Setter Property="utils:DataGridHeaderCorner.KeepsLastDivider" Value="True" />
               </Style>
             </DataGrid.Resources>
 

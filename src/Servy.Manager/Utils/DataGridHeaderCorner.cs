@@ -7,8 +7,8 @@ using System.Windows.Media;
 namespace Servy.Manager.Utils
 {
     /// <summary>
-    /// Fills the corner above the vertical scrollbar of a <see cref="DataGrid"/> like its column headers, and removes the
-    /// divider between the last column header and that corner.
+    /// Fills the corner above the vertical scrollbar of a <see cref="DataGrid"/> like its column headers, without a divider of
+    /// its own. It also hides the divider of the last visible column header, unless the grid keeps it.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -34,6 +34,14 @@ namespace Servy.Manager.Utils
         /// </summary>
         public static readonly DependencyProperty IsFilledProperty = DependencyProperty.RegisterAttached(
             "IsFilled", typeof(bool), typeof(DataGridHeaderCorner), new PropertyMetadata(false, OnIsFilledChanged));
+
+        /// <summary>
+        /// Identifies the <c>KeepsLastDivider</c> attached property: whether the last visible column header keeps the divider at
+        /// its right edge, like the other column headers. Set it in the same style as <see cref="IsFilledProperty"/>, because it
+        /// has no effect without that property and does not give back a divider that is already hidden.
+        /// </summary>
+        public static readonly DependencyProperty KeepsLastDividerProperty = DependencyProperty.RegisterAttached(
+            "KeepsLastDivider", typeof(bool), typeof(DataGridHeaderCorner), new PropertyMetadata(false));
 
         /// <summary>
         /// Attached to a header row by <see cref="OnIsFilledChanged(DependencyObject, DependencyPropertyChangedEventArgs)"/>:
@@ -73,6 +81,28 @@ namespace Servy.Manager.Utils
         }
 
         /// <summary>
+        /// Gets whether the last visible column header of a header row keeps its divider.
+        /// </summary>
+        /// <param name="headerRow">The header row of the grid.</param>
+        /// <returns><see langword="true"/> when the last visible column header keeps its divider.</returns>
+        public static bool GetKeepsLastDivider(DataGridColumnHeadersPresenter headerRow)
+        {
+            return (bool)headerRow.GetValue(KeepsLastDividerProperty);
+        }
+
+        /// <summary>
+        /// Sets whether the last visible column header of a header row keeps its divider.
+        /// </summary>
+        /// <param name="headerRow">The header row of the grid.</param>
+        /// <param name="value">
+        /// <see langword="true"/> to keep the divider, <see langword="false"/> to hide it.
+        /// </param>
+        public static void SetKeepsLastDivider(DataGridColumnHeadersPresenter headerRow, bool value)
+        {
+            headerRow.SetValue(KeepsLastDividerProperty, value);
+        }
+
+        /// <summary>
         /// Starts or stops updating a header row after each layout pass.
         /// </summary>
         /// <param name="d">The header row.</param>
@@ -103,7 +133,7 @@ namespace Servy.Manager.Utils
         }
 
         /// <summary>
-        /// Adds the corner the first time and hides the divider of the last visible column header.
+        /// Adds the corner the first time, and hides the divider of the last visible column header unless the grid keeps it.
         /// </summary>
         /// <param name="headerRow">The header row.</param>
         private static void Update(DataGridColumnHeadersPresenter headerRow)
@@ -120,7 +150,10 @@ namespace Servy.Manager.Utils
                 AddCorner(templateGrid, headerRow, filler);
             }
 
-            HideLastDivider(grid, headerRow);
+            if (!GetKeepsLastDivider(headerRow))
+            {
+                HideLastDivider(grid, headerRow);
+            }
         }
 
         /// <summary>
