@@ -203,6 +203,105 @@ namespace Servy.Manager.UnitTests.ViewModels
             });
         }
 
+        [Theory]
+        [InlineData(4321)]
+        [InlineData(null)]
+        public void SelectedService_SwitchWhilePaused_ResumesWithoutASecondReload(int? newPid)
+        {
+            // Arrange, Act & Assert
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange - the user paused the console of a running service
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    vm.SelectedService = new ConsoleService { Name = "PausedService", Pid = 1234 };
+                    vm.SetPaused(true);
+                    Assert.True(vm.IsPaused);
+                    int sessionBefore = TestReflection.GetField<int>(vm, "_currentSessionId");
+                    int pausedChanges = 0;
+                    vm.PropertyChanged += (s, e) =>
+                    {
+                        if (e.PropertyName == nameof(ConsoleViewModel.IsPaused)) pausedChanges++;
+                    };
+
+                    // Act - to another running service, or to a stopped one (#8628)
+                    vm.SelectedService = new ConsoleService { Name = "OtherService", Pid = newPid };
+
+                    // Assert
+                    Assert.False(vm.IsPaused);
+                    Assert.Equal(1, pausedChanges);
+                    Assert.Equal(sessionBefore + 1, TestReflection.GetField<int>(vm, "_currentSessionId"));
+                }
+            });
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task SetPaused_WhileTheLogsOfTheNewSelectionLoad_IsIgnoredUntilTheLoadEnds(bool loadFails)
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - a device path makes the load wait for the configured path lookup
+                var lookup = new TaskCompletionSource<ServiceDto>();
+                _serviceRepoMock.Setup(r => r.GetByNameAsync("NewService", false, It.IsAny<CancellationToken>())).Returns(lookup.Task);
+
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    vm.SelectedService = new ConsoleService { Name = "NewService", Pid = 1234, StdoutPath = @"\\?\C:\new.log" };
+                    TestReflection.GetField<DispatcherTimer>(vm, "_timer")?.Stop();
+
+                    // Act
+                    vm.SetPaused(true);
+                    bool pausedWhileLoading = vm.IsPaused;
+                    if (loadFails)
+                        lookup.SetException(new InvalidOperationException("lookup failed"));
+                    else
+                        lookup.SetResult(null);
+                    await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+                    vm.SetPaused(true);
+
+                    // Assert - only the request made after the load pauses the console (#8628)
+                    Assert.False(pausedWhileLoading);
+                    Assert.True(vm.IsPaused);
+                }
+            });
+        }
+
+        [Fact]
+        public async Task SetPaused_AfterASupersededLoadEnds_IsStillIgnoredForTheLoadingSelection()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - both selections wait for their configured path lookup
+                var firstLookup = new TaskCompletionSource<ServiceDto>();
+                var secondLookup = new TaskCompletionSource<ServiceDto>();
+                _serviceRepoMock.Setup(r => r.GetByNameAsync("FirstService", false, It.IsAny<CancellationToken>())).Returns(firstLookup.Task);
+                _serviceRepoMock.Setup(r => r.GetByNameAsync("SecondService", false, It.IsAny<CancellationToken>())).Returns(secondLookup.Task);
+
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    vm.SelectedService = new ConsoleService { Name = "FirstService", Pid = 1, StdoutPath = @"\\?\C:\first.log" };
+                    vm.SelectedService = new ConsoleService { Name = "SecondService", Pid = 2, StdoutPath = @"\\?\C:\second.log" };
+                    TestReflection.GetField<DispatcherTimer>(vm, "_timer")?.Stop();
+
+                    // Act - the load of the first service ends while the second one is still loading
+                    firstLookup.SetResult(null);
+                    await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+                    vm.SetPaused(true);
+
+                    // Assert
+                    Assert.False(vm.IsPaused);
+                    secondLookup.SetResult(null);
+                }
+            });
+        }
+
         [Fact]
         public void ClearSelectionCommand_Executes_ClearsIsPaused()
         {
@@ -461,6 +560,34 @@ namespace Servy.Manager.UnitTests.ViewModels
                     Assert.Null(service.StdoutPath);
                     Assert.Null(service.StderrPath);
                     Assert.Equal(Strings.Text_NotAvailable, vm.Pid);
+                }
+            });
+        }
+
+        [Fact]
+        public async Task OnTickAsync_SelectedServiceStopsWhilePaused_LeavesThePausedState()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - the user paused the console of a running service
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    vm.SelectedService = new ConsoleService { Name = "StoppingService", Pid = 1234 };
+                    TestReflection.GetField<DispatcherTimer>(vm, "_timer")?.Stop();
+                    vm.SetPaused(true);
+                    Assert.True(vm.IsPaused);
+
+                    _serviceRepoMock.Setup(r => r.GetServiceConsoleStateAsync("StoppingService", It.IsAny<CancellationToken>()))
+                                    .ReturnsAsync(new ServiceConsoleStateDto { Pid = null });
+
+                    // Act
+                    var task = (Task)TestReflection.InvokeNonPublic(vm, "OnTickAsync");
+                    await task;
+
+                    // Assert - a stopped service has nothing to resume (#8628)
+                    Assert.False(vm.IsPaused);
                 }
             });
         }
@@ -1542,7 +1669,11 @@ namespace Servy.Manager.UnitTests.ViewModels
                 {
                     var service = new ConsoleService { Name = "ActiveService", StdoutPath = "out.log", StderrPath = "err.log" };
                     vm.SelectedService = service;
+
+                    // A pause is ignored until the logs of the new selection are loaded (#8628)
+                    Assert.True(SpinWait.SpinUntil(() => !TestReflection.GetField<bool>(vm, "_isSwitchingService"), TimeSpan.FromSeconds(10)));
                     vm.SetPaused(true);
+                    Assert.True(vm.IsPaused);
 
                     // Capture the tracking session ID right before deactivating the selection loop
                     int initialSessionId = TestReflection.GetField<int>(vm, "_currentSessionId");

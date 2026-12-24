@@ -44,6 +44,7 @@ namespace Servy.Manager.ViewModels
         private string _stderrPath;
         private int _currentSessionId = 0; // Track the "active" switch request
         private volatile bool _isPaused;
+        private volatile bool _isSwitchingService; // Set from a new selection until its logs are loaded
         private readonly IAppConfiguration _appConfig;
 
         // Active tailers and their handlers to prevent memory leaks during service switching
@@ -119,6 +120,9 @@ namespace Servy.Manager.ViewModels
         /// <description><b>State Capture:</b> Synchronizes internal <c>_stdoutPath</c> and <c>_stderrPath</c> fields.</description>
         /// </item>
         /// <item>
+        /// <description><b>Pause Reset:</b> Returns to live tailing, so a pause never carries over to another service (issue #8628).</description>
+        /// </item>
+        /// <item>
         /// <description><b>File I/O:</b> Initiates <see cref="SwitchServiceAsync"/>, which clears the current log buffer,
         /// performs asynchronous disk reads to load history, and starts new background tailing tasks.</description>
         /// </item>
@@ -140,6 +144,9 @@ namespace Servy.Manager.ViewModels
                 OnPropertyChanged(nameof(SelectedService));
                 SetPidText(value); // value may be null; SetPidText already falls back to NotAvailable
                 CopyPidCommand.RaiseCanExecuteChanged();
+
+                _isSwitchingService = true;
+                ResetPaused();
 
                 // Safe fire-and-forget
                 _ = SwitchServiceAsync(_stdoutPath, _stderrPath);
@@ -376,11 +383,11 @@ namespace Servy.Manager.ViewModels
         /// <param name="stderrPath">Path to the standard error log file.</param>
         private async Task SwitchServiceAsync(string stdoutPath, string stderrPath)
         {
+            // 1. Increment session and cancel previous work
+            int sessionId = Interlocked.Increment(ref _currentSessionId);
+
             try
             {
-                // 1. Increment session and cancel previous work
-                int sessionId = Interlocked.Increment(ref _currentSessionId);
-
                 var newCts = new CancellationTokenSource();
                 var oldCts = Interlocked.Exchange(ref _tailingCts, newCts);
                 Helpers.Helper.CancelAndDisposeSafely(oldCts);
@@ -513,6 +520,11 @@ namespace Servy.Manager.ViewModels
                     // Secondary catch blocks unhandled exception propagation if Logger itself fails
                 }
             }
+            finally
+            {
+                // A superseded load leaves the flag to the newer session
+                if (sessionId == _currentSessionId) _isSwitchingService = false;
+            }
         }
 
         /// <summary>
@@ -569,13 +581,25 @@ namespace Servy.Manager.ViewModels
         }
 
         /// <summary>
-        /// Clears the console buffers and resets UI labels.
+        /// Leaves the paused state without reloading the logs, for callers that load or clear them right after.
+        /// </summary>
+        private void ResetPaused()
+        {
+            if (!_isPaused) return;
+
+            _isPaused = false;
+            OnPropertyChanged(nameof(IsPaused));
+        }
+
+        /// <summary>
+        /// Clears the console buffers, resets UI labels and leaves the paused state.
         /// </summary>
         private void ResetConsole()
         {
             Pid = Strings.Text_NotAvailable;
             _stdoutPath = null; // Clear these so Resume doesn't re-trigger
             _stderrPath = null;
+            ResetPaused();
 
             _ = SwitchServiceAsync(string.Empty, string.Empty);
         }
@@ -661,6 +685,8 @@ namespace Servy.Manager.ViewModels
 
         /// <summary>
         /// Sets the paused state of log tailing, used to manage UI selection preservation during log updates.
+        /// A request to pause is ignored while the logs of a newly selected service are loading: the scroll or
+        /// selection behind it still belongs to the previous service.
         /// </summary>
         /// <param name="isPaused">
         /// <see langword="true"/> to pause log stream updates while user is interacting or selecting text;
@@ -669,6 +695,7 @@ namespace Servy.Manager.ViewModels
         public void SetPaused(bool isPaused)
         {
             if (_isPaused == isPaused) return;
+            if (isPaused && _isSwitchingService) return;
 
             _isPaused = isPaused;
             OnPropertyChanged(nameof(IsPaused));
