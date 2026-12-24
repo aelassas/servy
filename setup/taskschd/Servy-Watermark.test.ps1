@@ -167,6 +167,48 @@ try {
     Write-Host "  [OK] Update-Watermark removes its staging and backup files." -ForegroundColor Gray
 
     # ----------------------------------------------------
+    # Test 4d: Update-Watermark gives up after its retries and records the lost update locally only
+    # ----------------------------------------------------
+    # Arrange: a watermark held open with FileShare.None, so every attempt to read it fails with an
+    # IOException, and a global Write-EventLog stub that records any write to the Application log
+    $lostDir = Join-Path $tempDir "lost"
+    New-Item -ItemType Directory -Path $lostDir -Force | Out-Null
+    $lostFile = Join-Path $lostDir "watermark.txt"
+    $lostBase = [DateTime]::UtcNow.AddMinutes(-10)
+    Update-Watermark -TimestampFile $lostFile -TimeCreated $lostBase -ScriptDir $lostDir
+    $global:WatermarkTestLostWrites = New-Object System.Collections.ArrayList
+    function global:Write-EventLog {
+        param($LogName, $Source, $EventId, $EntryType, $Message)
+        [void]$global:WatermarkTestLostWrites.Add($Message)
+    }
+    $lock = [System.IO.File]::Open($lostFile, [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
+
+    # Act
+    $lostError = $null
+    try {
+        $lostWarnings = @(Update-Watermark -TimestampFile $lostFile -TimeCreated $lostBase.AddMinutes(5) -ScriptDir $lostDir 3>&1)
+    } catch {
+        $lostError = $_
+    } finally {
+        $lock.Dispose()
+        Remove-Item -Path Function:\global:Write-EventLog
+    }
+    $lostLog = Join-Path $lostDir "ServyWatermarkErrors.log"
+    $lostEntries = @(if (Test-Path -LiteralPath $lostLog) { Get-Content -LiteralPath $lostLog | Where-Object { $_ -match 'CRITICAL: Watermark update lost' } })
+    $lostValue = Read-Watermark -TimestampFile $lostFile
+    $lostNames = @(Get-ChildItem -LiteralPath $lostDir -Force | ForEach-Object { $_.Name } | Sort-Object)
+
+    # Assert: no exception reaches the caller, the lost update is recorded once in ServyWatermarkErrors.log
+    # and once on the console, nothing goes to the event log (#1533), and the watermark is unchanged
+    if ($null -ne $lostError) { Write-Host "FAIL: Update-Watermark threw on a locked watermark file: $lostError" -ForegroundColor Red; exit 1 }
+    if ($lostEntries.Count -ne 1) { Write-Host "FAIL: expected one 'CRITICAL: Watermark update lost' entry in ServyWatermarkErrors.log; found $($lostEntries.Count)." -ForegroundColor Red; exit 1 }
+    if ($lostWarnings.Count -ne 1 -or "$($lostWarnings[0])" -notmatch '^ServyWatermark: CRITICAL: Watermark update lost') { Write-Host "FAIL: expected one console warning for the lost update; got $($lostWarnings.Count)." -ForegroundColor Red; exit 1 }
+    if ($global:WatermarkTestLostWrites.Count -ne 0) { Write-Host "FAIL: Update-Watermark wrote $($global:WatermarkTestLostWrites.Count) event log entries for a lost update; expected none." -ForegroundColor Red; exit 1 }
+    if ($null -eq $lostValue -or [Math]::Abs(($lostValue - $lostBase).TotalMilliseconds) -gt 1000) { Write-Host "FAIL: the locked watermark changed (got '$lostValue')." -ForegroundColor Red; exit 1 }
+    if (($lostNames -join ',') -ne "ServyWatermarkErrors.log,watermark.txt") { Write-Host "FAIL: unexpected files after a lost update: '$($lostNames -join ', ')'." -ForegroundColor Red; exit 1 }
+    Write-Host "  [OK] Update-Watermark records a lost update locally after its retries." -ForegroundColor Gray
+
+    # ----------------------------------------------------
     # Test 5: Write-FallbackError & Fallback Logging
     # ----------------------------------------------------
     $fallbackMsg = "Test fallback logging message"
@@ -494,6 +536,7 @@ finally {
     Remove-Variable -Name WatermarkTestWinEventErrorId -Scope Global -ErrorAction SilentlyContinue
     Remove-Variable -Name WatermarkTestEventLogWrites -Scope Global -ErrorAction SilentlyContinue
     Remove-Variable -Name WatermarkTestFallbackWrites -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable -Name WatermarkTestLostWrites -Scope Global -ErrorAction SilentlyContinue
     if (Test-Path $tempDir) {
         Remove-Item $tempDir -Recurse -Force -ErrorAction SilentlyContinue
     }
