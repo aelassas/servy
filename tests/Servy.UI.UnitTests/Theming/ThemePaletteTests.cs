@@ -293,5 +293,111 @@ namespace Servy.UI.UnitTests.Theming
             // Assert
             Assert.Equal(expected, actual);
         }
+
+        /// <summary>
+        /// Verifies that the high-contrast colors of a running, stopped, cyclic and unavailable dependency are four different
+        /// colors that stay legible on the window color of every contrast theme of Windows. The cycle and unavailable colors
+        /// also draw the service name at 0.8 opacity, so they must stay legible there too. Running and stopped share the gear
+        /// glyph, so they must also differ in brightness (issue #8616).
+        /// </summary>
+        /// <param name="theme">The name of the contrast theme.</param>
+        /// <param name="windowColor">The window color of that theme.</param>
+        [Theory]
+        [InlineData("Aquatic", "#202020")]
+        [InlineData("Desert", "#FFFAEF")]
+        [InlineData("Dusk", "#2D3236")]
+        [InlineData("Night Sky", "#000000")]
+        public void HighContrastStatusColors_AreLegibleAndDistinct(string theme, string windowColor)
+        {
+            // Arrange
+            const double minimumTextContrast = 4.5;
+            const double minimumGearStep = 1.5;
+            const double serviceNameOpacity = 0.8;
+            var background = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(windowColor);
+            byte Blend(byte over, byte under) => (byte)Math.Round(over * serviceNameOpacity + under * (1 - serviceNameOpacity));
+            System.Windows.Media.Color ServiceName(System.Windows.Media.Color color) => System.Windows.Media.Color.FromRgb(
+                Blend(color.R, background.R), Blend(color.G, background.G), Blend(color.B, background.B));
+
+            // Act
+            var (running, stopped, cycle, unavailable) = ThemeManager.GetHighContrastStatusColors(background);
+
+            // Assert
+            Assert.Equal(4, new[] { running, stopped, cycle, unavailable }.Distinct().Count());
+            Assert.All(
+                new[] { running, stopped, cycle, unavailable, ServiceName(cycle), ServiceName(unavailable) },
+                color => Assert.True(ContrastRatio(color, background) >= minimumTextContrast, $"{color} is not legible in {theme}."));
+            Assert.True(ContrastRatio(running, stopped) >= minimumGearStep);
+        }
+
+        /// <summary>
+        /// Verifies that the high-contrast palette draws the four dependency statuses with the status colors for its own
+        /// panel background, instead of one system text color (issue #8616).
+        /// </summary>
+        [Fact]
+        public void HighContrastDictionary_DependencyStatusBrushes_UseTheStatusColorsForThePanelBackground()
+        {
+            // Arrange
+            var panelBackground = Helper.RunOnSTA(() => SystemColors.WindowColor);
+            var expected = ThemeManager.GetHighContrastStatusColors(panelBackground);
+
+            // Act
+            var actual = Helper.RunOnSTA(() =>
+            {
+                var dictionary = (ResourceDictionary)TestReflection.InvokeNonPublicStatic(typeof(ThemeManager), "CreateHighContrastDictionary")!;
+                System.Windows.Media.Color Read(string key) => ((System.Windows.Media.SolidColorBrush)dictionary[key]).Color;
+                return (Panel: Read("PanelBackgroundBrush"),
+                        Status: (Read("DependencyRunningBrush"), Read("DependencyStoppedBrush"), Read("DependencyCycleBrush"), Read("DependencyUnavailableBrush")));
+            });
+
+            // Assert
+            Assert.Equal(panelBackground, actual.Panel);
+            Assert.Equal(expected, actual.Status);
+        }
+
+        /// <summary>
+        /// Verifies that the high-contrast palette draws a selected dependency with the highlight color and its highlight
+        /// text color, the pair every contrast theme keeps legible (issue #8616).
+        /// </summary>
+        [Fact]
+        public void HighContrastDictionary_SelectedDependency_UsesTheHighlightPair()
+        {
+            // Arrange
+            var expected = Helper.RunOnSTA(() => (SystemColors.HighlightColor, SystemColors.HighlightTextColor, SystemColors.HighlightTextColor));
+
+            // Act
+            var actual = Helper.RunOnSTA(() =>
+            {
+                var dictionary = (ResourceDictionary)TestReflection.InvokeNonPublicStatic(typeof(ThemeManager), "CreateHighContrastDictionary")!;
+                return ((System.Windows.Media.Color)dictionary["SelectionHighlightColor"],
+                        (System.Windows.Media.Color)dictionary["SelectionHighlightTextColor"],
+                        ((System.Windows.Media.SolidColorBrush)dictionary["SelectionHighlightTextBrush"]).Color);
+            });
+
+            // Assert
+            Assert.Equal(expected, actual);
+        }
+
+        /// <summary>
+        /// Verifies that the light and dark palettes keep their green, red and orange dependency status colors (issue #8616).
+        /// </summary>
+        /// <param name="fileName">The palette file name.</param>
+        /// <param name="running">The expected color of a running dependency.</param>
+        /// <param name="stopped">The expected color of a stopped dependency.</param>
+        /// <param name="cycle">The expected color of a cyclic dependency.</param>
+        /// <param name="unavailable">The expected color of an unavailable dependency.</param>
+        [Theory]
+        [InlineData("ThemeLight.xaml", "#2ECC71", "#E74C3C", "#F39C12", "#E67E22")]
+        [InlineData("ThemeDark.xaml", "#56D68B", "#FF6B6B", "#F7B84B", "#F09A4A")]
+        public void Palette_DependencyStatusBrushes_KeepTheirColors(string fileName, string running, string stopped, string cycle, string unavailable)
+        {
+            // Arrange
+            var keys = new[] { "DependencyRunningBrush", "DependencyStoppedBrush", "DependencyCycleBrush", "DependencyUnavailableBrush" };
+
+            // Act
+            var colors = keys.Select(key => PaletteBrushColor(fileName, key)).ToArray();
+
+            // Assert
+            Assert.Equal(new[] { running, stopped, cycle, unavailable }, colors);
+        }
     }
 }

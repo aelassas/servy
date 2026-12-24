@@ -298,8 +298,46 @@ namespace Servy.UI.Theming
             return source.Contains("Servy.UI;component/Theming/Theme", StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Returns the dependency status colors of the high-contrast palette for a background. The system colors of a
+        /// contrast theme have no four distinct status colors, so one of two fixed sets is picked: light colors on a dark
+        /// background and dark colors on a light one.
+        /// </summary>
+        /// <param name="background">The opaque background color the statuses are drawn on.</param>
+        /// <returns>The colors of a running, stopped, cyclic and unavailable dependency.</returns>
+        /// <remarks>
+        /// Every color keeps a contrast ratio of at least 4.5:1 on the window color of the Aquatic, Desert, Dusk and Night Sky
+        /// contrast themes. Running and stopped share one glyph, so they also differ in brightness, not only in hue.
+        /// </remarks>
+        internal static (Color Running, Color Stopped, Color Cycle, Color Unavailable) GetHighContrastStatusColors(Color background)
+        {
+            // The relative luminance at which black and white text have the same WCAG contrast ratio.
+            const double equalContrastLuminance = 0.179;
+
+            var luminance = 0.2126 * background.ScR + 0.7152 * background.ScG + 0.0722 * background.ScB;
+
+            return luminance < equalContrastLuminance
+                ? (Color.FromRgb(0x66, 0xE5, 0x9A), Color.FromRgb(0xFF, 0x6B, 0x6B), Color.FromRgb(0xFF, 0xE0, 0x66), Color.FromRgb(0xFF, 0xA6, 0x4D))
+                : (Color.FromRgb(0x00, 0x57, 0x2B), Color.FromRgb(0xC6, 0x28, 0x28), Color.FromRgb(0x5F, 0x4A, 0x00), Color.FromRgb(0x8F, 0x3A, 0x00));
+        }
+
+        /// <summary>
+        /// Creates a frozen brush, like the <see cref="SystemColors"/> brushes of the high-contrast palette.
+        /// </summary>
+        /// <param name="color">The color of the brush.</param>
+        /// <returns>The frozen brush.</returns>
+        private static SolidColorBrush CreateFrozenBrush(Color color)
+        {
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+
         private static ResourceDictionary CreateHighContrastDictionary()
         {
+            // Read from the brush used as PanelBackgroundBrush below, so the status colors always match that background.
+            var statusColors = GetHighContrastStatusColors(SystemColors.WindowBrush.Color);
+
             var dictionary = new ResourceDictionary
             {
                 ["WindowBackgroundBrush"] = SystemColors.WindowBrush,
@@ -336,10 +374,10 @@ namespace Servy.UI.Theming
                 ["GraphBorderBrush"] = SystemColors.ControlDarkBrush,
                 ["GraphGridPenBrush"] = SystemColors.ControlLightBrush,
                 ["GraphBackgroundBrush"] = SystemColors.WindowBrush,
-                ["DependencyCycleBrush"] = SystemColors.WindowTextBrush,
-                ["DependencyUnavailableBrush"] = SystemColors.WindowTextBrush,
-                ["DependencyRunningBrush"] = SystemColors.WindowTextBrush,
-                ["DependencyStoppedBrush"] = SystemColors.GrayTextBrush,
+                ["DependencyCycleBrush"] = CreateFrozenBrush(statusColors.Cycle),
+                ["DependencyUnavailableBrush"] = CreateFrozenBrush(statusColors.Unavailable),
+                ["DependencyRunningBrush"] = CreateFrozenBrush(statusColors.Running),
+                ["DependencyStoppedBrush"] = CreateFrozenBrush(statusColors.Stopped),
                 ["SelectionHighlightColor"] = SystemColors.HighlightColor,
                 ["SelectionHighlightTextColor"] = SystemColors.HighlightTextColor,
                 ["ConsoleBackgroundBrush"] = SystemColors.WindowBrush,
