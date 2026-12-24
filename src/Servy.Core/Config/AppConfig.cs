@@ -338,6 +338,14 @@ namespace Servy.Core.Config
         public const int MaxConsoleMaxLines = 2 * DefaultConsoleMaxLines;
 
         /// <summary>
+        /// The default maximum number of services whose paused console state is kept in memory.
+        /// </summary>
+        /// <remarks>
+        /// Each paused state holds up to the configured maximum number of console lines (see <see cref="DefaultConsoleMaxLines"/>).
+        /// </remarks>
+        public const int DefaultConsoleMaxPausedServices = 10;
+
+        /// <summary>
         /// Default Wait chunk in milliseconds. Used in pre-launch and pre-stop hooks.
         /// </summary>
         public const int DefaultWaitChunkMs = 5_000;
@@ -1320,6 +1328,11 @@ namespace Servy.Core.Config
 
         /// <summary>Minimum number of lines maintained in the log console buffer.</summary>
         public const int MinConsoleMaxLines = 100;
+
+        /// <summary>Minimum number of services whose paused console state is kept; <c>0</c> keeps none.</summary>
+        public const int MinConsoleMaxPausedServices = 0;
+        /// <summary>Maximum number of services whose paused console state is kept, so the memory they use stays bounded.</summary>
+        public const int MaxConsoleMaxPausedServices = 50;
 
         /// <summary>Minimum allowed interval for refreshing service dependency trees.</summary>
         public const int MinDependenciesRefreshIntervalMs = 100;

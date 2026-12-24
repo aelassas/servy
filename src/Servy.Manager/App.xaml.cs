@@ -119,6 +119,9 @@ namespace Servy.Manager
         public int ConsoleMaxLines { get; private set; }
 
         /// <inheritdoc />
+        public int ConsoleMaxPausedServices { get; private set; }
+
+        /// <inheritdoc />
         public string DesktopAppPublishPath { get; private set; }
 
         /// <inheritdoc />
@@ -346,6 +349,11 @@ namespace Servy.Manager
                         AppConfig.DefaultConsoleMaxLines,
                         AppConfig.MinConsoleMaxLines,
                         AppConfig.MaxConsoleMaxLines);
+
+                    ConsoleMaxPausedServices = ConfigParser.GetConfigIntClamped(config, "ConsoleMaxPausedServices",
+                        AppConfig.DefaultConsoleMaxPausedServices,
+                        AppConfig.MinConsoleMaxPausedServices,
+                        AppConfig.MaxConsoleMaxPausedServices);
 
                     DependenciesRefreshIntervalMs = ConfigParser.GetConfigInt(config, "DependenciesRefreshIntervalInMs",
                         AppConfig.DefaultMonitoringRefreshIntervalMs,

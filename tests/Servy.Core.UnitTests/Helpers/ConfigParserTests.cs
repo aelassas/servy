@@ -1,10 +1,14 @@
+using Servy.Core.Config;
 using Servy.Core.Helpers;
+using Servy.Core.UnitTests.Logging;
+using Servy.Testing;
 using System;
 using System.Collections.Specialized;
 using Xunit;
 
 namespace Servy.Core.UnitTests.Helpers
 {
+    [Collection(LoggerCollection.Name)] // the clamping warnings are read back from the static Logger
     public class ConfigParserTests
     {
         public enum TestStatus
@@ -502,6 +506,35 @@ namespace Servy.Core.UnitTests.Helpers
 
             // Assert
             Assert.Equal(8, result);
+        }
+
+        [Theory]
+        [InlineData(null, 10, null)]
+        [InlineData("", 10, null)]
+        [InlineData("10", 10, null)]
+        [InlineData("0", 0, null)]
+        [InlineData("50", 50, null)]
+        [InlineData("-1", 0, "Configuration value '-1' for 'ConsoleMaxPausedServices' is out of the allowed range [0-50]. Using the nearest allowed value: 0.")]
+        [InlineData("51", 50, "Configuration value '51' for 'ConsoleMaxPausedServices' is out of the allowed range [0-50]. Using the nearest allowed value: 50.")]
+        [InlineData("many", 10, "Invalid integer value 'many' for ConsoleMaxPausedServices. Falling back to default: 10.")]
+        public void GetConfigIntClamped_ConsoleMaxPausedServices_ClampsAndWarns(string value, int expected, string expectedWarning)
+        {
+            // Arrange
+            var config = new NameValueCollection();
+            if (value != null) config["ConsoleMaxPausedServices"] = value;
+
+            // Act
+            var captured = LogCapture.Run(() => ConfigParser.GetConfigIntClamped(config, "ConsoleMaxPausedServices",
+                AppConfig.DefaultConsoleMaxPausedServices,
+                AppConfig.MinConsoleMaxPausedServices,
+                AppConfig.MaxConsoleMaxPausedServices));
+
+            // Assert
+            Assert.Equal(expected, captured.Result);
+            if (expectedWarning == null)
+                Assert.DoesNotContain("ConsoleMaxPausedServices", captured.Log);
+            else
+                Assert.Contains(expectedWarning, captured.Log);
         }
 
         #endregion

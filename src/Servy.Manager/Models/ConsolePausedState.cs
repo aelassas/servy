@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Servy.Manager.Models
 {
     /// <summary>
-    /// The state of a paused console, kept while another service is shown (issue #8633).
+    /// The state of a paused console, kept until its service is resumed or changes, or until it is evicted (issues #8633 and #8634).
     /// </summary>
     public sealed class ConsolePausedState
     {
