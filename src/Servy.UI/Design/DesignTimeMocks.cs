@@ -55,10 +55,10 @@ namespace Servy.UI.Design
         public Task<int> UpdateRestartAttemptsAsync(string name, int attempts, DateTime updatedAtUtc, CancellationToken cancellationToken = default)
             => Task.FromResult(0);
 
-        public Task<IEnumerable<ServiceDto>> GetAllAsync(bool decrypt = true, CancellationToken cancellationToken = default)
+        public Task<IEnumerable<ServiceDto>> GetAllAsync(bool decrypt = false, CancellationToken cancellationToken = default)
             => Task.FromResult(Enumerable.Empty<ServiceDto>());
 
-        public Task<IEnumerable<ServiceDto>> SearchAsync(string keyword, bool decrypt = true, CancellationToken cancellationToken = default)
+        public Task<IEnumerable<ServiceDto>> SearchAsync(string keyword, bool decrypt = false, CancellationToken cancellationToken = default)
             => Task.FromResult(Enumerable.Empty<ServiceDto>());
 
         public Task<string> ExportXmlAsync(string name, CancellationToken cancellationToken = default)
