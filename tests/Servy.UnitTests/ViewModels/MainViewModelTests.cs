@@ -2118,6 +2118,38 @@ namespace Servy.UnitTests.ViewModels
         }
 
         [Fact]
+        public async Task SetThemeCommand_UserConfirmsLightThenSystem_ChecksOnlyThatMenuItem()
+        {
+            // Arrange
+            var directory = Path.Combine(Path.GetTempPath(), "ServyThemeMenuTests_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                var settingsPath = Path.Combine(directory, "appsettings.desktop.json");
+                File.WriteAllText(settingsPath, "{\"Theme\": \"light\"}");
+                _viewModel.ThemeSettingsPath = settingsPath;
+                _viewModel.RestartApplication = () => { };
+                _messageBoxService.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption)).ReturnsAsync(true);
+                // Leave both items first, so each selection below is a real change whatever theme the view model started with
+                await _viewModel.SetThemeCommand.ExecuteAsync(AppTheme.Dark);
+
+                // Act
+                await _viewModel.SetThemeCommand.ExecuteAsync(AppTheme.Light);
+                var afterLight = ThemeMenuState(_viewModel);
+                await _viewModel.SetThemeCommand.ExecuteAsync(AppTheme.System);
+                var afterSystem = ThemeMenuState(_viewModel);
+
+                // Assert
+                Assert.Equal(new[] { nameof(MainViewModel.IsLightThemeSelected) }, afterLight.Where(item => item.Value).Select(item => item.Key));
+                Assert.Equal(new[] { nameof(MainViewModel.IsSystemThemeSelected) }, afterSystem.Where(item => item.Value).Select(item => item.Key));
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [Fact]
         public void Constructor_InfoDialogSettingsPath_PointsAtTheDesktopSettingsFileAndReadsTheStoredValue()
         {
             // Act
@@ -2284,6 +2316,16 @@ namespace Servy.UnitTests.ViewModels
             {
                 Directory.Delete(directory, true);
             }
+        }
+
+        private static Dictionary<string, bool> ThemeMenuState(MainViewModel viewModel)
+        {
+            return new Dictionary<string, bool>
+            {
+                { nameof(MainViewModel.IsSystemThemeSelected), viewModel.IsSystemThemeSelected },
+                { nameof(MainViewModel.IsLightThemeSelected), viewModel.IsLightThemeSelected },
+                { nameof(MainViewModel.IsDarkThemeSelected), viewModel.IsDarkThemeSelected },
+            };
         }
 
         private static Dictionary<string, bool> LanguageMenuState(MainViewModel viewModel)

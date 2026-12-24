@@ -3071,6 +3071,64 @@ namespace Servy.Manager.UnitTests.ViewModels
             }, createApp: true);
         }
 
+        [Fact]
+        public async Task SetThemeCommand_UserConfirmsLightThenSystem_ChecksOnlyThatMenuItem()
+        {
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange
+                var currentDispatcher = Dispatcher.CurrentDispatcher;
+                var vm = CreateViewModel(currentDispatcher);
+                var directory = Path.Combine(Path.GetTempPath(), "ServyManagerThemeMenuTests_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(directory);
+                try
+                {
+                    var settingsPath = Path.Combine(directory, "appsettings.manager.json");
+                    File.WriteAllText(settingsPath, "{\"Theme\": \"light\"}");
+                    vm.ThemeSettingsPath = settingsPath;
+                    vm.RestartApplication = () => { };
+                    _messageBoxServiceMock.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), UiAppConfig.Caption)).ReturnsAsync(true);
+                    // Leave both items first, so each selection below is a real change whatever theme the view model started with
+                    RunOnPump(currentDispatcher, async () =>
+                    {
+                        await vm.SetThemeCommand.ExecuteAsync(AppTheme.Dark);
+                    });
+
+                    // Act
+                    RunOnPump(currentDispatcher, async () =>
+                    {
+                        await vm.SetThemeCommand.ExecuteAsync(AppTheme.Light);
+                    });
+                    var afterLight = ThemeMenuState(vm);
+                    RunOnPump(currentDispatcher, async () =>
+                    {
+                        await vm.SetThemeCommand.ExecuteAsync(AppTheme.System);
+                    });
+                    var afterSystem = ThemeMenuState(vm);
+
+                    // Assert
+                    Assert.Equal(new[] { nameof(MainViewModel.IsLightThemeSelected) }, afterLight.Where(item => item.Value).Select(item => item.Key));
+                    Assert.Equal(new[] { nameof(MainViewModel.IsSystemThemeSelected) }, afterSystem.Where(item => item.Value).Select(item => item.Key));
+                }
+                finally
+                {
+                    Directory.Delete(directory, true);
+                }
+
+                await Task.CompletedTask;
+            }, createApp: true);
+        }
+
+        private static Dictionary<string, bool> ThemeMenuState(MainViewModel viewModel)
+        {
+            return new Dictionary<string, bool>
+            {
+                { nameof(MainViewModel.IsSystemThemeSelected), viewModel.IsSystemThemeSelected },
+                { nameof(MainViewModel.IsLightThemeSelected), viewModel.IsLightThemeSelected },
+                { nameof(MainViewModel.IsDarkThemeSelected), viewModel.IsDarkThemeSelected },
+            };
+        }
+
         private static Dictionary<string, bool> LanguageMenuState(MainViewModel viewModel)
         {
             return new Dictionary<string, bool>
