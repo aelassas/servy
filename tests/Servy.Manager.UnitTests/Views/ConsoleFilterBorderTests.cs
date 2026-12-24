@@ -124,13 +124,16 @@ namespace Servy.Manager.UnitTests.Views
         /// <summary>
         /// Verifies that the idle border is darker than the console toolbar and the box, that the hovered and focused
         /// borders are darker than the ones the <c>main</c> branch had before issue #8613, and that the three states differ
-        /// clearly from the box and from each other.
+        /// clearly from the box and from each other. The focused border, which is 2px thick, stays visible on the toolbar
+        /// without glaring (issue #8619).
         /// </summary>
         [Fact]
         public void BorderStates_AreDarkAndDistinct()
         {
             // Arrange
             const double minimumStep = 1.3;
+            const double minimumFocusContrast = 3.0;
+            const double maximumFocusContrast = 5.0;
             var filterBox = LoadFilterBox();
             var brushes = LoadXaml("App.xaml").Descendants(Presentation + "SolidColorBrush").ToArray();
             Color Parse(string color) => (Color)ColorConverter.ConvertFromString(color);
@@ -155,6 +158,7 @@ namespace Servy.Manager.UnitTests.Views
             Assert.True(ContrastRatio(hover, box) >= minimumStep);
             Assert.True(ContrastRatio(hover, idle) >= minimumStep);
             Assert.True(ContrastRatio(focus, hover) >= minimumStep);
+            Assert.InRange(ContrastRatio(focus, toolbar), minimumFocusContrast, maximumFocusContrast);
         }
     }
 }
