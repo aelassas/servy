@@ -120,7 +120,7 @@ namespace Servy.Core.Data
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>A collection of all service DTOs.</returns>
         /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
-        Task<IEnumerable<ServiceDto>> GetAllAsync(bool decrypt = true, CancellationToken cancellationToken = default);
+        Task<IEnumerable<ServiceDto>> GetAllAsync(bool decrypt = false, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Searches for <see cref="ServiceDto"/> records containing the specified keyword
@@ -131,7 +131,7 @@ namespace Servy.Core.Data
         /// <param name="cancellationToken">Optional cancellation token.</param>
         /// <returns>A collection of matching <see cref="ServiceDto"/> records.</returns>
         /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
-        Task<IEnumerable<ServiceDto>> SearchAsync(string? keyword, bool decrypt = true, CancellationToken cancellationToken = default);
+        Task<IEnumerable<ServiceDto>> SearchAsync(string? keyword, bool decrypt = false, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Exports a <see cref="ServiceDto"/> to an XML string.

@@ -1124,6 +1124,110 @@ namespace Servy.Infrastructure.UnitTests.Data
         }
 
         [Fact]
+        public async Task GetAllAsync_DecryptOmittedThroughInterface_ReturnsCiphertextAndNeverCallsDecrypt()
+        {
+            // Arrange - an omitted argument takes the default declared on the static type of the call, here IServiceRepository
+            var service = CreateEncryptedServiceDto();
+            service.Name = "A";
+            _mockDapper
+                .Setup(d => d.QueryAsync<ServiceDto>(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<ServiceDto> { service });
+            SetupDecryptPassthrough();
+
+            IServiceRepository repo = CreateRepository();
+
+            // Act
+            var result = (await repo.GetAllAsync(cancellationToken: TestContext.Current.CancellationToken)).ToList();
+
+            // Assert
+            var single = Assert.Single(result);
+            var type = typeof(ServiceDto);
+            foreach (var field in SensitiveFields)
+            {
+                Assert.Equal($"{field.Value}_enc", type.GetProperty(field.Key)?.GetValue(single));
+            }
+            _mockSecureData.Verify(s => s.Decrypt(It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_DecryptOmittedThroughClass_ReturnsCiphertextAndNeverCallsDecrypt()
+        {
+            // Arrange - an omitted argument takes the default declared on the static type of the call, here ServiceRepository
+            var service = CreateEncryptedServiceDto();
+            service.Name = "A";
+            _mockDapper
+                .Setup(d => d.QueryAsync<ServiceDto>(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<ServiceDto> { service });
+            SetupDecryptPassthrough();
+
+            ServiceRepository repo = CreateRepository();
+
+            // Act
+            var result = (await repo.GetAllAsync(cancellationToken: TestContext.Current.CancellationToken)).ToList();
+
+            // Assert
+            var single = Assert.Single(result);
+            var type = typeof(ServiceDto);
+            foreach (var field in SensitiveFields)
+            {
+                Assert.Equal($"{field.Value}_enc", type.GetProperty(field.Key)?.GetValue(single));
+            }
+            _mockSecureData.Verify(s => s.Decrypt(It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task SearchAsync_DecryptOmittedThroughInterface_ReturnsCiphertextAndNeverCallsDecrypt()
+        {
+            // Arrange - an omitted argument takes the default declared on the static type of the call, here IServiceRepository
+            var service = CreateEncryptedServiceDto();
+            service.Name = "A";
+            _mockDapper
+                .Setup(d => d.QueryAsync<ServiceDto>(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<ServiceDto> { service });
+            SetupDecryptPassthrough();
+
+            IServiceRepository repo = CreateRepository();
+
+            // Act
+            var result = (await repo.SearchAsync("A", cancellationToken: TestContext.Current.CancellationToken)).ToList();
+
+            // Assert
+            var single = Assert.Single(result);
+            var type = typeof(ServiceDto);
+            foreach (var field in SensitiveFields)
+            {
+                Assert.Equal($"{field.Value}_enc", type.GetProperty(field.Key)?.GetValue(single));
+            }
+            _mockSecureData.Verify(s => s.Decrypt(It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task SearchAsync_DecryptOmittedThroughClass_ReturnsCiphertextAndNeverCallsDecrypt()
+        {
+            // Arrange - an omitted argument takes the default declared on the static type of the call, here ServiceRepository
+            var service = CreateEncryptedServiceDto();
+            service.Name = "A";
+            _mockDapper
+                .Setup(d => d.QueryAsync<ServiceDto>(It.IsAny<string>(), It.IsAny<object>(), It.IsAny<IDbTransaction>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<ServiceDto> { service });
+            SetupDecryptPassthrough();
+
+            ServiceRepository repo = CreateRepository();
+
+            // Act
+            var result = (await repo.SearchAsync("A", cancellationToken: TestContext.Current.CancellationToken)).ToList();
+
+            // Assert
+            var single = Assert.Single(result);
+            var type = typeof(ServiceDto);
+            foreach (var field in SensitiveFields)
+            {
+                Assert.Equal($"{field.Value}_enc", type.GetProperty(field.Key)?.GetValue(single));
+            }
+            _mockSecureData.Verify(s => s.Decrypt(It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
         public async Task SearchAsync_MatchingKeyword_DecryptsPasswords()
         {
             // Arrange

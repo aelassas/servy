@@ -236,7 +236,7 @@ namespace Servy.Infrastructure.Data
         }
 
         /// <inheritdoc />
-        public virtual async Task<IEnumerable<ServiceDto>> GetAllAsync(bool decrypt = true, CancellationToken cancellationToken = default)
+        public virtual async Task<IEnumerable<ServiceDto>> GetAllAsync(bool decrypt = false, CancellationToken cancellationToken = default)
         {
             string sql = $"SELECT * FROM {SqlConstants.ServicesTableName} ORDER BY Name COLLATE UNICODE_NOCASE ASC;";
             var list = await _dapper.QueryAsync<ServiceDto>(sql, cancellationToken: cancellationToken);
@@ -247,7 +247,7 @@ namespace Servy.Infrastructure.Data
         }
 
         /// <inheritdoc />
-        public virtual async Task<IEnumerable<ServiceDto>> SearchAsync(string? keyword, bool decrypt = true, CancellationToken cancellationToken = default)
+        public virtual async Task<IEnumerable<ServiceDto>> SearchAsync(string? keyword, bool decrypt = false, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(keyword))
             {
