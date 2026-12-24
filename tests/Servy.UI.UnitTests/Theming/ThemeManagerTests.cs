@@ -27,6 +27,9 @@ namespace Servy.UI.UnitTests.Theming
         /// <summary>The production High Contrast reader, restored in <see cref="Dispose"/>.</summary>
         private readonly Func<bool> _originalHighContrastReader;
 
+        /// <summary>The production high-contrast system brushes reader, restored in <see cref="Dispose"/>.</summary>
+        private readonly Func<SolidColorBrush[]> _originalHighContrastBrushesReader;
+
         /// <summary>The production personalization key opener, restored in <see cref="Dispose"/>.</summary>
         private readonly Func<RegistryKey?> _originalPersonalizeKeyOpener;
 
@@ -57,6 +60,9 @@ namespace Servy.UI.UnitTests.Theming
         /// <summary>The <see cref="ThemeManager"/> <c>_appliedHighContrast</c> value found before the test, restored in <see cref="Dispose"/>.</summary>
         private readonly bool _originalAppliedHighContrast;
 
+        /// <summary>The <see cref="ThemeManager"/> <c>_appliedHighContrastColors</c> value found before the test, restored in <see cref="Dispose"/>.</summary>
+        private readonly Color[] _originalAppliedHighContrastColors;
+
         /// <summary>The <see cref="ThemeManager.LastUnknownValue"/> found before the test, restored in <see cref="Dispose"/>.</summary>
         private readonly string? _originalLastUnknownValue;
 
@@ -68,6 +74,9 @@ namespace Servy.UI.UnitTests.Theming
 
         /// <summary>The High Contrast state the fake reader returns.</summary>
         private bool _highContrast;
+
+        /// <summary>The system colors of the contrast theme the fake brushes reader reports.</summary>
+        private Color[] _contrastThemeColors = { Colors.Black, Colors.White };
 
         /// <summary>What the fake personalization key opener returns; no key by default.</summary>
         private Func<RegistryKey?> _openPersonalizeKey = () => null;
@@ -96,6 +105,7 @@ namespace Servy.UI.UnitTests.Theming
             _registryPath = @"Software\ServyThemeManagerTests_" + Guid.NewGuid().ToString("N");
 
             _originalHighContrastReader = TestReflection.GetFieldStatic<Func<bool>>(typeof(ThemeManager), "_highContrastReader");
+            _originalHighContrastBrushesReader = TestReflection.GetFieldStatic<Func<SolidColorBrush[]>>(typeof(ThemeManager), "_highContrastBrushesReader");
             _originalPersonalizeKeyOpener = TestReflection.GetFieldStatic<Func<RegistryKey?>>(typeof(ThemeManager), "_personalizeKeyOpener");
             _originalSubscriber = TestReflection.GetFieldStatic<Action<UserPreferenceChangedEventHandler>>(typeof(ThemeManager), "_userPreferenceChangedSubscriber");
             _originalUnsubscriber = TestReflection.GetFieldStatic<Action<UserPreferenceChangedEventHandler>>(typeof(ThemeManager), "_userPreferenceChangedUnsubscriber");
@@ -106,9 +116,11 @@ namespace Servy.UI.UnitTests.Theming
             _originalAppliedApplication = TestReflection.GetFieldStatic<Application?>(typeof(ThemeManager), "_appliedApplication");
             _originalAppliedEffectiveTheme = TestReflection.GetFieldStatic<AppTheme?>(typeof(ThemeManager), "_appliedEffectiveTheme");
             _originalAppliedHighContrast = TestReflection.GetFieldStatic<bool>(typeof(ThemeManager), "_appliedHighContrast");
+            _originalAppliedHighContrastColors = TestReflection.GetFieldStatic<Color[]>(typeof(ThemeManager), "_appliedHighContrastColors");
             _originalLastUnknownValue = ThemeManager.LastUnknownValue;
 
             TestReflection.SetFieldStatic(typeof(ThemeManager), "_highContrastReader", new Func<bool>(() => _highContrast));
+            TestReflection.SetFieldStatic(typeof(ThemeManager), "_highContrastBrushesReader", new Func<SolidColorBrush[]>(() => _contrastThemeColors.Select(color => new SolidColorBrush(color)).ToArray()));
             TestReflection.SetFieldStatic(typeof(ThemeManager), "_personalizeKeyOpener", new Func<RegistryKey?>(() =>
             {
                 _personalizeKeyOpens++;
@@ -123,6 +135,7 @@ namespace Servy.UI.UnitTests.Theming
             TestReflection.SetFieldStatic(typeof(ThemeManager), "_appliedApplication", null);
             TestReflection.SetFieldStatic(typeof(ThemeManager), "_appliedEffectiveTheme", null);
             TestReflection.SetFieldStatic(typeof(ThemeManager), "_appliedHighContrast", false);
+            TestReflection.SetFieldStatic(typeof(ThemeManager), "_appliedHighContrastColors", Array.Empty<Color>());
         }
 
         /// <summary>
@@ -147,6 +160,7 @@ namespace Servy.UI.UnitTests.Theming
             }
 
             TestReflection.SetFieldStatic(typeof(ThemeManager), "_highContrastReader", _originalHighContrastReader);
+            TestReflection.SetFieldStatic(typeof(ThemeManager), "_highContrastBrushesReader", _originalHighContrastBrushesReader);
             TestReflection.SetFieldStatic(typeof(ThemeManager), "_personalizeKeyOpener", _originalPersonalizeKeyOpener);
             TestReflection.SetFieldStatic(typeof(ThemeManager), "_userPreferenceChangedSubscriber", _originalSubscriber);
             TestReflection.SetFieldStatic(typeof(ThemeManager), "_userPreferenceChangedUnsubscriber", _originalUnsubscriber);
@@ -157,6 +171,7 @@ namespace Servy.UI.UnitTests.Theming
             TestReflection.SetFieldStatic(typeof(ThemeManager), "_appliedApplication", _originalAppliedApplication);
             TestReflection.SetFieldStatic(typeof(ThemeManager), "_appliedEffectiveTheme", _originalAppliedEffectiveTheme);
             TestReflection.SetFieldStatic(typeof(ThemeManager), "_appliedHighContrast", _originalAppliedHighContrast);
+            TestReflection.SetFieldStatic(typeof(ThemeManager), "_appliedHighContrastColors", _originalAppliedHighContrastColors);
             TestReflection.SetFieldStatic(typeof(ThemeManager), "<LastUnknownValue>k__BackingField", _originalLastUnknownValue);
 
             Registry.CurrentUser.DeleteSubKeyTree(_registryPath, throwOnMissingSubKey: false);
@@ -863,6 +878,7 @@ namespace Servy.UI.UnitTests.Theming
             Assert.Null(TestReflection.GetFieldStatic<Application?>(typeof(ThemeManager), "_appliedApplication"));
             Assert.Null(TestReflection.GetFieldStatic<AppTheme?>(typeof(ThemeManager), "_appliedEffectiveTheme"));
             Assert.False(TestReflection.GetFieldStatic<bool>(typeof(ThemeManager), "_appliedHighContrast"));
+            Assert.Empty(TestReflection.GetFieldStatic<Color[]>(typeof(ThemeManager), "_appliedHighContrastColors"));
         }
 
         /// <summary>
@@ -973,6 +989,49 @@ namespace Servy.UI.UnitTests.Theming
         }
 
         /// <summary>
+        /// Verifies that a switch from one contrast theme to another, with High Contrast on all the time, replaces the
+        /// high-contrast palette instead of keeping the one built from the previous system colors.
+        /// </summary>
+        [Fact]
+        public void OnUserPreferenceChanged_AnotherContrastTheme_RebuildsTheHighContrastPalette()
+        {
+            // Arrange
+            _highContrast = true;
+            Apply(AppTheme.Dark);
+            var first = OnApp(app => app.Resources.MergedDictionaries[0]);
+            var count = OnApp(app => app.Resources.MergedDictionaries.Count);
+            _contrastThemeColors = new[] { Colors.Black, Colors.Yellow };
+
+            // Act
+            RaiseUserPreferenceChanged(UserPreferenceCategory.Color);
+
+            // Assert
+            Assert.Null(FirstMergedSource());
+            Assert.DoesNotContain(first, OnApp(app => app.Resources.MergedDictionaries.ToArray()));
+            Assert.Equal(count, OnApp(app => app.Resources.MergedDictionaries.Count));
+            Assert.Equal(_contrastThemeColors, TestReflection.GetFieldStatic<Color[]>(typeof(ThemeManager), "_appliedHighContrastColors"));
+        }
+
+        /// <summary>
+        /// Verifies that a preference change that leaves the system colors as they are keeps the applied high-contrast palette,
+        /// also when the system brushes are new objects.
+        /// </summary>
+        [Fact]
+        public void OnUserPreferenceChanged_SameContrastTheme_KeepsTheHighContrastPalette()
+        {
+            // Arrange
+            _highContrast = true;
+            Apply(AppTheme.Dark);
+            var first = OnApp(app => app.Resources.MergedDictionaries[0]);
+
+            // Act
+            RaiseUserPreferenceChanged(UserPreferenceCategory.Color);
+
+            // Assert
+            Assert.Same(first, OnApp(app => app.Resources.MergedDictionaries[0]));
+        }
+
+        /// <summary>
         /// Verifies that a preference change after the application is gone does nothing.
         /// </summary>
         [Fact]
@@ -1005,6 +1064,38 @@ namespace Servy.UI.UnitTests.Theming
             var actual = _originalHighContrastReader();
 
             // Assert
+            Assert.Equal(expected, actual);
+        }
+
+        /// <summary>
+        /// Verifies that the production brushes reader returns exactly the system brushes the high-contrast palette uses, so a
+        /// change of any color in the palette is noticed. The brushes are compared by reference, because several system colors
+        /// can have the same value.
+        /// </summary>
+        [Fact]
+        public void HighContrastBrushesReader_Production_ReturnsEverySystemBrushOfThePalette()
+        {
+            // Arrange
+            static string[] NamesOf(IEnumerable<SolidColorBrush> brushes)
+            {
+                var instances = brushes.ToHashSet<object>(ReferenceEqualityComparer.Instance);
+                return typeof(SystemColors).GetProperties()
+                    .Where(property => property.PropertyType == typeof(SolidColorBrush) && instances.Contains(property.GetValue(null)!))
+                    .Select(property => property.Name)
+                    .ToArray();
+            }
+
+            var expected = OnApp(_ =>
+            {
+                var palette = (ResourceDictionary)TestReflection.InvokeNonPublicStatic(typeof(ThemeManager), "CreateHighContrastDictionary")!;
+                return NamesOf(palette.Values.OfType<SolidColorBrush>());
+            });
+
+            // Act
+            var actual = NamesOf(_originalHighContrastBrushesReader());
+
+            // Assert
+            Assert.NotEmpty(expected);
             Assert.Equal(expected, actual);
         }
 

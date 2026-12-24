@@ -27,12 +27,40 @@ namespace Servy.UI.Theming
         private static bool _appliedHighContrast;
 
         /// <summary>
+        /// The system colors the applied high-contrast palette was built from, in the order of <see cref="_highContrastBrushesReader"/>.
+        /// Empty while no high-contrast palette is applied.
+        /// </summary>
+        private static Color[] _appliedHighContrastColors = Array.Empty<Color>();
+
+        /// <summary>
         /// Reads whether Windows High Contrast is on. Replaced by tests through <c>TestReflection</c>.
         /// </summary>
         /// <remarks>
         /// Seam over <see cref="SystemParameters.HighContrast"/>: the production value returns that property unchanged.
         /// </remarks>
         private static Func<bool> _highContrastReader = () => SystemParameters.HighContrast;
+
+        /// <summary>
+        /// Reads the system brushes whose colors tell one contrast theme from another. Replaced by tests through <c>TestReflection</c>.
+        /// </summary>
+        /// <remarks>
+        /// Seam over <see cref="SystemColors"/>: the production value returns every system brush <see cref="CreateHighContrastDictionary"/>
+        /// uses, once. A system color added there must be added here too.
+        /// </remarks>
+        private static Func<SolidColorBrush[]> _highContrastBrushesReader = () => new[]
+        {
+            SystemColors.WindowBrush,
+            SystemColors.WindowTextBrush,
+            SystemColors.ControlBrush,
+            SystemColors.ControlTextBrush,
+            SystemColors.ControlDarkBrush,
+            SystemColors.ControlLightBrush,
+            SystemColors.GrayTextBrush,
+            SystemColors.HighlightBrush,
+            SystemColors.HighlightTextBrush,
+            SystemColors.HotTrackBrush,
+            SystemColors.MenuBarBrush,
+        };
 
         /// <summary>
         /// Opens the Windows personalization key that holds <c>AppsUseLightTheme</c>, or returns <see langword="null"/> when
@@ -258,9 +286,15 @@ namespace Servy.UI.Theming
 
         private static void ApplyPalette(Application app, AppTheme effective, bool highContrast)
         {
+            // The high-contrast palette is a snapshot of the system colors, so another contrast theme needs a new one.
+            var highContrastColors = highContrast
+                ? _highContrastBrushesReader().Select(brush => brush.Color).ToArray()
+                : Array.Empty<Color>();
+
             if (ReferenceEquals(_appliedApplication, app) &&
                 _appliedEffectiveTheme == effective &&
-                _appliedHighContrast == highContrast)
+                _appliedHighContrast == highContrast &&
+                _appliedHighContrastColors.SequenceEqual(highContrastColors))
             {
                 return;
             }
@@ -277,6 +311,7 @@ namespace Servy.UI.Theming
             _appliedApplication = app;
             _appliedEffectiveTheme = effective;
             _appliedHighContrast = highContrast;
+            _appliedHighContrastColors = highContrastColors;
         }
 
         private static void ReplaceThemeDictionary(Application app, ResourceDictionary dictionary)
@@ -423,6 +458,7 @@ namespace Servy.UI.Theming
                     _appliedApplication = null;
                     _appliedEffectiveTheme = null;
                     _appliedHighContrast = false;
+                    _appliedHighContrastColors = Array.Empty<Color>();
                 }
             };
         }
