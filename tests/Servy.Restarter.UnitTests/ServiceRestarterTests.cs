@@ -463,6 +463,43 @@ namespace Servy.Restarter.UnitTests
             _mockController.Verify(c => c.Dispose(), Times.Once);
         }
 
+        /// <summary>
+        /// Verifies that the timeout of the recovery loop names the wait, and not a refused command, when the SCM accepted
+        /// the recovery <c>Stop</c> and the service did not stop before the budget expired (issue #8618).
+        /// </summary>
+        [Fact]
+        public void HandleTransitionalError_AcceptedStopWaitTimesOut_DoesNotSayTheCommandWasRefused()
+        {
+            // Arrange
+            var stopCallCount = 0;
+            _mockController.Setup(c => c.Status).Returns(ServiceControllerStatus.Running);
+            _mockController.Setup(c => c.Stop()).Callback(() =>
+            {
+                stopCallCount++;
+                if (stopCallCount == 1)
+                {
+                    throw new Win32Exception(Errors.ERROR_SERVICE_CANNOT_ACCEPT_CTRL);
+                }
+            });
+            _mockController.Setup(c => c.WaitForStatus(ServiceControllerStatus.Stopped, It.IsAny<TimeSpan>()))
+                .Callback<ServiceControllerStatus, TimeSpan>((_, budget) =>
+                {
+                    // Outlast the budget a little, so a timer that wakes early cannot leave room for another pass.
+                    Thread.Sleep(budget + TimeSpan.FromMilliseconds(50));
+                    throw new System.ServiceProcess.TimeoutException();
+                });
+
+            // Act
+            var ex = Assert.Throws<System.TimeoutException>(() =>
+                _restarter.RestartService("MyService", TestTimeouts.ServiceRestarterMidLoopExpiryBudget));
+
+            // Assert
+            Assert.Equal(2, stopCallCount);
+            Assert.DoesNotContain("did not accept a recovery command", ex.Message);
+            Assert.Contains("the wait for Stopped ran out with the budget; the transition may still complete.", ex.Message);
+            Assert.IsType<System.ServiceProcess.TimeoutException>(ex.InnerException);
+        }
+
         [Fact]
         public void HandleTransitionalError_RemainingTimeExpiresInsideLoop_ThrowsTimeoutException()
         {
@@ -495,8 +532,8 @@ namespace Servy.Restarter.UnitTests
             // Assert
             Assert.True(hasSlept, "The handler loop body was never reached; the budget expired before entry.");
 
-            // The loop-exhaustion exit, pinned to its own wording: every iteration ended in the catch
-            // arm, so no recovery command was ever accepted. The in-try expiry exit the sibling
+            // The loop-exhaustion exit, pinned to its own wording: every command was refused,
+            // so no recovery command was ever accepted. The in-try expiry exit the sibling
             // TimeExpiresAfterPendingCheckSucceeds test covers cannot satisfy this assertion.
             Assert.Contains("failed to reach Stopped within the timeout period; the SCM did not accept a recovery command before the budget expired.", ex.Message);
 
