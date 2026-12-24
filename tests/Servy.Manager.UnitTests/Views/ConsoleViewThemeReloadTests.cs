@@ -1,5 +1,6 @@
 using Moq;
 using Servy.Core.Data;
+using Servy.Core.DTOs;
 using Servy.Manager.Config;
 using Servy.Manager.Models;
 using Servy.Manager.Services;
@@ -8,6 +9,7 @@ using Servy.Manager.Views;
 using Servy.Manager.Views.Controls;
 using Servy.Testing;
 using Servy.UI.Services;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -22,8 +24,8 @@ namespace Servy.Manager.UnitTests.Views
     /// Tests that the console log list keeps its scroll position and paused state when a live theme change rebuilds its
     /// template and so replaces its inner <see cref="ScrollViewer"/> (issue #8599), and which scroll events pause the console
     /// (issue #8601), that a click outside the console filter box takes its logical focus away for good (issue #8613),
-    /// that a click outside the PID badge does the same for its Copy PID button (issue #8625), and that no blank space is
-    /// left below the last log line (issue #8615). The view is laid out without a window, on the thread of the shared test
+    /// that a click outside the PID badge does the same for its Copy PID button (issue #8625), that no blank space is
+    /// left below the last log line (issue #8615), and that a pause ends with a switch to another service (issue #8628). The view is laid out without a window, on the thread of the shared test
     /// <see cref="Application"/>, and a new template instance stands in for the theme change.
     /// </summary>
     [Collection(AmbientTestCollection.Name)]
@@ -51,7 +53,8 @@ namespace Servy.Manager.UnitTests.Views
         /// box takes from the palette, are replaced by placeholders for the duration of the call.
         /// </summary>
         /// <param name="test">The test body.</param>
-        private static void OnConsoleView(Action<ConsoleView, ConsoleViewModel> test)
+        /// <param name="repository">The repository of the view model, or <see langword="null"/> for one without services.</param>
+        private static void OnConsoleView(Action<ConsoleView, ConsoleViewModel> test, Mock<IServiceRepository>? repository = null)
         {
             var app = Helper.EnsureApplication();
             app.Dispatcher.Invoke(() =>
@@ -72,7 +75,7 @@ namespace Servy.Manager.UnitTests.Views
                     appConfig.Setup(c => c.ConsoleRefreshIntervalMs).Returns(100);
 
                     using (var vm = new ConsoleViewModel(
-                        new Mock<IServiceRepository>().Object,
+                        (repository ?? new Mock<IServiceRepository>()).Object,
                         new Mock<IServiceCommands>().Object,
                         new Mock<IMessageBoxService>().Object,
                         appConfig.Object,
@@ -699,6 +702,245 @@ namespace Servy.Manager.UnitTests.Views
                     Assert.Same(button, FocusManager.GetFocusedElement(FocusManager.GetFocusScope(button)));
                 }
             });
+        }
+
+        /// <summary>
+        /// Creates the content of a log file with as many lines as the view shows at most, so that a service switch
+        /// replaces the lines without changing their number.
+        /// </summary>
+        /// <param name="service">The name of the service, which starts every line.</param>
+        /// <returns>The content.</returns>
+        private static string CreateLog(string service)
+        {
+            return string.Concat(Enumerable.Range(1, LineCount).Select(i => service + " line " + i + Environment.NewLine));
+        }
+
+        /// <summary>
+        /// Creates a repository that reports the running state of the given services to the monitoring tick.
+        /// </summary>
+        /// <param name="services">The name, process ID and log path of each service; a stopped service has neither of the last two.</param>
+        /// <returns>The repository.</returns>
+        private static Mock<IServiceRepository> CreateRepository(params (string Name, int? Pid, string? Log)[] services)
+        {
+            var repository = new Mock<IServiceRepository>();
+            foreach (var service in services)
+            {
+                repository.Setup(r => r.GetServiceConsoleStateAsync(service.Name, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(new ServiceConsoleStateDto { Pid = service.Pid, ActiveStdoutPath = service.Log });
+            }
+            return repository;
+        }
+
+        /// <summary>
+        /// Pumps the dispatcher of the view until a condition holds, and fails after a time limit.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <param name="condition">The condition.</param>
+        private static void WaitUntil(ConsoleView view, Func<bool> condition)
+        {
+            var elapsed = Stopwatch.StartNew();
+            do
+            {
+                Settle(view);
+                if (condition())
+                {
+                    Settle(view);
+                    return;
+                }
+                Thread.Sleep(10);
+            }
+            while (elapsed.Elapsed < TimeSpan.FromSeconds(15));
+
+            Assert.True(condition(), "The console did not reach the expected state in time.");
+        }
+
+        /// <summary>
+        /// Selects a service in the service list, as a click on it does.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <param name="vm">The view model.</param>
+        /// <param name="service">The service.</param>
+        private static void SelectInList(ConsoleView view, ConsoleViewModel vm, ConsoleService service)
+        {
+            var list = UI.Helpers.Helper.GetVisualChild<DataGrid>(UI.Helpers.Helper.GetVisualChild<ServiceListControl>(view)!);
+            Assert.NotNull(list);
+            list.SelectedItem = service;
+            Assert.Same(service, vm.SelectedService);
+        }
+
+        /// <summary>
+        /// Selects a running service in the service list and waits until its log is loaded.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <param name="vm">The view model.</param>
+        /// <param name="service">The service.</param>
+        private static void SelectAndLoad(ConsoleView view, ConsoleViewModel vm, ConsoleService service)
+        {
+            SelectInList(view, vm, service);
+            WaitUntil(view, () => ShowsLogOf(vm, service));
+        }
+
+        /// <summary>
+        /// Checks whether the console holds the log of a service.
+        /// </summary>
+        /// <param name="vm">The view model.</param>
+        /// <param name="service">The service.</param>
+        /// <returns><see langword="true"/> when all lines of the service are loaded.</returns>
+        private static bool ShowsLogOf(ConsoleViewModel vm, ConsoleService service)
+        {
+            return vm.RawLines.Count == LineCount && vm.RawLines[0].Text.StartsWith(service.Name + " ", StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// Scrolls the log list up from the bottom, as the user does, and checks that this pauses the console and shows
+        /// the Resume button.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <param name="vm">The view model.</param>
+        private static void PauseByScrollingUp(ConsoleView view, ConsoleViewModel vm)
+        {
+            GetLogScrollViewer(view).ScrollToVerticalOffset(MiddleOffset);
+            Settle(view);
+            Assert.True(vm.IsPaused);
+            Assert.Equal(Visibility.Visible, GetResumeButton(view).Visibility);
+        }
+
+        /// <summary>
+        /// Checks that the console follows the log at the bottom and hides the Resume button.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <param name="vm">The view model.</param>
+        private static void AssertLiveTailing(ConsoleView view, ConsoleViewModel vm)
+        {
+            var scrollViewer = GetLogScrollViewer(view);
+            Assert.False(vm.IsPaused);
+            Assert.Equal(Visibility.Collapsed, GetResumeButton(view).Visibility);
+            Assert.True(scrollViewer.ScrollableHeight > MiddleOffset);
+            Assert.Equal(scrollViewer.ScrollableHeight, scrollViewer.VerticalOffset, 3);
+        }
+
+        /// <summary>
+        /// Gets the Resume button of the console toolbar.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <returns>The button.</returns>
+        private static Button GetResumeButton(ConsoleView view)
+        {
+            return ((Grid)LogicalTreeHelper.GetParent(view.PidBadge)).Children.OfType<Button>().Single();
+        }
+
+        /// <summary>
+        /// Verifies that switching from a paused running service to a stopped one hides the Resume button, with and
+        /// without selected log lines (issue #8628).
+        /// </summary>
+        /// <param name="withSelection">Whether a log line is selected at the switch.</param>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void SwitchFromPausedToStoppedService_HidesTheResumeButton(bool withSelection)
+        {
+            using (var log = new TempFile(".log").Write(CreateLog("Running")))
+            {
+                OnConsoleView((view, vm) =>
+                {
+                    // Arrange
+                    var running = new ConsoleService { Name = "Running", Pid = 1 };
+                    var stopped = new ConsoleService { Name = "Stopped" };
+                    vm.Services.AddRange(new[] { running, stopped });
+                    SelectAndLoad(view, vm, running);
+                    PauseByScrollingUp(view, vm);
+                    if (withSelection)
+                    {
+                        view.LogList.SelectedItems.Add(view.LogList.Items[(int)MiddleOffset]);
+                        Settle(view);
+                    }
+
+                    // Act
+                    SelectInList(view, vm, stopped);
+                    Settle(view);
+
+                    // Assert
+                    Assert.Empty(vm.RawLines);
+                    Assert.False(vm.IsPaused);
+                    Assert.Equal(Visibility.Collapsed, GetResumeButton(view).Visibility);
+                }, CreateRepository(("Running", 1, log.Path), ("Stopped", null, null)));
+            }
+        }
+
+        /// <summary>
+        /// Verifies that pausing one running service leaves another one live-tailing at the bottom with the Resume button
+        /// hidden, also with a filter that stays set, and that scrolling up still pauses after the switch (issue #8628).
+        /// </summary>
+        /// <param name="filter">The console filter text, or <see langword="null"/>.</param>
+        [Theory]
+        [InlineData(null)]
+        [InlineData("line")]
+        public void SwitchFromPausedToRunningService_TailsLive(string? filter)
+        {
+            using (var firstLog = new TempFile(".log").Write(CreateLog("First")))
+            using (var secondLog = new TempFile(".log").Write(CreateLog("Second")))
+            {
+                OnConsoleView((view, vm) =>
+                {
+                    // Arrange
+                    var first = new ConsoleService { Name = "First", Pid = 1 };
+                    var second = new ConsoleService { Name = "Second", Pid = 2 };
+                    vm.Services.AddRange(new[] { first, second });
+                    vm.ConsoleSearchText = filter;
+                    SelectAndLoad(view, vm, first);
+                    AssertLiveTailing(view, vm);
+                    SelectAndLoad(view, vm, second);
+                    PauseByScrollingUp(view, vm);
+
+                    // Act
+                    SelectAndLoad(view, vm, first);
+
+                    // Assert
+                    AssertLiveTailing(view, vm);
+                    PauseByScrollingUp(view, vm);
+                }, CreateRepository(("First", 1, firstLog.Path), ("Second", 2, secondLog.Path)));
+            }
+        }
+
+        /// <summary>
+        /// Verifies that a scroll of the previous log that is only laid out after the switch, while the log of the new
+        /// service is still loading, does not pause the new service (issue #8628).
+        /// </summary>
+        [Fact]
+        public void ScrollOfThePreviousLog_WhileTheNewServiceLoads_DoesNotPauseIt()
+        {
+            using (var firstLog = new TempFile(".log").Write(CreateLog("First")))
+            using (var secondLog = new TempFile(".log").Write(CreateLog("Second")))
+            {
+                // Arrange: a device path makes the load of the second service wait for the lookup of its configured path
+                var secondPath = @"\\?\" + secondLog.Path;
+                var lookup = new TaskCompletionSource<ServiceDto?>();
+                var repository = CreateRepository(("First", 1, firstLog.Path), ("Second", 2, secondPath));
+                repository.Setup(r => r.GetByNameAsync("Second", false, It.IsAny<CancellationToken>())).Returns(lookup.Task);
+
+                OnConsoleView((view, vm) =>
+                {
+                    var first = new ConsoleService { Name = "First", Pid = 1 };
+                    var second = new ConsoleService { Name = "Second", Pid = 2, StdoutPath = secondPath };
+                    vm.Services.AddRange(new[] { first, second });
+                    SelectAndLoad(view, vm, first);
+                    AssertLiveTailing(view, vm);
+
+                    // Act: the scroll is still pending when the selection changes
+                    GetLogScrollViewer(view).ScrollToVerticalOffset(MiddleOffset);
+                    SelectInList(view, vm, second);
+                    view.UpdateLayout();
+
+                    // Assert
+                    Assert.True(ShowsLogOf(vm, first));
+                    Assert.Equal(MiddleOffset, GetLogScrollViewer(view).VerticalOffset, 3);
+                    Assert.False(vm.IsPaused);
+
+                    lookup.SetResult(new ServiceDto { Name = "Second", StdoutPath = secondPath });
+                    WaitUntil(view, () => ShowsLogOf(vm, second));
+                    AssertLiveTailing(view, vm);
+                }, repository);
+            }
         }
     }
 }
