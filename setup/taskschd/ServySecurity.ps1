@@ -117,8 +117,11 @@ function Protect-SensitiveString {
     $loosePattern  = [string]::Join('|', ($looseKeys  | ForEach-Object { & $toKeyPattern $_ }))
     $strictPattern = [string]::Join('|', ($strictKeys | ForEach-Object { & $toKeyPattern $_ }))
 
-    # The suffix group is atomic: a separator never starts with '_' or '-', so giving a suffix back cannot help.
-    $keyBoundary = "(?i)(?:(?<![a-zA-Z0-9])(?<key>[A-Za-z0-9]*(?:$loosePattern)S?[0-9]*(?>(?:[_\-][A-Za-z0-9]+)*))(?![a-zA-Z0-9])|(?<![a-zA-Z0-9])(?<key>(?:$strictPattern)S?(?>(?:[_\-][A-Za-z0-9]+)*))(?![a-zA-Z0-9]))"
+    # A run of words joined by '_' or '-' is tried once, from its first word, and the key group holds the run up to its end.
+    # Trying it again from every keyword inside it takes quadratic time (PASSWORD-PASSWORD-...).
+    # The group is atomic: every keyword in the run leads to the same end, so giving anything back cannot help.
+    # Parity: KeywordBoundaryPattern in ServiceHelper.cs.
+    $keyBoundary = "(?i)(?<![a-zA-Z0-9])(?<![a-zA-Z0-9][_\-])(?<key>(?>(?:[A-Za-z0-9]+[_\-])*?(?:[A-Za-z0-9]*(?:$loosePattern)S?[0-9]*|(?:$strictPattern)S?)(?>(?:[_\-][A-Za-z0-9]+)*)(?![a-zA-Z0-9])))"
 
     # Constructed via concatenation to avoid multi-line here-string whitespace issues.
     # WARNING: keep in sync with the value constants and MaskingRegex in the parity twin (ServiceHelper.cs).
