@@ -4,6 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:resx="clr-namespace:Servy.Manager.Resources"
+             xmlns:utils="clr-namespace:Servy.Manager.Utils"
              xmlns:converters="clr-namespace:Servy.Manager.Converters"
              mc:Ignorable="d"
              UseLayoutRounding="True"
@@ -161,6 +162,23 @@
                     AutomationProperties.AutomationId="ToggleLogsEventIdColumnMenuItem"
                     AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ToggleColumnMenuItem_HelpText}" />
         </ContextMenu>
+
+        <!-- Only the headers without a column (the filler behind the column headers and the corner above the vertical
+             scrollbar) draw the bottom line. The theme brush is translucent, so a second line on top would be darker -->
+        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+          <Setter Property="BorderBrush" Value="Transparent" />
+          <Style.Triggers>
+            <Trigger Property="DisplayIndex" Value="-1">
+              <Setter Property="BorderBrush" Value="{DynamicResource DataGridHeaderBorderBrush}" />
+            </Trigger>
+          </Style.Triggers>
+        </Style>
+
+        <!-- The header row must not span the corner above the vertical scrollbar: this grid scrolls sideways, so a cut-off
+             column header would show there -->
+        <Style TargetType="DataGridColumnHeadersPresenter" BasedOn="{StaticResource {x:Type DataGridColumnHeadersPresenter}}">
+          <Setter Property="utils:DataGridHeaderCorner.IsFilled" Value="True" />
+        </Style>
       </DataGrid.Resources>
 
       <DataGrid.ColumnHeaderStyle>

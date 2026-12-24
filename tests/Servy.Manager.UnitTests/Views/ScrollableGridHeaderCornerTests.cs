@@ -1,0 +1,513 @@
+using Moq;
+using Servy.Core.Config;
+using Servy.Core.Enums;
+using Servy.Manager.Models;
+using Servy.Manager.Services;
+using Servy.Manager.Utils;
+using Servy.Manager.ViewModels;
+using Servy.Testing;
+using Servy.UI.Services;
+using Servy.UI.Theming;
+using System.Collections;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using System.Xml.Linq;
+using Helper = Servy.Testing.Helper;
+
+namespace Servy.Manager.UnitTests.Views
+{
+    /// <summary>
+    /// Tests the corner above the vertical scrollbar of the services and logs grids, which scroll sideways (issue #8622): it
+    /// looks like the column headers in the light, dark and high-contrast themes, no divider separates it from the last column
+    /// header, and column headers that are scrolled out do not show in it. Each grid is loaded from the XAML of its view, and
+    /// laid out and rendered to a bitmap without a window, on the thread of the shared test <see cref="Application"/>. The
+    /// high-contrast case uses the high-contrast dictionaries with the system colors of the machine that runs the test.
+    /// </summary>
+    [Collection(AmbientTestCollection.Name)]
+    public class ScrollableGridHeaderCornerTests
+    {
+        /// <summary>
+        /// The name of the services grid in <c>MainWindow.xaml</c>.
+        /// </summary>
+        private const string ServicesGrid = "ServicesDataGrid";
+
+        /// <summary>
+        /// The name of the logs grid in <c>LogsView.xaml</c>.
+        /// </summary>
+        private const string LogsGrid = "LogsDataGrid";
+
+        /// <summary>
+        /// A width at which the columns of both grids do not fit, so the grids scroll sideways.
+        /// </summary>
+        private const int NarrowWidth = 400;
+
+        /// <summary>
+        /// A width at which all columns of both grids fit.
+        /// </summary>
+        private const int WideWidth = 1600;
+
+        /// <summary>
+        /// The height the grids are laid out at.
+        /// </summary>
+        private const int GridHeight = 300;
+
+        /// <summary>
+        /// The number of rows in a grid, enough to scroll at <see cref="GridHeight"/>.
+        /// </summary>
+        private const int RowCount = 50;
+
+        /// <summary>
+        /// Both grids in every theme.
+        /// </summary>
+        public static TheoryData<string, string> GridsAndThemes => new TheoryData<string, string>
+        {
+            { ServicesGrid, "Light" },
+            { ServicesGrid, "Dark" },
+            { ServicesGrid, "HC" },
+            { LogsGrid, "Light" },
+            { LogsGrid, "Dark" },
+            { LogsGrid, "HC" },
+        };
+
+        /// <summary>
+        /// Builds a laid-out grid on the thread of the shared test application and runs <paramref name="test"/> on it there. The
+        /// Fluent dictionary, the Servy palette and the shared styles of the theme are merged into the application for the
+        /// duration of the call, in the order Servy Manager uses.
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        /// <param name="theme">The theme: <c>Light</c>, <c>Dark</c> or <c>HC</c>.</param>
+        /// <param name="width">The width to lay the grid out at.</param>
+        /// <param name="test">The test body. It gets the element to render and the grid in it.</param>
+        private static void OnGrid(string gridName, string theme, int width, Action<FrameworkElement, DataGrid> test)
+        {
+            var app = Helper.EnsureApplication();
+            app.Dispatcher.Invoke(() =>
+            {
+                // WPF changes Application.ThemeMode, and swaps the dictionary for its own, when a Fluent dictionary is merged into
+                // the application directly. One level deeper it does not, so removing the container restores the application.
+                var resources = new ResourceDictionary();
+                app.Resources.MergedDictionaries.Add(resources);
+                try
+                {
+                    resources.MergedDictionaries.Add(LoadDictionary("PresentationFramework.Fluent;component/Themes/Fluent." + theme + ".xaml"));
+                    resources.MergedDictionaries.Add(theme == "HC"
+                        ? (ResourceDictionary)TestReflection.InvokeNonPublicStatic(typeof(ThemeManager), "CreateHighContrastDictionary")!
+                        : LoadDictionary("Servy.UI;component/Theming/Theme" + theme + ".xaml"));
+                    resources.MergedDictionaries.Add(LoadDictionary("Servy.UI;component/Theming/SharedStyles.xaml"));
+                    resources.Add("DataGridSelectionColorsStyle", new Style(typeof(DataGrid), (Style)app.FindResource(typeof(DataGrid))));
+
+                    var root = LoadGrid(gridName);
+                    root.Width = width;
+                    root.Height = GridHeight;
+                    var grid = root.Children.OfType<DataGrid>().Single();
+                    grid.ItemsSource = CreateRows(gridName, RowCount);
+                    UpdateLayout(root);
+
+                    test(root, grid);
+                }
+                finally
+                {
+                    app.Resources.MergedDictionaries.Remove(resources);
+                }
+            });
+        }
+
+        /// <summary>
+        /// Loads a compiled resource dictionary.
+        /// </summary>
+        /// <param name="component">The assembly and the path of the dictionary, in pack URI component form.</param>
+        /// <returns>The dictionary.</returns>
+        private static ResourceDictionary LoadDictionary(string component)
+        {
+            return new ResourceDictionary { Source = new Uri("pack://application:,,,/" + component, UriKind.Absolute) };
+        }
+
+        /// <summary>
+        /// Loads a grid from the XAML of its view, with the resources of the view. The event handlers and the references of the
+        /// column menu to the columns are left out, because they need the code-behind of the view.
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        /// <returns>A panel that holds the grid.</returns>
+        private static Grid LoadGrid(string gridName)
+        {
+            var file = gridName == ServicesGrid ? "MainWindow.xaml" : "LogsView.xaml";
+            var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.Manager", "Views", file);
+            var xaml = Regex.Replace(File.ReadAllText(path), "\"clr-namespace:([\\w.]+)\"", "\"clr-namespace:$1;assembly=Servy.Manager\"");
+            var view = XDocument.Parse(xaml).Root!;
+            XNamespace presentation = view.GetDefaultNamespace();
+            XNamespace language = view.GetNamespaceOfPrefix("x")!;
+
+            var grid = view.Descendants(presentation + "DataGrid").Single(element => element.Attribute(language + "Name")?.Value == gridName);
+            grid.Descendants(presentation + "EventSetter").Remove();
+            grid.Descendants().Attributes().Where(attribute =>
+                attribute.Name == "Click"
+                || attribute.Name == "Opened"
+                || attribute.Name == "PreviewMouseLeftButtonDown"
+                || attribute.Value.StartsWith("{x:Reference ", StringComparison.Ordinal)).Remove();
+
+            var root = new XElement(
+                presentation + "Grid",
+                view.Attributes().Where(attribute => attribute.IsNamespaceDeclaration),
+                new XAttribute("UseLayoutRounding", "True"),
+                new XAttribute("SnapsToDevicePixels", "True"),
+                new XElement(presentation + "Grid.Resources", view.Element(presentation + view.Name.LocalName + ".Resources")!.Elements()),
+                grid);
+            return (Grid)XamlReader.Parse(root.ToString(SaveOptions.DisableFormatting));
+        }
+
+        /// <summary>
+        /// Creates the rows of a grid.
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        /// <param name="count">The number of rows.</param>
+        /// <returns>The rows.</returns>
+        private static IEnumerable CreateRows(string gridName, int count)
+        {
+            if (gridName == LogsGrid)
+            {
+                return Enumerable.Range(1, count)
+                    .Select(i => new LogEntryModel { EventId = i, Level = EventLogLevel.Information, Message = "message " + i })
+                    .ToList();
+            }
+
+            return Enumerable.Range(1, count)
+                .Select(i => new ServiceRowViewModel(new Service { Name = "service " + i }, Mock.Of<IServiceCommands>(), Mock.Of<ICursorService>()))
+                .ToList();
+        }
+
+        /// <summary>
+        /// Lays out an element at its own size, including the work the layout leaves for the dispatcher.
+        /// </summary>
+        /// <param name="root">The element.</param>
+        private static void UpdateLayout(FrameworkElement root)
+        {
+            for (var pass = 0; pass < 2; pass++)
+            {
+                root.Measure(new Size(root.Width, root.Height));
+                root.Arrange(new Rect(0, 0, root.Width, root.Height));
+                root.UpdateLayout();
+                root.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+            }
+        }
+
+        /// <summary>
+        /// Gets the elements of a type below an element in the visual tree.
+        /// </summary>
+        /// <typeparam name="T">The type of the elements.</typeparam>
+        /// <param name="parent">The element to search below.</param>
+        /// <returns>The elements, in tree order.</returns>
+        private static IEnumerable<T> GetDescendants<T>(DependencyObject parent) where T : DependencyObject
+        {
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is T match)
+                {
+                    yield return match;
+                }
+
+                foreach (var descendant in GetDescendants<T>(child))
+                {
+                    yield return descendant;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets the bounds of an element inside the rendered element.
+        /// </summary>
+        /// <param name="element">The element.</param>
+        /// <param name="root">The rendered element.</param>
+        /// <returns>The bounds in device-independent pixels, which are bitmap pixels here.</returns>
+        private static Rect GetBounds(FrameworkElement element, FrameworkElement root)
+        {
+            return new Rect(element.TranslatePoint(new Point(0, 0), root), element.RenderSize);
+        }
+
+        /// <summary>
+        /// Gets the vertical scrollbar of a grid.
+        /// </summary>
+        /// <param name="grid">The grid.</param>
+        /// <returns>The scrollbar.</returns>
+        private static ScrollBar GetVerticalScrollBar(DataGrid grid)
+        {
+            return GetDescendants<ScrollBar>(grid).Single(bar => bar.Name == "PART_VerticalScrollBar");
+        }
+
+        /// <summary>
+        /// Gets the headers of the visible columns of a grid, in display order.
+        /// </summary>
+        /// <param name="grid">The grid.</param>
+        /// <returns>The column headers.</returns>
+        private static DataGridColumnHeader[] GetColumnHeaders(DataGrid grid)
+        {
+            return GetDescendants<DataGridColumnHeader>(grid)
+                .Where(header => header.Column != null && header.Column.Visibility == Visibility.Visible)
+                .OrderBy(header => header.Column.DisplayIndex)
+                .ToArray();
+        }
+
+        /// <summary>
+        /// Gets the columns whose header hides its divider.
+        /// </summary>
+        /// <param name="grid">The grid.</param>
+        /// <returns>The columns, in display order.</returns>
+        private static DataGridColumn[] GetColumnsWithoutDivider(DataGrid grid)
+        {
+            return GetColumnHeaders(grid)
+                .Where(header => header.SeparatorVisibility != Visibility.Visible)
+                .Select(header => header.Column)
+                .ToArray();
+        }
+
+        /// <summary>
+        /// Renders an element to a bitmap.
+        /// </summary>
+        /// <param name="root">The element.</param>
+        /// <returns>The premultiplied ARGB values, one array per row.</returns>
+        private static int[][] Render(FrameworkElement root)
+        {
+            var width = (int)root.Width;
+            var height = (int)root.Height;
+            var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(root);
+
+            var pixels = new int[width * height];
+            bitmap.CopyPixels(pixels, width * sizeof(int), 0);
+            return Enumerable.Range(0, height).Select(y => pixels.Skip(y * width).Take(width).ToArray()).ToArray();
+        }
+
+        /// <summary>
+        /// Gets the colors in a part of one row of a bitmap.
+        /// </summary>
+        /// <param name="pixels">The bitmap.</param>
+        /// <param name="y">The row.</param>
+        /// <param name="left">The first column.</param>
+        /// <param name="right">The column after the last one.</param>
+        /// <returns>The premultiplied ARGB value of each pixel, from left to right.</returns>
+        private static string[] GetRow(int[][] pixels, int y, int left, int right)
+        {
+            return pixels[y].Skip(left).Take(right - left).Select(pixel => pixel.ToString("X8")).ToArray();
+        }
+
+        /// <summary>
+        /// Verifies that, scrolled to the last column, every pixel row from the empty end of the last column header to the end of
+        /// the corner has one color. So the corner has the background and the bottom line of the header, without a divider.
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        /// <param name="theme">The theme.</param>
+        [Theory]
+        [MemberData(nameof(GridsAndThemes))]
+        public void Corner_NextToTheLastColumnHeader_ContinuesItWithoutDivider(string gridName, string theme)
+        {
+            OnGrid(gridName, theme, NarrowWidth, (root, grid) =>
+            {
+                // Arrange
+                GetDescendants<ScrollViewer>(grid).First().ScrollToRightEnd();
+                UpdateLayout(root);
+                var lastHeader = GetBounds(GetColumnHeaders(grid).Last(), root);
+                var scrollBar = GetBounds(GetVerticalScrollBar(grid), root);
+                Assert.True(scrollBar.Width > 4);
+                Assert.InRange(lastHeader.Right, scrollBar.Left - scrollBar.Width, scrollBar.Left);
+                Assert.Equal(lastHeader.Bottom, scrollBar.Top, 3);
+
+                // The rounded border of the grid is drawn over the last pixels at the top right
+                var right = (int)scrollBar.Right - 4;
+
+                // Act
+                var pixels = Render(root);
+                var rows = Enumerable.Range((int)lastHeader.Top, (int)lastHeader.Height)
+                    .Select(y => GetRow(pixels, y, (int)lastHeader.Right - 3, right))
+                    .ToArray();
+
+                // Assert
+                Assert.All(rows, row => Assert.Single(row.Distinct()));
+                Assert.NotEqual(rows[rows.Length / 2][0], rows.Last()[0]);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that the corner looks the same at every horizontal scroll position, and that the header row ends where the
+        /// corner starts, while column headers continue beyond it.
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        /// <param name="theme">The theme.</param>
+        [Theory]
+        [MemberData(nameof(GridsAndThemes))]
+        public void ScrolledColumnHeaders_DoNotShowInTheCorner(string gridName, string theme)
+        {
+            OnGrid(gridName, theme, NarrowWidth, (root, grid) =>
+            {
+                // Arrange
+                var scrollViewer = GetDescendants<ScrollViewer>(grid).First();
+                var headerRow = GetBounds(GetDescendants<DataGridColumnHeadersPresenter>(grid).Single(), root);
+                var scrollBar = GetBounds(GetVerticalScrollBar(grid), root);
+                Assert.True(scrollViewer.ScrollableWidth > scrollBar.Width);
+                Assert.True(GetBounds(GetColumnHeaders(grid).Last(), root).Right > scrollBar.Right);
+
+                // Act
+                var corners = new[] { 0, 0.25, 0.5, 0.75, 1 }.Select(position =>
+                {
+                    scrollViewer.ScrollToHorizontalOffset(scrollViewer.ScrollableWidth * position);
+                    UpdateLayout(root);
+                    var pixels = Render(root);
+                    return Enumerable.Range((int)headerRow.Top, (int)headerRow.Height)
+                        .SelectMany(y => GetRow(pixels, y, (int)scrollBar.Left, (int)scrollBar.Right))
+                        .ToArray();
+                }).ToArray();
+
+                // Assert
+                Assert.All(corners, corner => Assert.Equal(corners[0], corner));
+                Assert.Equal(scrollBar.Left, headerRow.Right, 3);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that every column header but the last one has a divider at its right edge, that there is none up to and
+        /// including the corner after that, and that the bottom line has one color below all column headers and the corner.
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        /// <param name="theme">The theme.</param>
+        [Theory]
+        [MemberData(nameof(GridsAndThemes))]
+        public void HeaderRow_KeepsTheDividersBetweenColumnsAndOneBottomLine(string gridName, string theme)
+        {
+            OnGrid(gridName, theme, WideWidth, (root, grid) =>
+            {
+                // Arrange
+                var headers = GetColumnHeaders(grid).Select(header => GetBounds(header, root)).ToArray();
+                var scrollBar = GetBounds(GetVerticalScrollBar(grid), root);
+                var middle = (int)(headers[0].Top + headers[0].Height / 2);
+                var bottom = (int)headers[0].Bottom - 1;
+                Assert.True(scrollBar.Width > 0);
+                Assert.True(headers.Last().Right <= scrollBar.Left);
+
+                // Act
+                var pixels = Render(root);
+                var dividers = headers.Take(headers.Length - 1).Select(header => pixels[middle][(int)header.Right - 1]).ToArray();
+                var backgrounds = headers.Take(headers.Length - 1).Select(header => pixels[middle][(int)header.Right - 3]).ToArray();
+                var afterLastColumn = GetRow(pixels, middle, (int)headers.Last().Right - 3, (int)scrollBar.Right);
+                var bottomLine = headers.Select(header => pixels[bottom][(int)header.Right - 3])
+                    .Append(pixels[bottom][(int)scrollBar.Right - 3])
+                    .ToArray();
+
+                // Assert
+                Assert.All(dividers.Zip(backgrounds), pair => Assert.NotEqual(pair.Second, pair.First));
+                Assert.Single(afterLastColumn.Distinct());
+                Assert.Single(bottomLine.Distinct());
+            });
+        }
+
+        /// <summary>
+        /// Verifies that only the last visible column header has no divider, also after that column is hidden and shown again and
+        /// after another column is moved behind it.
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        [Theory]
+        [InlineData(ServicesGrid)]
+        [InlineData(LogsGrid)]
+        public void HiddenDivider_FollowsTheLastVisibleColumn(string gridName)
+        {
+            OnGrid(gridName, "Light", WideWidth, (root, grid) =>
+            {
+                // Arrange
+                var columns = GetColumnHeaders(grid).Select(header => header.Column).ToArray();
+                var last = columns[columns.Length - 1];
+                var previous = columns[columns.Length - 2];
+
+                // Act
+                var atFirst = GetColumnsWithoutDivider(grid);
+
+                last.Visibility = Visibility.Collapsed;
+                UpdateLayout(root);
+                var afterHiding = GetColumnsWithoutDivider(grid);
+
+                last.Visibility = Visibility.Visible;
+                UpdateLayout(root);
+                var afterShowing = GetColumnsWithoutDivider(grid);
+
+                previous.DisplayIndex = grid.Columns.Count - 1;
+                UpdateLayout(root);
+                var afterMoving = GetColumnsWithoutDivider(grid);
+
+                // Assert
+                Assert.Equal(new[] { last }, atFirst);
+                Assert.Equal(new[] { previous }, afterHiding);
+                Assert.Equal(new[] { last }, afterShowing);
+                Assert.Equal(new[] { previous }, afterMoving);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that the corner is exactly as large as the cell above the vertical scrollbar, takes no mouse input, and has no
+        /// width without that scrollbar, and that the columns can still be resized and the rows are still virtualized.
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        [Theory]
+        [InlineData(ServicesGrid)]
+        [InlineData(LogsGrid)]
+        public void Corner_LeavesTheLayoutAndTheInputOfTheGridAlone(string gridName)
+        {
+            OnGrid(gridName, "Light", WideWidth, (root, grid) =>
+            {
+                // Arrange
+                var scrollBar = GetVerticalScrollBar(grid);
+                var headerRow = GetDescendants<DataGridColumnHeadersPresenter>(grid).Single();
+                var corner = GetDescendants<Canvas>(grid).Single(canvas => canvas.Children.OfType<DataGridColumnHeader>().Any());
+                var resizable = GetColumnHeaders(grid).Where(header => header.Column.CanUserResize).ToArray();
+                Assert.NotEmpty(resizable);
+
+                // Act
+                var scrollBarBounds = GetBounds(scrollBar, root);
+                var cornerBounds = GetBounds(corner, root);
+                var hit = root.InputHitTest(new Point(cornerBounds.Left + cornerBounds.Width / 2, cornerBounds.Top + cornerBounds.Height / 2));
+                var rowCount = GetDescendants<DataGridRow>(grid).Count();
+                var grippers = resizable
+                    .Select(header => GetDescendants<Thumb>(header).Single(thumb => thumb.Name == "PART_RightHeaderGripper"))
+                    .ToArray();
+
+                grid.ItemsSource = CreateRows(gridName, 1);
+                UpdateLayout(root);
+
+                // Assert
+                Assert.True(scrollBarBounds.Width > 0);
+                Assert.Equal(new Rect(scrollBarBounds.Left, GetBounds(headerRow, root).Top, scrollBarBounds.Width, headerRow.ActualHeight), cornerBounds);
+                Assert.False(hit is DependencyObject element && corner.IsAncestorOf(element), "The corner takes mouse input.");
+                Assert.InRange(rowCount, 1, RowCount - 1);
+                Assert.All(grippers, gripper => Assert.Equal(Visibility.Visible, gripper.Visibility));
+                Assert.NotEqual(Visibility.Visible, scrollBar.Visibility);
+                Assert.Equal(0, corner.ActualWidth);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that the last column header is no longer followed once
+        /// <see cref="DataGridHeaderCorner.IsFilledProperty"/> is <see langword="false"/>.
+        /// </summary>
+        [Fact]
+        public void IsFilled_SetToFalse_StopsTheUpdates()
+        {
+            OnGrid(LogsGrid, "Light", WideWidth, (root, grid) =>
+            {
+                // Arrange
+                var headerRow = GetDescendants<DataGridColumnHeadersPresenter>(grid).Single();
+                var wasFilled = DataGridHeaderCorner.GetIsFilled(headerRow);
+
+                // Act
+                DataGridHeaderCorner.SetIsFilled(headerRow, false);
+                GetColumnHeaders(grid).Last().Column.Visibility = Visibility.Collapsed;
+                UpdateLayout(root);
+
+                // Assert
+                Assert.True(wasFilled);
+                Assert.Empty(GetColumnsWithoutDivider(grid));
+            });
+        }
+    }
+}

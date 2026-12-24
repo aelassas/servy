@@ -4,8 +4,8 @@ using System.Xml.Linq;
 namespace Servy.Manager.UnitTests.Views
 {
     /// <summary>
-    /// Tests that the divider lines of the select-all column header in the Servy Manager main window take their opacity
-    /// from the palette, so the high-contrast palette draws them in the system border color instead of a blend of it
+    /// Tests that the divider line of the select-all column header in the Servy Manager main window takes its opacity
+    /// from the palette, so the high-contrast palette draws it in the system border color instead of a blend of it
     /// with the background (issue #8529).
     /// </summary>
     public class ColumnHeaderDividerOpacityTests
@@ -28,7 +28,7 @@ namespace Servy.Manager.UnitTests.Views
         /// <summary>
         /// Verifies that every border of <c>src/Servy.Manager/Views/MainWindow.xaml</c> drawn in the control border color
         /// with its own opacity takes that opacity from the <c>ColumnHeaderDividerOpacity</c> palette resource, instead of
-        /// a literal that would also fade the lines in the high-contrast palette.
+        /// a literal that would also fade the line in the high-contrast palette.
         /// </summary>
         [Fact]
         public void MainWindow_ControlBorderDividers_TakeTheirOpacityFromThePalette()
@@ -45,8 +45,7 @@ namespace Servy.Manager.UnitTests.Views
                 .ToArray();
 
             // Assert
-            Assert.Equal(2, opacities.Length);
-            Assert.All(opacities, opacity => Assert.Equal(DividerOpacity, opacity));
+            Assert.Equal(new[] { DividerOpacity }, opacities);
         }
     }
 }
