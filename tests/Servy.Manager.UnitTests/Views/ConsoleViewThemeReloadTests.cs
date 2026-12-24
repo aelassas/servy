@@ -22,8 +22,8 @@ namespace Servy.Manager.UnitTests.Views
     /// Tests that the console log list keeps its scroll position and paused state when a live theme change rebuilds its
     /// template and so replaces its inner <see cref="ScrollViewer"/> (issue #8599), and which scroll events pause the console
     /// (issue #8601), that a click outside the console filter box takes its logical focus away for good (issue #8613),
-    /// and that no blank space is left below the last log line (issue #8615). The view is laid out without a window, on the thread of the shared test <see cref="Application"/>, and a
-    /// new template instance stands in for the theme change.
+    /// and that no blank space is left below the last log line (issue #8615). The view is laid out without a window, on the
+    /// thread of the shared test <see cref="Application"/>, and a new template instance stands in for the theme change.
     /// </summary>
     [Collection(AmbientTestCollection.Name)]
     public class ConsoleViewThemeReloadTests
@@ -45,8 +45,9 @@ namespace Servy.Manager.UnitTests.Views
 
         /// <summary>
         /// Builds a laid-out <see cref="ConsoleView"/> filled with log lines on the thread of the shared test application
-        /// and runs <paramref name="test"/> on it there. The keyed resources the view takes from the Servy Manager
-        /// <c>App.xaml</c> and the palette are replaced by placeholders for the duration of the call.
+        /// and runs <paramref name="test"/> on it there. The keyed styles the view takes from the Servy Manager
+        /// <c>App.xaml</c> and from <c>SharedStyles.xaml</c>, and the idle and hovered border brushes the console filter
+        /// box takes from the palette, are replaced by placeholders for the duration of the call.
         /// </summary>
         /// <param name="test">The test body.</param>
         private static void OnConsoleView(Action<ConsoleView, ConsoleViewModel> test)
