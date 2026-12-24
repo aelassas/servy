@@ -126,6 +126,13 @@ $testCases = @(
     @{ Name = "Hyphenated non-secret keys stay"; Input = "myapp.exe --foreign-key id --compat-mode on"; Expected = "myapp.exe --foreign-key id --compat-mode on" },
     @{ Name = "Long run of hyphenated keywords does not time out"; Input = "PASSWORD-" * 2500; Expected = "PASSWORD-" * 2500 },
 
+    # --- A run of joined words is tried once, from its first word (Issue #8629) ---
+    # Arrange (the loop below is the Act and the Assert)
+    @{ Name = "Very long run of joined keywords: PASSWORD-"; Input = "PASSWORD-" * 30000; Expected = "PASSWORD-" * 30000 },
+    @{ Name = "Very long run of joined keywords: api_"; Input = "api_" * 30000; Expected = "api_" * 30000 },
+    @{ Name = "Very long run of joined keywords with a value"; Input = ("PASSWORD-" * 30000) + "FILE=abc123 --verbose"; Expected = ("PASSWORD-" * 30000) + "FILE=******** --verbose" },
+    @{ Name = "Long run of joined words before a key"; Input = ("order-" * 5000) + "password=abc123 --verbose"; Expected = ("order-" * 5000) + "password=******** --verbose" },
+
     # --- Compound keywords written without a separator: camelCase, or one word (Issue #8586) ---
     # Arrange (the loop below is the Act and the Assert)
     @{ Name = "Unseparated flag: --privateKey"; Input = "myapp.exe --privateKey abc123 --verbose"; Expected = "myapp.exe --privateKey ******** --verbose" },
