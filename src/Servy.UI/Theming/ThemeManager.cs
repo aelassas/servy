@@ -421,6 +421,7 @@ namespace Servy.UI.Theming
                 ["ConsoleInputBorderBrush"] = SystemColors.GrayTextBrush,
                 ["ConsoleInputHoverBorderBrush"] = SystemColors.HotTrackBrush,
                 ["ConsoleInputFocusBorderBrush"] = SystemColors.WindowTextBrush,
+                ["ConsoleScrollBarHoverBrush"] = SystemColors.HotTrackBrush,
                 ["ConsoleTextBrush"] = SystemColors.WindowTextBrush,
                 ["ConsoleMutedTextBrush"] = SystemColors.GrayTextBrush,
                 ["ConsoleErrorBackgroundBrush"] = SystemColors.ControlBrush,

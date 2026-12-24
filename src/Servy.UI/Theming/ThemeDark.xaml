@@ -86,6 +86,9 @@
   <SolidColorBrush x:Key="ConsoleInputBorderBrush" Color="#6A6A6A" />
   <SolidColorBrush x:Key="ConsoleInputHoverBorderBrush" Color="#6E6E6E" />
   <SolidColorBrush x:Key="ConsoleInputFocusBorderBrush" Color="#464646" />
+  <!-- Scrollbar thumb and arrows of the log list under the mouse. At rest they use ConsoleInputBorderBrush, while dragged or
+       pressed ConsoleTextBrush. ConsoleInputHoverBorderBrush is too close to the color at rest to show a difference -->
+  <SolidColorBrush x:Key="ConsoleScrollBarHoverBrush" Color="#9A9A9A" />
   <SolidColorBrush x:Key="ConsoleTextBrush" Color="#DDDDDD" />
   <SolidColorBrush x:Key="ConsoleMutedTextBrush" Color="#9A9A9A" />
   <SolidColorBrush x:Key="ConsoleErrorBackgroundBrush" Color="#600000" />

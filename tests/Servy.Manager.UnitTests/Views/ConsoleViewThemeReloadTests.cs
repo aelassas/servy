@@ -9,13 +9,16 @@ using Servy.Manager.Views;
 using Servy.Manager.Views.Controls;
 using Servy.Testing;
 using Servy.UI.Services;
+using Servy.UI.Theming;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Helper = Servy.Testing.Helper;
 
@@ -29,7 +32,8 @@ namespace Servy.Manager.UnitTests.Views
     /// left below the last log line (issue #8615), that a pause ends with a switch to another service (issue #8628),
     /// and that a return to the paused service restores its scroll position, selected lines and Resume button (issue #8633),
     /// also after repeated switches between several paused services (issue #8637), unless its state was evicted or its log
-    /// was cleared (issue #8634).
+    /// was cleared (issue #8634). Also tests that the scrollbar of the log list is visible without the mouse over it in the
+    /// light, dark and high-contrast themes, and that its thumb and buttons still scroll the list (issue #8640).
     /// The view is laid out without a window, on the thread of the shared test <see cref="Application"/>, and a new
     /// template instance stands in for the theme change.
     /// </summary>
@@ -60,13 +64,17 @@ namespace Servy.Manager.UnitTests.Views
         /// Builds a laid-out <see cref="ConsoleView"/> filled with log lines on the thread of the shared test application
         /// and runs <paramref name="test"/> on it there. The keyed styles the view takes from the Servy Manager
         /// <c>App.xaml</c> and from <c>SharedStyles.xaml</c>, and the idle and hovered border brushes the console filter
-        /// box takes from the palette, are replaced by placeholders for the duration of the call.
+        /// box takes from the palette, are replaced by placeholders for the duration of the call. With a theme, the brushes and
+        /// the control styles are the real ones: the Fluent dictionary, the Servy palette and the shared styles of that theme.
         /// </summary>
         /// <param name="test">The test body.</param>
         /// <param name="repository">The repository of the view model, or <see langword="null"/> for one without services.</param>
         /// <param name="maxPausedServices">The number of services whose paused state is kept.</param>
+        /// <param name="theme">The theme, <c>Light</c>, <c>Dark</c> or <c>HC</c>, or <see langword="null"/> for the placeholder brushes. The
+        /// high-contrast dictionaries use the system colors of the machine that runs the test.</param>
         private static void OnConsoleView(
-            Action<ConsoleView, ConsoleViewModel> test, Mock<IServiceRepository>? repository = null, int maxPausedServices = MaxPausedServices)
+            Action<ConsoleView, ConsoleViewModel> test, Mock<IServiceRepository>? repository = null, int maxPausedServices = MaxPausedServices,
+            string? theme = null)
         {
             var app = Helper.EnsureApplication();
             app.Dispatcher.Invoke(() =>
@@ -76,12 +84,25 @@ namespace Servy.Manager.UnitTests.Views
                     { "ToolbarPillButtonStyle", new Style(typeof(Button)) },
                     { "DataGridSelectionColorsStyle", new Style(typeof(DataGrid)) },
                     { "ToolbarFocusVisualStyle", new Style(typeof(Control)) },
-                    { "ConsoleInputBorderBrush", Brushes.Gray },
-                    { "ConsoleInputHoverBorderBrush", Brushes.LightGray },
                 };
                 app.Resources.MergedDictionaries.Add(resources);
                 try
                 {
+                    if (theme == null)
+                    {
+                        resources.Add("ConsoleInputBorderBrush", Brushes.Gray);
+                        resources.Add("ConsoleInputHoverBorderBrush", Brushes.LightGray);
+                    }
+                    else
+                    {
+                        // Not merged into the application directly: WPF would change Application.ThemeMode then.
+                        resources.MergedDictionaries.Add(LoadDictionary("PresentationFramework.Fluent;component/Themes/Fluent." + theme + ".xaml"));
+                        resources.MergedDictionaries.Add(theme == "HC"
+                            ? (ResourceDictionary)TestReflection.InvokeNonPublicStatic(typeof(ThemeManager), "CreateHighContrastDictionary")!
+                            : LoadDictionary("Servy.UI;component/Theming/Theme" + theme + ".xaml"));
+                        resources.MergedDictionaries.Add(LoadDictionary("Servy.UI;component/Theming/SharedStyles.xaml"));
+                    }
+
                     var appConfig = new Mock<IAppConfiguration>();
                     appConfig.Setup(c => c.ConsoleMaxLines).Returns(LineCount);
                     appConfig.Setup(c => c.ConsoleMaxPausedServices).Returns(maxPausedServices);
@@ -1369,6 +1390,400 @@ namespace Servy.Manager.UnitTests.Views
                     Assert.Empty(view.LogList.SelectedItems);
                 }, CreateRepository(("Running", 1, log.Path)));
             }
+        }
+
+        /// <summary>
+        /// Loads a compiled resource dictionary.
+        /// </summary>
+        /// <param name="component">The assembly and the path of the dictionary, in pack URI component form.</param>
+        /// <returns>The dictionary.</returns>
+        private static ResourceDictionary LoadDictionary(string component)
+        {
+            return new ResourceDictionary { Source = new Uri("pack://application:,,,/" + component, UriKind.Absolute) };
+        }
+
+        /// <summary>
+        /// Gets the elements of a type below an element in the visual tree.
+        /// </summary>
+        /// <typeparam name="T">The type of the elements.</typeparam>
+        /// <param name="parent">The element to search below.</param>
+        /// <returns>The elements, in tree order.</returns>
+        private static IEnumerable<T> GetDescendants<T>(DependencyObject parent) where T : DependencyObject
+        {
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is T match)
+                {
+                    yield return match;
+                }
+
+                foreach (var descendant in GetDescendants<T>(child))
+                {
+                    yield return descendant;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets the vertical scrollbar of the log list. The search starts at the list, because the text boxes and the service
+        /// list of the view have scrollbars too.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <returns>The scrollbar.</returns>
+        private static ScrollBar GetLogScrollBar(ConsoleView view)
+        {
+            return GetDescendants<ScrollBar>(view.LogList).Single(bar => bar.Orientation == Orientation.Vertical);
+        }
+
+        /// <summary>
+        /// Gets the track of the scrollbar of the log list.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <returns>The track.</returns>
+        private static Track GetLogTrack(ConsoleView view)
+        {
+            return GetDescendants<Track>(GetLogScrollBar(view)).Single();
+        }
+
+        /// <summary>
+        /// Renders the view and reads the colors of the scrollbar of the log list: the left edge of the track, the track beside
+        /// the thumb, and the middle of the thumb.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <returns>The three colors, as rendered.</returns>
+        private static (Color Edge, Color Track, Color Thumb) GetScrollBarColors(ConsoleView view)
+        {
+            view.UpdateLayout();
+            var bitmap = new RenderTargetBitmap((int)ViewSize.Width, (int)ViewSize.Height, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(view);
+
+            var scrollBar = GetLogScrollBar(view);
+            var thumb = GetLogTrack(view).Thumb;
+            var left = scrollBar.TranslatePoint(new Point(0, 0), view).X;
+            var middle = thumb.TranslatePoint(new Point(thumb.ActualWidth / 2, thumb.ActualHeight / 2), view);
+
+            Color Read(double x)
+            {
+                var pixel = new byte[4];
+                bitmap.CopyPixels(new Int32Rect((int)x, (int)middle.Y, 1, 1), pixel, 4, 0);
+                return Color.FromArgb(pixel[3], pixel[2], pixel[1], pixel[0]);
+            }
+
+            return (Read(left), Read(left + 1), Read(middle.X));
+        }
+
+        /// <summary>
+        /// Gets the colors the scrollbar of the log list must have: the console brushes of the palette, or in high contrast the
+        /// system colors.
+        /// </summary>
+        /// <param name="view">The view that looks the brushes up.</param>
+        /// <param name="theme">The theme: <c>Light</c>, <c>Dark</c> or <c>HC</c>.</param>
+        /// <returns>The color of the track and of its edge, and of the thumb at rest, under the mouse and while dragged.</returns>
+        private static (Color Track, Color Edge, Color Idle, Color Hover, Color Drag) GetExpectedColors(ConsoleView view, string theme)
+        {
+            if (theme == "HC")
+            {
+                return (SystemColors.WindowColor, SystemColors.WindowTextColor, SystemColors.GrayTextColor, SystemColors.HotTrackColor, SystemColors.WindowTextColor);
+            }
+
+            Color Read(string key) => ((SolidColorBrush)view.FindResource(key)).Color;
+            return (Read("ConsoleBackgroundBrush"), Read("ConsoleInputFocusBorderBrush"), Read("ConsoleInputBorderBrush"),
+                Read("ConsoleScrollBarHoverBrush"), Read("ConsoleTextBrush"));
+        }
+
+        /// <summary>
+        /// Returns the WCAG 2.x contrast ratio of two colors.
+        /// </summary>
+        /// <param name="first">The first opaque color.</param>
+        /// <param name="second">The second opaque color.</param>
+        /// <returns>The ratio, from 1 for equal luminance to 21 for black on white.</returns>
+        private static double ContrastRatio(Color first, Color second)
+        {
+            double Linear(byte channel)
+            {
+                var value = channel / 255.0;
+                return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+            }
+
+            double Luminance(Color color) => 0.2126 * Linear(color.R) + 0.7152 * Linear(color.G) + 0.0722 * Linear(color.B);
+
+            var luminances = new[] { Luminance(first), Luminance(second) };
+            return (luminances.Max() + 0.05) / (luminances.Min() + 0.05);
+        }
+
+        /// <summary>
+        /// Moves the mouse of the test thread over an element, the way WPF does after a hit test, so <c>IsMouseOver</c> changes on
+        /// the element and its ancestors.
+        /// </summary>
+        /// <param name="element">The element, or <see langword="null"/> to move the mouse away.</param>
+        private static void MoveMouseOver(IInputElement? element)
+        {
+            TestReflection.InvokeNonPublic(Mouse.PrimaryDevice, "ChangeMouseOver", element, Environment.TickCount);
+        }
+
+        /// <summary>
+        /// Verifies that a log that overflows shows the track, the thumb and the arrows of its scrollbar without the mouse over it, in
+        /// the console colors of the theme, and that the thumb is easy to tell from the track (issue #8640).
+        /// </summary>
+        /// <param name="theme">The theme.</param>
+        [Theory]
+        [InlineData("Light")]
+        [InlineData("Dark")]
+        [InlineData("HC")]
+        public void LogScrollBar_AtRest_ShowsTheThumbAndTheTrack(string theme)
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                const double minimumContrast = 3;
+                var expected = GetExpectedColors(view, theme);
+                var scrollBar = GetLogScrollBar(view);
+                Assert.True(GetLogScrollViewer(view).ScrollableHeight > 0);
+                Assert.False(scrollBar.IsMouseOver);
+
+                // Act
+                var actual = GetScrollBarColors(view);
+                var arrows = GetDescendants<System.Windows.Shapes.Path>(scrollBar).ToArray();
+
+                // Assert
+                Assert.Equal(Visibility.Visible, scrollBar.Visibility);
+                Assert.Equal((expected.Edge, expected.Track, expected.Idle), actual);
+                Assert.True(ContrastRatio(actual.Thumb, actual.Track) >= minimumContrast);
+                Assert.Equal(2, arrows.Length);
+                Assert.All(arrows, arrow => Assert.True(arrow.ActualWidth > 0 && arrow.ActualHeight > 0));
+                Assert.All(arrows, arrow => Assert.Equal(expected.Idle, ((SolidColorBrush)arrow.Fill).Color));
+            }, theme: theme);
+        }
+
+        /// <summary>
+        /// Verifies that a log that fits in the list shows no scrollbar (issue #8640).
+        /// </summary>
+        [Fact]
+        public void LogScrollBar_LogThatFitsInTheList_IsNotShown()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                var scrollBar = GetLogScrollBar(view);
+                Assert.Equal(Visibility.Visible, scrollBar.Visibility);
+
+                // Act
+                vm.RawLines.Clear();
+                vm.RawLines.AddRange(Enumerable.Range(0, 5).Select(i => CreateLine(i, false)));
+                Settle(view);
+
+                // Assert
+                Assert.Equal(Visibility.Collapsed, scrollBar.Visibility);
+            }, theme: "Light");
+        }
+
+        /// <summary>
+        /// Verifies that the thumb gets brighter under the mouse, or takes another system color in high contrast, and goes back
+        /// to its color at rest when the mouse leaves (issue #8640).
+        /// </summary>
+        /// <param name="theme">The theme.</param>
+        [Theory]
+        [InlineData("Light")]
+        [InlineData("Dark")]
+        [InlineData("HC")]
+        public void LogScrollBar_ThumbUnderTheMouse_ChangesColor(string theme)
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                const double minimumStep = 1.5;
+                var expected = GetExpectedColors(view, theme);
+                var thumb = GetLogTrack(view).Thumb;
+
+                try
+                {
+                    // Act
+                    MoveMouseOver(thumb);
+                    var isMouseOver = thumb.IsMouseOver;
+                    var underTheMouse = GetScrollBarColors(view).Thumb;
+                    MoveMouseOver(null);
+                    var afterLeaving = GetScrollBarColors(view).Thumb;
+
+                    // Assert
+                    Assert.True(isMouseOver);
+                    Assert.Equal(expected.Hover, underTheMouse);
+                    Assert.Equal(expected.Idle, afterLeaving);
+                    Assert.NotEqual(afterLeaving, underTheMouse);
+                    if (theme != "HC")
+                    {
+                        Assert.True(ContrastRatio(underTheMouse, expected.Track) >= minimumStep * ContrastRatio(afterLeaving, expected.Track));
+                    }
+                }
+                finally
+                {
+                    MoveMouseOver(null);
+                }
+            }, theme: theme);
+        }
+
+        /// <summary>
+        /// Verifies that the thumb gets brighter still while it is dragged with the mouse over it, or takes another system color in
+        /// high contrast (issue #8640).
+        /// </summary>
+        /// <param name="theme">The theme.</param>
+        [Theory]
+        [InlineData("Light")]
+        [InlineData("Dark")]
+        [InlineData("HC")]
+        public void LogScrollBar_DraggedThumb_ChangesColor(string theme)
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                const double minimumStep = 1.5;
+                var expected = GetExpectedColors(view, theme);
+                var thumb = GetLogTrack(view).Thumb;
+
+                try
+                {
+                    // Act
+                    MoveMouseOver(thumb);
+                    TestReflection.InvokeNonPublic(thumb, "set_IsDragging", true);
+                    var dragged = GetScrollBarColors(view).Thumb;
+
+                    // Assert
+                    Assert.True(thumb.IsMouseOver);
+                    Assert.Equal(expected.Drag, dragged);
+                    Assert.NotEqual(expected.Hover, dragged);
+                    if (theme != "HC")
+                    {
+                        Assert.True(ContrastRatio(dragged, expected.Track) >= minimumStep * ContrastRatio(expected.Hover, expected.Track));
+                    }
+                }
+                finally
+                {
+                    TestReflection.InvokeNonPublic(thumb, "set_IsDragging", false);
+                    MoveMouseOver(null);
+                }
+            }, theme: theme);
+        }
+
+        /// <summary>
+        /// Verifies that dragging the thumb up scrolls the log list and pauses the console, and that the list still only creates
+        /// the lines in view (issue #8640).
+        /// </summary>
+        [Fact]
+        public void LogScrollBar_ThumbDraggedUp_ScrollsAndPausesTheConsole()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                var scrollViewer = GetLogScrollViewer(view);
+                RequestScroll(view, true);
+                Settle(view);
+                var bottom = scrollViewer.VerticalOffset;
+                Assert.Equal(scrollViewer.ScrollableHeight, bottom, 3);
+                Assert.False(vm.IsPaused);
+                var track = GetLogTrack(view);
+                var distance = track.ActualHeight / 4;
+                var expected = bottom + track.ValueFromDistance(0, -distance);
+
+                // Act
+                track.Thumb.RaiseEvent(new DragStartedEventArgs(0, 0));
+                track.Thumb.RaiseEvent(new DragDeltaEventArgs(0, -distance));
+                track.Thumb.RaiseEvent(new DragCompletedEventArgs(0, -distance, false));
+                Settle(view);
+
+                // Assert
+                Assert.InRange(expected, 1, bottom - 1);
+                Assert.InRange(scrollViewer.VerticalOffset, expected - 1, expected + 1);
+                Assert.True(vm.IsPaused);
+                Assert.InRange(GetDescendants<ListBoxItem>(view.LogList).Count(), 1, LineCount / 2);
+            }, theme: "Light");
+        }
+
+        /// <summary>
+        /// Verifies that the arrow buttons scroll the log list by one line, and a click on the track above or below the thumb by
+        /// about a page (issue #8640).
+        /// </summary>
+        /// <param name="page"><see langword="true"/> for a click on the track, <see langword="false"/> for an arrow button.</param>
+        /// <param name="up"><see langword="true"/> for the upper button of the two.</param>
+        [Theory]
+        [InlineData(false, true)]
+        [InlineData(false, false)]
+        [InlineData(true, true)]
+        [InlineData(true, false)]
+        public void LogScrollBar_ButtonClicked_ScrollsByALineOrAPage(bool page, bool up)
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                var scrollViewer = GetLogScrollViewer(view);
+                PauseByScrollingUp(view, vm);
+                var track = GetLogTrack(view);
+                var arrowName = up ? "PART_ButtonScrollUp" : "PART_ButtonScrollDown";
+                var button = page
+                    ? (up ? track.DecreaseRepeatButton : track.IncreaseRepeatButton)
+                    : GetDescendants<RepeatButton>(GetLogScrollBar(view)).Single(candidate => candidate.Name == arrowName);
+
+                // Act
+                TestReflection.InvokeNonPublic(button, "OnClick");
+                Settle(view);
+                var lines = (scrollViewer.VerticalOffset - MiddleOffset) * (up ? -1 : 1);
+
+                // Assert
+                if (page)
+                {
+                    Assert.InRange(lines, scrollViewer.ViewportHeight / 2, scrollViewer.ViewportHeight + 1);
+                }
+                else
+                {
+                    Assert.Equal(1, lines, 3);
+                }
+            }, theme: "Light");
+        }
+
+        /// <summary>
+        /// Verifies that the thumb keeps a height that is easy to see in a log so long that its share of the track would be
+        /// a few pixels (issue #8640).
+        /// </summary>
+        [Fact]
+        public void LogScrollBar_LongLog_KeepsTheThumbHighEnough()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                const int longLog = 20000;
+                const double minimumHeight = 24;
+                vm.RawLines.AddRange(Enumerable.Range(LineCount, longLog).Select(i => CreateLine(i, false)));
+
+                // Act
+                Settle(view);
+                var scrollViewer = GetLogScrollViewer(view);
+                var track = GetLogTrack(view);
+                var share = track.ActualHeight * scrollViewer.ViewportHeight / scrollViewer.ExtentHeight;
+
+                // Assert
+                Assert.True(share < minimumHeight / 2);
+                Assert.Equal(minimumHeight, track.Thumb.ActualHeight, 3);
+            }, theme: "Light");
+        }
+
+        /// <summary>
+        /// Verifies that only the log list has the console scrollbar, not the rest of the view (issue #8640).
+        /// </summary>
+        [Fact]
+        public void LogScrollBar_Style_IsLimitedToTheLogList()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                var applicationStyle = Application.Current.FindResource(typeof(ScrollBar));
+
+                // Act
+                var viewStyle = view.FindResource(typeof(ScrollBar));
+                var logListStyle = view.LogList.FindResource(typeof(ScrollBar));
+
+                // Assert
+                Assert.Same(applicationStyle, viewStyle);
+                Assert.NotSame(applicationStyle, logListStyle);
+            }, theme: "Light");
         }
     }
 }

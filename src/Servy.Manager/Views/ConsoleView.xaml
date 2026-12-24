@@ -3,6 +3,7 @@
                                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                                xmlns:sys="clr-namespace:System;assembly=mscorlib"
                                 xmlns:resx="clr-namespace:Servy.Manager.Resources"
                                 xmlns:models="clr-namespace:Servy.Manager.Models"
                                 xmlns:views="clr-namespace:Servy.Manager.Views"
@@ -166,6 +167,130 @@
                  AutomationProperties.Name="{x:Static resx:Strings.Automation_ConsoleLogList_Name}"
                  AutomationProperties.AutomationId="ConsoleLogList"
                  AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ConsoleLogList_HelpText}">
+          <ListBox.Resources>
+            <!-- The Fluent thumb is a thin translucent line that takes its color from the app theme, so on the always dark console
+                 it can't be seen in the light theme. This scrollbar has its track and thumb drawn at rest, in console colors. -->
+            <Style x:Key="ConsoleScrollBarLineButtonStyle" TargetType="RepeatButton">
+              <Setter Property="OverridesDefaultStyle" Value="True" />
+              <Setter Property="Focusable" Value="False" />
+              <Setter Property="Height" Value="12" />
+              <Setter Property="Foreground" Value="{DynamicResource ConsoleInputBorderBrush}" />
+              <Setter Property="Template">
+                <Setter.Value>
+                  <ControlTemplate TargetType="RepeatButton">
+                    <Border Background="Transparent">
+                      <Path Data="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                            Fill="{TemplateBinding Foreground}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                    </Border>
+                  </ControlTemplate>
+                </Setter.Value>
+              </Setter>
+              <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter Property="Foreground" Value="{DynamicResource ConsoleScrollBarHoverBrush}" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter Property="Foreground" Value="{DynamicResource ConsoleTextBrush}" />
+                </Trigger>
+              </Style.Triggers>
+            </Style>
+
+            <Style x:Key="ConsoleScrollBarPageButtonStyle" TargetType="RepeatButton">
+              <Setter Property="OverridesDefaultStyle" Value="True" />
+              <Setter Property="Focusable" Value="False" />
+              <Setter Property="Template">
+                <Setter.Value>
+                  <ControlTemplate TargetType="RepeatButton">
+                    <Border Background="Transparent" />
+                  </ControlTemplate>
+                </Setter.Value>
+              </Setter>
+            </Style>
+
+            <Style x:Key="ConsoleScrollBarThumbStyle" TargetType="Thumb">
+              <Setter Property="OverridesDefaultStyle" Value="True" />
+              <Setter Property="Focusable" Value="False" />
+              <Setter Property="Background" Value="{DynamicResource ConsoleInputBorderBrush}" />
+              <Setter Property="Template">
+                <Setter.Value>
+                  <ControlTemplate TargetType="Thumb">
+                    <Border Background="Transparent">
+                      <Border Margin="2,0" Background="{TemplateBinding Background}" CornerRadius="3" />
+                    </Border>
+                  </ControlTemplate>
+                </Setter.Value>
+              </Setter>
+              <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter Property="Background" Value="{DynamicResource ConsoleScrollBarHoverBrush}" />
+                </Trigger>
+                <Trigger Property="IsDragging" Value="True">
+                  <Setter Property="Background" Value="{DynamicResource ConsoleTextBrush}" />
+                </Trigger>
+              </Style.Triggers>
+            </Style>
+
+            <!-- Only the vertical scrollbar: the log list never scrolls sideways -->
+            <Style TargetType="ScrollBar">
+              <Setter Property="OverridesDefaultStyle" Value="True" />
+              <Setter Property="SnapsToDevicePixels" Value="True" />
+              <Setter Property="Width" Value="12" />
+              <Setter Property="Background" Value="{DynamicResource ConsoleBackgroundBrush}" />
+              <Setter Property="BorderBrush" Value="{DynamicResource ConsoleInputFocusBorderBrush}" />
+              <Setter Property="BorderThickness" Value="1,0,0,0" />
+              <Setter Property="Template">
+                <Setter.Value>
+                  <ControlTemplate TargetType="ScrollBar">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}">
+                      <Grid>
+                        <Grid.RowDefinitions>
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="*" />
+                          <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- The names of the two arrow buttons are the ones the Fluent scrollbar gives them -->
+                        <RepeatButton x:Name="PART_ButtonScrollUp"
+                                      Grid.Row="0"
+                                      Command="ScrollBar.LineUpCommand"
+                                      Content="M 0,4 L 3.5,0 L 7,4 Z"
+                                      Style="{StaticResource ConsoleScrollBarLineButtonStyle}"
+                                      AutomationProperties.Name="Scroll Up" />
+
+                        <Track x:Name="PART_Track" Grid.Row="1" IsDirectionReversed="True">
+                          <Track.Resources>
+                            <!-- The track makes the thumb at least half this high, so it stays easy to see in a long log -->
+                            <sys:Double x:Key="{x:Static SystemParameters.VerticalScrollBarButtonHeightKey}">48</sys:Double>
+                          </Track.Resources>
+                          <Track.DecreaseRepeatButton>
+                            <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource ConsoleScrollBarPageButtonStyle}" />
+                          </Track.DecreaseRepeatButton>
+                          <Track.Thumb>
+                            <Thumb Style="{StaticResource ConsoleScrollBarThumbStyle}" />
+                          </Track.Thumb>
+                          <Track.IncreaseRepeatButton>
+                            <RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource ConsoleScrollBarPageButtonStyle}" />
+                          </Track.IncreaseRepeatButton>
+                        </Track>
+
+                        <RepeatButton x:Name="PART_ButtonScrollDown"
+                                      Grid.Row="2"
+                                      Command="ScrollBar.LineDownCommand"
+                                      Content="M 0,0 L 7,0 L 3.5,4 Z"
+                                      Style="{StaticResource ConsoleScrollBarLineButtonStyle}"
+                                      AutomationProperties.Name="Scroll Down" />
+                      </Grid>
+                    </Border>
+                  </ControlTemplate>
+                </Setter.Value>
+              </Setter>
+            </Style>
+          </ListBox.Resources>
+
           <ListBox.ItemContainerStyle>
             <Style TargetType="ListBoxItem">
               <Setter Property="Background" Value="Transparent" />
