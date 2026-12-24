@@ -13,6 +13,7 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -26,7 +27,8 @@ namespace Servy.Manager.UnitTests.Views
     /// Tests the corner above the vertical scrollbar of the services and logs grids, which scroll sideways (issue #8622): it
     /// looks like the column headers in the light, dark and high-contrast themes, it has no divider of its own, and column
     /// headers that are scrolled out do not show in it. The last column header keeps its right border in the services grid
-    /// (issue #8627) and has none in the logs grid. Each grid is loaded from the XAML of its view, and laid out and rendered to
+    /// (issue #8627) and has none in the logs grid. Also tests the background of the rows of both grids: idle, under the mouse,
+    /// selected and checked (issue #8638). Each grid is loaded from the XAML of its view, and laid out and rendered to
     /// a bitmap without a window, on the thread of the shared test <see cref="Application"/>. The high-contrast case uses the
     /// high-contrast dictionaries with the system colors of the machine that runs the test.
     /// </summary>
@@ -282,6 +284,59 @@ namespace Servy.Manager.UnitTests.Views
             var pixels = new int[width * height];
             bitmap.CopyPixels(pixels, width * sizeof(int), 0);
             return Enumerable.Range(0, height).Select(y => pixels.Skip(y * width).Take(width).ToArray()).ToArray();
+        }
+
+        /// <summary>
+        /// Moves the mouse of the test thread over an element, the way WPF does after a hit test, so <c>IsMouseOver</c> changes on
+        /// the element and its ancestors.
+        /// </summary>
+        /// <param name="element">The element, or <see langword="null"/> to move the mouse away.</param>
+        private static void MoveMouseOver(IInputElement? element)
+        {
+            TestReflection.InvokeNonPublic(Mouse.PrimaryDevice, "ChangeMouseOver", element, Environment.TickCount);
+        }
+
+        /// <summary>
+        /// Gets a visible row of a grid.
+        /// </summary>
+        /// <param name="grid">The grid.</param>
+        /// <param name="index">The index of the row.</param>
+        /// <returns>The row.</returns>
+        private static DataGridRow GetRowContainer(DataGrid grid, int index)
+        {
+            return (DataGridRow)grid.ItemContainerGenerator.ContainerFromIndex(index);
+        }
+
+        /// <summary>
+        /// Gets the background colors of a row as rendered: one pixel in the empty top right corner of each visible cell.
+        /// </summary>
+        /// <param name="root">The element to render.</param>
+        /// <param name="grid">The grid.</param>
+        /// <param name="index">The index of the row.</param>
+        /// <returns>The distinct premultiplied ARGB values.</returns>
+        private static string[] GetRowColors(FrameworkElement root, DataGrid grid, int index)
+        {
+            root.UpdateLayout();
+            var pixels = Render(root);
+            var cells = GetDescendants<DataGridCell>(GetRowContainer(grid, index))
+                .Where(cell => cell.Column.Visibility == Visibility.Visible)
+                .Select(cell => GetBounds(cell, root))
+                .ToArray();
+            Assert.Equal(grid.Columns.Count(column => column.Visibility == Visibility.Visible), cells.Length);
+            return cells.Select(cell => pixels[(int)cell.Top + 3][(int)cell.Right - 4].ToString("X8")).Distinct().ToArray();
+        }
+
+        /// <summary>
+        /// Gets the color of a theme brush, in the form <see cref="GetRowColors"/> returns.
+        /// </summary>
+        /// <param name="grid">The grid that looks the brush up.</param>
+        /// <param name="key">The resource key of the brush.</param>
+        /// <returns>The color, as a list of one.</returns>
+        private static string[] GetBrushColor(DataGrid grid, string key)
+        {
+            var color = ((SolidColorBrush)grid.FindResource(key)).Color;
+            Assert.Equal(byte.MaxValue, color.A);
+            return new[] { $"{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}" };
         }
 
         /// <summary>
@@ -645,6 +700,139 @@ namespace Servy.Manager.UnitTests.Views
                 Assert.True(keptAfterSetting);
                 Assert.Equal(new[] { last }, whileKept);
                 Assert.Equal(new[] { previous }, afterClearing);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that a row that is not selected, not checked and not under the mouse is drawn in the panel color of the theme
+        /// (issue #8638).
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        /// <param name="theme">The theme.</param>
+        [Theory]
+        [MemberData(nameof(GridsAndThemes))]
+        public void IdleRow_UsesThePanelColorOfTheTheme(string gridName, string theme)
+        {
+            OnGrid(gridName, theme, WideWidth, (root, grid) =>
+            {
+                // Arrange
+                var expected = GetBrushColor(grid, "PanelBackgroundBrush");
+
+                // Act
+                var actual = GetRowColors(root, grid, 1);
+
+                // Assert
+                Assert.Equal(expected, actual);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that the row under the mouse, and only that row, is drawn in the hover color of the theme, and that it gets the
+        /// panel color back when the mouse leaves (issue #8638).
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        /// <param name="theme">The theme.</param>
+        [Theory]
+        [MemberData(nameof(GridsAndThemes))]
+        public void RowUnderTheMouse_UsesTheHoverColorOfTheTheme(string gridName, string theme)
+        {
+            OnGrid(gridName, theme, WideWidth, (root, grid) =>
+            {
+                // Arrange
+                var hover = GetBrushColor(grid, "RowHoverBrush");
+                var panel = GetBrushColor(grid, "PanelBackgroundBrush");
+                Assert.NotEqual(panel, hover);
+                var row = GetRowContainer(grid, 1);
+
+                try
+                {
+                    // Act
+                    MoveMouseOver(GetDescendants<DataGridCell>(row).Last());
+                    var isMouseOver = row.IsMouseOver;
+                    var underTheMouse = GetRowColors(root, grid, 1);
+                    var nextRow = GetRowColors(root, grid, 2);
+                    MoveMouseOver(null);
+                    var afterLeaving = GetRowColors(root, grid, 1);
+
+                    // Assert
+                    Assert.True(isMouseOver);
+                    Assert.Equal(hover, underTheMouse);
+                    Assert.Equal(panel, nextRow);
+                    Assert.Equal(panel, afterLeaving);
+                }
+                finally
+                {
+                    MoveMouseOver(null);
+                }
+            });
+        }
+
+        /// <summary>
+        /// Verifies that a selected row is drawn in the accent color of the theme, also under the mouse (issue #8638).
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        /// <param name="theme">The theme.</param>
+        [Theory]
+        [MemberData(nameof(GridsAndThemes))]
+        public void SelectedRow_UsesTheAccentColorAlsoUnderTheMouse(string gridName, string theme)
+        {
+            OnGrid(gridName, theme, WideWidth, (root, grid) =>
+            {
+                // Arrange
+                var accent = GetBrushColor(grid, "AccentBrush");
+                grid.SelectedItem = grid.Items[1];
+
+                try
+                {
+                    // Act
+                    var selected = GetRowColors(root, grid, 1);
+                    MoveMouseOver(GetRowContainer(grid, 1));
+                    var underTheMouse = GetRowColors(root, grid, 1);
+
+                    // Assert
+                    Assert.Equal(accent, selected);
+                    Assert.Equal(accent, underTheMouse);
+                }
+                finally
+                {
+                    MoveMouseOver(null);
+                }
+            });
+        }
+
+        /// <summary>
+        /// Verifies that a checked row of the services grid is drawn in the checked color of the theme, also under the mouse
+        /// (issue #8638).
+        /// </summary>
+        /// <param name="theme">The theme.</param>
+        [Theory]
+        [InlineData("Light")]
+        [InlineData("Dark")]
+        [InlineData("HC")]
+        public void CheckedServiceRow_UsesTheCheckedColorAlsoUnderTheMouse(string theme)
+        {
+            OnGrid(ServicesGrid, theme, WideWidth, (root, grid) =>
+            {
+                // Arrange
+                var checkedColor = GetBrushColor(grid, "CheckedRowBackgroundBrush");
+                Assert.NotEqual(GetBrushColor(grid, "PanelBackgroundBrush"), checkedColor);
+                ((ServiceRowViewModel)grid.Items[1]).IsChecked = true;
+
+                try
+                {
+                    // Act
+                    var idle = GetRowColors(root, grid, 1);
+                    MoveMouseOver(GetRowContainer(grid, 1));
+                    var underTheMouse = GetRowColors(root, grid, 1);
+
+                    // Assert
+                    Assert.Equal(checkedColor, idle);
+                    Assert.Equal(checkedColor, underTheMouse);
+                }
+                finally
+                {
+                    MoveMouseOver(null);
+                }
             });
         }
     }

@@ -119,7 +119,6 @@
               Background="{DynamicResource PanelBackgroundBrush}"
               Foreground="{DynamicResource PrimaryTextBrush}"
               BorderBrush="{DynamicResource ControlBorderBrush}"
-              RowBackground="{DynamicResource PanelBackgroundBrush}"
               SelectionMode="Single"
               Margin="0,0,0,10"
               AutoGenerateColumns="False"
@@ -189,6 +188,7 @@
       <DataGrid.RowStyle>
         <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
           <Setter Property="Height" Value="26" />
+          <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
           <Setter Property="AutomationProperties.Name" Value="{Binding Message}" />
           <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
