@@ -39,7 +39,7 @@
     </DrawingBrush>
   </views:ServiceSearchUserControl.Resources>
 
-  <Grid>
+  <Grid Background="Transparent" PreviewMouseDown="RootGrid_PreviewMouseDown">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="300" />
       <ColumnDefinition Width="4*" />
@@ -63,7 +63,8 @@
         <RowDefinition Height="*" />
       </Grid.RowDefinitions>
 
-      <controls:PidBadgeControl Grid.Row="0"
+      <controls:PidBadgeControl x:Name="PidBadge"
+                                Grid.Row="0"
                                 Pid="{Binding Pid}"
                                 CopyPidCommand="{Binding CopyPidCommand}"
                                 Margin="0,0,0,6"

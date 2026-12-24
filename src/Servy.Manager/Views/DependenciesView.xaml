@@ -20,7 +20,7 @@
     <SolidColorBrush x:Key="DependencyStoppedBrush" Color="#E74C3C" />
   </views:ServiceSearchUserControl.Resources>
 
-  <Grid>
+  <Grid Background="Transparent" PreviewMouseDown="RootGrid_PreviewMouseDown">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="300" />
       <ColumnDefinition Width="4*" />
@@ -52,7 +52,8 @@
           <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <controls:PidBadgeControl Grid.Column="0"
+        <controls:PidBadgeControl x:Name="PidBadge"
+                                  Grid.Column="0"
                                   Pid="{Binding Pid}"
                                   CopyPidCommand="{Binding CopyPidCommand}"
                                   Margin="0,0,6,6"

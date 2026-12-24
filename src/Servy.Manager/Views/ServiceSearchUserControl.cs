@@ -1,10 +1,12 @@
 using Servy.Manager.Utils;
 using Servy.Manager.ViewModels;
+using Servy.UI.Helpers;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Servy.Manager.Views
 {
@@ -55,6 +57,33 @@ namespace Servy.Manager.Views
             if (DataContext is ServiceSearchViewModelBase vm && !vm.HasSearched)
             {
                 await vm.SearchCommand.ExecuteAsync(null);
+            }
+        }
+
+        /// <summary>
+        /// Clears keyboard and logical focus from an element, or from the element inside it that has the focus,
+        /// when the user clicks outside it.
+        /// </summary>
+        /// <param name="source">The original clicked element.</param>
+        /// <param name="element">The element that loses the focus.</param>
+        protected static void ClearFocusOnClickOutside(DependencyObject source, UIElement element)
+        {
+            if (Helper.IsSelfOrDescendantOf(source, element))
+            {
+                return;
+            }
+
+            if (element.IsKeyboardFocusWithin)
+            {
+                Keyboard.ClearFocus();
+            }
+
+            // Keyboard.ClearFocus leaves the focused element of the focus scope unchanged, and WPF gives the keyboard
+            // focus back to that element when the window is activated again (issues #8613 and #8625).
+            var scope = FocusManager.GetFocusScope(element);
+            if (Helper.IsSelfOrDescendantOf(FocusManager.GetFocusedElement(scope) as DependencyObject, element))
+            {
+                FocusManager.SetFocusedElement(scope, null);
             }
         }
     }
