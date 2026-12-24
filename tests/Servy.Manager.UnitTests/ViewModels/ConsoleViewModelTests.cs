@@ -340,6 +340,72 @@ namespace Servy.Manager.UnitTests.ViewModels
             });
         }
 
+        [Fact]
+        public async Task ConsoleSearchText_DiffersFromTheLineInCaseOnly_StillMatches()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    vm.RawLines.Add(new LogLine("Operation successful", LogType.StdOut));
+                    vm.RawLines.Add(new LogLine("System Crash", LogType.StdErr));
+
+                    // Act - lower case, while the line spells it "Crash"
+                    vm.ConsoleSearchText = "crash";
+                    await Helper.WaitUntilAsync(
+                        () => vm.VisibleLines.Cast<LogLine>().Count() == 1,
+                        TestTimeouts.CiGenerous,
+                        TimeSpan.FromMilliseconds(20),
+                        CancellationToken.None);
+
+                    // Assert
+                    var line = Assert.Single(vm.VisibleLines.Cast<LogLine>());
+                    Assert.Equal("System Crash", line.Text);
+                }
+            });
+        }
+
+        [Fact]
+        public async Task ConsoleSearchText_WhitespaceOnlyAfterSearch_ShowsEveryLineAndRequestsForcedScroll()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - an active search that shows one of two lines
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    vm.RawLines.Add(new LogLine("Operation successful", LogType.StdOut));
+                    vm.RawLines.Add(new LogLine("System Crash", LogType.StdErr));
+
+                    vm.ConsoleSearchText = "Crash";
+                    await Helper.WaitUntilAsync(
+                        () => vm.VisibleLines.Cast<LogLine>().Count() == 1,
+                        TestTimeouts.CiGenerous,
+                        TimeSpan.FromMilliseconds(20),
+                        CancellationToken.None);
+
+                    var scrolls = new List<bool>();
+                    vm.RequestScroll += (force) => scrolls.Add(force);
+
+                    // Act - the search box now holds only spaces
+                    vm.ConsoleSearchText = "   ";
+                    await Helper.WaitUntilAsync(
+                        () => scrolls.Count > 0,
+                        TestTimeouts.CiGenerous,
+                        TimeSpan.FromMilliseconds(20),
+                        CancellationToken.None);
+
+                    // Assert - treated as "no search": every line is back and the view jumps to the tail
+                    Assert.Equal(2, vm.VisibleLines.Cast<LogLine>().Count());
+                    Assert.Equal(new[] { true }, scrolls);
+                }
+            });
+        }
+
         #endregion
 
         #region Base Monitoring Loop (OnTickAsync) Tests
