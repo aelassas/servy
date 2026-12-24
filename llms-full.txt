@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-24T19:00:02Z
+> Generated on: 2026-12-24T23:15:01Z
 
 ---
 
@@ -983,6 +983,12 @@ The Manager provides a central place to view all installed services, their statu
 ### Performance
 
 Monitor CPU & RAM usage in real time from the Performance tab with live graphs.
+
+When you select another service, the graphs of the previous one are kept. When you return to it, its CPU and RAM graphs and values are shown again right away, and new samples are added to them. Servy Manager does not collect samples for a service that is not shown, so the time in between is missing from the graphs.
+
+The graphs of up to 10 services are kept in memory by default, besides those of the service that is shown. When there are more, the least recently used one is dropped, and its graphs start again the next time you select it. The `PerformanceMaxCachedServices` setting changes the limit, and `0` turns this off (see [Manager App Settings](https://github.com/aelassas/servy/wiki/Advanced-Configuration#manager-app-settings)).
+
+The graphs of a service start again after it was stopped, restarted (it has a new PID) or uninstalled. For the service that is shown, this is checked at every update. For the other services it is checked when you select them again, so the old graphs can be visible until the first update. Selecting a stopped service does not affect the graphs of the other services.
 
 <img alt="servy-manager-performance" src="https://github.com/user-attachments/assets/82ad2034-eb74-49fd-aabd-f68e9bac7394" />
 
@@ -2439,9 +2445,10 @@ The `Servy` service (`Servy.Host.exe`, or `Servy.Host.Net48.exe` in the .NET Fra
 | :--- | :--- | :--- |
 | `RefreshIntervalInSeconds` | `4` | Refresh interval, in seconds, for the main service list. Bounded to `[1, 3600]`. |
 | `PerformanceRefreshIntervalInMs` | `800` | Frequency, in milliseconds, of CPU/RAM graph updates. Bounded to `[100, 300000]`. |
+| `PerformanceMaxCachedServices` | `10` | Maximum number of services whose CPU and RAM graphs in the Performance tab are kept in memory while another service is shown. When the limit is passed, the least recently used one is dropped, and its graphs start again the next time it is selected. The service on screen does not count. `0` keeps none. A value outside `[0, 50]` is set to the nearest bound; a value that is not a valid whole number falls back to `10`. Both cases log a warning at startup; a missing or empty value uses `10` without one. The key is the same in `appsettings.manager.json` (.NET 10 build) and in the Manager's `.exe.config` file (.NET Framework 4.8 build). |
 | `ConsoleRefreshIntervalInMs` | `800` | Polling rate, in milliseconds, for `stdout`/`stderr` updates in the Console tab. Bounded to `[100, 300000]`. |
 | `ConsoleMaxLines` | `20000` | Maximum number of `stdout`/`stderr` lines retained in the Console tab buffer. Bounded to `[100, 40000]`. |
-| `ConsoleMaxPausedServices` | `10` | Maximum number of services whose paused Console tab state (log lines, scroll position and selected logs) is kept in memory while another service is shown. When the limit is passed, the least recently used one is dropped, and that service opens with live output the next time it is selected. Each state holds up to `ConsoleMaxLines` lines (`stdout` and `stderr` together), so a higher value can use more memory. `0` keeps none. Unlike the other numeric settings, a value outside `[0, 50]` is set to the nearest bound instead of the default; a value that is not a valid whole number falls back to `10`. Both cases log a warning at startup; a missing or empty value uses `10` without one. The key is the same in `appsettings.manager.json` (.NET 10 build) and in the Manager's `.exe.config` file (.NET Framework 4.8 build). |
+| `ConsoleMaxPausedServices` | `10` | Maximum number of services whose paused Console tab state (log lines, scroll position and selected logs) is kept in memory while another service is shown. When the limit is passed, the least recently used one is dropped, and that service opens with live output the next time it is selected. Each state holds up to `ConsoleMaxLines` lines (`stdout` and `stderr` together), so a higher value can use more memory. `0` keeps none. Unlike most other numeric settings, a value outside `[0, 50]` is set to the nearest bound instead of the default; a value that is not a valid whole number falls back to `10`. Both cases log a warning at startup; a missing or empty value uses `10` without one. The key is the same in `appsettings.manager.json` (.NET 10 build) and in the Manager's `.exe.config` file (.NET Framework 4.8 build). |
 | `DependenciesRefreshIntervalInMs` | `800` | Polling rate, in milliseconds, for the Dependencies tab. Bounded to `[100, 300000]`. |
 | `MaxBulkOperationParallelism` | `8` | Maximum concurrent SCM operations during bulk tasks. Bounded to `[1, 64]`. |
 | `SearchDebounceDelayMs` | `300` | Debounce window, in milliseconds, before the search box re-runs the filter in the Console tab. Bounded to `[100, 2000]`. |
