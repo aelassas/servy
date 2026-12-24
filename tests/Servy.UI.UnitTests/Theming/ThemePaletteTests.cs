@@ -219,7 +219,8 @@ namespace Servy.UI.UnitTests.Theming
         /// Verifies that the idle, hovered and focused borders of the console filter box are each darker than the border
         /// that state had before issue #8613, as the maintainer asked there, and that they still differ clearly from the
         /// box and from each other. The idle border, blended over the box at the idle outline opacity, is darker than the
-        /// console toolbar and the box, because a lighter one would fade into them.
+        /// console toolbar and the box, because a lighter one would fade into them. The focused border, which is 2px thick,
+        /// stays visible on the toolbar without glaring (issue #8619).
         /// </summary>
         /// <param name="fileName">The palette file name.</param>
         [Theory]
@@ -229,6 +230,8 @@ namespace Servy.UI.UnitTests.Theming
         {
             // Arrange
             const double minimumStep = 1.3;
+            const double minimumFocusContrast = 3.0;
+            const double maximumFocusContrast = 5.0;
             System.Windows.Media.Color Read(string key) =>
                 (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(PaletteBrushColor(fileName, key));
             var toolbar = Read("ConsoleToolbarBackgroundBrush");
@@ -261,6 +264,7 @@ namespace Servy.UI.UnitTests.Theming
             Assert.True(ContrastRatio(hover, box) >= minimumStep);
             Assert.True(ContrastRatio(hover, idle) >= minimumStep);
             Assert.True(ContrastRatio(focus, hover) >= minimumStep);
+            Assert.InRange(ContrastRatio(focus, toolbar), minimumFocusContrast, maximumFocusContrast);
         }
 
         /// <summary>

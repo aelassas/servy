@@ -84,8 +84,8 @@
   <!-- Console filter box outline: idle (drawn at ControlBorderIdleOpacity), hovered and focused. The console is dark in
        both themes, so the idle outline is darker than the box and the toolbar instead of lighter -->
   <SolidColorBrush x:Key="ConsoleInputBorderBrush" Color="#000000" />
-  <SolidColorBrush x:Key="ConsoleInputHoverBorderBrush" Color="#808080" />
-  <SolidColorBrush x:Key="ConsoleInputFocusBorderBrush" Color="#B0B0B0" />
+  <SolidColorBrush x:Key="ConsoleInputHoverBorderBrush" Color="#6E6E6E" />
+  <SolidColorBrush x:Key="ConsoleInputFocusBorderBrush" Color="#909090" />
   <SolidColorBrush x:Key="ConsoleTextBrush" Color="#DDDDDD" />
   <SolidColorBrush x:Key="ConsoleMutedTextBrush" Color="#9A9A9A" />
   <SolidColorBrush x:Key="ConsoleErrorBackgroundBrush" Color="#600000" />
