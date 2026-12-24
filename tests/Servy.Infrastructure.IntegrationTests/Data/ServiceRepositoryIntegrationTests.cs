@@ -159,7 +159,7 @@ namespace Servy.Infrastructure.IntegrationTests.Data
         [Fact]
         public async Task UpdateRuntimeStateAsync_UnknownService_UpdatesNothing()
         {
-            // Act
+            // Arrange & Act
             var updated = await _repository.UpdateRuntimeStateAsync("NoSuchService", new ServiceRuntimeStateDto { Pid = 1 }, CancellationToken.None);
 
             // Assert
