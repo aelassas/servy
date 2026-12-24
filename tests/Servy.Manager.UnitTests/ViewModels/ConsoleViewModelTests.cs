@@ -400,6 +400,40 @@ namespace Servy.Manager.UnitTests.ViewModels
         }
 
         [Fact]
+        public async Task OnTickAsync_ServiceAlreadyStopped_DoesNotResetTheConsoleAgain()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    // The selection has no PID: the service was already stopped before this tick
+                    var service = new ConsoleService { Name = "StoppedService", Pid = null };
+                    vm.SelectedService = service;
+                    TestReflection.GetField<DispatcherTimer>(vm, "_timer")?.Stop();
+
+                    // Seed a line that only ResetConsole -> SwitchServiceAsync would clear
+                    vm.RawLines.Add(new LogLine("Line shown before the tick", LogType.StdOut));
+                    int sessionBefore = TestReflection.GetField<int>(vm, "_currentSessionId");
+
+                    _serviceRepoMock.Setup(r => r.GetServiceConsoleStateAsync("StoppedService", It.IsAny<CancellationToken>()))
+                                    .ReturnsAsync(new ServiceConsoleStateDto { Pid = null });
+
+                    // Act
+                    var task = (Task)TestReflection.InvokeNonPublic(vm, "OnTickAsync");
+                    await task;
+
+                    // Assert - a stopped -> stopped tick is a no-op; only the running -> stopped transition resets
+                    Assert.Equal(sessionBefore, TestReflection.GetField<int>(vm, "_currentSessionId"));
+                    Assert.Single(vm.RawLines);
+                    Assert.Null(service.Pid);
+                }
+            });
+        }
+
+        [Fact]
         public async Task OnTickAsync_ValidService_PassesTheMonitoringSessionTokenToTheStateLookup()
         {
             // Arrange, Act & Assert
