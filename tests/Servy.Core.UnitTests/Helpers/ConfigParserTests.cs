@@ -556,6 +556,36 @@ namespace Servy.Core.UnitTests.Helpers
                 Assert.Contains(expectedWarning, captured.Log);
         }
 
+        [Theory]
+        [InlineData(null, 10, null)]
+        [InlineData("", 10, null)]
+        [InlineData("10", 10, null)]
+        [InlineData("0", 0, null)]
+        [InlineData("50", 50, null)]
+        [InlineData("-1", 0, "Configuration value '-1' for 'PerformanceMaxCachedServices' is out of the allowed range [0-50]. Using the nearest allowed value: 0.")]
+        [InlineData("51", 50, "Configuration value '51' for 'PerformanceMaxCachedServices' is out of the allowed range [0-50]. Using the nearest allowed value: 50.")]
+        [InlineData("many", 10, "Invalid integer value 'many' for PerformanceMaxCachedServices. Falling back to default: 10.")]
+        public void GetConfigIntClamped_PerformanceMaxCachedServices_ClampsAndWarns(string? value, int expected, string? expectedWarning)
+        {
+            // Arrange
+            var config = new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?> { { "PerformanceMaxCachedServices", value } })
+                .Build();
+
+            // Act
+            var captured = LogCapture.Run(() => ConfigParser.GetConfigIntClamped(config, "PerformanceMaxCachedServices",
+                AppConfig.DefaultPerformanceMaxCachedServices,
+                AppConfig.MinPerformanceMaxCachedServices,
+                AppConfig.MaxPerformanceMaxCachedServices));
+
+            // Assert
+            Assert.Equal(expected, captured.Result);
+            if (expectedWarning == null)
+                Assert.DoesNotContain("PerformanceMaxCachedServices", captured.Log);
+            else
+                Assert.Contains(expectedWarning, captured.Log);
+        }
+
         #endregion
     }
 }

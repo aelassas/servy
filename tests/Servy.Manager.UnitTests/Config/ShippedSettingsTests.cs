@@ -26,5 +26,23 @@ namespace Servy.Manager.UnitTests.Config
             // Assert
             Assert.Equal(AppConfig.DefaultConsoleMaxPausedServices.ToString(), Assert.Single(values));
         }
+
+        /// <summary>
+        /// Verifies that the cap on kept performance graphs is shipped with its default value (issue #8641).
+        /// </summary>
+        [Fact]
+        public void PerformanceMaxCachedServices_IsShippedWithItsDefault()
+        {
+            // Arrange
+            var file = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.Manager", "appsettings.manager.json");
+
+            // Act
+            var values = JObject.Parse(File.ReadAllText(file)).Properties()
+                .Where(property => property.Name == nameof(IAppConfiguration.PerformanceMaxCachedServices))
+                .Select(property => property.Value.ToString());
+
+            // Assert
+            Assert.Equal(AppConfig.DefaultPerformanceMaxCachedServices.ToString(), Assert.Single(values));
+        }
     }
 }

@@ -117,6 +117,9 @@ namespace Servy.Manager
         public int PerformanceRefreshIntervalMs { get; private set; }
 
         /// <inheritdoc />
+        public int PerformanceMaxCachedServices { get; private set; }
+
+        /// <inheritdoc />
         public int ConsoleRefreshIntervalMs { get; private set; }
 
         /// <inheritdoc />
@@ -346,6 +349,11 @@ namespace Servy.Manager
                         AppConfig.DefaultMonitoringRefreshIntervalMs,
                         AppConfig.MinPerformanceRefreshIntervalMs,
                         AppConfig.MaxPerformanceRefreshIntervalMs);
+
+                    PerformanceMaxCachedServices = ConfigParser.GetConfigIntClamped(config, "PerformanceMaxCachedServices",
+                        AppConfig.DefaultPerformanceMaxCachedServices,
+                        AppConfig.MinPerformanceMaxCachedServices,
+                        AppConfig.MaxPerformanceMaxCachedServices);
 
                     ConsoleRefreshIntervalMs = ConfigParser.GetConfigInt(config, "ConsoleRefreshIntervalInMs",
                         AppConfig.DefaultMonitoringRefreshIntervalMs,
