@@ -10,8 +10,8 @@ namespace Servy.Manager.UnitTests.Views
 {
     /// <summary>
     /// Tests that the console filter box of Servy Manager draws its idle, hovered and focused border with three different
-    /// dynamic brushes of the Servy Manager <c>App.xaml</c>, and that those borders are visible against the console toolbar
-    /// and the box and distinct from each other (issue #8613).
+    /// dynamic brushes of the Servy Manager <c>App.xaml</c>, and that those borders are dark, as the maintainer asked, and
+    /// distinct from the box and from each other (issue #8613).
     /// </summary>
     public class ConsoleFilterBorderTests
     {
@@ -122,15 +122,15 @@ namespace Servy.Manager.UnitTests.Views
         }
 
         /// <summary>
-        /// Verifies that the idle border has the 3:1 contrast WCAG asks of a control outline against the console toolbar
-        /// and the box, and that the hovered and focused borders each stand out further.
+        /// Verifies that the idle border is darker than the console toolbar and the box, that the hovered and focused
+        /// borders are darker than the ones the <c>main</c> branch had before issue #8613, and that the three states differ
+        /// clearly from the box and from each other.
         /// </summary>
         [Fact]
-        public void BorderStates_AreVisibleAndDistinct()
+        public void BorderStates_AreDarkAndDistinct()
         {
             // Arrange
-            const double minimumOutlineContrast = 3.0;
-            const double minimumStepBetweenStates = 1.4;
+            const double minimumStep = 1.3;
             var filterBox = LoadFilterBox();
             var brushes = LoadXaml("App.xaml").Descendants(Presentation + "SolidColorBrush").ToArray();
             Color Parse(string color) => (Color)ColorConverter.ConvertFromString(color);
@@ -142,14 +142,19 @@ namespace Servy.Manager.UnitTests.Views
             var idle = Read("ConsoleInputBorderBrush");
             var hover = Read("ConsoleInputHoverBorderBrush");
             var focus = Read("ConsoleInputFocusBorderBrush");
+            var previousHover = Parse("#9A9A9A");
+            var previousFocus = Parse("#DDDDDD");
 
             // Assert
-            Assert.True(ContrastRatio(idle, toolbar) >= minimumOutlineContrast);
-            Assert.True(ContrastRatio(idle, box) >= minimumOutlineContrast);
-            Assert.True(RelativeLuminance(hover) > RelativeLuminance(idle));
-            Assert.True(ContrastRatio(hover, idle) >= minimumStepBetweenStates);
-            Assert.True(RelativeLuminance(focus) > RelativeLuminance(hover));
-            Assert.True(ContrastRatio(focus, hover) >= minimumStepBetweenStates);
+            Assert.True(RelativeLuminance(idle) < RelativeLuminance(toolbar));
+            Assert.True(RelativeLuminance(idle) < RelativeLuminance(box));
+            Assert.True(RelativeLuminance(hover) < RelativeLuminance(previousHover));
+            Assert.True(RelativeLuminance(focus) < RelativeLuminance(previousFocus));
+            Assert.True(ContrastRatio(idle, toolbar) >= minimumStep);
+            Assert.True(ContrastRatio(idle, box) >= minimumStep);
+            Assert.True(ContrastRatio(hover, box) >= minimumStep);
+            Assert.True(ContrastRatio(hover, idle) >= minimumStep);
+            Assert.True(ContrastRatio(focus, hover) >= minimumStep);
         }
     }
 }
