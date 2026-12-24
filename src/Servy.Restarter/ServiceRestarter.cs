@@ -443,9 +443,13 @@ namespace Servy.Restarter
             }
 
             _logger?.Error($"Transitional recovery loop exhausted full timeout waiting for service '{serviceName}' to reach '{targetStatus}'.");
+            // Only the two waits above throw this type, so the last command was accepted or the service was already pending.
+            var waitRanOut = last is System.ServiceProcess.TimeoutException;
             throw new System.TimeoutException(
                 $"Service '{serviceName}' failed to reach {targetStatus} within the timeout period; " +
-                "the SCM did not accept a recovery command before the budget expired.", last);
+                (waitRanOut
+                    ? $"the wait for {targetStatus} ran out with the budget; the transition may still complete."
+                    : "the SCM did not accept a recovery command before the budget expired."), last);
         }
     }
 }
