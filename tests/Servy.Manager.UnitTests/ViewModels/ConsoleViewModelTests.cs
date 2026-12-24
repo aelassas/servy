@@ -1738,5 +1738,198 @@ namespace Servy.Manager.UnitTests.ViewModels
         }
 
         #endregion
+
+        #region Paused State Per Service Tests
+
+        /// <summary>
+        /// Selects a service, stops the monitoring timer and waits until the logs of the service are loaded.
+        /// </summary>
+        /// <param name="vm">The view model.</param>
+        /// <param name="service">The service.</param>
+        /// <returns>A task that completes when the logs are loaded.</returns>
+        private static async Task SelectAndLoadAsync(ConsoleViewModel vm, ConsoleService service)
+        {
+            vm.SelectedService = service;
+            TestReflection.GetField<DispatcherTimer>(vm, "_timer")?.Stop();
+            await WaitForLoadAsync(vm);
+        }
+
+        /// <summary>
+        /// Waits until the logs of the selected service are loaded.
+        /// </summary>
+        /// <param name="vm">The view model.</param>
+        /// <returns>A task that completes when the logs are loaded.</returns>
+        private static async Task WaitForLoadAsync(ConsoleViewModel vm)
+        {
+            for (int i = 0; i < 1000 && TestReflection.GetField<bool>(vm, "_isSwitchingService"); i++)
+            {
+                await Task.Delay(10, CancellationToken.None);
+            }
+            Assert.False(TestReflection.GetField<bool>(vm, "_isSwitchingService"), "The logs were not loaded in time.");
+        }
+
+        /// <summary>
+        /// Makes the repository report a state for the service <c>App</c>, whatever the case of the requested name.
+        /// </summary>
+        /// <param name="pid">The process ID, or <see langword="null"/> for a stopped service.</param>
+        /// <param name="stdoutPath">The active standard output path.</param>
+        private void SetupAppState(int? pid, string stdoutPath)
+        {
+            _serviceRepoMock.Setup(r => r.GetServiceConsoleStateAsync(It.Is<string>(name => name.ToLowerInvariant() == "app"), It.IsAny<CancellationToken>()))
+                            .ReturnsAsync(new ServiceConsoleStateDto { Pid = pid, ActiveStdoutPath = stdoutPath });
+        }
+
+        [Fact]
+        public async Task SelectedService_ReturnWithANewListItem_RestoresThePauseByServiceName()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - a paused service was left, and a search recreated its list item without paths
+                using (var log = new TempFile(".log").Write("one\r\ntwo\r\n"))
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    SetupAppState(1, log.Path);
+                    await SelectAndLoadAsync(vm, new ConsoleService { Name = "App", Pid = 1, StdoutPath = log.Path });
+                    var lines = vm.RawLines.ToList();
+                    Assert.Equal(2, lines.Count);
+                    vm.SetPaused(true);
+                    await SelectAndLoadAsync(vm, null);
+                    Assert.False(vm.IsPaused);
+                    Assert.Empty(vm.RawLines);
+                    var item = new ConsoleService { Name = "APP", Pid = 1 };
+                    var scrolls = new List<bool>();
+                    vm.RequestScroll += force => scrolls.Add(force);
+
+                    // Act
+                    await SelectAndLoadAsync(vm, item);
+
+                    // Assert - the kept lines are back, nothing scrolls or tails, and the next tick finds nothing to reload
+                    Assert.True(vm.IsPaused);
+                    Assert.Equal(lines, vm.RawLines);
+                    Assert.Empty(scrolls);
+                    Assert.Null(TestReflection.GetField<LogTailer>(vm, "_activeStdoutTailer"));
+                    Assert.Equal(log.Path, item.StdoutPath);
+                    int session = TestReflection.GetField<int>(vm, "_currentSessionId");
+                    await (Task)TestReflection.InvokeNonPublic(vm, "OnTickAsync");
+                    Assert.Equal(session, TestReflection.GetField<int>(vm, "_currentSessionId"));
+                    Assert.True(vm.IsPaused);
+                }
+            });
+        }
+
+        [Theory]
+        [InlineData("stopped")]
+        [InlineData("restarted")]
+        [InlineData("uninstalled")]
+        [InlineData("other log")]
+        [InlineData("log cleared")]
+        [InlineData("log deleted")]
+        [InlineData("lookup failed")]
+        public async Task SelectedService_ReturnAfterTheSavedStateBecameInvalid_IsNotPaused(string change)
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - a paused service was left
+                using (var log = new TempFile(".log").Write("one\r\ntwo\r\n"))
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var service = new ConsoleService { Name = "App", Pid = 1, StdoutPath = log.Path };
+                    SetupAppState(1, log.Path);
+                    await SelectAndLoadAsync(vm, service);
+                    vm.SetPaused(true);
+                    await SelectAndLoadAsync(vm, new ConsoleService { Name = "Other", Pid = 2 });
+                    Assert.True(TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates").ContainsKey("app"));
+
+                    switch (change)
+                    {
+                        case "stopped": SetupAppState(null, null); break;
+                        case "restarted": SetupAppState(3, log.Path); break;
+                        case "uninstalled":
+                            _serviceRepoMock.Setup(r => r.GetServiceConsoleStateAsync("App", It.IsAny<CancellationToken>())).ReturnsAsync((ServiceConsoleStateDto)null);
+                            break;
+                        case "other log": SetupAppState(1, log.Path + ".new"); break;
+                        case "log cleared": File.WriteAllText(log.Path, "new\r\n"); break;
+                        case "log deleted": File.Delete(log.Path); break;
+                        case "lookup failed":
+                            _serviceRepoMock.Setup(r => r.GetServiceConsoleStateAsync("App", It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("database locked"));
+                            break;
+                    }
+
+                    // Act
+                    await SelectAndLoadAsync(vm, service);
+
+                    // Assert - the console loaded the log as it is now, and the old state is gone
+                    Assert.False(vm.IsPaused);
+                    Assert.Empty(TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates"));
+                    int expectedLines = change == "log deleted" ? 0 : change == "log cleared" ? 1 : 2;
+                    Assert.Equal(expectedLines, vm.RawLines.Count);
+                }
+            });
+        }
+
+        [Fact]
+        public async Task SelectedService_LeftAgainBeforeTheRestoreEnds_KeepsTheSavedState()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - the state lookup of the first return does not answer yet
+                using (var log = new TempFile(".log").Write("one\r\ntwo\r\n"))
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var service = new ConsoleService { Name = "App", Pid = 1, StdoutPath = log.Path };
+                    await SelectAndLoadAsync(vm, service);
+                    vm.SetPaused(true);
+                    await SelectAndLoadAsync(vm, new ConsoleService { Name = "Other", Pid = 2 });
+                    var lookup = new TaskCompletionSource<ServiceConsoleStateDto>();
+                    _serviceRepoMock.Setup(r => r.GetServiceConsoleStateAsync("App", It.IsAny<CancellationToken>())).Returns(lookup.Task);
+                    vm.SelectedService = service;
+
+                    // Act - the user leaves before the answer, which then comes too late, and returns
+                    await SelectAndLoadAsync(vm, new ConsoleService { Name = "Other", Pid = 2 });
+                    lookup.SetResult(null);
+                    await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+                    Assert.False(vm.IsPaused);
+                    SetupAppState(1, log.Path);
+                    await SelectAndLoadAsync(vm, service);
+
+                    // Assert
+                    Assert.True(vm.IsPaused);
+                    Assert.Equal(2, vm.RawLines.Count);
+                }
+            });
+        }
+
+        [Fact]
+        public async Task OnTickAsync_SelectedServiceRestartsWhilePaused_LeavesThePausedState()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - the user paused the console of a running service
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    await SelectAndLoadAsync(vm, new ConsoleService { Name = "App", Pid = 1 });
+                    vm.SetPaused(true);
+                    Assert.True(vm.IsPaused);
+                    SetupAppState(2, null);
+
+                    // Act - the new process ID is the first sign of the restart
+                    await (Task)TestReflection.InvokeNonPublic(vm, "OnTickAsync");
+
+                    // Assert
+                    Assert.False(vm.IsPaused);
+                    Assert.Equal("2", vm.Pid);
+                }
+            });
+        }
+
+        #endregion
     }
 }

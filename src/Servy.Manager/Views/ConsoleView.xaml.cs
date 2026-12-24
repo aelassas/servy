@@ -4,6 +4,7 @@ using Servy.Manager.Models;
 using Servy.Manager.ViewModels;
 using Servy.UI.Helpers;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -57,9 +58,15 @@ namespace Servy.Manager.Views
         private double _logScrollOffset;
 
         /// <summary>
-        /// Set while <see cref="RestoreScrollOffset"/> scrolls, so that scroll does not change the paused state.
+        /// Set while <see cref="RestoreScrollOffset"/> or <see cref="OnPausedStateRestored"/> scrolls or selects,
+        /// so that does not change the paused state.
         /// </summary>
         private bool _isRestoringScrollOffset;
+
+        /// <summary>
+        /// Counts the restored paused states, so a scroll that was queued for the previous service is dropped.
+        /// </summary>
+        private int _restoreCount;
 
         /// <summary>
         /// Moves the rendered log lines down so the last one touches the bottom of the log list, set by <see cref="AlignLastLineToBottom"/>.
@@ -86,7 +93,7 @@ namespace Servy.Manager.Views
 
             LogList.SelectionChanged += (_, __) =>
             {
-                if (DataContext is ConsoleViewModel vm)
+                if (!_isRestoringScrollOffset && DataContext is ConsoleViewModel vm)
                 {
                     if (LogList.SelectedItems.Count > 0)
                     {
@@ -133,11 +140,15 @@ namespace Servy.Manager.Views
             {
                 oldVm.PropertyChanged -= OnVmPropertyChanged;
                 oldVm.RequestScroll -= OnRequestScroll;
+                oldVm.PausedStateSaving -= OnPausedStateSaving;
+                oldVm.PausedStateRestored -= OnPausedStateRestored;
             }
 
             if (e.NewValue is ConsoleViewModel newVm)
             {
                 newVm.RequestScroll += OnRequestScroll;
+                newVm.PausedStateSaving += OnPausedStateSaving;
+                newVm.PausedStateRestored += OnPausedStateRestored;
                 newVm.PropertyChanged += OnVmPropertyChanged;
             }
         }
@@ -157,8 +168,10 @@ namespace Servy.Manager.Views
                 // Snap to the bottom. The history SwitchServiceAsync reloads on resume arrives later, and the
                 // view model requests its own scroll to the end once those lines are added.
                 // Queued at Render priority rather than run inline, so the ListBox renders before the scroll.
+                int restoreCount = _restoreCount;
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
+                    if (restoreCount != _restoreCount) return;
                     OnRequestScroll(true);
                 }), DispatcherPriority.Render);
             }
@@ -244,13 +257,68 @@ namespace Servy.Manager.Views
         }
 
         /// <summary>
+        /// Adds the first line in view and the selected lines to the state of a paused console that is being left.
+        /// </summary>
+        /// <param name="state">The state to complete.</param>
+        private void OnPausedStateSaving(ConsolePausedState state)
+        {
+            // The list scrolls by line, so the offset is the index of the first line in view.
+            int top = (int)(_logScrollViewer?.VerticalOffset ?? 0);
+            state.TopLine = top < LogList.Items.Count ? LogList.Items[top] as LogLine : null;
+            state.SelectedLines = LogList.SelectedItems.OfType<LogLine>().ToList();
+        }
+
+        /// <summary>
+        /// Selects the lines of a restored state and scrolls to its first line in view, without changing the paused state.
+        /// The filter can have changed in the meantime: hidden lines are not selected, and when the first line is hidden,
+        /// the next visible one takes its place.
+        /// </summary>
+        /// <param name="state">The restored state, whose lines are in the log list again.</param>
+        private void OnPausedStateRestored(ConsolePausedState state)
+        {
+            _restoreCount++;
+            _isRestoringScrollOffset = true;
+            try
+            {
+                var visible = new HashSet<LogLine>(LogList.Items.OfType<LogLine>());
+                var selected = state.SelectedLines.Where(visible.Contains).ToList();
+
+                LogList.SelectedItems.Clear();
+                if (selected.Count > 0 && selected.Count == visible.Count)
+                {
+                    // Adding lines one by one looks each of them up in the list, which is slow after Ctrl+A.
+                    LogList.SelectAll();
+                }
+                else
+                {
+                    selected.ForEach(line => LogList.SelectedItems.Add(line));
+                }
+
+                var above = new HashSet<LogLine>(state.Lines.TakeWhile(line => !ReferenceEquals(line, state.TopLine)));
+                int top = LogList.Items.OfType<LogLine>().TakeWhile(above.Contains).Count();
+
+                // UpdateLayout raises the resulting ScrollChanged events here, while the flag is still set.
+                LogList.UpdateLayout();
+                _logScrollViewer?.ScrollToVerticalOffset(top);
+                LogList.UpdateLayout();
+            }
+            finally
+            {
+                _isRestoringScrollOffset = false;
+            }
+        }
+
+        /// <summary>
         /// Handles requests from the ViewModel to adjust the scroll position of the log list.
         /// </summary>
         /// <param name="scrollToEnd">If true, forces a scroll to the bottom regardless of current position.</param>
         private void OnRequestScroll(bool scrollToEnd = false)
         {
+            int restoreCount = _restoreCount;
             Dispatcher.BeginInvoke(new Action(() =>
             {
+                if (restoreCount != _restoreCount) return;
+
                 var sv = Helper.GetVisualChild<ScrollViewer>(LogList);
                 if (sv == null) return;
 
