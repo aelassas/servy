@@ -304,7 +304,7 @@ namespace Servy.Manager.Views
         }
 
         /// <summary>
-        /// Handles keyboard shortcuts for the log list, specifically Ctrl+C for copying.
+        /// Handles keyboard shortcuts for the log list: Esc clears the selection and Ctrl+C copies the selected lines.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The event data.</param>
