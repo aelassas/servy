@@ -5,6 +5,7 @@ using Servy.Manager.Models;
 using Servy.Manager.Services;
 using Servy.Manager.Utils;
 using Servy.Manager.ViewModels;
+using Servy.Testing;
 using Servy.UI.Services;
 using System;
 using System.Collections;
@@ -16,6 +17,7 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -28,7 +30,8 @@ namespace Servy.Manager.UnitTests.Views
     /// <summary>
     /// Tests the corner above the vertical scrollbar of the services and logs grids, which scroll sideways (issue #8622): it
     /// looks like the column headers, it has no divider of its own, and column headers that are scrolled out do not show in it.
-    /// The last column header keeps its right border in the services grid (issue #8627) and has none in the logs grid. Each
+    /// The last column header keeps its right border in the services grid (issue #8627) and has none in the logs grid. Also
+    /// tests the background of an idle row and of the row under the mouse in both grids (issue #8638). Each
     /// grid is loaded from the XAML of its view and laid out without a window, on the thread of the shared test
     /// <see cref="Application"/>, with the Windows theme of the machine that runs the test. It is not rendered to a bitmap:
     /// that sometimes kept the .NET Framework test host from exiting after the last test, so the recorded drawings are compared
@@ -204,6 +207,16 @@ namespace Servy.Manager.UnitTests.Views
         private static Rect GetBounds(FrameworkElement element, FrameworkElement root)
         {
             return new Rect(element.TranslatePoint(new Point(0, 0), root), element.RenderSize);
+        }
+
+        /// <summary>
+        /// Moves the mouse of the test thread over an element, the way WPF does after a hit test, so <c>IsMouseOver</c> changes on
+        /// the element and its ancestors.
+        /// </summary>
+        /// <param name="element">The element, or <see langword="null"/> to move the mouse away.</param>
+        private static void MoveMouseOver(IInputElement element)
+        {
+            TestReflection.InvokeNonPublic(Mouse.PrimaryDevice, "ChangeMouseOver", element, Environment.TickCount);
         }
 
         /// <summary>
@@ -630,6 +643,54 @@ namespace Servy.Manager.UnitTests.Views
                 Assert.True(keptAfterSetting);
                 Assert.Equal(new[] { last }, whileKept);
                 Assert.Equal(new[] { previous }, afterClearing);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that the row under the mouse, and only that row, has the hover background, that it gets the window background
+        /// back when the mouse leaves, and that its cells do not cover the background (issue #8638).
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        [Theory]
+        [InlineData(ServicesGrid)]
+        [InlineData(LogsGrid)]
+        public void RowUnderTheMouse_UsesTheHoverBackground(string gridName)
+        {
+            OnGrid(gridName, WideWidth, (root, grid) =>
+            {
+                // Arrange
+                var hover = ((SolidColorBrush)grid.FindResource("RowHoverBrush")).Color;
+                var window = SystemColors.WindowColor;
+                Assert.NotEqual(window, hover);
+                var row = (DataGridRow)grid.ItemContainerGenerator.ContainerFromIndex(1);
+                var nextRow = (DataGridRow)grid.ItemContainerGenerator.ContainerFromIndex(2);
+                var cells = GetDescendants<DataGridCell>(row).ToArray();
+                Assert.NotEmpty(cells);
+
+                try
+                {
+                    // Act
+                    var idle = ((SolidColorBrush)row.Background).Color;
+                    MoveMouseOver(cells.Last());
+                    var isMouseOver = row.IsMouseOver;
+                    var underTheMouse = ((SolidColorBrush)row.Background).Color;
+                    var next = ((SolidColorBrush)nextRow.Background).Color;
+                    var cellOpacities = cells.Select(cell => ((SolidColorBrush)cell.Background).Color.A).ToArray();
+                    MoveMouseOver(null);
+                    var afterLeaving = ((SolidColorBrush)row.Background).Color;
+
+                    // Assert
+                    Assert.True(isMouseOver);
+                    Assert.Equal(window, idle);
+                    Assert.Equal(hover, underTheMouse);
+                    Assert.Equal(window, next);
+                    Assert.All(cellOpacities, opacity => Assert.Equal(0, opacity));
+                    Assert.Equal(window, afterLeaving);
+                }
+                finally
+                {
+                    MoveMouseOver(null);
+                }
             });
         }
     }
