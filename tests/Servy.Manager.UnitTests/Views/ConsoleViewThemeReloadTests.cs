@@ -21,7 +21,8 @@ namespace Servy.Manager.UnitTests.Views
     /// <summary>
     /// Tests that the console log list keeps its scroll position and paused state when a live theme change rebuilds its
     /// template and so replaces its inner <see cref="ScrollViewer"/> (issue #8599), and which scroll events pause the console
-    /// (issue #8601), and that a click outside the console filter box takes its logical focus away for good (issue #8613). The view is laid out without a window, on the thread of the shared test <see cref="Application"/>, and a
+    /// (issue #8601), that a click outside the console filter box takes its logical focus away for good (issue #8613),
+    /// and that no blank space is left below the last log line (issue #8615). The view is laid out without a window, on the thread of the shared test <see cref="Application"/>, and a
     /// new template instance stands in for the theme change.
     /// </summary>
     [Collection(AmbientTestCollection.Name)]
@@ -294,6 +295,221 @@ namespace Servy.Manager.UnitTests.Views
                 Assert.True(scrolled.VerticalChange > 0);
                 Assert.True(scrolled.ViewportHeight < visibleShortLines);
                 Assert.True(scrolled.ExtentHeight - scrolled.ViewportHeight - scrolled.VerticalOffset >= 1);
+                Assert.False(vm.IsPaused);
+            });
+        }
+
+        /// <summary>
+        /// Creates a numbered log line.
+        /// </summary>
+        /// <param name="number">The number of the line.</param>
+        /// <param name="wrapped"><see langword="true"/> for a length that varies with the number, from a line that fits to one that wraps several times.</param>
+        /// <returns>The log line.</returns>
+        private static LogLine CreateLine(int number, bool wrapped)
+        {
+            return new LogLine("new " + number + (wrapped ? new string('x', number * 7 % 23 * 40) : string.Empty), LogType.StdOut);
+        }
+
+        /// <summary>
+        /// Requests a scroll of the log list the way the view model does.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <param name="scrollToEnd"><see langword="true"/> for the request that follows the initial load, <see langword="false"/> for new lines.</param>
+        private static void RequestScroll(ConsoleView view, bool scrollToEnd)
+        {
+            TestReflection.InvokeNonPublic(view, "OnRequestScroll", scrollToEnd);
+        }
+
+        /// <summary>
+        /// Gets the container of a log line, which must be realized.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <param name="index">The index of the line.</param>
+        /// <returns>The container.</returns>
+        private static ListBoxItem GetLineContainer(ConsoleView view, int index)
+        {
+            var container = view.LogList.ItemContainerGenerator.ContainerFromIndex(index) as ListBoxItem;
+            Assert.NotNull(container);
+            return container;
+        }
+
+        /// <summary>
+        /// Measures the space between the last log line and the bottom of the visible part of the log list, as rendered.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <returns>The space in device-independent pixels; negative when the last line is cut off.</returns>
+        private static double GetBottomGap(ConsoleView view)
+        {
+            var lastLine = GetLineContainer(view, view.LogList.Items.Count - 1);
+            var viewport = UI.Helpers.Helper.GetVisualChild<ScrollContentPresenter>(view.LogList);
+            Assert.NotNull(viewport);
+            return viewport.ActualHeight - lastLine.TranslatePoint(new Point(0, lastLine.ActualHeight), viewport).Y;
+        }
+
+        /// <summary>
+        /// Measures where a log line starts in the visible part of the log list, as rendered.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <param name="index">The index of the line.</param>
+        /// <returns>The distance from the top in device-independent pixels.</returns>
+        private static double GetLineTop(ConsoleView view, int index)
+        {
+            var viewport = UI.Helpers.Helper.GetVisualChild<ScrollContentPresenter>(view.LogList);
+            Assert.NotNull(viewport);
+            return GetLineContainer(view, index).TranslatePoint(new Point(0, 0), viewport).Y;
+        }
+
+        /// <summary>
+        /// Verifies that new lines, single or in back-to-back batches, keep the list at the bottom with the same spacing below
+        /// the last line as after the initial load, which is none, and do not pause the console (issue #8615).
+        /// </summary>
+        /// <param name="wrapped">Whether the lines wrap.</param>
+        /// <param name="batches">The number of batches that arrive before the list is laid out.</param>
+        [Theory]
+        [InlineData(false, 1)]
+        [InlineData(false, 3)]
+        [InlineData(true, 1)]
+        [InlineData(true, 3)]
+        public void NewLinesWhileTailing_AtTheMaximum_LeaveNoGapBelowTheLastLine(bool wrapped, int batches)
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange: the initial load
+                const int batchSize = 5;
+                const int rounds = 12;
+                var scrollViewer = GetLogScrollViewer(view);
+                var next = 0;
+                vm.RawLines.Clear();
+                vm.RawLines.AddRange(Enumerable.Range(next, LineCount).Select(i => CreateLine(i, wrapped)));
+                next += LineCount;
+                RequestScroll(view, true);
+                Settle(view);
+                Assert.Equal(0, GetBottomGap(view), 1);
+
+                for (var round = 0; round < rounds; round++)
+                {
+                    // Act
+                    for (var batch = 0; batch < batches; batch++)
+                    {
+                        vm.RawLines.AddRange(Enumerable.Range(next, batchSize).Select(i => CreateLine(i, wrapped)));
+                        next += batchSize;
+                        vm.RawLines.TrimToSize(LineCount);
+                        RequestScroll(view, false);
+                    }
+                    Settle(view);
+
+                    // Assert
+                    Assert.Equal(scrollViewer.ScrollableHeight, scrollViewer.VerticalOffset, 3);
+                    Assert.Equal(0, GetBottomGap(view), 1);
+                    Assert.False(vm.IsPaused);
+                }
+            });
+        }
+
+        /// <summary>
+        /// Verifies that the list reaches the bottom when a growing log adds wrapped lines and a single scroll to the end
+        /// would stop short of it (issue #8615).
+        /// </summary>
+        [Fact]
+        public void WrappedLinesWhileTailing_InAGrowingLog_ReachTheBottom()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                const int batchSize = 9;
+                const int rounds = 12;
+                var scrollViewer = GetLogScrollViewer(view);
+                var next = 0;
+                vm.RawLines.Clear();
+                vm.RawLines.AddRange(Enumerable.Range(next, LineCount).Select(i => CreateLine(i, true)));
+                next += LineCount;
+                RequestScroll(view, true);
+                Settle(view);
+
+                for (var round = 0; round < rounds; round++)
+                {
+                    // Act
+                    vm.RawLines.AddRange(Enumerable.Range(next, batchSize).Select(i => CreateLine(i, true)));
+                    next += batchSize;
+                    RequestScroll(view, false);
+                    Settle(view);
+
+                    // Assert
+                    Assert.Equal(scrollViewer.ScrollableHeight, scrollViewer.VerticalOffset, 3);
+                    Assert.Equal(0, GetBottomGap(view), 1);
+                    Assert.False(vm.IsPaused);
+                }
+            });
+        }
+
+        /// <summary>
+        /// Verifies that a list scrolled up from the bottom shows its first visible line flush with the top again (issue #8615).
+        /// </summary>
+        [Fact]
+        public void ScrolledUpFromTheBottom_FirstVisibleLineIsFlushWithTheTop()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange: at the bottom the lines are moved down
+                var scrollViewer = GetLogScrollViewer(view);
+                RequestScroll(view, true);
+                Settle(view);
+                Assert.Equal(0, GetBottomGap(view), 1);
+                Assert.True(GetLineTop(view, (int)scrollViewer.VerticalOffset) > 1);
+
+                // Act
+                scrollViewer.LineUp();
+                Settle(view);
+
+                // Assert
+                Assert.True(vm.IsPaused);
+                Assert.Equal(0, GetLineTop(view, (int)scrollViewer.VerticalOffset), 1);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that a log that fits in the list stays at the top instead of being moved to the bottom (issue #8615).
+        /// </summary>
+        [Fact]
+        public void LogThatFitsInTheList_StaysAtTheTop()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                const int fittingLines = 5;
+                vm.RawLines.Clear();
+                vm.RawLines.AddRange(Enumerable.Range(0, fittingLines).Select(i => CreateLine(i, false)));
+
+                // Act
+                RequestScroll(view, true);
+                Settle(view);
+
+                // Assert
+                Assert.Equal(0, GetLogScrollViewer(view).ScrollableHeight, 3);
+                Assert.Equal(0, GetLineTop(view, 0), 1);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that no gap appears below the last line when a theme change replaces the template of a list that follows
+        /// the log (issue #8615).
+        /// </summary>
+        [Fact]
+        public void TemplateReplaced_WhenNotPaused_LeavesNoGapBelowTheLastLine()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                RequestScroll(view, true);
+                Settle(view);
+
+                // Act
+                var replacement = ReplaceLogListTemplate(view);
+
+                // Assert
+                Assert.Equal(replacement.ScrollableHeight, replacement.VerticalOffset, 3);
+                Assert.True(GetLineTop(view, (int)replacement.VerticalOffset) > 1);
+                Assert.Equal(0, GetBottomGap(view), 1);
                 Assert.False(vm.IsPaused);
             });
         }

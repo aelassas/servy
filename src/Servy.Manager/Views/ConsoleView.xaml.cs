@@ -8,6 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace Servy.Manager.Views
@@ -35,6 +36,9 @@ namespace Servy.Manager.Views
         /// <summary>Defines the distance from the bottom, in log lines, that still counts as being at the bottom and resumes tailing.</summary>
         private const double ResumeAtBottomThresholdLines = 0.5;
 
+        /// <summary>Defines how many times a scroll to the end is laid out before it is accepted, even short of the bottom.</summary>
+        private const int MaxScrollToEndPasses = 4;
+
         /// <summary>Defines the distance from the bottom, in log lines, where auto-scrolling remains active.</summary>
         private const double AutoFollowBandLines = 50;
 
@@ -55,6 +59,16 @@ namespace Servy.Manager.Views
         private bool _isRestoringScrollOffset;
 
         /// <summary>
+        /// Moves the rendered log lines down so the last one touches the bottom of the log list, set by <see cref="AlignLastLineToBottom"/>.
+        /// </summary>
+        private readonly TranslateTransform _lastLineAlignment = new TranslateTransform();
+
+        /// <summary>
+        /// Set while <see cref="ScrollToEnd"/> scrolls, so a pass that stops short of the bottom does not pause the console.
+        /// </summary>
+        private bool _isScrollingToEnd;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="ConsoleView"/> class.
         /// Sets up the data context change listener to wire up ViewModel events and manages selection changes.
         /// </summary>
@@ -63,6 +77,9 @@ namespace Servy.Manager.Views
             InitializeComponent();
 
             DataContextChanged += ConsoleView_DataContextChanged;
+
+            // Not ScrollChanged: at the maximum number of lines, new lines can leave the offset, extent and viewport unchanged.
+            LogList.LayoutUpdated += (_, __) => AlignLastLineToBottom();
 
             LogList.SelectionChanged += (_, __) =>
             {
@@ -75,7 +92,7 @@ namespace Servy.Manager.Views
                     else
                     {
                         var sv = Helper.GetVisualChild<ScrollViewer>(LogList);
-                        bool isAtBottom = sv != null && sv.VerticalOffset >= (sv.ScrollableHeight - ResumeAtBottomThresholdLines);
+                        bool isAtBottom = sv != null && IsAtBottom(sv);
                         if (isAtBottom)
                         {
                             vm.SetPaused(false);
@@ -159,6 +176,7 @@ namespace Servy.Manager.Views
         /// Automatically resumes tailing only if the user scrolls to the bottom with no items selected.
         /// An event that also reports a changed number of log lines neither pauses nor resumes: it comes from
         /// new or filtered lines, and the automatic scroll to the end can still be a few lines short then.
+        /// The same goes for a scroll to the end that has not reached the bottom yet.
         /// When a theme change rebuilt the list template, the replacement <see cref="ScrollViewer"/> starts at the top:
         /// it is scrolled back to the bottom, or to the last known offset while the console is paused.
         /// </summary>
@@ -172,6 +190,7 @@ namespace Servy.Manager.Views
             // The first ScrollViewer is only recorded: nothing has been scrolled yet.
             bool isReplacement = _logScrollViewer != null && !ReferenceEquals(_logScrollViewer, sv);
             _logScrollViewer = sv;
+            AlignLastLineToBottom();
 
             if (isReplacement && DataContext is ConsoleViewModel currentVm)
             {
@@ -196,7 +215,11 @@ namespace Servy.Manager.Views
 
             if (DataContext is ConsoleViewModel vm)
             {
-                bool isAtBottom = sv.VerticalOffset >= (sv.ScrollableHeight - ResumeAtBottomThresholdLines);
+                bool isAtBottom = IsAtBottom(sv);
+
+                // Pausing here would make the next pass resume, and a resume reloads the whole history.
+                if (_isScrollingToEnd && !isAtBottom)
+                    return;
 
                 // UI/UX Logic: Resume only if at the bottom AND nothing is selected.
                 // Otherwise, stay in "Paused" mode to protect the user's focus.
@@ -251,16 +274,73 @@ namespace Servy.Manager.Views
         }
 
         /// <summary>
-        /// Scrolls the log list to the last item and snaps the scroll viewer to the bottom.
+        /// Checks whether a scroll viewer of the log list is scrolled to the bottom.
         /// </summary>
+        /// <param name="sv">The scroll viewer.</param>
+        /// <returns><see langword="true"/> when it is within <see cref="ResumeAtBottomThresholdLines"/> of the bottom.</returns>
+        private static bool IsAtBottom(ScrollViewer sv)
+        {
+            return sv.VerticalOffset >= (sv.ScrollableHeight - ResumeAtBottomThresholdLines);
+        }
+
+        /// <summary>
+        /// Scrolls the log list to the bottom.
+        /// </summary>
+        /// <remarks>
+        /// <see cref="ListBox.ScrollIntoView(object)"/> is not used: it queues a request that is based on the layout before
+        /// the new lines and can move the list off the bottom after the scroll to the end. With wrapped lines one scroll
+        /// can stop a few lines short, because the number of lines on the last page is only known once they are laid out,
+        /// so it is repeated on the updated layout until the list is at the bottom.
+        /// </remarks>
         private void ScrollToEnd()
         {
-            if (LogList.Items.Count > 0)
+            var sv = Helper.GetVisualChild<ScrollViewer>(LogList);
+            if (sv == null || LogList.Items.Count == 0) return;
+
+            _isScrollingToEnd = true;
+            try
             {
-                LogList.ScrollIntoView(LogList.Items[LogList.Items.Count - 1]);
-                var sv = Helper.GetVisualChild<ScrollViewer>(LogList);
-                sv?.ScrollToEnd();
+                for (int pass = 0; pass < MaxScrollToEndPasses; pass++)
+                {
+                    // UpdateLayout raises the resulting ScrollChanged event here, while the flag is still set.
+                    sv.ScrollToEnd();
+                    sv.UpdateLayout();
+                    if (IsAtBottom(sv)) break;
+                }
             }
+            finally
+            {
+                _isScrollingToEnd = false;
+            }
+        }
+
+        /// <summary>
+        /// Moves the rendered log lines down so no blank space is left below the last one (issue #8615).
+        /// </summary>
+        /// <remarks>
+        /// The list scrolls by whole lines, so the lines of the last page rarely fill it exactly. The rest depends on how
+        /// those lines wrap and would be left blank below them. The move is a render transform: it changes neither the
+        /// layout nor the scroll offset. Lines that all fit in the list, and a list that is scrolled up, are not moved.
+        /// </remarks>
+        private void AlignLastLineToBottom()
+        {
+            double gap = 0;
+            var sv = _logScrollViewer;
+
+            if (sv != null && sv.ScrollableHeight > 0
+                && LogList.ItemContainerGenerator.ContainerFromIndex(LogList.Items.Count - 1) is ListBoxItem lastLine
+                && VisualTreeHelper.GetParent(lastLine) is FrameworkElement panel
+                && VisualTreeHelper.GetParent(panel) is ItemsPresenter presenter)
+            {
+                if (!ReferenceEquals(presenter.RenderTransform, _lastLineAlignment))
+                    presenter.RenderTransform = _lastLineAlignment;
+
+                // Never negative: a last line taller than the list keeps showing its start.
+                gap = Math.Max(0, panel.ActualHeight - lastLine.TranslatePoint(new Point(0, lastLine.ActualHeight), panel).Y);
+            }
+
+            if (Math.Abs(_lastLineAlignment.Y - gap) >= ScrollTolerance)
+                _lastLineAlignment.Y = gap;
         }
 
         /// <summary>
