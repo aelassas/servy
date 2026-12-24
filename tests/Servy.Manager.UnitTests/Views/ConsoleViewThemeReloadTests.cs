@@ -28,7 +28,8 @@ namespace Servy.Manager.UnitTests.Views
     /// that a click outside the PID badge does the same for its Copy PID button (issue #8625), that no blank space is
     /// left below the last log line (issue #8615), that a pause ends with a switch to another service (issue #8628),
     /// and that a return to the paused service restores its scroll position, selected lines and Resume button (issue #8633),
-    /// unless its state was evicted or its log was cleared (issue #8634).
+    /// also after repeated switches between several paused services (issue #8637), unless its state was evicted or its log
+    /// was cleared (issue #8634).
     /// The view is laid out without a window, on the thread of the shared test <see cref="Application"/>, and a new
     /// template instance stands in for the theme change.
     /// </summary>
@@ -41,7 +42,7 @@ namespace Servy.Manager.UnitTests.Views
         private const int LineCount = 300;
 
         /// <summary>
-        /// The number of services whose paused state is kept.
+        /// The number of services whose paused state is kept, unless a test needs another one.
         /// </summary>
         private const int MaxPausedServices = 2;
 
@@ -63,7 +64,9 @@ namespace Servy.Manager.UnitTests.Views
         /// </summary>
         /// <param name="test">The test body.</param>
         /// <param name="repository">The repository of the view model, or <see langword="null"/> for one without services.</param>
-        private static void OnConsoleView(Action<ConsoleView, ConsoleViewModel> test, Mock<IServiceRepository>? repository = null)
+        /// <param name="maxPausedServices">The number of services whose paused state is kept.</param>
+        private static void OnConsoleView(
+            Action<ConsoleView, ConsoleViewModel> test, Mock<IServiceRepository>? repository = null, int maxPausedServices = MaxPausedServices)
         {
             var app = Helper.EnsureApplication();
             app.Dispatcher.Invoke(() =>
@@ -81,7 +84,7 @@ namespace Servy.Manager.UnitTests.Views
                 {
                     var appConfig = new Mock<IAppConfiguration>();
                     appConfig.Setup(c => c.ConsoleMaxLines).Returns(LineCount);
-                    appConfig.Setup(c => c.ConsoleMaxPausedServices).Returns(MaxPausedServices);
+                    appConfig.Setup(c => c.ConsoleMaxPausedServices).Returns(maxPausedServices);
                     appConfig.Setup(c => c.ConsoleRefreshIntervalMs).Returns(100);
 
                     using (var vm = new ConsoleViewModel(
@@ -718,10 +721,12 @@ namespace Servy.Manager.UnitTests.Views
         /// replaces the lines without changing their number.
         /// </summary>
         /// <param name="service">The name of the service, which starts every line.</param>
+        /// <param name="wrapped"><see langword="true"/> for lines of different lengths, from one that fits to one that wraps several times.</param>
         /// <returns>The content.</returns>
-        private static string CreateLog(string service)
+        private static string CreateLog(string service, bool wrapped = false)
         {
-            return string.Concat(Enumerable.Range(1, LineCount).Select(i => service + " line " + i + Environment.NewLine));
+            return string.Concat(Enumerable.Range(1, LineCount).Select(
+                i => service + " line " + i + (wrapped ? new string('x', i * 7 % 23 * 40) : string.Empty) + Environment.NewLine));
         }
 
         /// <summary>
@@ -1107,6 +1112,101 @@ namespace Servy.Manager.UnitTests.Views
                     AssertPausedAt(view, vm, secondOffset);
                     SelectAndLoad(view, vm, first);
                     AssertLiveTailing(view, vm);
+                }, CreateRepository(("First", 1, firstLog.Path), ("Second", 2, secondLog.Path)));
+            }
+        }
+
+        /// <summary>
+        /// Verifies that three services, each paused in the middle of its log with selected lines, come back with their own
+        /// scroll position, selection and Resume button on every visit, in changing orders (issue #8637).
+        /// </summary>
+        /// <param name="wrapped">Whether the log lines wrap.</param>
+        /// <param name="firstOffset">The index of the first line in view of the first service.</param>
+        /// <param name="secondOffset">The index of the first line in view of the second service.</param>
+        /// <param name="thirdOffset">The index of the first line in view of the third service.</param>
+        [Theory]
+        [InlineData(false, 100, 100, 100)]
+        [InlineData(true, 100, 100, 100)]
+        [InlineData(false, 100, 40, 180)]
+        [InlineData(true, 100, 40, 180)]
+        public void ThreePausedServices_SwitchedRepeatedly_KeepTheirScrollPositionAndSelection(
+            bool wrapped, int firstOffset, int secondOffset, int thirdOffset)
+        {
+            using (var firstLog = new TempFile(".log").Write(CreateLog("First", wrapped)))
+            using (var secondLog = new TempFile(".log").Write(CreateLog("Second", wrapped)))
+            using (var thirdLog = new TempFile(".log").Write(CreateLog("Third", wrapped)))
+            {
+                OnConsoleView((view, vm) =>
+                {
+                    // Arrange
+                    var services = new[]
+                    {
+                        new ConsoleService { Name = "First", Pid = 1 },
+                        new ConsoleService { Name = "Second", Pid = 2 },
+                        new ConsoleService { Name = "Third", Pid = 3 },
+                    };
+                    var offsets = new[] { firstOffset, secondOffset, thirdOffset };
+                    var selected = new string[services.Length][];
+                    vm.Services.AddRange(services);
+                    for (int i = 0; i < services.Length; i++)
+                    {
+                        SelectAndLoad(view, vm, services[i]);
+                        GetLogScrollViewer(view).ScrollToVerticalOffset(offsets[i]);
+                        Settle(view);
+                        SelectLines(view, offsets[i] + 1, offsets[i] + 3);
+                        selected[i] = new[] { vm.RawLines[offsets[i] + 1].Text, vm.RawLines[offsets[i] + 3].Text };
+                        AssertPausedAt(view, vm, offsets[i], selected[i]);
+                    }
+
+                    foreach (var i in new[] { 0, 1, 2, 0, 2, 1, 0 })
+                    {
+                        // Act
+                        ReturnToPaused(view, vm, services[i]);
+
+                        // Assert
+                        AssertPausedAt(view, vm, offsets[i], selected[i]);
+                    }
+                }, CreateRepository(("First", 1, firstLog.Path), ("Second", 2, secondLog.Path), ("Third", 3, thirdLog.Path)), maxPausedServices: 3);
+            }
+        }
+
+        /// <summary>
+        /// Verifies that a service paused at the top of its log with the first line selected stays at the top on every
+        /// return from another service that is paused in the middle, and does not jump to the bottom (issue #8637).
+        /// </summary>
+        /// <param name="wrapped">Whether the log lines wrap.</param>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void PausedAtTheTop_SwitchedRepeatedlyWithAnotherPausedService_StaysAtTheTop(bool wrapped)
+        {
+            using (var firstLog = new TempFile(".log").Write(CreateLog("First", wrapped)))
+            using (var secondLog = new TempFile(".log").Write(CreateLog("Second", wrapped)))
+            {
+                OnConsoleView((view, vm) =>
+                {
+                    // Arrange
+                    const int roundTrips = 4;
+                    var first = new ConsoleService { Name = "First", Pid = 1 };
+                    var second = new ConsoleService { Name = "Second", Pid = 2 };
+                    vm.Services.AddRange(new[] { first, second });
+                    SelectAndLoad(view, vm, first);
+                    PauseByScrollingUp(view, vm);
+                    SelectAndLoad(view, vm, second);
+                    GetLogScrollViewer(view).ScrollToTop();
+                    Settle(view);
+                    SelectLines(view, 0);
+                    var firstLine = vm.RawLines[0].Text;
+                    AssertPausedAt(view, vm, 0, firstLine);
+
+                    for (int i = 0; i < roundTrips; i++)
+                    {
+                        // Act & Assert
+                        ReturnToPaused(view, vm, first);
+                        AssertPausedAt(view, vm, MiddleOffset);
+                        ReturnToPaused(view, vm, second);
+                        AssertPausedAt(view, vm, 0, firstLine);
+                    }
                 }, CreateRepository(("First", 1, firstLog.Path), ("Second", 2, secondLog.Path)));
             }
         }
