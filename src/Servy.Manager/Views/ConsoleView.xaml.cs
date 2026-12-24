@@ -297,8 +297,12 @@ namespace Servy.Manager.Views
                 var above = new HashSet<LogLine>(state.Lines.TakeWhile(line => !ReferenceEquals(line, state.TopLine)));
                 int top = LogList.Items.OfType<LogLine>().TakeWhile(above.Contains).Count();
 
+                // The panel remembers the offsets it tried during a scroll until its dispatcher work is done. Emptying the list for
+                // the switch leaves such a scroll behind, and a new scroll to one of those offsets then ends at the bottom.
+                // A new panel remembers nothing.
+                LogList.ItemsPanel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(VirtualizingStackPanel)));
+
                 // UpdateLayout raises the resulting ScrollChanged events here, while the flag is still set.
-                LogList.UpdateLayout();
                 _logScrollViewer?.ScrollToVerticalOffset(top);
                 LogList.UpdateLayout();
             }
