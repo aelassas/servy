@@ -27,7 +27,7 @@ namespace Servy.Infrastructure.UnitTests.Helpers
         [Fact]
         public void IsSqliteVersionSafe_ReportsTheLoadedEngineVersion()
         {
-            // Act
+            // Arrange & Act
             DatabaseValidator.IsSqliteVersionSafe(out string detectedVersion);
 
             // Assert
@@ -85,7 +85,7 @@ namespace Servy.Infrastructure.UnitTests.Helpers
         [Fact]
         public void ShippedSqliteEngine_ClearsTheCveFloor()
         {
-            // Act
+            // Arrange & Act
             var shipped = Version.Parse(System.Data.SQLite.SQLiteConnection.SQLiteVersion);
 
             // Assert
@@ -132,7 +132,7 @@ namespace Servy.Infrastructure.UnitTests.Helpers
         [MemberData(nameof(VersionCases))]
         public void ValidateVersion_ParsesAndComparesAgainstMinimum(string inputVersion, bool expectedSafe)
         {
-            // Act
+            // Arrange & Act
             bool actualResult = DatabaseValidator.ValidateVersion(inputVersion);
 
             // Assert
