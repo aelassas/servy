@@ -83,14 +83,6 @@
         <DataGrid.Resources>
           <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
             <Setter Property="Padding" Value="10,7" />
-            <!-- The filler header behind the column headers (the one with a collapsed separator) draws the bottom line for the
-                 whole row. The theme brush is translucent, so a second line on top would be darker than in the corner -->
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Style.Triggers>
-              <Trigger Property="SeparatorVisibility" Value="Collapsed">
-                <Setter Property="BorderBrush" Value="{DynamicResource DataGridHeaderBorderBrush}" />
-              </Trigger>
-            </Style.Triggers>
           </Style>
 
           <!-- Extends the header row, and so its filler header, over the corner above the vertical scrollbar, which the
@@ -130,6 +122,16 @@
                                   CanUserReorder="False"
                                   CanUserResize="False"
                                   SortMemberPath="Name">
+            <DataGridTemplateColumn.HeaderStyle>
+              <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                <!-- The only column has no neighbor to separate from, just the corner above the vertical scrollbar -->
+                <Setter Property="SeparatorVisibility" Value="Collapsed" />
+                <!-- The filler header behind this one draws the bottom line for the whole row. The theme brush is translucent, so
+                     a second line on top would be darker than in the corner -->
+                <Setter Property="BorderBrush" Value="Transparent" />
+              </Style>
+            </DataGridTemplateColumn.HeaderStyle>
+
             <DataGridTemplateColumn.Header>
               <TextBlock AutomationProperties.Name="{x:Static resx:Strings.Automation_ServiceNameHeader_Name}"
                          FontWeight="SemiBold"

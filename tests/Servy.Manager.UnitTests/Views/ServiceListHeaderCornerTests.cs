@@ -15,9 +15,10 @@ namespace Servy.Manager.UnitTests.Views
 {
     /// <summary>
     /// Tests that the corner above the vertical scrollbar of the services list looks like the "Service" column header next to
-    /// it in the light, dark and high-contrast themes (issue #8617). The control is laid out and rendered to a bitmap without a
-    /// window, on the thread of the shared test <see cref="Application"/>. The high-contrast case uses the high-contrast
-    /// dictionaries with the system colors of the machine that runs the test.
+    /// it in the light, dark and high-contrast themes (issue #8617), with no vertical divider between them (issue #8621). The
+    /// control is laid out and rendered to a bitmap without a window, on the thread of the shared test
+    /// <see cref="Application"/>. The high-contrast case uses the high-contrast dictionaries with the system colors of the
+    /// machine that runs the test.
     /// </summary>
     [Collection(AmbientTestCollection.Name)]
     public class ServiceListHeaderCornerTests
@@ -166,6 +167,25 @@ namespace Servy.Manager.UnitTests.Views
         }
 
         /// <summary>
+        /// Renders the control and reads one horizontal line of pixels.
+        /// </summary>
+        /// <param name="control">The control.</param>
+        /// <param name="y">The vertical position of the line.</param>
+        /// <param name="left">The first column.</param>
+        /// <param name="right">The column after the last one.</param>
+        /// <returns>The premultiplied ARGB value of each pixel, from left to right.</returns>
+        private static string[] RenderRow(ServiceListControl control, double y, double left, double right)
+        {
+            var bitmap = new RenderTargetBitmap((int)ControlSize.Width, (int)ControlSize.Height, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(control);
+
+            var firstColumn = (int)Math.Round(left);
+            var pixels = new int[(int)Math.Round(right) - firstColumn];
+            bitmap.CopyPixels(new Int32Rect(firstColumn, (int)y, pixels.Length, 1), pixels, pixels.Length * sizeof(int), 0);
+            return pixels.Select(pixel => pixel.ToString("X8")).ToArray();
+        }
+
+        /// <summary>
         /// Verifies that every pixel row of the corner, the bottom line included, has the color the "Service" column header
         /// has in an empty part of the same row.
         /// </summary>
@@ -189,6 +209,38 @@ namespace Servy.Manager.UnitTests.Views
 
                 // Assert
                 Assert.Equal(headerLine, cornerLine);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that the header row has one color from the empty part of the "Service" column header to the end of the corner,
+        /// both halfway down and in the bottom line, so there is no vertical divider between them.
+        /// </summary>
+        /// <param name="theme">The theme.</param>
+        [Theory]
+        [InlineData("Light")]
+        [InlineData("Dark")]
+        [InlineData("HC")]
+        public void ServiceHeader_NextToTheCorner_HasNoVerticalDivider(string theme)
+        {
+            OnServiceList(theme, (app, control) =>
+            {
+                // Arrange
+                var serviceHeader = GetServiceHeader(control);
+                var header = GetBounds(serviceHeader, control);
+                var scrollBar = GetBounds(GetVerticalScrollBar(control), control);
+                var left = header.Left + header.Width * 0.75;
+                Assert.True(left < header.Right && header.Right < scrollBar.Right);
+
+                // Act
+                var middleRow = RenderRow(control, header.Top + header.Height / 2, left, scrollBar.Right);
+                var bottomRow = RenderRow(control, header.Bottom - 1, left, scrollBar.Right);
+
+                // Assert
+                Assert.Single(middleRow.Distinct());
+                Assert.Single(bottomRow.Distinct());
+                Assert.NotEqual(middleRow[0], bottomRow[0]);
+                Assert.Equal(Visibility.Collapsed, serviceHeader.SeparatorVisibility);
             });
         }
 
