@@ -35,11 +35,11 @@ namespace Servy.Manager.Views
         /// <summary>Defines the tolerance below which a vertical scroll change is treated as zero.</summary>
         private const double ScrollTolerance = 0.001;
 
-        /// <summary>Defines the pixel threshold from the bottom that forces an immediate resumption of tailing.</summary>
-        private const double ResumeAtBottomThresholdPx = 3;
+        /// <summary>Defines the distance from the bottom, in log lines, that still counts as being at the bottom and resumes tailing.</summary>
+        private const double ResumeAtBottomThresholdLines = 0.5;
 
-        /// <summary>Defines the pixel window from the bottom where auto-scrolling remains active.</summary>
-        private const double AutoFollowBandPx = 50;
+        /// <summary>Defines the distance from the bottom, in log lines, where auto-scrolling remains active.</summary>
+        private const double AutoFollowBandLines = 50;
 
         /// <summary>
         /// The <see cref="ScrollViewer"/> that raised the last scroll event of the log list,
@@ -78,7 +78,7 @@ namespace Servy.Manager.Views
                     else
                     {
                         var sv = Helper.GetVisualChild<ScrollViewer>(LogList);
-                        bool isAtBottom = sv != null && sv.VerticalOffset >= (sv.ScrollableHeight - ResumeAtBottomThresholdPx);
+                        bool isAtBottom = sv != null && sv.VerticalOffset >= (sv.ScrollableHeight - ResumeAtBottomThresholdLines);
                         if (isAtBottom)
                         {
                             vm.SetPaused(false);
@@ -151,6 +151,8 @@ namespace Servy.Manager.Views
         /// Monitors user-initiated scrolling within the log list.
         /// Pauses the console if the user scrolls up or has an active selection.
         /// Automatically resumes tailing only if the user scrolls to the bottom with no items selected.
+        /// An event that also reports a changed number of log lines neither pauses nor resumes: it comes from
+        /// new or filtered lines, and the automatic scroll to the end can still be a few lines short then.
         /// When a theme change rebuilt the list template, the replacement <see cref="ScrollViewer"/> starts at the top:
         /// it is scrolled back to the bottom, or to the last known offset while the console is paused.
         /// </summary>
@@ -182,9 +184,13 @@ namespace Servy.Manager.Views
             if (_isRestoringScrollOffset)
                 return;
 
+            // The list scrolls by line, so the extent is the number of log lines.
+            if (Math.Abs(e.ExtentHeightChange) >= ScrollTolerance)
+                return;
+
             if (DataContext is ConsoleViewModel vm)
             {
-                bool isAtBottom = sv.VerticalOffset >= (sv.ScrollableHeight - ResumeAtBottomThresholdPx);
+                bool isAtBottom = sv.VerticalOffset >= (sv.ScrollableHeight - ResumeAtBottomThresholdLines);
 
                 // UI/UX Logic: Resume only if at the bottom AND nothing is selected.
                 // Otherwise, stay in "Paused" mode to protect the user's focus.
@@ -230,7 +236,7 @@ namespace Servy.Manager.Views
                     ScrollToEnd();
                     _isFirstLoad = false;
                 }
-                else if (DataContext is ConsoleViewModel vm && sv.VerticalOffset >= (sv.ScrollableHeight - AutoFollowBandPx) && !vm.IsPaused)
+                else if (DataContext is ConsoleViewModel vm && sv.VerticalOffset >= (sv.ScrollableHeight - AutoFollowBandLines) && !vm.IsPaused)
                 {
                     // Only auto-scroll if the user hasn't paused (by selecting or scrolling up)
                     ScrollToEnd();

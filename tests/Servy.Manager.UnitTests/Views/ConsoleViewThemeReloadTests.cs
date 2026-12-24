@@ -8,6 +8,7 @@ using Servy.Manager.Views;
 using Servy.Testing;
 using Servy.UI.Services;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -21,8 +22,9 @@ namespace Servy.Manager.UnitTests.Views
 {
     /// <summary>
     /// Tests that the console log list keeps its scroll position and paused state when a live theme change rebuilds its
-    /// template and so replaces its inner <see cref="ScrollViewer"/> (issue #8599). The view is laid out without a window,
-    /// on the thread of the shared test <see cref="Application"/>, and a new template instance stands in for the theme change.
+    /// template and so replaces its inner <see cref="ScrollViewer"/> (issue #8599), and which scroll events pause the console
+    /// (issue #8601). The view is laid out without a window, on the thread of the shared test <see cref="Application"/>, and a
+    /// new template instance stands in for the theme change.
     /// </summary>
     [Collection(AmbientTestCollection.Name)]
     public class ConsoleViewThemeReloadTests
@@ -228,6 +230,73 @@ namespace Servy.Manager.UnitTests.Views
                 Assert.True(replacement.ScrollableHeight > MiddleOffset);
                 Assert.Equal(replacement.ScrollableHeight, replacement.VerticalOffset, 3);
                 Assert.True(vm.IsPaused);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that scrolling up a single line from the bottom pauses the console (issue #8601).
+        /// </summary>
+        [Fact]
+        public void LineUp_FromTheBottom_PausesTheConsole()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange: the list scrolls by line, not by pixel
+                var scrollViewer = GetLogScrollViewer(view);
+                Assert.Equal(LineCount, scrollViewer.ExtentHeight, 3);
+                scrollViewer.ScrollToEnd();
+                Settle(view);
+                Assert.Equal(scrollViewer.ScrollableHeight, scrollViewer.VerticalOffset, 3);
+                Assert.False(vm.IsPaused);
+
+                // Act
+                scrollViewer.LineUp();
+                Settle(view);
+
+                // Assert
+                Assert.Equal(scrollViewer.ScrollableHeight - 1, scrollViewer.VerticalOffset, 3);
+                Assert.True(vm.IsPaused);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that the console does not pause itself when wrapped lines arrive back to back and the scroll to the end
+        /// stops short of the new bottom, in an event that also reports the new number of lines (issue #8601).
+        /// </summary>
+        [Fact]
+        public void WrappedLinesArriveBackToBack_ScrollStopsShortOfTheBottom_DoesNotPauseTheConsole()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                const int batchSize = 5;
+                var scrollViewer = GetLogScrollViewer(view);
+                scrollViewer.ScrollToEnd();
+                Settle(view);
+                Assert.Equal(scrollViewer.ScrollableHeight, scrollViewer.VerticalOffset, 3);
+                Assert.False(vm.IsPaused);
+                var visibleShortLines = scrollViewer.ViewportHeight;
+
+                var events = new List<ScrollChangedEventArgs>();
+                scrollViewer.ScrollChanged += (_, e) => events.Add(e);
+
+                // The lines differ in length, from one that fits to one that wraps several times.
+                Action<int> appendBatch = first => vm.RawLines.AddRange(Enumerable.Range(first, batchSize)
+                    .Select(i => new LogLine("new " + i + new string('x', i * 7 % 23 * 40), LogType.StdOut)));
+
+                // Act: the second batch arrives before the scroll of the first one is laid out
+                appendBatch(0);
+                scrollViewer.ScrollToEnd();
+                appendBatch(batchSize);
+                view.UpdateLayout();
+
+                // Assert: one event moved the list and reported the new lines, short of the bottom because the lines wrap
+                var scrolled = Assert.Single(events);
+                Assert.Equal(2 * batchSize, scrolled.ExtentHeightChange, 3);
+                Assert.True(scrolled.VerticalChange > 0);
+                Assert.True(scrolled.ViewportHeight < visibleShortLines);
+                Assert.True(scrolled.ExtentHeight - scrolled.ViewportHeight - scrolled.VerticalOffset >= 1);
+                Assert.False(vm.IsPaused);
             });
         }
     }
