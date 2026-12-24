@@ -135,6 +135,7 @@ namespace Servy.Manager.UnitTests.Views
         [InlineData("Strings.pt-BR.resx", "Coluna")]
         [InlineData("Strings.pt-PT.resx", "Coluna")]
         [InlineData("Strings.zh-CN.resx", "列")]
+        [InlineData("Strings.zh-TW.resx", "欄")]
         public void ColumnHeaderAutomationNames_DoNotCarryTheRoleWord(string resxFile, string roleWord)
         {
             // Arrange
