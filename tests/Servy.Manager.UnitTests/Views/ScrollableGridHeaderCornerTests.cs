@@ -609,5 +609,43 @@ namespace Servy.Manager.UnitTests.Views
                 Assert.Empty(GetColumnsWithoutDivider(grid));
             });
         }
+
+        /// <summary>
+        /// Verifies that a header row keeps the divider of its last visible column header once
+        /// <see cref="DataGridHeaderCorner.SetKeepsLastDivider(DataGridColumnHeadersPresenter, bool)"/> is called with
+        /// <see langword="true"/>, that a divider hidden before that call stays hidden, and that the dividers follow the last
+        /// visible column again once it is called with <see langword="false"/>.
+        /// </summary>
+        [Fact]
+        public void KeepsLastDivider_SetOnAFilledHeaderRow_StopsAndResumesHidingTheLastDivider()
+        {
+            OnGrid(LogsGrid, "Light", WideWidth, (root, grid) =>
+            {
+                // Arrange
+                var headerRow = GetDescendants<DataGridColumnHeadersPresenter>(grid).Single();
+                var columns = GetColumnHeaders(grid).Select(header => header.Column).ToArray();
+                var last = columns[columns.Length - 1];
+                var previous = columns[columns.Length - 2];
+                var keptAtFirst = DataGridHeaderCorner.GetKeepsLastDivider(headerRow);
+
+                // Act
+                DataGridHeaderCorner.SetKeepsLastDivider(headerRow, true);
+                var keptAfterSetting = DataGridHeaderCorner.GetKeepsLastDivider(headerRow);
+                previous.DisplayIndex = grid.Columns.Count - 1;
+                UpdateLayout(root);
+                var whileKept = GetColumnsWithoutDivider(grid);
+
+                DataGridHeaderCorner.SetKeepsLastDivider(headerRow, false);
+                root.InvalidateArrange();
+                UpdateLayout(root);
+                var afterClearing = GetColumnsWithoutDivider(grid);
+
+                // Assert
+                Assert.False(keptAtFirst);
+                Assert.True(keptAfterSetting);
+                Assert.Equal(new[] { last }, whileKept);
+                Assert.Equal(new[] { previous }, afterClearing);
+            });
+        }
     }
 }
