@@ -12,9 +12,9 @@
 
     <!-- Outline of the console filter box: idle, hovered and focused. The console surfaces keep their fixed dark
          colors in High Contrast too, so these keep the same contrast there -->
-    <SolidColorBrush x:Key="ConsoleInputBorderBrush" Color="#151515" />
+    <SolidColorBrush x:Key="ConsoleInputBorderBrush" Color="#5A5A5A" />
     <SolidColorBrush x:Key="ConsoleInputHoverBorderBrush" Color="#6E6E6E" />
-    <SolidColorBrush x:Key="ConsoleInputFocusBorderBrush" Color="#909090" />
+    <SolidColorBrush x:Key="ConsoleInputFocusBorderBrush" Color="#464646" />
 
     <!-- Performance graph brushes -->
     <SolidColorBrush x:Key="AccentFillBrush" Color="#80C3ECFA" />

@@ -134,7 +134,7 @@
                     </Trigger>
                     <Trigger Property="IsKeyboardFocused" Value="True">
                       <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource ConsoleInputFocusBorderBrush}" />
-                      <Setter TargetName="RootBorder" Property="BorderThickness" Value="2" />
+                      <Setter TargetName="RootBorder" Property="BorderThickness" Value="1" />
                     </Trigger>
                   </ControlTemplate.Triggers>
                 </ControlTemplate>

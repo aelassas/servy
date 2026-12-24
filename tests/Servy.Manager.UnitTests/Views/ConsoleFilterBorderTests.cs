@@ -93,8 +93,8 @@ namespace Servy.Manager.UnitTests.Views
 
         /// <summary>
         /// Verifies that every border state takes its own brush through <c>DynamicResource</c>, that the focused border is
-        /// also thicker, and that the focus trigger comes after the hover trigger, so a focused box keeps its focus border
-        /// while it is hovered.
+        /// as thin as the idle one (issue #8626), and that the focus trigger comes after the hover trigger, so a focused box
+        /// keeps its focus border while it is hovered.
         /// </summary>
         [Fact]
         public void BorderStates_UseDistinctDynamicBrushes()
@@ -117,23 +117,23 @@ namespace Servy.Manager.UnitTests.Views
             Assert.Equal("{DynamicResource ConsoleInputHoverBorderBrush}", hoverBrush);
             Assert.Equal("{DynamicResource ConsoleInputFocusBorderBrush}", focusBrush);
             Assert.Equal("1", idleThickness);
-            Assert.Equal("2", focusThickness);
+            Assert.Equal("1", focusThickness);
             Assert.Equal(new[] { "IsMouseOver", "IsKeyboardFocused" }, triggerOrder);
         }
 
         /// <summary>
-        /// Verifies that the idle border is darker than the console toolbar and the box, that the hovered and focused
-        /// borders are darker than the ones the <c>main</c> branch had before issue #8613, and that the three states differ
-        /// clearly from the box and from each other. The focused border, which is 2px thick, stays visible on the toolbar
-        /// without glaring (issue #8619).
+        /// Verifies that the hovered and focused borders are darker than the ones the <c>main</c> branch had before issue
+        /// #8613, and that the three states differ clearly from the console toolbar and from each other. The idle border is a
+        /// gray slightly darker than the hovered one instead of near black, and the focused border, which is 1px thick like
+        /// the other two, is the darkest of the three (issue #8626).
         /// </summary>
         [Fact]
         public void BorderStates_AreDarkAndDistinct()
         {
             // Arrange
             const double minimumStep = 1.3;
-            const double minimumFocusContrast = 3.0;
-            const double maximumFocusContrast = 5.0;
+            const double maximumIdleToHoverStep = 1.6;
+            const double minimumBoxStep = 1.1;
             var filterBox = LoadFilterBox();
             var brushes = LoadXaml("App.xaml").Descendants(Presentation + "SolidColorBrush").ToArray();
             Color Parse(string color) => (Color)ColorConverter.ConvertFromString(color);
@@ -149,16 +149,18 @@ namespace Servy.Manager.UnitTests.Views
             var previousFocus = Parse("#DDDDDD");
 
             // Assert
-            Assert.True(RelativeLuminance(idle) < RelativeLuminance(toolbar));
-            Assert.True(RelativeLuminance(idle) < RelativeLuminance(box));
+            Assert.True(RelativeLuminance(idle) < RelativeLuminance(hover));
+            Assert.True(RelativeLuminance(focus) < RelativeLuminance(idle));
             Assert.True(RelativeLuminance(hover) < RelativeLuminance(previousHover));
             Assert.True(RelativeLuminance(focus) < RelativeLuminance(previousFocus));
             Assert.True(ContrastRatio(idle, toolbar) >= minimumStep);
-            Assert.True(ContrastRatio(idle, box) >= minimumStep);
+            Assert.True(ContrastRatio(idle, box) >= minimumBoxStep);
             Assert.True(ContrastRatio(hover, box) >= minimumStep);
-            Assert.True(ContrastRatio(hover, idle) >= minimumStep);
+            Assert.True(ContrastRatio(focus, box) >= minimumBoxStep);
+            Assert.InRange(ContrastRatio(hover, idle), minimumStep, maximumIdleToHoverStep);
+            Assert.True(ContrastRatio(focus, idle) >= minimumStep);
             Assert.True(ContrastRatio(focus, hover) >= minimumStep);
-            Assert.InRange(ContrastRatio(focus, toolbar), minimumFocusContrast, maximumFocusContrast);
+            Assert.True(ContrastRatio(focus, toolbar) >= minimumStep);
         }
     }
 }
