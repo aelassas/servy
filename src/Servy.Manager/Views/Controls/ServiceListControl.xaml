@@ -84,6 +84,12 @@
             <Setter Property="Padding" Value="10,7" />
           </Style>
 
+          <!-- Extends the header row, and so its filler header, over the corner above the vertical scrollbar, which the
+               DataGrid template leaves empty -->
+          <Style TargetType="DataGridColumnHeadersPresenter">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+          </Style>
+
           <Style TargetType="DataGridRow">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
