@@ -285,8 +285,7 @@ namespace Servy.Manager.UnitTests.Views
                 scrollViewer.ScrollChanged += (_, e) => events.Add(e);
 
                 // The lines differ in length, from one that fits to one that wraps several times.
-                Action<int> appendBatch = first => vm.RawLines.AddRange(Enumerable.Range(first, batchSize)
-                    .Select(i => new LogLine("new " + i + new string('x', i * 7 % 23 * 40), LogType.StdOut)));
+                Action<int> appendBatch = first => vm.RawLines.AddRange(Enumerable.Range(first, batchSize).Select(i => CreateLine(i, true)));
 
                 // Act: the second batch arrives before the scroll of the first one is laid out
                 appendBatch(0);
