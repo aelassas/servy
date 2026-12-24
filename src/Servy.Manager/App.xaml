@@ -10,6 +10,12 @@
     <!-- 1px border on framed controls -->
     <SolidColorBrush x:Key="ControlBorderBrush" Color="#757575" />
 
+    <!-- Outline of the console filter box: idle, hovered and focused. The console surfaces keep their fixed dark
+         colors in High Contrast too, so these keep the same contrast there -->
+    <SolidColorBrush x:Key="ConsoleInputBorderBrush" Color="#9E9E9E" />
+    <SolidColorBrush x:Key="ConsoleInputHoverBorderBrush" Color="#C4C4C4" />
+    <SolidColorBrush x:Key="ConsoleInputFocusBorderBrush" Color="#FFFFFF" />
+
     <!-- Performance graph brushes -->
     <SolidColorBrush x:Key="AccentFillBrush" Color="#80C3ECFA" />
     <SolidColorBrush x:Key="AccentGridPenBrush" Color="#EBEBEB" />

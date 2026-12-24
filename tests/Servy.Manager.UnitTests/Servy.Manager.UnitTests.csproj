@@ -178,6 +178,7 @@
     <Compile Include="ViewModels\ServiceSearchViewModelBaseTests.cs" />
     <Compile Include="Views\AutomationAttributesTests.cs" />
     <Compile Include="Views\ColumnSizeToHeaderTests.cs" />
+    <Compile Include="Views\ConsoleFilterBorderTests.cs" />
     <Compile Include="Views\ConsoleViewInfoTextTests.cs" />
     <Compile Include="Views\ConsoleViewThemeReloadTests.cs" />
     <Compile Include="Views\FocusablePanelTabStopTests.cs" />

@@ -96,15 +96,49 @@
                      Text="{Binding ConsoleSearchText, UpdateSourceTrigger=PropertyChanged}"
                      Background="#4E4E4E"
                      Foreground="White"
-                     BorderThickness="0"
+                     BorderBrush="{DynamicResource ConsoleInputBorderBrush}"
+                     BorderThickness="1"
                      Padding="3"
+                     VerticalContentAlignment="Center"
                      SnapsToDevicePixels="False"
                      UseLayoutRounding="False"
                      TextOptions.TextFormattingMode="Display"
                      TextOptions.TextRenderingMode="ClearType"
                      AutomationProperties.Name="{x:Static resx:Strings.Automation_ConsoleFilterTextBox_Name}"
                      AutomationProperties.AutomationId="ConsoleFilterTextBox"
-                     AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ConsoleFilterTextBox_HelpText}" />
+                     AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ConsoleFilterTextBox_HelpText}">
+              <TextBox.Template>
+                <ControlTemplate TargetType="TextBox">
+                  <Grid SnapsToDevicePixels="True">
+                    <Border x:Name="RootGrid"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="2"
+                            SnapsToDevicePixels="True" />
+                    <ScrollViewer x:Name="PART_ContentHost"
+                                  Margin="{TemplateBinding Padding}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  Focusable="False"
+                                  HorizontalScrollBarVisibility="Hidden"
+                                  VerticalScrollBarVisibility="Hidden" />
+                    <Border x:Name="RootBorder"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="2"
+                            IsHitTestVisible="False"
+                            SnapsToDevicePixels="True" />
+                  </Grid>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                      <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource ConsoleInputHoverBorderBrush}" />
+                    </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                      <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource ConsoleInputFocusBorderBrush}" />
+                      <Setter TargetName="RootBorder" Property="BorderThickness" Value="2" />
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </TextBox.Template>
+            </TextBox>
           </DockPanel>
         </Border>
 

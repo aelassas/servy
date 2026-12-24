@@ -89,17 +89,26 @@ namespace Servy.Manager.Views
         }
 
         /// <summary>
-        /// Clears keyboard focus from the console filter box when the user clicks outside it.
+        /// Clears keyboard and logical focus from the console filter box when the user clicks outside it.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The event data containing the original clicked element.</param>
         private void RootGrid_PreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
-            if (ConsoleFilterTextBox.IsKeyboardFocusWithin &&
-                e.OriginalSource is DependencyObject source &&
+            if (e.OriginalSource is DependencyObject source &&
                 !Helper.IsSelfOrDescendantOf(source, ConsoleFilterTextBox))
             {
-                Keyboard.ClearFocus();
+                if (ConsoleFilterTextBox.IsKeyboardFocusWithin)
+                {
+                    Keyboard.ClearFocus();
+                }
+
+                // Keyboard.ClearFocus leaves the box as the focused element of its focus scope, and WPF gives the
+                // keyboard focus back to that element when the window is activated again (issue #8613).
+                if (ConsoleFilterTextBox.IsFocused)
+                {
+                    FocusManager.SetFocusedElement(FocusManager.GetFocusScope(ConsoleFilterTextBox), null);
+                }
             }
         }
 
