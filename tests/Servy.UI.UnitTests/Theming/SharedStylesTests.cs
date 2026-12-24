@@ -690,7 +690,7 @@ namespace Servy.UI.UnitTests.Theming
                 .ToList();
 
             // Assert
-            Assert.Equal("{DynamicResource ConsoleTextBrush}", focusSetters["RootBorder.BorderBrush"]);
+            Assert.Equal("{DynamicResource ConsoleInputFocusBorderBrush}", focusSetters["RootBorder.BorderBrush"]);
             Assert.Equal("1", focusSetters["RootBorder.Opacity"]);
             Assert.Contains("IsMouseOver", triggerOrder);
             Assert.True(
@@ -720,7 +720,7 @@ namespace Servy.UI.UnitTests.Theming
             // Assert
             Assert.Equal("{DynamicResource ConsoleInputBorderBrush}", idleBrush);
             Assert.Equal("{DynamicResource ConsoleInputHoverBorderBrush}", hoverBrush);
-            Assert.Equal("{DynamicResource ConsoleTextBrush}", focusSetters["RootBorder.BorderBrush"]);
+            Assert.Equal("{DynamicResource ConsoleInputFocusBorderBrush}", focusSetters["RootBorder.BorderBrush"]);
             Assert.Equal("1", idleThickness);
             Assert.Equal("2", focusSetters["RootBorder.BorderThickness"]);
         }

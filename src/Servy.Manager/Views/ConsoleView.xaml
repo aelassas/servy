@@ -135,7 +135,7 @@
                       <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
                     </Trigger>
                     <Trigger Property="IsKeyboardFocused" Value="True">
-                      <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource ConsoleTextBrush}" />
+                      <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource ConsoleInputFocusBorderBrush}" />
                       <Setter TargetName="RootBorder" Property="BorderThickness" Value="2" />
                       <Setter TargetName="RootBorder" Property="Opacity" Value="1" />
                     </Trigger>

@@ -216,42 +216,51 @@ namespace Servy.UI.UnitTests.Theming
         }
 
         /// <summary>
-        /// Verifies that the idle border of the console filter box, blended over the box background at the idle outline
-        /// opacity, has the 3:1 contrast WCAG asks of a control outline against the console toolbar and the box, and that
-        /// the hovered and focused borders each stand out further (issue #8613).
+        /// Verifies that the idle, hovered and focused borders of the console filter box are each darker than the border
+        /// that state had before issue #8613, as the maintainer asked there, and that they still differ clearly from the
+        /// box and from each other. The idle border, blended over the box at the idle outline opacity, is darker than the
+        /// console toolbar and the box, because a lighter one would fade into them.
         /// </summary>
         /// <param name="fileName">The palette file name.</param>
         [Theory]
         [InlineData("ThemeLight.xaml")]
         [InlineData("ThemeDark.xaml")]
-        public void Palette_ConsoleFilterBorderStates_AreVisibleAndDistinct(string fileName)
+        public void Palette_ConsoleFilterBorderStates_AreDarkerThanBeforeAndDistinct(string fileName)
         {
             // Arrange
-            const double minimumOutlineContrast = 3.0;
-            const double minimumStepBetweenStates = 1.4;
+            const double minimumStep = 1.3;
             System.Windows.Media.Color Read(string key) =>
                 (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(PaletteBrushColor(fileName, key));
             var toolbar = Read("ConsoleToolbarBackgroundBrush");
             var box = Read("ConsoleInputBackgroundBrush");
             var idleBrush = Read("ConsoleInputBorderBrush");
             var hover = Read("ConsoleInputHoverBorderBrush");
-            var focus = Read("ConsoleTextBrush");
+            var focus = Read("ConsoleInputFocusBorderBrush");
+            var previousIdleBrush = Read("ControlBorderBrush");
+            var previousHover = Read("ConsoleMutedTextBrush");
+            var previousFocus = Read("ConsoleTextBrush");
             var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.UI", "Theming", fileName);
             var idleOpacity = (double)XDocument.Load(path).Root!.Elements()
                 .Single(e => e.Attribute(Xaml + "Key")?.Value == "ControlBorderIdleOpacity");
 
             // Act
             byte Blend(byte over, byte under) => (byte)Math.Round(over * idleOpacity + under * (1 - idleOpacity));
-            var idle = System.Windows.Media.Color.FromRgb(
-                Blend(idleBrush.R, box.R), Blend(idleBrush.G, box.G), Blend(idleBrush.B, box.B));
+            System.Windows.Media.Color OverBox(System.Windows.Media.Color brush) => System.Windows.Media.Color.FromRgb(
+                Blend(brush.R, box.R), Blend(brush.G, box.G), Blend(brush.B, box.B));
+            var idle = OverBox(idleBrush);
+            var previousIdle = OverBox(previousIdleBrush);
 
             // Assert
-            Assert.True(ContrastRatio(idle, toolbar) >= minimumOutlineContrast);
-            Assert.True(ContrastRatio(idle, box) >= minimumOutlineContrast);
-            Assert.True(RelativeLuminance(hover) > RelativeLuminance(idle));
-            Assert.True(ContrastRatio(hover, idle) >= minimumStepBetweenStates);
-            Assert.True(RelativeLuminance(focus) > RelativeLuminance(hover));
-            Assert.True(ContrastRatio(focus, hover) >= minimumStepBetweenStates);
+            Assert.True(RelativeLuminance(idle) < RelativeLuminance(previousIdle));
+            Assert.True(RelativeLuminance(hover) < RelativeLuminance(previousHover));
+            Assert.True(RelativeLuminance(focus) < RelativeLuminance(previousFocus));
+            Assert.True(RelativeLuminance(idle) < RelativeLuminance(toolbar));
+            Assert.True(RelativeLuminance(idle) < RelativeLuminance(box));
+            Assert.True(ContrastRatio(idle, toolbar) >= minimumStep);
+            Assert.True(ContrastRatio(idle, box) >= minimumStep);
+            Assert.True(ContrastRatio(hover, box) >= minimumStep);
+            Assert.True(ContrastRatio(hover, idle) >= minimumStep);
+            Assert.True(ContrastRatio(focus, hover) >= minimumStep);
         }
 
         /// <summary>
@@ -274,7 +283,7 @@ namespace Servy.UI.UnitTests.Theming
                 return (((System.Windows.Media.SolidColorBrush)dictionary["ConsoleInputBackgroundBrush"]).Color,
                         ((System.Windows.Media.SolidColorBrush)dictionary["ConsoleInputBorderBrush"]).Color,
                         ((System.Windows.Media.SolidColorBrush)dictionary["ConsoleInputHoverBorderBrush"]).Color,
-                        ((System.Windows.Media.SolidColorBrush)dictionary["ConsoleTextBrush"]).Color);
+                        ((System.Windows.Media.SolidColorBrush)dictionary["ConsoleInputFocusBorderBrush"]).Color);
             });
 
             // Assert
