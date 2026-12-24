@@ -17,9 +17,10 @@ namespace Servy.Manager.UnitTests.Views
 {
     /// <summary>
     /// Tests that the corner above the vertical scrollbar of the services list looks like the "Service" column header next to
-    /// it (issue #8617). The control is laid out without a window, on the thread of the shared test <see cref="Application"/>,
-    /// with the Windows theme of the machine that runs the test. It is not rendered to a bitmap: that sometimes kept the .NET
-    /// Framework test host from exiting after the last test, so the recorded drawings are compared instead.
+    /// it (issue #8617), with no vertical divider between them (issue #8621). The control is laid out without a window, on
+    /// the thread of the shared test <see cref="Application"/>, with the Windows theme of the machine that runs the test. It
+    /// is not rendered to a bitmap: that sometimes kept the .NET Framework test host from exiting after the last test, so the
+    /// recorded drawings are compared instead.
     /// </summary>
     [Collection(AmbientTestCollection.Name)]
     public class ServiceListHeaderCornerTests
@@ -174,6 +175,19 @@ namespace Servy.Manager.UnitTests.Views
         }
 
         /// <summary>
+        /// Gets the width of each shape a column header draws behind its content. A vertical line is narrower than the header.
+        /// </summary>
+        /// <param name="header">The column header.</param>
+        /// <returns>The widths in device-independent pixels.</returns>
+        private static double[] GetShapeWidths(DataGridColumnHeader header)
+        {
+            var drawing = VisualTreeHelper.GetDrawing(GetDescendants<Border>(header).First());
+            Assert.True(drawing != null, "The column header draws nothing.");
+
+            return GetShapes(drawing).Select(shape => shape.Bounds.Width).ToArray();
+        }
+
+        /// <summary>
         /// Verifies that the header row covers the corner, that the filler header it shows there has the same height, background
         /// and bottom line as the "Service" column header, and that the "Service" column stays exactly as wide as the rows.
         /// </summary>
@@ -201,6 +215,32 @@ namespace Servy.Manager.UnitTests.Views
                 Assert.NotEmpty(headerBackground);
                 Assert.Equal(headerBackground, cornerBackground);
                 Assert.Equal(rows.ActualWidth, header.ActualWidth, 3);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that neither the "Service" column header nor the filler header in the corner draws a vertical line at its
+        /// left or right edge, so there is no vertical divider between them.
+        /// </summary>
+        [Fact]
+        public void ServiceHeader_NextToTheCorner_HasNoVerticalDivider()
+        {
+            OnServiceList(control =>
+            {
+                // Arrange
+                var header = GetServiceHeader(control);
+                var filler = GetDescendants<DataGridColumnHeader>(control).Single(columnHeader => columnHeader.Column == null);
+
+                // Act
+                var headerWidths = GetShapeWidths(header);
+                var fillerWidths = GetShapeWidths(filler);
+
+                // Assert
+                Assert.NotEmpty(headerWidths);
+                Assert.NotEmpty(fillerWidths);
+                Assert.All(headerWidths, width => Assert.Equal(header.ActualWidth, width, 3));
+                Assert.All(fillerWidths, width => Assert.Equal(filler.ActualWidth, width, 3));
+                Assert.Equal(Visibility.Collapsed, header.SeparatorVisibility);
             });
         }
     }

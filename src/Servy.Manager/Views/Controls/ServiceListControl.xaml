@@ -82,6 +82,8 @@
         <DataGrid.Resources>
           <Style TargetType="DataGridColumnHeader">
             <Setter Property="Padding" Value="10,7" />
+            <!-- The only column has no neighbor to separate from, just the corner above the vertical scrollbar -->
+            <Setter Property="SeparatorVisibility" Value="Collapsed" />
           </Style>
 
           <!-- Extends the header row, and so its filler header, over the corner above the vertical scrollbar, which the
