@@ -83,6 +83,20 @@
         <DataGrid.Resources>
           <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
             <Setter Property="Padding" Value="10,7" />
+            <!-- The filler header behind the column headers (the one with a collapsed separator) draws the bottom line for the
+                 whole row. The theme brush is translucent, so a second line on top would be darker than in the corner -->
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Style.Triggers>
+              <Trigger Property="SeparatorVisibility" Value="Collapsed">
+                <Setter Property="BorderBrush" Value="{DynamicResource DataGridHeaderBorderBrush}" />
+              </Trigger>
+            </Style.Triggers>
+          </Style>
+
+          <!-- Extends the header row, and so its filler header, over the corner above the vertical scrollbar, which the
+               DataGrid template leaves empty -->
+          <Style TargetType="DataGridColumnHeadersPresenter" BasedOn="{StaticResource {x:Type DataGridColumnHeadersPresenter}}">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
           </Style>
 
           <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
