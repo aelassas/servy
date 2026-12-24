@@ -181,6 +181,7 @@
     <Compile Include="Views\ConsoleFilterBorderTests.cs" />
     <Compile Include="Views\ConsoleViewInfoTextTests.cs" />
     <Compile Include="Views\ConsoleViewThemeReloadTests.cs" />
+    <Compile Include="Views\DependencyStatusBrushesTests.cs" />
     <Compile Include="Views\FocusablePanelTabStopTests.cs" />
     <Compile Include="Views\PerformanceGraphAutomationTests.cs" />
     <Compile Include="Views\SearchButtonAutomationNameTests.cs" />

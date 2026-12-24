@@ -16,6 +16,8 @@
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     <SolidColorBrush x:Key="DependencyCycleBrush" Color="#F39C12" />
     <SolidColorBrush x:Key="DependencyUnavailableBrush" Color="#E67E22" />
+    <SolidColorBrush x:Key="DependencyRunningBrush" Color="#2ECC71" />
+    <SolidColorBrush x:Key="DependencyStoppedBrush" Color="#E74C3C" />
   </views:ServiceSearchUserControl.Resources>
 
   <Grid>
@@ -126,7 +128,8 @@
           <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0"
+        <Border x:Name="DependencyTreePanel"
+                Grid.Row="0"
                 BorderBrush="#A0A0A0"
                 BorderThickness="1"
                 Background="White">
@@ -154,7 +157,7 @@
                         VerticalAlignment="Center">
                     <Path.Style>
                       <Style TargetType="Path">
-                        <Setter Property="Fill" Value="#E74C3C" />
+                        <Setter Property="Fill" Value="{DynamicResource DependencyStoppedBrush}" />
                         <Style.Triggers>
                           <DataTrigger Binding="{Binding IsCyclic}" Value="True">
                             <Setter Property="Visibility" Value="Collapsed" />
@@ -163,7 +166,7 @@
                             <Setter Property="Visibility" Value="Collapsed" />
                           </DataTrigger>
                           <DataTrigger Binding="{Binding IsRunning}" Value="True">
-                            <Setter Property="Fill" Value="#2ECC71" />
+                            <Setter Property="Fill" Value="{DynamicResource DependencyRunningBrush}" />
                           </DataTrigger>
                           <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=TreeViewItem}}" Value="True">
                             <Setter Property="Fill" Value="White" />
@@ -182,7 +185,7 @@
                         Stretch="Uniform">
                     <Path.Style>
                       <Style TargetType="Path">
-                        <Setter Property="Fill" Value="{StaticResource DependencyCycleBrush}" />
+                        <Setter Property="Fill" Value="{DynamicResource DependencyCycleBrush}" />
                         <Setter Property="Visibility" Value="Collapsed" />
                         <Style.Triggers>
                           <DataTrigger Binding="{Binding IsCyclic}" Value="True">
@@ -205,7 +208,7 @@
                         Stretch="Uniform">
                     <Path.Style>
                       <Style TargetType="Path">
-                        <Setter Property="Fill" Value="{StaticResource DependencyUnavailableBrush}" />
+                        <Setter Property="Fill" Value="{DynamicResource DependencyUnavailableBrush}" />
                         <Setter Property="Visibility" Value="Collapsed" />
                         <Style.Triggers>
                           <DataTrigger Binding="{Binding IsUnavailable}" Value="True">
@@ -234,12 +237,12 @@
                           </DataTrigger>
 
                           <DataTrigger Binding="{Binding IsCyclic}" Value="True">
-                            <Setter Property="Foreground" Value="{StaticResource DependencyCycleBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource DependencyCycleBrush}" />
                             <Setter Property="ToolTip" Value="{x:Static resx:Strings.Tooltip_Cycle}" />
                           </DataTrigger>
 
                           <DataTrigger Binding="{Binding IsUnavailable}" Value="True">
-                            <Setter Property="Foreground" Value="{StaticResource DependencyUnavailableBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource DependencyUnavailableBrush}" />
                             <Setter Property="ToolTip" Value="{x:Static resx:Strings.Tooltip_DependencyUnavailable}" />
                           </DataTrigger>
 
@@ -260,11 +263,11 @@
                         <Setter Property="Foreground" Value="#6D6D6D" />
                         <Style.Triggers>
                           <DataTrigger Binding="{Binding IsCyclic}" Value="True">
-                            <Setter Property="Foreground" Value="{StaticResource DependencyCycleBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource DependencyCycleBrush}" />
                             <Setter Property="Opacity" Value="0.8" />
                           </DataTrigger>
                           <DataTrigger Binding="{Binding IsUnavailable}" Value="True">
-                            <Setter Property="Foreground" Value="{StaticResource DependencyUnavailableBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource DependencyUnavailableBrush}" />
                             <Setter Property="Opacity" Value="0.8" />
                           </DataTrigger>
                           <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=TreeViewItem}}" Value="True">
