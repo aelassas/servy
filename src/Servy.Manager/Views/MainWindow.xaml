@@ -231,7 +231,7 @@
                 Margin="0,0,0,10"
                 VerticalAlignment="Center"
                 Focusable="True"
-                FocusVisualStyle="{x:Null}">
+                FocusVisualStyle="{StaticResource ToolbarFocusVisualStyle}">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="Auto" />

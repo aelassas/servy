@@ -58,6 +58,22 @@
       </Setter>
     </Style>
 
+    <!-- Keyboard-focus cue for the focusable toolbar panels of Servy Manager (shown only on keyboard input);
+         drawn outside the panel so it does not cross the controls inside -->
+    <Style x:Key="ToolbarFocusVisualStyle">
+      <Setter Property="Control.Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <Rectangle Margin="-3"
+                       Stroke="{StaticResource ControlBorderBrush}"
+                       StrokeThickness="1"
+                       StrokeDashArray="1 2"
+                       SnapsToDevicePixels="True" />
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <!-- Remaps the built-in SystemColors selection keys so every DataGrid gets consistent
          selection colors instead of the native Windows highlight color.
          Apply via Style="{StaticResource DataGridSelectionColorsStyle}". -->

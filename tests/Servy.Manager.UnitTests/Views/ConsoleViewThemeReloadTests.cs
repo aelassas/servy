@@ -57,6 +57,7 @@ namespace Servy.Manager.UnitTests.Views
                 {
                     { "ToolbarPillButtonStyle", new Style(typeof(Button)) },
                     { "DataGridSelectionColorsStyle", new Style(typeof(DataGrid)) },
+                    { "ToolbarFocusVisualStyle", new Style(typeof(Control)) },
                     { "AccentBrush", Brushes.Black },
                     { "RowHoverBrush", Brushes.LightGray },
                 };
