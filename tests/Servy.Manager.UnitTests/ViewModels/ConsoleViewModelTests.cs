@@ -950,6 +950,40 @@ namespace Servy.Manager.UnitTests.ViewModels
             });
         }
 
+        [Fact]
+        public async Task SwitchServiceAsync_HistoryLoaded_RequestsOneForcedScroll()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - a log file with two lines of history
+                string outFile = Path.GetTempFileName();
+                File.WriteAllLines(outFile, new[] { "O1", "O2" });
+
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    try
+                    {
+                        var scrolls = new List<bool>();
+                        vm.RequestScroll += (force) => scrolls.Add(force);
+
+                        // Act
+                        var task = (Task)TestReflection.InvokeNonPublic(vm, "SwitchServiceAsync", outFile, null);
+                        await task;
+
+                        // Assert - the history is shown and the view is told once to jump to its end
+                        Assert.Equal(2, vm.RawLines.Count);
+                        Assert.Equal(new[] { true }, scrolls);
+                    }
+                    finally
+                    {
+                        try { File.Delete(outFile); } catch { /* fail-silent */ }
+                    }
+                }
+            });
+        }
+
         [Theory]
         [InlineData(true, true, false, new[] { "O3", "O4", "E3", "E4" })]   // two streams: half the budget each
         [InlineData(true, false, false, new[] { "O1", "O2", "O3", "O4" })]  // stdout only: the whole budget (#3309)
@@ -1313,6 +1347,9 @@ namespace Servy.Manager.UnitTests.ViewModels
                 {
                     TestReflection.SetField(vm, "_maxLines", 2);
 
+                    var scrolls = new List<bool>();
+                    vm.RequestScroll += (force) => scrolls.Add(force);
+
                     // Read current Session ID to pass down as a synchronized parameter match
                     int activeSessionId = TestReflection.GetField<int>(vm, "_currentSessionId");
 
@@ -1341,6 +1378,9 @@ namespace Servy.Manager.UnitTests.ViewModels
                     Assert.Equal(2, vm.RawLines.Count);
                     Assert.Equal("Row 2", vm.RawLines[0].Text);
                     Assert.Equal("Row 3", vm.RawLines[1].Text);
+
+                    // Assert - one follow-the-tail request, not a forced jump
+                    Assert.Equal(new[] { false }, scrolls);
                 }
             });
         }
