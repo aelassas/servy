@@ -102,14 +102,21 @@ namespace Servy.Service.Helpers
         /// word boundaries and alternation maps for sensitive credential keys.
         /// </summary>
         /// <remarks>
-        /// The suffix group is atomic: a separator never starts with '_' or '-', so giving a suffix back cannot help.
+        /// A run of words joined by '_' or '-' is tried once, from its first word, and the <c>key</c> group holds the run up to
+        /// its end. Trying it again from every keyword inside it takes quadratic time (<c>PASSWORD-PASSWORD-...</c>).
+        /// The group is atomic: every keyword in the run leads to the same end, so giving anything back cannot help.
         /// </remarks>
         private static readonly string KeywordBoundaryPattern =
-            @"(?i)(?:" +
-                @"(?<![a-zA-Z0-9])(?<key>[A-Za-z0-9]*(?:" + string.Join("|", LooseKeyWords.Select(ToKeyPattern)) + @")S?[0-9]*(?>(?:[_\-][A-Za-z0-9]+)*))(?![a-zA-Z0-9])" +
-                @"|" +
-                @"(?<![a-zA-Z0-9])(?<key>(?:" + string.Join("|", StrictKeyWords.Select(ToKeyPattern)) + @")S?(?>(?:[_\-][A-Za-z0-9]+)*))(?![a-zA-Z0-9])" +
-            @")";
+            @"(?i)(?<![a-zA-Z0-9])(?<![a-zA-Z0-9][_\-])(?<key>(?>" +
+                // The words before the first one that holds a keyword
+                @"(?:[A-Za-z0-9]+[_\-])*?" +
+                @"(?:" +
+                    @"[A-Za-z0-9]*(?:" + string.Join("|", LooseKeyWords.Select(ToKeyPattern)) + @")S?[0-9]*" +
+                    @"|" +
+                    @"(?:" + string.Join("|", StrictKeyWords.Select(ToKeyPattern)) + @")S?" +
+                @")" +
+                // The rest of the run
+                @"(?>(?:[_\-][A-Za-z0-9]+)*)(?![a-zA-Z0-9])))";
 
         /// <summary>
         /// A specialized regex for matching sensitive keys.

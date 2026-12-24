@@ -1469,6 +1469,24 @@ namespace Servy.Service.UnitTests.Helpers
         }
 
         [Theory]
+        [InlineData("PASSWORD-", 30000, "", "")]
+        [InlineData("api_", 30000, "", "")]
+        [InlineData("PASSWORD-", 30000, "FILE=abc123 --verbose", "FILE=******** --verbose")]
+        [InlineData("order-", 5000, "password=abc123 --verbose", "password=******** --verbose")]
+        public void MaskRawArguments_VeryLongRunOfJoinedWords_MasksOnlyTheValue(string word, int count, string end, string expectedEnd)
+        {
+            // Arrange
+            // 30000 keywords: a pattern that tries the run again from every keyword cannot finish before the timeout
+            string run = string.Concat(Enumerable.Repeat(word, count));
+
+            // Act
+            var result = ServiceHelper.MaskRawArguments(run + end);
+
+            // Assert
+            Assert.Equal(run + expectedEnd, result);
+        }
+
+        [Theory]
         [InlineData("myapp.exe --privateKey abc123 --verbose", "myapp.exe --privateKey ******** --verbose")]
         [InlineData("{\"encryptionKey\":\"abc123\",\"user\":\"bob\"}", "{\"encryptionKey\":********,\"user\":\"bob\"}")]
         [InlineData("MASTERKEY=abc123", "MASTERKEY=********")]
