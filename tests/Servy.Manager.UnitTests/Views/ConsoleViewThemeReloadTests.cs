@@ -31,8 +31,9 @@ namespace Servy.Manager.UnitTests.Views
     /// template and so replaces its inner <see cref="ScrollViewer"/> (issue #8599), and which scroll events pause the console
     /// (issue #8601), that a click outside the console filter box takes its logical focus away for good (issue #8613),
     /// that a click outside the PID badge does the same for its Copy PID button (issue #8625), that no blank space is
-    /// left below the last log line (issue #8615), and that a pause ends with a switch to another service (issue #8628). The view is laid out without a window, on the thread of the shared test
-    /// <see cref="Application"/>, and a new template instance stands in for the theme change.
+    /// left below the last log line (issue #8615), and that a pause ends with a switch to another service (issue #8628).
+    /// The view is laid out without a window, on the thread of the shared test <see cref="Application"/>, and a new
+    /// template instance stands in for the theme change.
     /// </summary>
     [Collection(AmbientTestCollection.Name)]
     public class ConsoleViewThemeReloadTests
