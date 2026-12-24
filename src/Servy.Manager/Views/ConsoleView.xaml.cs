@@ -106,26 +106,44 @@ namespace Servy.Manager.Views
         }
 
         /// <summary>
-        /// Clears keyboard and logical focus from the console filter box when the user clicks outside it.
+        /// Clears keyboard and logical focus from the console filter box, and from the Copy PID button of the PID badge,
+        /// when the user clicks outside them.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The event data containing the original clicked element.</param>
         private void RootGrid_PreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.OriginalSource is DependencyObject source &&
-                !Helper.IsSelfOrDescendantOf(source, ConsoleFilterTextBox))
+            if (e.OriginalSource is DependencyObject source)
             {
-                if (ConsoleFilterTextBox.IsKeyboardFocusWithin)
-                {
-                    Keyboard.ClearFocus();
-                }
+                ClearFocusOnClickOutside(source, ConsoleFilterTextBox);
+                ClearFocusOnClickOutside(source, PidBadge);
+            }
+        }
 
-                // Keyboard.ClearFocus leaves the box as the focused element of its focus scope, and WPF gives the
-                // keyboard focus back to that element when the window is activated again (issue #8613).
-                if (ConsoleFilterTextBox.IsFocused)
-                {
-                    FocusManager.SetFocusedElement(FocusManager.GetFocusScope(ConsoleFilterTextBox), null);
-                }
+        /// <summary>
+        /// Clears keyboard and logical focus from an element, or from the element inside it that has the focus,
+        /// when the user clicks outside it.
+        /// </summary>
+        /// <param name="source">The original clicked element.</param>
+        /// <param name="element">The element that loses the focus.</param>
+        private static void ClearFocusOnClickOutside(DependencyObject source, UIElement element)
+        {
+            if (Helper.IsSelfOrDescendantOf(source, element))
+            {
+                return;
+            }
+
+            if (element.IsKeyboardFocusWithin)
+            {
+                Keyboard.ClearFocus();
+            }
+
+            // Keyboard.ClearFocus leaves the focused element of the focus scope unchanged, and WPF gives the keyboard
+            // focus back to that element when the window is activated again (issues #8613 and #8625).
+            var scope = FocusManager.GetFocusScope(element);
+            if (Helper.IsSelfOrDescendantOf(FocusManager.GetFocusedElement(scope) as DependencyObject, element))
+            {
+                FocusManager.SetFocusedElement(scope, null);
             }
         }
 

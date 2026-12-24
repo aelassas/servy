@@ -26,8 +26,9 @@ namespace Servy.Manager.UnitTests.Views
     /// Tests that the console log list keeps its scroll position and paused state when a live theme change rebuilds its
     /// template and so replaces its inner <see cref="ScrollViewer"/> (issue #8599), and which scroll events pause the console
     /// (issue #8601), that a click outside the console filter box takes its logical focus away for good (issue #8613),
-    /// and that no blank space is left below the last log line (issue #8615). The view is laid out without a window, on the
-    /// thread of the shared test <see cref="Application"/>, and a new template instance stands in for the theme change.
+    /// that a click outside the PID badge does the same for its Copy PID button (issue #8625), and that no blank space is
+    /// left below the last log line (issue #8615). The view is laid out without a window, on the thread of the shared test
+    /// <see cref="Application"/>, and a new template instance stands in for the theme change.
     /// </summary>
     [Collection(AmbientTestCollection.Name)]
     public class ConsoleViewThemeReloadTests
@@ -630,6 +631,78 @@ namespace Servy.Manager.UnitTests.Views
                     // Assert
                     Assert.False(args.Handled);
                     Assert.Same(target, FocusManager.GetFocusedElement(scope));
+                }
+            });
+        }
+
+        /// <summary>
+        /// Makes the Copy PID button of the PID badge the focused element of its focus scope, as Tab does. Keyboard focus
+        /// needs a window, so only the logical focus can be observed here.
+        /// </summary>
+        /// <param name="view">The view.</param>
+        /// <returns>The Copy PID button.</returns>
+        private static Button FocusCopyPidButton(ConsoleView view)
+        {
+            var button = UI.Helpers.Helper.GetVisualChild<Button>(view.PidBadge);
+            Assert.NotNull(button);
+            FocusManager.SetFocusedElement(FocusManager.GetFocusScope(button), button);
+            Assert.True(button.IsFocused);
+            return button;
+        }
+
+        /// <summary>
+        /// Verifies that a click outside the PID badge, on an empty area, on the instructions text or in the console filter
+        /// box, clears the logical focus of the Copy PID button and is not swallowed (issue #8625).
+        /// </summary>
+        [Fact]
+        public void ClickOutsidePidBadge_ClearsLogicalFocusOfCopyPidButton()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                var header = (Grid)LogicalTreeHelper.GetParent(view.PidBadge);
+                var targets = new UIElement[]
+                {
+                    header,
+                    header.Children.OfType<TextBlock>().Single(),
+                    view.ConsoleFilterTextBox,
+                };
+
+                foreach (var target in targets)
+                {
+                    var button = FocusCopyPidButton(view);
+
+                    // Act
+                    var args = RaisePreviewMouseDown(target);
+
+                    // Assert
+                    Assert.False(args.Handled);
+                    Assert.False(button.IsFocused);
+                    Assert.Null(FocusManager.GetFocusedElement(FocusManager.GetFocusScope(button)));
+                }
+            });
+        }
+
+        /// <summary>
+        /// Verifies that a click on the Copy PID button, or on the icon in it, keeps its logical focus and is not
+        /// swallowed, so the button handles the click itself (issue #8625).
+        /// </summary>
+        [Fact]
+        public void ClickOnCopyPidButton_KeepsItsLogicalFocus()
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                var button = FocusCopyPidButton(view);
+
+                foreach (var target in new[] { button, (UIElement)button.Content })
+                {
+                    // Act
+                    var args = RaisePreviewMouseDown(target);
+
+                    // Assert
+                    Assert.False(args.Handled);
+                    Assert.Same(button, FocusManager.GetFocusedElement(FocusManager.GetFocusScope(button)));
                 }
             });
         }
