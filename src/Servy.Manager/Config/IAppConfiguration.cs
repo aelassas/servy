@@ -23,6 +23,12 @@ namespace Servy.Manager.Config
         int PerformanceRefreshIntervalMs { get; }
 
         /// <summary>
+        /// Gets the maximum number of services whose performance graph history is kept in memory while another service is shown;
+        /// <c>0</c> keeps none.
+        /// </summary>
+        int PerformanceMaxCachedServices { get; }
+
+        /// <summary>
         /// Gets the maximum number of log lines to retain in the live console viewer buffer.
         /// </summary>
         int ConsoleMaxLines { get; }

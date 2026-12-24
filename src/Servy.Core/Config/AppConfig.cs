@@ -346,6 +346,11 @@ namespace Servy.Core.Config
         public const int DefaultConsoleMaxPausedServices = 10;
 
         /// <summary>
+        /// The default maximum number of services whose performance graph history is kept in memory while another service is shown.
+        /// </summary>
+        public const int DefaultPerformanceMaxCachedServices = 10;
+
+        /// <summary>
         /// Default Wait chunk in milliseconds. Used in pre-launch and pre-stop hooks.
         /// </summary>
         public const int DefaultWaitChunkMs = 5_000;
@@ -1333,6 +1338,11 @@ namespace Servy.Core.Config
         public const int MinConsoleMaxPausedServices = 0;
         /// <summary>Maximum number of services whose paused console state is kept, so the memory they use stays bounded.</summary>
         public const int MaxConsoleMaxPausedServices = 50;
+
+        /// <summary>Minimum number of services whose performance graph history is kept; <c>0</c> keeps none.</summary>
+        public const int MinPerformanceMaxCachedServices = 0;
+        /// <summary>Maximum number of services whose performance graph history is kept, so the memory they use stays bounded.</summary>
+        public const int MaxPerformanceMaxCachedServices = 50;
 
         /// <summary>Minimum allowed interval for refreshing service dependency trees.</summary>
         public const int MinDependenciesRefreshIntervalMs = 100;

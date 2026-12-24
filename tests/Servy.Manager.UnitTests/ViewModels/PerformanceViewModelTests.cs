@@ -9,7 +9,9 @@ using Servy.Manager.ViewModels;
 using Servy.Testing;
 using Servy.UI.Services;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -619,6 +621,434 @@ namespace Servy.Manager.UnitTests.ViewModels
                     Assert.Equal(new Point(0, 200), vm.RamFillPoints[102]);
                 }
             }, createApp: true);
+        }
+
+        #endregion
+
+        #region Graph Snapshots of Services That Are Not Shown (#8641)
+
+        [Fact]
+        public void SelectedService_ReturnToARunningService_RestoresItsGraphsAndAppendsToThem()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange - two samples for A, then two for B
+                _mockAppConfig.Setup(c => c.PerformanceMaxCachedServices).Returns(10);
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var serviceA = new PerformanceService { Name = "A", Pid = 100 };
+                    SelectAndTick(vm, serviceA, 10, 5);
+                    Tick(vm, serviceA, 20, 8);
+                    var shownForA = Capture(vm);
+
+                    var serviceB = new PerformanceService { Name = "B", Pid = 200 };
+                    SelectAndTick(vm, serviceB, 60, 300);
+                    Tick(vm, serviceB, 70, 400);
+                    var shownForB = Capture(vm);
+
+                    // Act
+                    Select(vm, serviceA);
+
+                    // Assert - everything is back before the first new sample, and A was not polled while B was shown
+                    Assert.NotEqual(shownForB, shownForA);
+                    Assert.Equal(shownForA, Capture(vm));
+                    Assert.Equal("100", vm.Pid);
+                    Assert.True(vm.CopyPidCommand.CanExecute(null));
+                    Assert.Equal(1, TestReflection.GetField<int>(vm, "_isMonitoringFlag"));
+                    _mockServiceRepository.Verify(r => r.GetServicePidAsync("A", It.IsAny<CancellationToken>()), Times.Exactly(2));
+                    _mockProcessHelper.Verify(p => p.GetProcessTreeMetrics(100), Times.Exactly(2));
+
+                    // Assert - a new sample follows the old ones, on both graphs: y = 200 - value / axis maximum * 200
+                    Tick(vm, serviceA, 30, 2);
+                    Assert.Equal(101, vm.CpuPointCollection.Count);
+                    Assert.Equal(new[] { 200d, 180d, 160d, 140d }, vm.CpuPointCollection.Skip(97).Select(point => Math.Round(point.Y, 6)));
+                    Assert.Equal(101, vm.RamPointCollection.Count);
+                    Assert.Equal(new[] { 200d, 100d, 40d, 160d }, vm.RamPointCollection.Skip(97).Select(point => Math.Round(point.Y, 6)));
+                    Assert.Equal("30%", vm.CpuUsage);
+                    Assert.Equal("2 MB", vm.RamUsage);
+                }
+            }, createApp: true);
+        }
+
+        [Fact]
+        public void SelectedService_ReturnFromAStoppedService_RestoresTheGraphs()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                _mockAppConfig.Setup(c => c.PerformanceMaxCachedServices).Returns(10);
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var serviceA = new PerformanceService { Name = "A", Pid = 100 };
+                    SelectAndTick(vm, serviceA, 10, 5);
+                    var shownForA = Capture(vm);
+
+                    // Act - the stopped service is shown for one tick
+                    SelectAndTick(vm, new PerformanceService { Name = "C", Pid = null }, 0, 0);
+                    var shownForC = Capture(vm);
+                    var pidForC = vm.Pid;
+                    Select(vm, serviceA);
+
+                    // Assert - C showed nothing, and A is back
+                    Assert.Equal($"{Strings.Text_NotAvailable}|{Strings.Text_NotAvailable}||||", shownForC);
+                    Assert.Equal(Strings.Text_NotAvailable, pidForC);
+                    Assert.Equal(shownForA, Capture(vm));
+                }
+            }, createApp: true);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void SelectedService_NewListItemOfTheSameService_KeepsTheGraphs(bool selectionIsClearedFirst)
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                _mockAppConfig.Setup(c => c.PerformanceMaxCachedServices).Returns(10);
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    SelectAndTick(vm, new PerformanceService { Name = "ServiceA", Pid = 100 }, 10, 5);
+                    var shown = Capture(vm);
+
+                    // Act - a search replaces the items of the list; Windows ignores the case of a service name
+                    if (selectionIsClearedFirst) Select(vm, null);
+                    Select(vm, new PerformanceService { Name = "SERVICEA", Pid = 100 });
+
+                    // Assert - the graphs are shown, and there is no second copy of them
+                    Assert.Equal(shown, Capture(vm));
+                    Assert.Empty(CachedNames(vm));
+                }
+            }, createApp: true);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void OnTickAsync_ServiceIsLeftWhileItsMetricsAreCollected_ChangesNoGraph(bool returnsBeforeTheTickEnds)
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                _mockAppConfig.Setup(c => c.PerformanceMaxCachedServices).Returns(10);
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_mockProcessKiller.Object)))
+                using (var collecting = new ManualResetEventSlim())
+                using (var release = new ManualResetEventSlim())
+                using (var vm = CreateViewModel())
+                {
+                    var serviceA = new PerformanceService { Name = "A", Pid = 100 };
+                    SelectAndTick(vm, serviceA, 10, 5);
+                    var shownForA = Capture(vm);
+
+                    // The second tick of A waits in the metric collection
+                    _mockProcessHelper.Setup(p => p.GetProcessTreeMetrics(100))
+                                      .Callback(() => { collecting.Set(); release.Wait(TestTimeouts.CiGenerous); })
+                                      .Returns(new ProcessMetrics(90, 900L * 1024 * 1024));
+                    var staleTick = (Task)TestReflection.InvokeNonPublic(vm, "OnTickAsync");
+                    Assert.True(collecting.Wait(TestTimeouts.CiGenerous));
+
+                    // Act
+                    Select(vm, new PerformanceService { Name = "B", Pid = 200 });
+                    var shownForB = Capture(vm);
+                    if (returnsBeforeTheTickEnds) Select(vm, serviceA);
+                    release.Set();
+                    PumpUntilCompleted(staleTick);
+
+                    // Assert - the late sample is neither in the graphs on screen nor in the kept ones
+                    Assert.Equal(returnsBeforeTheTickEnds ? shownForA : shownForB, Capture(vm));
+                    Select(vm, serviceA);
+                    Assert.Equal(shownForA, Capture(vm));
+                }
+            }, createApp: true);
+        }
+
+        [Fact]
+        public void SelectedService_MoreServicesThanTheCap_EvictsTheLeastRecentlyUsedOne()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange - room for two services besides the one on screen
+                _mockAppConfig.Setup(c => c.PerformanceMaxCachedServices).Returns(2);
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var oldest = new PerformanceService { Name = "Oldest", Pid = 1 };
+                    SelectAndTick(vm, oldest, 10, 5);
+                    SelectAndTick(vm, new PerformanceService { Name = "Second", Pid = 2 }, 20, 5);
+                    SelectAndTick(vm, new PerformanceService { Name = "Third", Pid = 3 }, 30, 5);
+                    var beforeTheCap = CachedNames(vm);
+
+                    // Act
+                    SelectAndTick(vm, new PerformanceService { Name = "Fourth", Pid = 4 }, 40, 5);
+
+                    // Assert - only the oldest one is gone, and it starts from zero
+                    Assert.Equal(new[] { "Oldest", "Second" }, beforeTheCap);
+                    Assert.Equal(new[] { "Second", "Third" }, CachedNames(vm));
+                    Select(vm, oldest);
+                    Assert.Empty(vm.CpuPointCollection);
+                    Assert.Equal(Strings.Text_NotAvailable, vm.CpuUsage);
+                }
+            }, createApp: true);
+        }
+
+        [Fact]
+        public void SelectedService_ReturnToAnOlderService_MakesItTheMostRecentlyUsedOne()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange - room for two services, and the older one is visited again
+                _mockAppConfig.Setup(c => c.PerformanceMaxCachedServices).Returns(2);
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var older = new PerformanceService { Name = "Older", Pid = 1 };
+                    SelectAndTick(vm, older, 10, 5);
+                    SelectAndTick(vm, new PerformanceService { Name = "Untouched", Pid = 2 }, 20, 5);
+                    Select(vm, older);
+                    SelectAndTick(vm, new PerformanceService { Name = "Third", Pid = 3 }, 30, 5);
+
+                    // Act
+                    Select(vm, null);
+
+                    // Assert
+                    Assert.Equal(new[] { "Older", "Third" }, CachedNames(vm));
+                }
+            }, createApp: true);
+        }
+
+        [Fact]
+        public void SelectedService_ReturnWhenEveryPlaceIsTaken_DoesNotEvictTheServiceReturnedTo()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange - the only place is taken by the service the user returns to
+                _mockAppConfig.Setup(c => c.PerformanceMaxCachedServices).Returns(1);
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var serviceA = new PerformanceService { Name = "A", Pid = 100 };
+                    SelectAndTick(vm, serviceA, 10, 5);
+                    var shownForA = Capture(vm);
+                    SelectAndTick(vm, new PerformanceService { Name = "B", Pid = 200 }, 20, 5);
+
+                    // Act
+                    Select(vm, serviceA);
+
+                    // Assert
+                    Assert.Equal(shownForA, Capture(vm));
+                    Assert.Equal(new[] { "B" }, CachedNames(vm));
+                }
+            }, createApp: true);
+        }
+
+        [Fact]
+        public void SelectedService_CapIsZero_KeepsNoGraphs()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                _mockAppConfig.Setup(c => c.PerformanceMaxCachedServices).Returns(0);
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var serviceA = new PerformanceService { Name = "A", Pid = 100 };
+                    SelectAndTick(vm, serviceA, 10, 5);
+
+                    // Act
+                    Select(vm, new PerformanceService { Name = "B", Pid = 200 });
+
+                    // Assert
+                    Assert.Empty(CachedNames(vm));
+                    Select(vm, serviceA);
+                    Assert.Empty(vm.CpuPointCollection);
+                    Assert.Equal(Strings.Text_NotAvailable, vm.CpuUsage);
+                }
+            }, createApp: true);
+        }
+
+        [Theory]
+        [InlineData(null)] // stopped
+        [InlineData(101)]  // restarted
+        public void SelectedService_ListItemHasAnotherProcess_DropsTheKeptGraphs(int? newPid)
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                _mockAppConfig.Setup(c => c.PerformanceMaxCachedServices).Returns(10);
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    SelectAndTick(vm, new PerformanceService { Name = "A", Pid = 100 }, 10, 5);
+                    Select(vm, null);
+                    var cachedBefore = CachedNames(vm);
+
+                    // Act - a search found the service with another process, or without one
+                    Select(vm, new PerformanceService { Name = "A", Pid = newPid });
+
+                    // Assert - the old graphs are not shown for a moment
+                    Assert.Equal(new[] { "A" }, cachedBefore);
+                    Assert.Empty(CachedNames(vm));
+                    Assert.Empty(vm.CpuPointCollection);
+                    Assert.Empty(vm.RamPointCollection);
+                    Assert.Equal(Strings.Text_NotAvailable, vm.CpuUsage);
+                    Assert.Equal(Strings.Text_NotAvailable, vm.RamUsage);
+                }
+            }, createApp: true);
+        }
+
+        [Theory]
+        [InlineData(false)] // while it is on screen
+        [InlineData(true)]  // while another service is shown
+        public void OnTickAsync_ServiceStoppedOrUninstalled_DropsItsKeptGraphs(bool whileAnotherServiceIsShown)
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                _mockAppConfig.Setup(c => c.PerformanceMaxCachedServices).Returns(10);
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var serviceA = new PerformanceService { Name = "A", Pid = 100 };
+                    SelectAndTick(vm, serviceA, 10, 5);
+                    if (whileAnotherServiceIsShown)
+                    {
+                        SelectAndTick(vm, new PerformanceService { Name = "B", Pid = 200 }, 20, 5);
+                        Select(vm, serviceA);
+                    }
+
+                    // The repository returns no PID for a stopped service, nor for a missing one
+                    _mockServiceRepository.Setup(r => r.GetServicePidAsync("A", It.IsAny<CancellationToken>())).ReturnsAsync((int?)null);
+
+                    // Act
+                    PumpUntilCompleted((Task)TestReflection.InvokeNonPublic(vm, "OnTickAsync"));
+
+                    // Assert - A is empty and nothing of it is kept; the other service is not affected
+                    Assert.Empty(vm.CpuPointCollection);
+                    Assert.Equal(Strings.Text_NotAvailable, vm.CpuUsage);
+                    Assert.Equal(Strings.Text_NotAvailable, vm.Pid);
+                    Select(vm, null);
+                    Assert.Equal(whileAnotherServiceIsShown ? new[] { "B" } : new string[0], CachedNames(vm));
+                }
+            }, createApp: true);
+        }
+
+        [Fact]
+        public void OnTickAsync_ServiceRestartedWhileAnotherIsShown_StartsNewGraphs()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                _mockAppConfig.Setup(c => c.PerformanceMaxCachedServices).Returns(10);
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var serviceA = new PerformanceService { Name = "A", Pid = 100 };
+                    SelectAndTick(vm, serviceA, 10, 5);
+                    SelectAndTick(vm, new PerformanceService { Name = "B", Pid = 200 }, 20, 5);
+                    Select(vm, serviceA);
+                    _mockServiceRepository.Setup(r => r.GetServicePidAsync("A", It.IsAny<CancellationToken>())).ReturnsAsync(101);
+                    _mockProcessHelper.Setup(p => p.GetProcessTreeMetrics(101)).Returns(new ProcessMetrics(50, 5L * 1024 * 1024));
+
+                    // Act
+                    PumpUntilCompleted((Task)TestReflection.InvokeNonPublic(vm, "OnTickAsync"));
+
+                    // Assert - only the sample of the new process is charted, and only its graphs are kept
+                    Assert.Equal(new[] { 200d, 100d }, vm.CpuPointCollection.Skip(99).Select(point => Math.Round(point.Y, 6)));
+                    Select(vm, null);
+                    Assert.Equal(101, TestReflection.GetField<Dictionary<string, PerformanceSnapshot>>(vm, "_snapshots")["A"].Pid);
+                }
+            }, createApp: true);
+        }
+
+        /// <summary>
+        /// Keeps the current dispatcher pumping until <paramref name="task"/> completes, so the
+        /// <see cref="Task.Run{TResult}(Func{TResult}, CancellationToken)"/> awaited inside ApplyTickAsync can finish, then observes its result.
+        /// </summary>
+        /// <param name="task">The tick task to await.</param>
+        private static void PumpUntilCompleted(Task task)
+        {
+            var sw = Stopwatch.StartNew();
+            while (!task.IsCompleted)
+            {
+                if (sw.Elapsed > TestTimeouts.CiGenerous)
+                    throw new TimeoutException($"OnTickAsync did not complete within {TestTimeouts.CiGenerous.TotalSeconds:0}s.");
+                Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Background);
+                Thread.Sleep(1);
+            }
+
+            task.GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Selects a service and stops the timer, so only the ticks a test starts itself run.
+        /// </summary>
+        /// <param name="vm">The view model.</param>
+        /// <param name="service">The service, or <see langword="null"/> to clear the selection.</param>
+        private static void Select(PerformanceViewModel vm, PerformanceService service)
+        {
+            vm.SelectedService = service;
+            TestReflection.GetField<DispatcherTimer>(vm, "_timer").Stop();
+        }
+
+        /// <summary>
+        /// Selects a service and collects one sample for it.
+        /// </summary>
+        /// <param name="vm">The view model.</param>
+        /// <param name="service">The service; without a PID it is reported as stopped.</param>
+        /// <param name="cpu">The CPU usage (%).</param>
+        /// <param name="ramMb">The RAM usage (MB).</param>
+        private void SelectAndTick(PerformanceViewModel vm, PerformanceService service, int cpu, int ramMb)
+        {
+            Select(vm, service);
+            Tick(vm, service, cpu, ramMb);
+        }
+
+        /// <summary>
+        /// Collects one sample for the selected service.
+        /// </summary>
+        /// <param name="vm">The view model.</param>
+        /// <param name="service">The selected service; without a PID it is reported as stopped.</param>
+        /// <param name="cpu">The CPU usage (%).</param>
+        /// <param name="ramMb">The RAM usage (MB).</param>
+        private void Tick(PerformanceViewModel vm, PerformanceService service, int cpu, int ramMb)
+        {
+            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+
+            _mockServiceRepository.Setup(r => r.GetServicePidAsync(service.Name, It.IsAny<CancellationToken>())).ReturnsAsync(service.Pid);
+            if (service.Pid != null)
+            {
+                _mockProcessHelper.Setup(p => p.GetProcessTreeMetrics(service.Pid.Value)).Returns(new ProcessMetrics(cpu, ramMb * 1024L * 1024));
+            }
+            _mockProcessHelper.Setup(p => p.FormatCpuUsage(It.IsAny<double>())).Returns<double>(value => $"{value:0}%");
+            _mockProcessHelper.Setup(p => p.FormatRamUsage(It.IsAny<long>())).Returns<long>(value => $"{value / 1024 / 1024} MB");
+
+            PumpUntilCompleted((Task)TestReflection.InvokeNonPublic(vm, "OnTickAsync"));
+        }
+
+        /// <summary>
+        /// Writes the labels and all points of both graphs as one text, so two moments can be compared.
+        /// </summary>
+        /// <param name="vm">The view model.</param>
+        /// <returns>The CPU label, the RAM label, the CPU line and fill, and the RAM line and fill, separated by <c>|</c>.</returns>
+        private static string Capture(PerformanceViewModel vm)
+        {
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            return string.Join("|", vm.CpuUsage, vm.RamUsage,
+                vm.CpuPointCollection.ToString(culture), vm.CpuFillPoints.ToString(culture),
+                vm.RamPointCollection.ToString(culture), vm.RamFillPoints.ToString(culture));
+        }
+
+        /// <summary>
+        /// Gets the names of the services whose graphs are kept, in alphabetical order.
+        /// </summary>
+        /// <param name="vm">The view model.</param>
+        /// <returns>The service names.</returns>
+        private static string[] CachedNames(PerformanceViewModel vm)
+        {
+            return TestReflection.GetField<Dictionary<string, PerformanceSnapshot>>(vm, "_snapshots").Keys.OrderBy(name => name).ToArray();
         }
 
         #endregion
