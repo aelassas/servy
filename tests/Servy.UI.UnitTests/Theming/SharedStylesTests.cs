@@ -25,7 +25,8 @@ namespace Servy.UI.UnitTests.Theming
     /// its border (issue #8595), and that the Copy PID button of the PID badge keeps a keyboard-focus cue
     /// (issue #8593), and that no focusable panel of the Servy Manager views is a Tab stop without a focus visual
     /// (issue #8600), and that every <c>StaticResource</c> key used by a XAML file is defined (issue #8612), and that the idle,
-    /// hovered and focused borders of the console filter box take their colors from the palette (issue #8613).
+    /// hovered and focused borders of the console filter box take their colors from the palette (issue #8613), and that
+    /// its focused border is as thin as the idle one (issue #8626).
     /// </summary>
     public class SharedStylesTests
     {
