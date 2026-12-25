@@ -2508,6 +2508,8 @@ namespace Servy.Core.UnitTests.IO
             Assert.True(
                 log.IndexOf("Consecutive incomplete passes", StringComparison.Ordinal) >= 0,
                 "The incomplete-pass warning should have been captured.");
+            // The only line that names the file that could not be deleted (#476)
+            Assert.Contains($"Failed to delete old log file '{expired}'", log, StringComparison.Ordinal);
             Assert.Equal(
                 expectError,
                 log.IndexOf("Persistent failure to enforce log rotation limit", StringComparison.Ordinal) >= 0);
