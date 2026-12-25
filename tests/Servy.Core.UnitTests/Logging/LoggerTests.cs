@@ -173,7 +173,7 @@ namespace Servy.Core.UnitTests.Logging
             // Assert
             Assert.True(File.Exists(_initFallbackPath), "Initialization fallback log should have been created.");
             string fallbackContent = File.ReadAllText(_initFallbackPath);
-            Assert.Contains("Failed to initialize logger", fallbackContent);
+            Assert.Contains($"Failed to initialize logger with file '{illegalFileName}'. Exception: System.ArgumentException: ", fallbackContent);
         }
 
         [Theory]
@@ -249,7 +249,7 @@ namespace Servy.Core.UnitTests.Logging
             // Assert: Verify that the runtime failure routed cleanly to the write fallback log file
             Assert.True(File.Exists(_writeFallbackPath), "Write fallback log should have been created.");
             string fallbackContent = File.ReadAllText(_writeFallbackPath);
-            Assert.Contains("Failed to write log entry", fallbackContent);
+            Assert.Matches(@"Failed to write log entry: \S", fallbackContent);
         }
 
         [Theory]
