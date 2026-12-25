@@ -4,6 +4,7 @@ using Servy.Core.IO;
 using Servy.Core.Logging;
 using Servy.Core.Native;
 using Servy.Testing;
+using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
@@ -1103,6 +1104,31 @@ namespace Servy.Core.UnitTests.Logging
             Assert.True(File.Exists(_writeFallbackPath), "Write fallback log should have been created for re-entrant logging.");
             string fallbackContent = File.ReadAllText(_writeFallbackPath);
             Assert.Contains("RE-ENTRANT LOGGER AVOIDED: Reentrant warning message", fallbackContent);
+        }
+
+        [Fact]
+        public void Info_ThaiBuddhistCulture_TimestampHasTheGregorianYear()
+        {
+            // Arrange
+            var previous = CultureInfo.CurrentCulture;
+            string log;
+
+            // Act
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("th-TH");
+                Assert.NotEqual(DateTime.UtcNow.Year.ToString(CultureInfo.InvariantCulture), DateTime.UtcNow.ToString("yyyy", CultureInfo.CurrentCulture)); // guards the premise
+                log = LogCapture.Run(() => { Logger.Info("thai culture entry"); });
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previous;
+            }
+
+            // Assert
+            string line = log.Split('\n').Single(l => l.Contains("thai culture entry"));
+            var stamp = DateTime.ParseExact(line.Substring(1, 19), "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+            Assert.InRange(stamp, DateTime.UtcNow.AddDays(-2), DateTime.UtcNow.AddDays(2));
         }
 
         [Fact]

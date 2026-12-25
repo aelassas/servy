@@ -357,6 +357,32 @@ namespace Servy.Core.UnitTests.IO
         }
 
         [Fact]
+        public void Write_ThaiBuddhistCulture_RotatedFileNameHasTheGregorianYear()
+        {
+            // Arrange
+            var fixedTime = new DateTime(2026, 4, 19, 12, 0, 0, DateTimeKind.Utc);
+            var previous = CultureInfo.CurrentCulture;
+
+            // Act
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("th-TH");
+                Assert.Equal("2569", fixedTime.ToString("yyyy", CultureInfo.CurrentCulture)); // guards the premise
+                using (var writer = new RotatingStreamWriter(_logFilePath, true, 5, false, DateRotationType.Daily, 0, false, () => fixedTime))
+                {
+                    writer.Write("123456");
+                }
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previous;
+            }
+
+            // Assert
+            Assert.True(File.Exists(Path.Combine(TempDirectory, "test.20260419_120000.log")));
+        }
+
+        [Fact]
         public void Dispose_IsIdempotent_AndDoesNotCrashOnSubsequentCalls()
         {
             // Arrange
