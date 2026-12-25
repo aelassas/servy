@@ -1680,6 +1680,46 @@ namespace Servy.Host.UnitTests
         }
 
         [Fact]
+        public async Task StopListening_ARequestNeverEnds_ReturnsAfterTheStopBudget()
+        {
+            // Arrange: a tracked handler that does not finish
+            var request = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var handlers = TestReflection.GetField<System.Collections.Concurrent.ConcurrentDictionary<Task, bool>>(_sut, "_activeHandlers");
+            handlers.TryAdd(request.Task, true);
+
+            // Act: the request is released afterwards, so a stop that waits for it without a limit fails the test
+            // instead of blocking the run
+            var stop = Task.Run(() => _sut.StopListening(), CancellationToken.None);
+            var finished = await Task.WhenAny(stop, Task.Delay(TestTimeouts.CiGenerousMs, CancellationToken.None));
+            request.SetResult(true);
+
+            // Assert: the stop gave up after AppConfig.ServyHostStopWaitMs instead of waiting for the request
+            Assert.Same(stop, finished);
+            await stop;
+        }
+
+        [Fact]
+        public async Task StopListening_ARequestIsBeingHandled_WaitsForItToEnd()
+        {
+            // Arrange: a tracked handler that ends well inside the stop budget
+            var request = Task.Delay(AppConfig.ServyHostStopWaitMs / 4, CancellationToken.None);
+            var handlers = TestReflection.GetField<System.Collections.Concurrent.ConcurrentDictionary<Task, bool>>(_sut, "_activeHandlers");
+            handlers.TryAdd(request, true);
+            var waited = Stopwatch.StartNew();
+
+            // Act
+            _sut.StopListening();
+            var ended = request.IsCompleted;
+            var waitedMs = waited.ElapsedMilliseconds;
+            await request;
+
+            // Assert: on a starved runner the request can outlast the budget, and a stop that spent the budget has
+            // waited too; half of it is enough to tell that from a stop that did not wait
+            Assert.True(ended || waitedMs >= AppConfig.ServyHostStopWaitMs / 2,
+                $"StopListening returned after {waitedMs} ms while a request was still being handled.");
+        }
+
+        [Fact]
         public void OnStart_PipeDaclCannotBeBuilt_LogsAndSetsTheServiceSpecificExitCode()
         {
             // Arrange
