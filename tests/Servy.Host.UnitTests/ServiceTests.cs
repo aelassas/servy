@@ -417,6 +417,26 @@ namespace Servy.Host.UnitTests
         }
 
         [Fact]
+        public async Task UpdateRuntimeState_OnlyAnUnknownStderrPathIsReported_IsStillRefused()
+        {
+            // Arrange: no stdout path is reported, so only the stderr half of the "was any path reported" check sees this one
+            _repository.Setup(r => r.GetByNameAsync(ServiceName, false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ServiceDto { Name = ServiceName, StderrPath = @"C:\Logs\err.log" });
+            var request = Request(AppConfig.ServyHostUpdateRuntimeStateAction);
+            request.RuntimeState = new ServiceRuntimeStateDto { Pid = 77, ActiveStderrPath = @"\\attacker\share\err.log" };
+
+            // Act
+            var response = await _sut.ProcessRequestAsync(request, TheServiceProcess, CancellationToken.None);
+
+            // Assert: the unknown path is written as null with its warning, and the PID as reported
+            Assert.True(response.Success, response.ErrorMessage);
+            _repository.Verify(r => r.UpdateRuntimeStateAsync(ServiceName,
+                It.Is<ServiceRuntimeStateDto>(s => s.Pid == 77 && s.ActiveStderrPath == null),
+                It.IsAny<CancellationToken>()), Times.Once);
+            _logger.Verify(l => l.Warn(It.Is<string>(m => m.Contains("Ignored the active stderr path")), It.IsAny<Exception>()), Times.Once);
+        }
+
+        [Fact]
         public async Task UpdateRuntimeState_NoStoredRow_RefusesBothReportedPathsAndStillUpdatesThePid()
         {
             // Arrange: the row is gone when the wrapper reports, so there is nothing to compare the paths with
