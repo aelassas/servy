@@ -990,6 +990,34 @@ namespace Servy.Core.UnitTests.Logging
             Assert.Equal(expected, TestReflection.GetFieldStatic<int>(typeof(Logger), "_maxBackupLogFiles"));
         }
 
+        [Theory]
+        [InlineData(false, DateRotationType.Weekly, true)]
+        [InlineData(true, DateRotationType.None, false)]
+        public void Initialize_HandsEveryRotationSettingToTheWriter(bool enableSizeRotation, DateRotationType dateRotationType, bool useLocalTimeForRotation)
+        {
+            // Arrange
+            // (the fixture has already reset the static logger)
+
+            // Act
+            Logger.Initialize(
+                _testFileName,
+                enableSizeRotation: enableSizeRotation,
+                logRotationSizeMB: 42,
+                dateRotationType: dateRotationType,
+                useLocalTimeForRotation: useLocalTimeForRotation,
+                maxBackupLogFiles: 7);
+
+            // Assert: the live writer holds the values, not only the logger's own fields
+            var writer = TestReflection.GetFieldStatic<RotatingStreamWriter?>(typeof(Logger), "_writer");
+            Assert.NotNull(writer);
+            Assert.Equal(enableSizeRotation, TestReflection.GetField<bool>(writer, "_enableSizeRotation"));
+            Assert.Equal(AppConfig.ToBytes(42), TestReflection.GetField<long>(writer, "_rotationSizeInBytes"));
+            Assert.Equal(dateRotationType != DateRotationType.None, TestReflection.GetField<bool>(writer, "_enableDateRotation"));
+            Assert.Equal(dateRotationType, TestReflection.GetField<DateRotationType>(writer, "_dateRotationType"));
+            Assert.Equal(useLocalTimeForRotation, TestReflection.GetField<bool>(writer, "_useLocalTimeForRotation"));
+            Assert.Equal(7, TestReflection.GetField<int>(writer, "_maxRotations"));
+        }
+
         [Fact]
         public void Setters_RejectNonPositiveSizeAndNegativeBackupCount_AndKeepTheCurrentValues()
         {
