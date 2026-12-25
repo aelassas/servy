@@ -379,7 +379,7 @@ namespace Servy.CLI.UnitTests.Helpers
                         // Hold the action open until the spinner has attempted (and failed) its first frame,
                         // so the case cannot pass because the spinner never started.
                         Assert.True(
-                            writer.SpinnerFrameAttempted.Task.Wait(TimeSpan.FromSeconds(5)),
+                            writer.SpinnerFrameAttempted.Task.Wait(TestTimeouts.CiGenerous),
                             "The spinner never wrote a frame.");
                         actionExecuted = true;
                     });
@@ -432,7 +432,7 @@ namespace Servy.CLI.UnitTests.Helpers
                     Func<Task> action = () => Task.Run(() =>
                     {
                         Assert.True(
-                            writer.SpinnerFrameWritten.Task.Wait(TimeSpan.FromSeconds(5)),
+                            writer.SpinnerFrameWritten.Task.Wait(TestTimeouts.CiGenerous),
                             "The spinner never wrote a frame.");
                     });
 
@@ -479,7 +479,7 @@ namespace Servy.CLI.UnitTests.Helpers
                     Func<Task> action = () => Task.Run(() =>
                     {
                         Assert.True(
-                            writer.SecondFrameWritten.Task.Wait(TimeSpan.FromSeconds(5)),
+                            writer.SecondFrameWritten.Task.Wait(TestTimeouts.CiGenerous),
                             "The spinner never wrote a second frame.");
                     });
 
