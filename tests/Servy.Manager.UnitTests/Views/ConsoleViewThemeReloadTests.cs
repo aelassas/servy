@@ -771,7 +771,7 @@ namespace Servy.Manager.UnitTests.Views
                 }
                 Thread.Sleep(10);
             }
-            while (elapsed.Elapsed < TimeSpan.FromSeconds(15));
+            while (elapsed.Elapsed < TestTimeouts.CiGenerous);
 
             Assert.True(condition(), "The console did not reach the expected state in time.");
         }
