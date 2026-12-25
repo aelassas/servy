@@ -1050,6 +1050,32 @@ namespace Servy.Manager.UnitTests.ViewModels
         }
 
         [Fact]
+        public void SelectedService_RunningServiceLeftBeforeItsFirstSample_TakesNoPlace()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange - one place besides the service on screen, taken by a service with graphs
+                _mockAppConfig.Setup(c => c.PerformanceMaxCachedServices).Returns(1);
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var serviceA = new PerformanceService { Name = "A", Pid = 100 };
+                    SelectAndTick(vm, serviceA, 10, 5);
+                    var shownForA = Capture(vm);
+
+                    // Act - two running services are passed before either of them got a sample
+                    Select(vm, new PerformanceService { Name = "B", Pid = 200 });
+                    Select(vm, new PerformanceService { Name = "C", Pid = 300 });
+
+                    // Assert - B was not kept, so A still has its place and its graphs
+                    Assert.Equal(new[] { "A" }, CachedNames(vm));
+                    Select(vm, serviceA);
+                    Assert.Equal(shownForA, Capture(vm));
+                }
+            }, createApp: true);
+        }
+
+        [Fact]
         public void SelectedService_CapIsZero_KeepsNoGraphs()
         {
             Helper.RunOnSTA(() =>
