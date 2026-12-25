@@ -1,0 +1,7 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Only for the Visual Studio XAML designer and IntelliSense. This file is not compiled into the app and nothing merges it at
+       runtime. It holds a placeholder for each key the views use that only the WPF Fluent theme defines: ThemeManager loads that
+       theme at runtime, so the designer cannot find its keys. -->
+  <SolidColorBrush x:Key="DataGridHeaderBorderBrush" Color="#0F000000" />
+</ResourceDictionary>

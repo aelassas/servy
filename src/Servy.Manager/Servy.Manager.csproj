@@ -57,6 +57,16 @@
     <Resource Include="Resources\Icons\Warning.png" />
   </ItemGroup>
 
+  <!-- Resources for the Visual Studio XAML designer and IntelliSense only. The SDK compiles every .xaml file into the app as a Page,
+       except the ones listed as a None item. -->
+  <ItemGroup>
+    <None Include="Properties\DesignTimeResources.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+      <ContainsDesignTimeResources>true</ContainsDesignTimeResources>
+    </None>
+  </ItemGroup>
+
   <ItemGroup>
     <Compile Update="Resources\Strings.Designer.cs">
       <DependentUpon>Strings.resx</DependentUpon>
