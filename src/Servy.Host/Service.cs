@@ -877,7 +877,7 @@ namespace Servy.Host
                         {
                             // Where the read ignores its token, the timeout closes the pipe and the read ends with no data instead of an exception
                             if (requestCts.IsCancellationRequested && !ct.IsCancellationRequested)
-                                _logger?.Warn("A Servy host named pipe client did not complete its request in time; the connection was closed.");
+                                WarnRequestTimedOut();
                             return;
                         }
 
@@ -889,7 +889,7 @@ namespace Servy.Host
                 }
                 catch (OperationCanceledException) when (!ct.IsCancellationRequested)
                 {
-                    _logger?.Warn("A Servy host named pipe client did not complete its request in time; the connection was closed.");
+                    WarnRequestTimedOut();
                 }
                 catch (OperationCanceledException)
                 {
@@ -899,7 +899,7 @@ namespace Servy.Host
                 {
                     // The pipe was closed under the pending read or write by the timeout or the shutdown
                     if (!ct.IsCancellationRequested)
-                        _logger?.Warn("A Servy host named pipe client did not complete its request in time; the connection was closed.");
+                        WarnRequestTimedOut();
                 }
                 catch (Exception ex)
                 {
@@ -907,6 +907,12 @@ namespace Servy.Host
                 }
             }
         }
+
+        /// <summary>
+        /// Logs that a client was dropped because it did not complete its request within <see cref="RequestTimeoutMs"/>.
+        /// </summary>
+        private void WarnRequestTimedOut()
+            => _logger?.Warn("A Servy host named pipe client did not complete its request in time; the connection was closed.");
 
         /// <summary>
         /// Disposes a pipe, ignoring the failures of a pipe that is already broken or closed.
