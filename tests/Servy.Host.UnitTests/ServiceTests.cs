@@ -1471,6 +1471,23 @@ namespace Servy.Host.UnitTests
             Assert.Equal(2, _sut.CurrentPipeSecurity!.GetAccessRules(true, true, typeof(SecurityIdentifier)).Count);
         }
 
+        [Fact]
+        public async Task RefreshPipeSecurityAsync_HostAlreadyDisposed_AnswersFalseInsteadOfThrowing()
+        {
+            // Arrange: the refresh outlives the host, so the retry it wants to schedule finds a disposed token source
+            _sut.ServerStreamFactory = (name, security) => throw new IOException("All pipe instances are busy.");
+            _sut.StartListening();
+            _sut.StopListening();
+            _sut.Dispose();
+            _repository.Setup(r => r.GetAllAsync(false, It.IsAny<CancellationToken>())).ThrowsAsync(new IOException("database is locked"));
+
+            // Act
+            var refreshed = await _sut.RefreshPipeSecurityAsync(CancellationToken.None);
+
+            // Assert
+            Assert.False(refreshed);
+        }
+
         #endregion
 
         #region Service lifecycle
@@ -1654,6 +1671,22 @@ namespace Servy.Host.UnitTests
                 logger.Verify(l => l.Error("Exception in OnStart.", It.IsAny<InvalidOperationException>()), Times.Once);
                 Assert.Equal(AppConfig.ServiceSpecificErrorCode, probe.ExitCode);
             }
+        }
+
+        [Fact]
+        public async Task Dispose_HostNeverStopped_EndsTheListeners()
+        {
+            // Arrange: a listening host that gets no stop, as on a Windows shutdown, where only Dispose runs
+            _sut.ServerStreamFactory = (name, security) => throw new IOException("All pipe instances are busy.");
+            _sut.StartListening();
+            var listeners = Task.WhenAll(TestReflection.GetField<Task[]>(_sut, "_listenerTasks"));
+
+            // Act
+            _sut.Dispose();
+            var finished = await Task.WhenAny(listeners, Task.Delay(TestTimeouts.CiGenerousMs, CancellationToken.None));
+
+            // Assert
+            Assert.Same(listeners, finished);
         }
 
         #endregion
