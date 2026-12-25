@@ -64,7 +64,7 @@ namespace Servy.Host.IntegrationTests
             _db.Dispose();
         }
 
-        private NamedPipesService Client(int requestTimeoutMs = 5000, int connectTimeoutMs = 3000)
+        private NamedPipesService Client(int requestTimeoutMs = TestTimeouts.CiGenerousMs, int connectTimeoutMs = TestTimeouts.CiGenerousMs)
             => new NamedPipesService(_pipeName, new ServyHostServerVerifier(_api.Object), connectTimeoutMs: connectTimeoutMs, requestTimeoutMs: requestTimeoutMs);
 
         private async Task SeedAsync(string name)
@@ -204,7 +204,7 @@ namespace Servy.Host.IntegrationTests
             _host.StartListening();
 
             // Act
-            var results = await Task.WhenAll(Enumerable.Range(0, 12).Select(_ => Task.Factory.StartNew(() => Client(requestTimeoutMs: 20000, connectTimeoutMs: 20000).GetByName(ServiceName, ct), ct, TaskCreationOptions.LongRunning, TaskScheduler.Default)));
+            var results = await Task.WhenAll(Enumerable.Range(0, 12).Select(_ => Task.Factory.StartNew(() => Client().GetByName(ServiceName, ct), ct, TaskCreationOptions.LongRunning, TaskScheduler.Default)));
 
             // Assert
             Assert.All(results, r => Assert.Equal(ServiceName, r!.Name));
@@ -355,7 +355,7 @@ namespace Servy.Host.IntegrationTests
 
             // Assert: once an instance was created after the refresh, the pipe no longer grants Local Service anything
             var recreated = false;
-            for (var i = 0; i < 200 && !recreated; i++)
+            for (var i = 0; i < TestTimeouts.CiGenerousMs / 25 && !recreated; i++)
             {
                 lock (created)
                     recreated = created.Skip(before).Any(c => !c.Requested.GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<PipeAccessRule>().Any(r => localService.Equals(r.IdentityReference)));
@@ -603,7 +603,7 @@ namespace Servy.Host.IntegrationTests
 
         private static async Task WaitForInstanceCreatedWithAsync(List<(PipeSecurity Requested, NamedPipeServerStream Stream)> created, SecurityIdentifier grantee, CancellationToken ct)
         {
-            for (var i = 0; i < 200; i++)
+            for (var i = 0; i < TestTimeouts.CiGenerousMs / 25; i++)
             {
                 lock (created)
                 {
