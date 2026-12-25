@@ -2017,6 +2017,28 @@ namespace Servy.Core.UnitTests.IO
             }
         }
 
+        [Fact]
+        public void PerformPhysicalRotation_PermanentFailure_DisablesRotationForTheCriticalCooldownOnTheWritersClock()
+        {
+            // Arrange
+            // A clock far from the system clock, so only the writer's own time provider gives the expected value
+            var now = new DateTime(2020, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+            var rotatedPath = Path.Combine(TempDirectory, "test.20200101_120000.log");
+
+            using (var writer = CreateWriter(_logFilePath, timeProvider: () => now))
+            {
+                // Act
+                // An empty source path makes File.Move throw ArgumentException, which trips the breaker
+                TestReflection.InvokeNonPublic(writer, "PerformPhysicalRotation", new object[] { string.Empty, rotatedPath });
+
+                // Assert
+                Assert.True(TestReflection.GetField<bool>(writer, "_rotationDisabled"));
+                Assert.Equal(
+                    now.AddMilliseconds(AppConfig.LogRotationCriticalFailureCooldownMs),
+                    TestReflection.GetField<DateTime>(writer, "_disabledCooldownUntil"));
+            }
+        }
+
         #endregion
 
         #region Reparse-point refusal (#7527)
