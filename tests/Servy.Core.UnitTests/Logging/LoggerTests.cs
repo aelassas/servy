@@ -733,6 +733,26 @@ namespace Servy.Core.UnitTests.Logging
             Assert.Equal(cap, formatted.Length);
         }
 
+        [Theory]
+        [InlineData(0, false)] // exactly the cap
+        [InlineData(1, true)]  // one character over
+        public void FormatException_TruncatesOnlyAboveTheCap(int charactersOverTheCap, bool expectTruncated)
+        {
+            // Arrange
+            // The exception is never thrown, so it has no stack trace: the formatted text is the type name, ": " and the message
+            const string typePrefix = "Exception: ";
+            var ex = new Exception(new string('x', AppConfig.LoggerMaxFormattedExceptionLength - typePrefix.Length + charactersOverTheCap));
+            Logger.Initialize(_testFileName);
+
+            // Act
+            Logger.Error("Cap boundary", ex);
+            Logger.Shutdown();
+
+            // Assert
+            string segment = IsolateExceptionSegment(File.ReadAllText(_fullLogPath), "Cap boundary");
+            Assert.Equal(expectTruncated, segment.EndsWith("... [truncated]", StringComparison.Ordinal));
+        }
+
         [Fact]
         public void FormatException_UnrollsAggregateExceptionSiblings_InCorrectChronologicalOrder()
         {
