@@ -7,6 +7,7 @@ using Servy.Core.NamedPipes;
 using Servy.Core.Security;
 using Servy.Core.Services;
 using Servy.Infrastructure.Data;
+using Servy.Testing;
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
@@ -237,7 +238,7 @@ namespace Servy.Host.IntegrationTests
                 // The silent connection is closed by the host once its request timeout expires
                 var buffer = new byte[1];
                 var reading = silent.ReadAsync(buffer, 0, 1, ct);
-                Assert.Same(reading, await Task.WhenAny(reading, Task.Delay(TimeSpan.FromSeconds(10), ct)));
+                Assert.Same(reading, await Task.WhenAny(reading, Task.Delay(TestTimeouts.CiGenerous, ct)));
                 Assert.Equal(0, await reading);
             }
         }

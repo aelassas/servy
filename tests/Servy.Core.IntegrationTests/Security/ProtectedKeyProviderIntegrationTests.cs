@@ -701,7 +701,7 @@ namespace Servy.Core.IntegrationTests.Security
                 holder.Dispose();
 
                 // Act
-                Assert.True(loser.Join(TimeSpan.FromSeconds(10)), "GetKey did not return after the lock was released");
+                Assert.True(loser.Join(TestTimeouts.CiGenerous), "GetKey did not return after the lock was released");
             }
 
             // Assert
@@ -870,7 +870,7 @@ namespace Servy.Core.IntegrationTests.Security
                     Assert.False(joinerRan, "The second caller ran while the lock was held.");
                 }));
 
-                var returned = joiner.Join(TimeSpan.FromSeconds(10));
+                var returned = joiner.Join(TestTimeouts.CiGenerous);
 
                 // Assert
                 Assert.True(returned, "The second caller did not return after the lock was released");
