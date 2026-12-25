@@ -187,6 +187,41 @@ namespace Servy.Core.UnitTests.Logging
         }
 
         [Fact]
+        public void Initialize_WhenItFailsOnALiveLogger_KeepsTheCurrentWriter()
+        {
+            // Arrange
+            Logger.Initialize(_testFileName);
+            Logger.Info("Before the failed initialization");
+
+            // Act
+            Logger.Initialize("Invalid\0Char.log");
+            Logger.Info("After the failed initialization");
+            Logger.Shutdown();
+
+            // Assert
+            Assert.True(File.Exists(_initFallbackPath), "The initialization should have failed.");
+            string content = File.ReadAllText(_fullLogPath);
+            Assert.Contains("Before the failed initialization", content);
+            Assert.Contains("After the failed initialization", content);
+        }
+
+        [Fact]
+        public void Reinitialization_DisposesThePreviousWriter()
+        {
+            // Arrange
+            Logger.Initialize(_testFileName);
+            var previous = TestReflection.GetFieldStatic<RotatingStreamWriter?>(typeof(Logger), "_writer");
+            Assert.NotNull(previous);
+
+            // Act
+            Logger.Initialize(_testFileName);
+
+            // Assert
+            Assert.NotSame(previous, TestReflection.GetFieldStatic<RotatingStreamWriter?>(typeof(Logger), "_writer"));
+            Assert.True(TestReflection.GetField<bool>(previous, "_disposed"));
+        }
+
+        [Fact]
         public void Log_WhenWriteFails_WritesToFallbackLog()
         {
             // Arrange: 1. Initialize and write an initial baseline line to force file creation on disk
