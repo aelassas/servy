@@ -1322,6 +1322,30 @@ namespace Servy.Core.UnitTests.IO
             }
         }
 
+        /// <summary>
+        /// A log file that does not exist yet takes its date rotation baseline from the writer's clock. An
+        /// older baseline would rotate every new log right after its first line (#8688).
+        /// </summary>
+        [Fact]
+        public void WriteLine_NewLogFileWithDateRotation_DoesNotRotateOnTheFirstWrite()
+        {
+            // Arrange
+            // A clock far from the system clock, so only the writer's own time provider gives the expected value
+            var now = new DateTime(2020, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+
+            using (var writer = CreateWriter(_logFilePath, false, 0, true, DateRotationType.Daily, 0, false, () => now))
+            {
+                // Act
+                writer.WriteLine("first line");
+
+                // Assert
+                Assert.Equal(now, TestReflection.GetField<DateTime>(writer, "_lastRotationDate"));
+            }
+
+            Assert.True(File.Exists(_logFilePath), "The first line of a new log must stay in the current file.");
+            Assert.Empty(Directory.GetFiles(TempDirectory, "test.2*.log"));
+        }
+
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
