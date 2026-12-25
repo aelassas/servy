@@ -980,6 +980,52 @@ namespace Servy.Core.UnitTests.Logging
             Assert.Equal(0, TestReflection.GetFieldStatic<int>(typeof(Logger), "_initFallbackWriteCount"));
         }
 
+        [Theory]
+        [InlineData(nameof(Logger.SetLogRotationSize))]
+        [InlineData(nameof(Logger.SetMaxBackupLogFiles))]
+        [InlineData(nameof(Logger.SetDateRotationType))]
+        [InlineData(nameof(Logger.SetUseLocalTimeForRotation))]
+        public void Setter_AfterShutdown_DoesNotBringTheWriterBack(string setter)
+        {
+            // Arrange
+            Logger.Initialize(
+                _testFileName,
+                logRotationSizeMB: 10,
+                maxBackupLogFiles: 10,
+                dateRotationType: DateRotationType.None,
+                useLocalTimeForRotation: false);
+            Logger.Shutdown();
+
+            // Act
+            switch (setter)
+            {
+                case nameof(Logger.SetLogRotationSize): Logger.SetLogRotationSize(20); break;
+                case nameof(Logger.SetMaxBackupLogFiles): Logger.SetMaxBackupLogFiles(5); break;
+                case nameof(Logger.SetDateRotationType): Logger.SetDateRotationType(DateRotationType.Daily); break;
+                case nameof(Logger.SetUseLocalTimeForRotation): Logger.SetUseLocalTimeForRotation(true); break;
+                default: throw new ArgumentOutOfRangeException(nameof(setter), setter, "No arrangement for this setter.");
+            }
+
+            // Assert
+            Assert.Null(TestReflection.GetFieldStatic<RotatingStreamWriter>(typeof(Logger), "_writer"));
+        }
+
+        [Fact]
+        public void SetMaxBackupLogFiles_Zero_IsAcceptedAsUnlimited()
+        {
+            // Arrange
+            Logger.Initialize(_testFileName, maxBackupLogFiles: 5);
+
+            // Act
+            Logger.SetMaxBackupLogFiles(0);
+
+            // Assert
+            // The live writer was recreated with 0, which means unlimited backups
+            var writer = TestReflection.GetFieldStatic<RotatingStreamWriter>(typeof(Logger), "_writer");
+            Assert.NotNull(writer);
+            Assert.Equal(0, TestReflection.GetField<int>(writer, "_maxRotations"));
+        }
+
         [Fact]
         public void Reinitialization_GrantsANewWriteFallbackBudget()
         {
