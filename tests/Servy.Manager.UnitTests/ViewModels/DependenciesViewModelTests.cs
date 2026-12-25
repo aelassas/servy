@@ -736,6 +736,29 @@ namespace Servy.Manager.UnitTests.ViewModels
             });
         }
 
+        [Fact]
+        public async Task SelectedService_ClearedAndSelectedAgainWithANewListItem_RestoresTheExpandedNodes()
+        {
+            await RunWithViewModelAsync(100, async vm =>
+            {
+                // Arrange - a service with an expanded node below the root
+                SetupTree("A", () => Node("A", Node("B", Node("D")), Node("C")));
+                await SelectAsync(vm, new DependencyService { Name = "A" });
+                Find(vm, @"A\B").IsExpanded = true;
+
+                // Act - a search clears the list, so nothing is selected before the new item of the same service
+                await SelectAsync(vm, null!);
+                var treeWithoutSelection = vm.DependencyTree.ToArray();
+                var isServiceSelectedWithoutSelection = vm.IsServiceSelected;
+                await SelectAsync(vm, new DependencyService { Name = "A" });
+
+                // Assert - nothing is shown in between, and the new item gets the state of the old one
+                Assert.Empty(treeWithoutSelection);
+                Assert.False(isServiceSelectedWithoutSelection);
+                Assert.Equal(new[] { "A", @"A\B" }, ExpandedPaths(vm));
+            });
+        }
+
         /// <summary>
         /// Runs a test body on an STA thread with a view model that keeps the expansion state of the given number of services.
         /// </summary>
