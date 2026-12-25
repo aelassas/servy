@@ -1271,6 +1271,27 @@ namespace Servy.Host.UnitTests
         }
 
         [Fact]
+        public async Task RefreshPipeSecurityAsync_RefreshedWhileARetryIsWaiting_SchedulesNoSecondRetry()
+        {
+            // Arrange: an account that never resolves, and a retry delay longer than the test, so the first retry keeps waiting
+            _sut.ResolveAccount = _ => null;
+            _sut.UnresolvedAccountRetryDelayMs = 60000;
+            _sut.ServerStreamFactory = (name, security) => throw new IOException("All pipe instances are busy.");
+            _repository.Setup(r => r.GetAllAsync(false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new[] { new ServiceDto { Name = "a", RunAsLocalSystem = false, UserAccount = @"CONTOSO\svc-gmsa$" } });
+            _sut.StartListening();
+
+            // Act: two installs ask for a refresh while the retry scheduled at the start still waits
+            await _sut.RefreshPipeSecurityAsync(CancellationToken.None);
+            await _sut.RefreshPipeSecurityAsync(CancellationToken.None);
+            _sut.StopListening();
+
+            // Assert: the waiting retry covers both refreshes; every scheduled retry logs one "Retrying in" line
+            _repository.Verify(r => r.GetAllAsync(false, It.IsAny<CancellationToken>()), Times.Exactly(3));
+            _logger.Verify(l => l.Warn(It.Is<string>(m => m.Contains("Retrying in")), It.IsAny<Exception>()), Times.Once);
+        }
+
+        [Fact]
         public async Task RefreshPipeSecurityAsync_RefreshAfterTheRetriesAreSpent_StartsANewSeriesOfRetries()
         {
             // Arrange: the services are never readable, so every series of retries ends at the bound
