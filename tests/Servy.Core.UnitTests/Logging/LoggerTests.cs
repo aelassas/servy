@@ -758,6 +758,26 @@ namespace Servy.Core.UnitTests.Logging
         }
 
         [Fact]
+        public void FormatException_ReflectionTypeLoadException_KeepsTheLoaderExceptionsInOrder()
+        {
+            // Arrange
+            var ex = new ReflectionTypeLoadException(
+                new Type[] { typeof(string) },
+                new Exception[] { new TypeLoadException("First loader fault"), null, new TypeLoadException("Second loader fault") },
+                "Type scanning failed");
+            Logger.Initialize(_testFileName);
+
+            // Act
+            Logger.Error("Loader order", ex);
+            Logger.Shutdown();
+
+            // Assert
+            Assert.Contains(
+                "[Inner -> TypeLoadException: First loader fault] [Inner -> TypeLoadException: Second loader fault]",
+                File.ReadAllText(_fullLogPath));
+        }
+
+        [Fact]
         public void FormatException_WithThreeInnerExceptions_BalancesBracketsPerfectly()
         {
             // Arrange
