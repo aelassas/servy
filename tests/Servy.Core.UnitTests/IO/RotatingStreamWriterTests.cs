@@ -383,6 +383,32 @@ namespace Servy.Core.UnitTests.IO
         }
 
         [Fact]
+        public void WriteLine_DisposedWhileTheWriteWaitsForARotation_DoesNotReopenTheFile()
+        {
+            // Arrange
+            var writer = new RotatingStreamWriter(_logFilePath, true, 1024, false, DateRotationType.Daily, 0, false);
+            writer.RotationWaitTimeoutMs = 2 * TestTimeouts.CiGenerousMs; // only the pulse below may end the wait
+            var gate = TestReflection.GetField<object>(writer, "_lock")!;
+            TestReflection.SetField(writer, "_rotationInProgress", true);
+            var caller = new Thread(() => writer.WriteLine("line after the dispose")) { IsBackground = true };
+            caller.Start();
+            Assert.True(SpinWait.SpinUntil(() => (caller.ThreadState & ThreadState.WaitSleepJoin) != 0, TestTimeouts.CiGenerous), "The write never waited for the rotation.");
+
+            // Act
+            // The lock is held throughout, so Dispose finishes before the waiting write wakes up
+            lock (gate)
+            {
+                TestReflection.SetField(writer, "_rotationInProgress", false);
+                writer.Dispose();
+                Monitor.PulseAll(gate);
+            }
+
+            // Assert
+            Assert.True(caller.Join(TestTimeouts.CiGenerous), "The end of the rotation did not release the write.");
+            Assert.False(File.Exists(_logFilePath), "A disposed writer must not reopen the log file.");
+        }
+
+        [Fact]
         public void Dispose_IsIdempotent_AndDoesNotCrashOnSubsequentCalls()
         {
             // Arrange
