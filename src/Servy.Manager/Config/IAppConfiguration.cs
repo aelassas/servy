@@ -23,8 +23,8 @@ namespace Servy.Manager.Config
         int PerformanceRefreshIntervalMs { get; }
 
         /// <summary>
-        /// Gets the maximum number of services whose performance graph history is kept in memory while another service is shown;
-        /// <c>0</c> keeps none.
+        /// Gets the maximum number of services whose performance graph history is kept in memory, besides the one on screen;
+        /// <c>0</c> disables this cache completely.
         /// </summary>
         int PerformanceMaxCachedServices { get; }
 
@@ -34,7 +34,8 @@ namespace Servy.Manager.Config
         int ConsoleMaxLines { get; }
 
         /// <summary>
-        /// Gets the maximum number of services whose paused console state is kept in memory; <c>0</c> keeps none.
+        /// Gets the maximum number of services whose paused console state is kept in memory, besides the one on screen;
+        /// <c>0</c> disables this cache completely.
         /// </summary>
         int ConsoleMaxPausedServices { get; }
 
@@ -49,8 +50,8 @@ namespace Servy.Manager.Config
         int DependenciesRefreshIntervalMs { get; }
 
         /// <summary>
-        /// Gets the maximum number of services whose dependency tree expansion state is kept in memory while another service is shown;
-        /// <c>0</c> keeps none.
+        /// Gets the maximum number of services whose dependency tree expansion state is kept in memory, besides the one on screen;
+        /// <c>0</c> disables this cache completely.
         /// </summary>
         int DependenciesMaxCachedServices { get; }
 

@@ -96,7 +96,7 @@ namespace Servy.Manager.ViewModels
         /// </summary>
         /// <remarks>
         /// The graphs of the previous service are kept, and shown again when it is selected again with the same process ID,
-        /// for up to <see cref="IAppConfiguration.PerformanceMaxCachedServices"/> services (issue #8641).
+        /// for up to <see cref="IAppConfiguration.PerformanceMaxCachedServices"/> services besides the one on screen (issue #8641).
         /// A service that is not shown is not polled: the next tick after a return finds a service that stopped or restarted.
         /// </remarks>
         public PerformanceService SelectedService
@@ -389,7 +389,7 @@ namespace Servy.Manager.ViewModels
 
         /// <summary>
         /// Drops the least recently used graphs until no more than
-        /// <see cref="IAppConfiguration.PerformanceMaxCachedServices"/> services are left.
+        /// <see cref="IAppConfiguration.PerformanceMaxCachedServices"/> services are left besides the one on screen.
         /// </summary>
         private void EvictSnapshots()
         {

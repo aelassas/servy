@@ -845,6 +845,43 @@ namespace Servy.Manager.UnitTests.ViewModels
         }
 
         [Fact]
+        public void SelectedService_CapIsOne_KeepsOneServiceBesidesTheOneOnScreen()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                _mockAppConfig.Setup(c => c.PerformanceMaxCachedServices).Returns(1);
+                using (new AmbientAppServicesScope(services => services.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var serviceA = new PerformanceService { Name = "A", Pid = 100 };
+                    var serviceB = new PerformanceService { Name = "B", Pid = 200 };
+                    SelectAndTick(vm, serviceA, 10, 5);
+                    var shownForA = Capture(vm);
+                    SelectAndTick(vm, serviceB, 20, 5);
+                    var keptWhileBIsShown = CachedNames(vm);
+
+                    // Act - back to A, then on to a third service
+                    Select(vm, serviceA);
+                    var shownAfterTheReturn = Capture(vm);
+                    var keptWhileAIsShown = CachedNames(vm);
+                    SelectAndTick(vm, new PerformanceService { Name = "C", Pid = 300 }, 30, 5);
+                    var keptWhileCIsShown = CachedNames(vm);
+
+                    // Assert - the service on screen does not count, and only the least recently used one is dropped
+                    Assert.Equal(new[] { "A" }, keptWhileBIsShown);
+                    Assert.Equal(shownForA, shownAfterTheReturn);
+                    Assert.Equal(new[] { "B" }, keptWhileAIsShown);
+                    Assert.Equal(new[] { "A" }, keptWhileCIsShown);
+                    Select(vm, serviceA);
+                    Assert.Equal(shownForA, Capture(vm));
+                    Select(vm, serviceB);
+                    Assert.Empty(vm.CpuPointCollection);
+                }
+            }, createApp: true);
+        }
+
+        [Fact]
         public void SelectedService_CapIsZero_KeepsNoGraphs()
         {
             Helper.RunOnSTA(() =>

@@ -338,7 +338,7 @@ namespace Servy.Core.Config
         public const int MaxConsoleMaxLines = 2 * DefaultConsoleMaxLines;
 
         /// <summary>
-        /// The default maximum number of services whose paused console state is kept in memory.
+        /// The default maximum number of services whose paused console state is kept in memory, besides the one on screen.
         /// </summary>
         /// <remarks>
         /// Each paused state holds up to the configured maximum number of console lines (see <see cref="DefaultConsoleMaxLines"/>).
@@ -346,12 +346,12 @@ namespace Servy.Core.Config
         public const int DefaultConsoleMaxPausedServices = 10;
 
         /// <summary>
-        /// The default maximum number of services whose performance graph history is kept in memory while another service is shown.
+        /// The default maximum number of services whose performance graph history is kept in memory, besides the one on screen.
         /// </summary>
         public const int DefaultPerformanceMaxCachedServices = 10;
 
         /// <summary>
-        /// The default maximum number of services whose dependency tree expansion state is kept in memory while another service is shown.
+        /// The default maximum number of services whose dependency tree expansion state is kept in memory, besides the one on screen.
         /// </summary>
         public const int DefaultDependenciesMaxCachedServices = 100;
 
@@ -1339,14 +1339,14 @@ namespace Servy.Core.Config
         /// <summary>Minimum number of lines maintained in the log console buffer.</summary>
         public const int MinConsoleMaxLines = 100;
 
-        /// <summary>Minimum number of services whose paused console state is kept; <c>0</c> keeps none.</summary>
+        /// <summary>Minimum number of services whose paused console state is kept, besides the one on screen; <c>0</c> disables this cache completely.</summary>
         public const int MinConsoleMaxPausedServices = 0;
-        /// <summary>Maximum number of services whose paused console state is kept, so the memory they use stays bounded.</summary>
+        /// <summary>Maximum number of services whose paused console state is kept, besides the one on screen, so the memory they use stays bounded.</summary>
         public const int MaxConsoleMaxPausedServices = 50;
 
-        /// <summary>Minimum number of services whose performance graph history is kept; <c>0</c> keeps none.</summary>
+        /// <summary>Minimum number of services whose performance graph history is kept, besides the one on screen; <c>0</c> disables this cache completely.</summary>
         public const int MinPerformanceMaxCachedServices = 0;
-        /// <summary>Maximum number of services whose performance graph history is kept, so the memory they use stays bounded.</summary>
+        /// <summary>Maximum number of services whose performance graph history is kept, besides the one on screen, so the memory they use stays bounded.</summary>
         public const int MaxPerformanceMaxCachedServices = 50;
 
         /// <summary>Minimum allowed interval for refreshing service dependency trees.</summary>
@@ -1354,9 +1354,9 @@ namespace Servy.Core.Config
         /// <summary>Maximum allowed interval for refreshing service dependency trees (5 minutes).</summary>
         public const int MaxDependenciesRefreshIntervalMs = 300_000;
 
-        /// <summary>Minimum number of services whose dependency tree expansion state is kept; <c>0</c> keeps none.</summary>
+        /// <summary>Minimum number of services whose dependency tree expansion state is kept, besides the one on screen; <c>0</c> disables this cache completely.</summary>
         public const int MinDependenciesMaxCachedServices = 0;
-        /// <summary>Maximum number of services whose dependency tree expansion state is kept, so the memory they use stays bounded.</summary>
+        /// <summary>Maximum number of services whose dependency tree expansion state is kept, besides the one on screen, so the memory they use stays bounded.</summary>
         public const int MaxDependenciesMaxCachedServices = 1_000;
 
         /// <summary>Minimum delay for search input debouncing to prevent UI flicker.</summary>

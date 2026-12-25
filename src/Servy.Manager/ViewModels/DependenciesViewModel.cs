@@ -54,7 +54,7 @@ namespace Servy.Manager.ViewModels
         /// </summary>
         /// <remarks>
         /// The expanded and collapsed nodes of the previous service are kept, and applied to its current dependencies when it is
-        /// selected again, for up to <see cref="IAppConfiguration.DependenciesMaxCachedServices"/> services (issue #8642).
+        /// selected again, for up to <see cref="IAppConfiguration.DependenciesMaxCachedServices"/> services besides the one on screen (issue #8642).
         /// </remarks>
         public DependencyService SelectedService
         {
@@ -362,7 +362,7 @@ namespace Servy.Manager.ViewModels
 
         /// <summary>
         /// Drops the least recently used expansion states until no more than
-        /// <see cref="IAppConfiguration.DependenciesMaxCachedServices"/> services are left.
+        /// <see cref="IAppConfiguration.DependenciesMaxCachedServices"/> services are left besides the one on screen.
         /// </summary>
         private void EvictExpansions()
         {
