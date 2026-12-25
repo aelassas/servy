@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-24T23:15:01Z
+> Generated on: 2026-12-25T00:57:04Z
 
 ---
 
@@ -1020,6 +1020,10 @@ The console then shows the live output again, or stays empty if the service is n
 The Dependencies tab provides a visual representation of a service dependency tree retrieved from the Service Control Manager (SCM). Each dependency is displayed with its current status: a green gear for a running service, a red gear for a service that is not running, an orange circular-arrows icon for a dependency that already appears higher in the same branch (a cycle, where the branch stops), and an orange warning icon for a dependency that could not be resolved or accessed, for example a missing service or one the current account cannot query. An unavailable node shows the error in place of the service's display name. The tree can be refreshed at any time using the Refresh button or by pressing **F5**.
 
 This view is especially useful for understanding startup and shutdown order, diagnosing why a service fails to start, and quickly identifying stopped or missing dependencies that may impact service availability.
+
+When you first select a service, only the top node of its tree is expanded. When you select another service, the expanded and collapsed nodes of the previous one are kept, and they are shown the same way when you return to it. The dependencies themselves are always read again from Windows, so the tree is never out of date: a new dependency starts collapsed, and the state of a dependency that was removed or moved to another branch is dropped. A service that appears in several branches keeps its own state in each branch. Refreshing the tree (`F5`) also keeps the expanded and collapsed nodes, but it opens the top node again.
+
+The state of up to 100 services is kept in memory by default, besides that of the service that is shown. When there are more, the least recently used one is dropped, and its tree opens in the default state the next time you select it. The `DependenciesMaxCachedServices` setting changes the limit, and `0` turns this off (see [Manager App Settings](https://github.com/aelassas/servy/wiki/Advanced-Configuration#manager-app-settings)). The state is not kept after Servy Manager is closed.
 
 <img alt="servy-manager-dependencies" src="https://github.com/user-attachments/assets/9d69b45c-4059-4dd1-86f8-a9a5f9a35427" />
 
@@ -2450,6 +2454,7 @@ The `Servy` service (`Servy.Host.exe`, or `Servy.Host.Net48.exe` in the .NET Fra
 | `ConsoleMaxLines` | `20000` | Maximum number of `stdout`/`stderr` lines retained in the Console tab buffer. Bounded to `[100, 40000]`. |
 | `ConsoleMaxPausedServices` | `10` | Maximum number of services whose paused Console tab state (log lines, scroll position and selected logs) is kept in memory while another service is shown. When the limit is passed, the least recently used one is dropped, and that service opens with live output the next time it is selected. Each state holds up to `ConsoleMaxLines` lines (`stdout` and `stderr` together), so a higher value can use more memory. `0` keeps none. Unlike most other numeric settings, a value outside `[0, 50]` is set to the nearest bound instead of the default; a value that is not a valid whole number falls back to `10`. Both cases log a warning at startup; a missing or empty value uses `10` without one. The key is the same in `appsettings.manager.json` (.NET 10 build) and in the Manager's `.exe.config` file (.NET Framework 4.8 build). |
 | `DependenciesRefreshIntervalInMs` | `800` | Polling rate, in milliseconds, for the Dependencies tab. Bounded to `[100, 300000]`. |
+| `DependenciesMaxCachedServices` | `100` | Maximum number of services whose expanded and collapsed nodes in the Dependencies tab are kept in memory while another service is shown. When the limit is passed, the least recently used one is dropped, and its tree opens in the default state the next time it is selected. The service on screen does not count. Only the state of the nodes is kept, never the dependencies: these are always read again. `0` keeps none. A value outside `[0, 1000]` is set to the nearest bound; a value that is not a valid whole number falls back to `100`. Both cases log a warning at startup; a missing or empty value uses `100` without one. The key is the same in `appsettings.manager.json` (.NET 10 build) and in the Manager's `.exe.config` file (.NET Framework 4.8 build). |
 | `MaxBulkOperationParallelism` | `8` | Maximum concurrent SCM operations during bulk tasks. Bounded to `[1, 64]`. |
 | `SearchDebounceDelayMs` | `300` | Debounce window, in milliseconds, before the search box re-runs the filter in the Console tab. Bounded to `[100, 2000]`. |
 | `LogsWindowDays` | `3` | Number of days of Windows Event Log history shown in the Logs tab. Bounded to `[1, 30]`. |
