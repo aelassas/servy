@@ -1756,7 +1756,7 @@ namespace Servy.Host.UnitTests
                     bool observed;
                     using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
                     {
-                        client.Connect(3000);
+                        client.Connect(TestTimeouts.CiGenerousMs);
                         observed = logged.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                     }
 
@@ -1802,7 +1802,7 @@ namespace Servy.Host.UnitTests
                     bool observed;
                     using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
                     {
-                        client.Connect(3000);
+                        client.Connect(TestTimeouts.CiGenerousMs);
                         observed = released.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                     }
 
@@ -1836,7 +1836,7 @@ namespace Servy.Host.UnitTests
                     bool observed;
                     using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
                     {
-                        client.Connect(3000);
+                        client.Connect(TestTimeouts.CiGenerousMs);
                         observed = released.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                     }
 
@@ -1889,7 +1889,7 @@ namespace Servy.Host.UnitTests
                     bool observed;
                     using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
                     {
-                        client.Connect(10000);
+                        client.Connect(TestTimeouts.CiGenerousMs);
                         observed = handled.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                     }
 
@@ -1930,7 +1930,7 @@ namespace Servy.Host.UnitTests
                     bool observed;
                     using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
                     {
-                        client.Connect(3000);
+                        client.Connect(TestTimeouts.CiGenerousMs);
                         observed = warned.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                     }
 
@@ -1957,7 +1957,7 @@ namespace Servy.Host.UnitTests
         {
             using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
             {
-                client.Connect(3000);
+                client.Connect(TestTimeouts.CiGenerousMs);
                 Assert.True(reading.WaitHandle.WaitOne(TestTimeouts.CiGenerous));
 
                 // The handler is tracked right after it starts, which can be just after its read began
@@ -2052,7 +2052,7 @@ namespace Servy.Host.UnitTests
                     bool observed;
                     using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
                     {
-                        client.Connect(3000);
+                        client.Connect(TestTimeouts.CiGenerousMs);
                         observed = warned.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                     }
 
@@ -2090,7 +2090,7 @@ namespace Servy.Host.UnitTests
                     bool observed;
                     using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
                     {
-                        client.Connect(3000);
+                        client.Connect(TestTimeouts.CiGenerousMs);
                         observed = warned.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                     }
 

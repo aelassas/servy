@@ -227,7 +227,7 @@ namespace Servy.Host.IntegrationTests
 
             using (var silent = new NamedPipeClientStream(".", _pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
             {
-                await silent.ConnectAsync(3000, ct);
+                await silent.ConnectAsync(TestTimeouts.CiGenerousMs, ct);
 
                 // Act: a real request while the silent client holds its connection
                 var config = await Task.Run(() => Client().GetByName(ServiceName, ct), ct);
@@ -255,7 +255,7 @@ namespace Servy.Host.IntegrationTests
 
             using (var rogue = new NamedPipeClientStream(".", _pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
             {
-                await rogue.ConnectAsync(3000, ct);
+                await rogue.ConnectAsync(TestTimeouts.CiGenerousMs, ct);
                 var garbage = BitConverter.GetBytes(int.MaxValue).Concat(new byte[] { 1, 2, 3 }).ToArray();
                 try
                 {
