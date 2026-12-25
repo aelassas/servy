@@ -10,6 +10,8 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
@@ -2734,6 +2736,58 @@ namespace Servy.Core.UnitTests.IO
             Assert.Contains("second line", content, StringComparison.Ordinal);
             Assert.DoesNotContain("lost line", content, StringComparison.Ordinal);
             Assert.Contains("breaker-deleted.log' no longer exists", log, StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// A rename refused with access denied is transient, like a file lock: the rotation is retried, deferred
+        /// with a warning and performed once the cooldown has run out. Without this case the
+        /// <c>UnauthorizedAccessException</c> term of the rename filter (#1469) or the "rotation deferred"
+        /// warning can be removed with every test green (#8669).
+        /// </summary>
+        [Fact]
+        public void Write_MoveIsDenied_DefersTheRotationInsteadOfTrippingTheBreaker()
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "denied.log");
+            File.WriteAllText(baseLog, "initial content");
+            var now = new DateTime(2026, 6, 9, 9, 5, 0, DateTimeKind.Utc);
+            string log;
+
+            using (var writer = new RotatingStreamWriter(baseLog, true, 5, false, DateRotationType.Daily, 0, false, () => now))
+            {
+                // Without the right to create files in the folder, the rename fails with access denied
+                var folder = new DirectoryInfo(TempDirectory);
+                var everyone = new SecurityIdentifier(WellKnownSidType.WorldSid, null);
+                var deny = new FileSystemAccessRule(everyone, FileSystemRights.CreateFiles, AccessControlType.Deny);
+                var acl = folder.GetAccessControl();
+                acl.AddAccessRule(deny);
+                folder.SetAccessControl(acl);
+                try
+                {
+                    // Act
+                    log = LogCapture.Run(() =>
+                    {
+                        writer.Write("first");
+                    });
+                }
+                finally
+                {
+                    acl.RemoveAccessRuleSpecific(deny);
+                    folder.SetAccessControl(acl);
+                }
+
+                // Assert
+                Assert.False(TestReflection.GetField<bool>(writer, "_rotationDisabled"), "Access denied is transient and must not trip the breaker.");
+                Assert.Contains("Log rotation deferred due to file lock on 'denied.log'", log, StringComparison.Ordinal);
+                Assert.Empty(Directory.GetFiles(TempDirectory, "denied.2*.log"));
+
+                // Act: the folder is writable again and the short cooldown has run out
+                now = now.AddMilliseconds(AppConfig.LogRotationCooldownMs);
+                writer.Write("second");
+            }
+
+            // Assert
+            Assert.Single(Directory.GetFiles(TempDirectory, "denied.2*.log"));
         }
     }
 }
