@@ -2273,6 +2273,38 @@ namespace Servy.Host.UnitTests
             }
         }
 
+        [Fact]
+        public async Task HandleConnectionAsync_ReadIgnoresItsToken_TheTimeoutClosesThePipeAndEndsTheRead()
+        {
+            // Arrange: a read that never observes its token, as on .NET Framework, so only closing the pipe can end it
+            var pipeName = "ServyHostUnit_" + Guid.NewGuid().ToString("N");
+            var endedAfterTheTimeout = false;
+            _pipes.Setup(p => p.ReadAsync<IpcRequestDto>(It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
+                .Returns<Stream, CancellationToken>(async (stream, token) =>
+                {
+                    try { _ = await stream.ReadAsync(new byte[1], 0, 1, CancellationToken.None); }
+                    finally { endedAfterTheTimeout = token.IsCancellationRequested; }
+                    return null;
+                });
+            _sut.RequestTimeoutMs = 200;
+            var server = new NamedPipeServerStream(pipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+            using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
+            {
+                client.Connect(TestTimeouts.CiGenerousMs);
+                await server.WaitForConnectionAsync(CancellationToken.None);
+
+                // Act: the client stays connected and sends nothing
+                var handler = (Task)TestReflection.InvokeNonPublic(_sut, "HandleConnectionAsync", server, CancellationToken.None);
+                var finished = await Task.WhenAny(handler, Task.Delay(TestTimeouts.CiGenerousMs, CancellationToken.None));
+
+                // Assert: the timeout closed the pipe, which ended the read (with no data or with an exception, depending
+                // on the runtime) and the handler with it
+                Assert.Same(handler, finished);
+                Assert.True(endedAfterTheTimeout);
+                _logger.Verify(l => l.Error(It.IsAny<string>(), It.IsAny<Exception>()), Times.Never);
+            }
+        }
+
         #endregion
     }
 }
