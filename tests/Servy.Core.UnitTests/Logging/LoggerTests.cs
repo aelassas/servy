@@ -130,6 +130,7 @@ namespace Servy.Core.UnitTests.Logging
             Assert.False(File.Exists(_initFallbackPath), "A fallback error log was written for a graceful skip condition.");
 
             // 3. File System Leak Check: Guarantee no alternative default or hardcoded log file materialized on disk
+            logDirectory.Refresh(); // Exists is cached since the snapshot above
             int currentLogFileCount = logDirectory.Exists ? logDirectory.GetFiles("*.log").Length : 0;
             Assert.Equal(initialLogFileCount, currentLogFileCount);
         }
