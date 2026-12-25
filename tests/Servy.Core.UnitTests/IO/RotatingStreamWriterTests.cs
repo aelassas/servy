@@ -1384,6 +1384,52 @@ namespace Servy.Core.UnitTests.IO
         }
 
         /// <summary>
+        /// Dispose and Flush must wait for a rotation that is moving the file, like a write does (#5526).
+        /// </summary>
+        /// <param name="dispose">Whether Dispose is called; otherwise Flush.</param>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void DisposeAndFlush_RotationInProgress_WaitUntilItEnds(bool dispose)
+        {
+            // Arrange
+            using (var writer = CreateWriter(_logFilePath))
+            {
+                writer.RotationWaitTimeoutMs = 2 * TestTimeouts.CiGenerousMs; // only the pulse below may end the wait
+                var gate = TestReflection.GetField<object>(writer, "_lock");
+                TestReflection.SetField(writer, "_rotationInProgress", true);
+                var caller = new Thread(() =>
+                {
+                    if (dispose)
+                    {
+                        writer.Dispose();
+                    }
+                    else
+                    {
+                        writer.Flush();
+                    }
+                })
+                {
+                    IsBackground = true
+                };
+
+                // Act
+                caller.Start();
+                SpinWait.SpinUntil(() => !caller.IsAlive || (caller.ThreadState & ThreadState.WaitSleepJoin) != 0, TestTimeouts.CiGenerous);
+                bool waitedForTheRotation = caller.IsAlive;
+                lock (gate)
+                {
+                    TestReflection.SetField(writer, "_rotationInProgress", false);
+                    Monitor.PulseAll(gate);
+                }
+
+                // Assert
+                Assert.True(caller.Join(TestTimeouts.CiGenerous), "The end of the rotation did not release the call.");
+                Assert.True(waitedForTheRotation, "The call returned while the rotation was still in progress.");
+            }
+        }
+
+        /// <summary>
         /// Drives a REAL rotation and lets WriteInternal's own finally block release the parked
         /// writer. <see cref="WaitForRotationToSettle_WhenRotationCompletes_WakesBlockedWriterAndWritesLine"/>
         /// pulses the gate from the test thread instead, so the production
