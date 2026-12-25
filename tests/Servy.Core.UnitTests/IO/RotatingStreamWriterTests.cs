@@ -2643,6 +2643,99 @@ namespace Servy.Core.UnitTests.IO
         }
 
         /// <summary>
+        /// The oversize warning is held back for one cooldown only. When the breaker trips again later, an
+        /// oversized log must be reported again (#8689).
+        /// </summary>
+        [Fact]
+        public void CheckRotation_BreakerTripsAgainAfterTheCooldown_WarnsAgain()
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "oversize-again.log");
+            var now = new DateTime(2026, 6, 9, 9, 5, 0, DateTimeKind.Utc);
+            const string warning = "has exceeded twice its max size";
+            string firstLog;
+            string secondLog;
+
+            using (var writer = new RotatingStreamWriter(baseLog, true, 10, false, DateRotationType.Daily, 0, false, () => now))
+            {
+                TestReflection.SetField(writer, "_rotationDisabled", true);
+                TestReflection.SetField(writer, "_disabledCooldownUntil", now.AddMinutes(10));
+                firstLog = LogCapture.Run(() =>
+                {
+                    writer.Write(new string('X', 30));
+                });
+
+                // Act: a later trip with a cooldown of its own
+                now = now.AddMinutes(11);
+                TestReflection.SetField(writer, "_disabledCooldownUntil", now.AddMinutes(10));
+                secondLog = LogCapture.Run(() =>
+                {
+                    writer.Write("more");
+                });
+            }
+
+            // Assert
+            Assert.Contains(warning, firstLog, StringComparison.Ordinal);
+            Assert.Contains(warning, secondLog, StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// With size rotation switched off the configured size is not a limit, so a tripped breaker must not
+        /// report the log as oversized (#8689).
+        /// </summary>
+        [Fact]
+        public void CheckRotation_BreakerTrippedAndSizeRotationDisabled_DoesNotWarnAboutTheSize()
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "oversize-off.log");
+            var now = new DateTime(2026, 6, 9, 9, 5, 0, DateTimeKind.Utc);
+            string log;
+
+            using (var writer = new RotatingStreamWriter(baseLog, false, 10, true, DateRotationType.Daily, 0, false, () => now))
+            {
+                TestReflection.SetField(writer, "_rotationDisabled", true);
+                TestReflection.SetField(writer, "_disabledCooldownUntil", now.AddMinutes(10));
+
+                // Act
+                log = LogCapture.Run(() =>
+                {
+                    writer.Write(new string('X', 30));
+                });
+            }
+
+            // Assert
+            Assert.DoesNotContain("has exceeded twice its max size", log, StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// The breaker's trip is logged as an error, so its reset must be logged too. Otherwise the log says
+        /// that rotation stopped and never that it resumed (#8689).
+        /// </summary>
+        [Fact]
+        public void CheckRotation_CooldownExpired_LogsThatTheBreakerResets()
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "breaker-reset.log");
+            var now = new DateTime(2026, 6, 9, 9, 5, 0, DateTimeKind.Utc);
+            string log;
+
+            using (var writer = new RotatingStreamWriter(baseLog, true, 1024, false, DateRotationType.Daily, 0, false, () => now))
+            {
+                TestReflection.SetField(writer, "_rotationDisabled", true);
+                TestReflection.SetField(writer, "_disabledCooldownUntil", now.AddMilliseconds(-1));
+
+                // Act
+                log = LogCapture.Run(() =>
+                {
+                    writer.WriteLine("line after the cooldown");
+                });
+            }
+
+            // Assert
+            Assert.Contains("Log rotation circuit breaker resetting for 'breaker-reset.log'", log, StringComparison.Ordinal);
+        }
+
+        /// <summary>
         /// A writer that times out at the rotation gate drops its line (#6873); the <c>Logger.Warn</c> is
         /// the only trace of that. Without this case it can be deleted with every test green (#8268).
         /// </summary>
