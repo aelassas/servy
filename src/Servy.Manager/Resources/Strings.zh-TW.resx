@@ -839,6 +839,12 @@ Servy Manager 提供簡潔的介面，用於管理以 Servy 建立的 Windows �
   <data name="Automation_ResumeScrollButton_HelpText" xml:space="preserve">
     <value>繼續自動捲動到最新的記錄項目。</value>
   </data>
+  <data name="Automation_ScrollUpButton_Name" xml:space="preserve">
+    <value>向上捲動</value>
+  </data>
+  <data name="Automation_ScrollDownButton_Name" xml:space="preserve">
+    <value>向下捲動</value>
+  </data>
 
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>閱讀如何設定標準輸出及標準錯誤重新導向，以取得即時主控台輸出。</value>

@@ -839,6 +839,12 @@ Si el servicio está deshabilitado y marcado para eliminación, la instalación 
   <data name="Automation_ResumeScrollButton_HelpText" xml:space="preserve">
     <value>Reanudar el desplazamiento automático hasta la entrada de registro más reciente.</value>
   </data>
+  <data name="Automation_ScrollUpButton_Name" xml:space="preserve">
+    <value>Desplazar hacia arriba</value>
+  </data>
+  <data name="Automation_ScrollDownButton_Name" xml:space="preserve">
+    <value>Desplazar hacia abajo</value>
+  </data>
 
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>Leer las instrucciones para configurar la redirección de stdout y stderr para la salida de consola en directo.</value>

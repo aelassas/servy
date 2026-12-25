@@ -253,13 +253,13 @@
                           <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <!-- The names of the two arrow buttons are the ones the Fluent scrollbar gives them -->
+                        <!-- The two arrow buttons show no text, so a screen reader reads these localized names -->
                         <RepeatButton x:Name="PART_ButtonScrollUp"
                                       Grid.Row="0"
                                       Command="ScrollBar.LineUpCommand"
                                       Content="M 0,4 L 3.5,0 L 7,4 Z"
                                       Style="{StaticResource ConsoleScrollBarLineButtonStyle}"
-                                      AutomationProperties.Name="Scroll Up" />
+                                      AutomationProperties.Name="{x:Static resx:Strings.Automation_ScrollUpButton_Name}" />
 
                         <Track x:Name="PART_Track" Grid.Row="1" IsDirectionReversed="True">
                           <Track.Resources>
@@ -282,7 +282,7 @@
                                       Command="ScrollBar.LineDownCommand"
                                       Content="M 0,0 L 7,0 L 3.5,4 Z"
                                       Style="{StaticResource ConsoleScrollBarLineButtonStyle}"
-                                      AutomationProperties.Name="Scroll Down" />
+                                      AutomationProperties.Name="{x:Static resx:Strings.Automation_ScrollDownButton_Name}" />
                       </Grid>
                     </Border>
                   </ControlTemplate>

@@ -839,6 +839,12 @@ Se o serviço estiver desativado e marcado para eliminação, a instalação fal
   <data name="Automation_ResumeScrollButton_HelpText" xml:space="preserve">
     <value>Retomar o deslocamento automático até à entrada de registo mais recente.</value>
   </data>
+  <data name="Automation_ScrollUpButton_Name" xml:space="preserve">
+    <value>Deslocar para cima</value>
+  </data>
+  <data name="Automation_ScrollDownButton_Name" xml:space="preserve">
+    <value>Deslocar para baixo</value>
+  </data>
 
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>Ler as instruções sobre como configurar o redirecionamento de stdout e stderr para a saída da consola em tempo real.</value>

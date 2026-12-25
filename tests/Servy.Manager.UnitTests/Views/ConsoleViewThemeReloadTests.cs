@@ -3,6 +3,7 @@ using Servy.Core.Data;
 using Servy.Core.DTOs;
 using Servy.Manager.Config;
 using Servy.Manager.Models;
+using Servy.Manager.Resources;
 using Servy.Manager.Services;
 using Servy.Manager.ViewModels;
 using Servy.Manager.Views;
@@ -12,7 +13,9 @@ using Servy.UI.Services;
 using Servy.UI.Theming;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -33,7 +36,8 @@ namespace Servy.Manager.UnitTests.Views
     /// and that a return to the paused service restores its scroll position, selected lines and Resume button (issue #8633),
     /// also after repeated switches between several paused services (issue #8637), unless its state was evicted or its log
     /// was cleared (issue #8634). Also tests that the scrollbar of the log list is visible without the mouse over it in the
-    /// light, dark and high-contrast themes, and that its thumb and buttons still scroll the list (issue #8640).
+    /// light, dark and high-contrast themes, and that its thumb and buttons still scroll the list (issue #8640), and that its
+    /// arrow buttons have localized automation names (issue #8643).
     /// The view is laid out without a window, on the thread of the shared test <see cref="Application"/>, and a new
     /// template instance stands in for the theme change.
     /// </summary>
@@ -1737,6 +1741,41 @@ namespace Servy.Manager.UnitTests.Views
                     Assert.Equal(1, lines, 3);
                 }
             }, theme: "Light");
+        }
+
+        /// <summary>
+        /// Verifies that the arrow buttons of the scrollbar, as the view creates them, have the automation name of the display
+        /// language, here German, and not the English one (issue #8643).
+        /// </summary>
+        /// <param name="arrowName">The name of the arrow button in the scrollbar template.</param>
+        /// <param name="nameKey">The <see cref="Strings"/> key of the button's automation name.</param>
+        [Theory]
+        [InlineData("PART_ButtonScrollUp", "Automation_ScrollUpButton_Name")]
+        [InlineData("PART_ButtonScrollDown", "Automation_ScrollDownButton_Name")]
+        public void LogScrollBar_ArrowButton_HasTheNameOfTheDisplayLanguage(string arrowName, string nameKey)
+        {
+            // Arrange
+            var english = Strings.ResourceManager.GetString(nameKey, CultureInfo.InvariantCulture);
+            var german = Strings.ResourceManager.GetString(nameKey, CultureInfo.GetCultureInfo("de"));
+            string? name = null;
+
+            // Act: the language is switched on the thread of the application, because WPF does not take it over from the caller
+            Helper.EnsureApplication().Dispatcher.Invoke(() =>
+            {
+                using (new UiCultureScope("de"))
+                {
+                    OnConsoleView((view, vm) =>
+                    {
+                        var button = GetDescendants<RepeatButton>(GetLogScrollBar(view)).Single(candidate => candidate.Name == arrowName);
+                        name = AutomationProperties.GetName(button);
+                    }, theme: "Light");
+                }
+            });
+
+            // Assert
+            Assert.False(string.IsNullOrWhiteSpace(german));
+            Assert.NotEqual(english, german);
+            Assert.Equal(german, name);
         }
 
         /// <summary>

@@ -839,6 +839,12 @@ Wenn der Dienst deaktiviert und zum Löschen markiert ist, schlägt die Installa
   <data name="Automation_ResumeScrollButton_HelpText" xml:space="preserve">
     <value>Den automatischen Bildlauf zum neuesten Protokolleintrag fortsetzen.</value>
   </data>
+  <data name="Automation_ScrollUpButton_Name" xml:space="preserve">
+    <value>Bildlauf nach oben</value>
+  </data>
+  <data name="Automation_ScrollDownButton_Name" xml:space="preserve">
+    <value>Bildlauf nach unten</value>
+  </data>
 
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>Anleitung lesen, wie die stdout- und stderr-Umleitung für die Live-Konsolenausgabe konfiguriert wird.</value>

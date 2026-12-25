@@ -839,6 +839,12 @@ Si le service est désactivé et marqué pour suppression, l'installation échou
   <data name="Automation_ResumeScrollButton_HelpText" xml:space="preserve">
     <value>Reprendre le défilement automatique jusqu'à la dernière entrée du journal.</value>
   </data>
+  <data name="Automation_ScrollUpButton_Name" xml:space="preserve">
+    <value>Faire défiler vers le haut</value>
+  </data>
+  <data name="Automation_ScrollDownButton_Name" xml:space="preserve">
+    <value>Faire défiler vers le bas</value>
+  </data>
 
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>Lire les instructions de configuration de la redirection stdout et stderr pour la sortie console en direct.</value>

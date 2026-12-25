@@ -839,6 +839,12 @@ If the service is disabled and marked for deletion, the installation will fail u
   <data name="Automation_ResumeScrollButton_HelpText" xml:space="preserve">
     <value>Resume automatic scrolling to the latest log entry.</value>
   </data>
+  <data name="Automation_ScrollUpButton_Name" xml:space="preserve">
+    <value>Scroll Up</value>
+  </data>
+  <data name="Automation_ScrollDownButton_Name" xml:space="preserve">
+    <value>Scroll Down</value>
+  </data>
 
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>Read instructions on how to configure stdout and stderr redirection for live console output.</value>

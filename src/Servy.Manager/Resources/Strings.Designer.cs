@@ -1303,6 +1303,24 @@ namespace Servy.Manager.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Scroll Down.
+        /// </summary>
+        public static string Automation_ScrollDownButton_Name {
+            get {
+                return ResourceManager.GetString("Automation_ScrollDownButton_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scroll Up.
+        /// </summary>
+        public static string Automation_ScrollUpButton_Name {
+            get {
+                return ResourceManager.GetString("Automation_ScrollUpButton_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Execute the service search..
         /// </summary>
         public static string Automation_SearchButton_HelpText {

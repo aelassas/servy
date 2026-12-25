@@ -839,6 +839,12 @@ Servy Manager 提供简洁的界面，用于管理由 Servy 创建的 Windows �
   <data name="Automation_ResumeScrollButton_HelpText" xml:space="preserve">
     <value>恢复自动滚动到最新日志条目。</value>
   </data>
+  <data name="Automation_ScrollUpButton_Name" xml:space="preserve">
+    <value>向上滚动</value>
+  </data>
+  <data name="Automation_ScrollDownButton_Name" xml:space="preserve">
+    <value>向下滚动</value>
+  </data>
 
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>阅读如何配置标准输出和标准错误重定向以获取实时控制台输出。</value>

@@ -839,6 +839,12 @@ Se o serviço estiver desativado e marcado para exclusão, a instalação falhar
   <data name="Automation_ResumeScrollButton_HelpText" xml:space="preserve">
     <value>Retomar a rolagem automática até a entrada de log mais recente.</value>
   </data>
+  <data name="Automation_ScrollUpButton_Name" xml:space="preserve">
+    <value>Rolar para Cima</value>
+  </data>
+  <data name="Automation_ScrollDownButton_Name" xml:space="preserve">
+    <value>Rolar para Baixo</value>
+  </data>
 
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>Ler as instruções sobre como configurar o redirecionamento de stdout e stderr para a saída do console em tempo real.</value>

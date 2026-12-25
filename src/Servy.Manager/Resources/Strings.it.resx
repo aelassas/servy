@@ -839,6 +839,12 @@ Se il servizio è disabilitato e contrassegnato per l'eliminazione, l'installazi
   <data name="Automation_ResumeScrollButton_HelpText" xml:space="preserve">
     <value>Riprende lo scorrimento automatico fino all'ultima voce di log.</value>
   </data>
+  <data name="Automation_ScrollUpButton_Name" xml:space="preserve">
+    <value>Scorri verso l'alto</value>
+  </data>
+  <data name="Automation_ScrollDownButton_Name" xml:space="preserve">
+    <value>Scorri verso il basso</value>
+  </data>
 
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>Leggere le istruzioni per configurare il reindirizzamento di stdout e stderr per l'output della console in tempo reale.</value>

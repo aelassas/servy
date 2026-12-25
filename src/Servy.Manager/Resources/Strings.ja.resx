@@ -839,6 +839,12 @@ Copyright © {2} Akram El Assas. All rights reserved.</value>
   <data name="Automation_ResumeScrollButton_HelpText" xml:space="preserve">
     <value>最新のログ エントリへの自動スクロールを再開します。</value>
   </data>
+  <data name="Automation_ScrollUpButton_Name" xml:space="preserve">
+    <value>上へスクロール</value>
+  </data>
+  <data name="Automation_ScrollDownButton_Name" xml:space="preserve">
+    <value>下へスクロール</value>
+  </data>
 
   <data name="Automation_ConsoleInstructions_HelpText" xml:space="preserve">
     <value>リアルタイムのコンソール出力用に stdout と stderr のリダイレクトを構成する方法の説明を表示します。</value>

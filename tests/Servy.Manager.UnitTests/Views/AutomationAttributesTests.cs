@@ -155,6 +155,66 @@ namespace Servy.Manager.UnitTests.Views
         }
 
         /// <summary>
+        /// Verifies that the given arrow button of the log list scrollbar takes its <c>AutomationProperties.Name</c> from
+        /// <c>Strings</c> instead of a hardcoded English literal (issue #8643).
+        /// </summary>
+        /// <param name="partName">The <c>x:Name</c> of the arrow button in the scrollbar template.</param>
+        /// <param name="nameKey">The <c>Strings</c> key of the button's automation name.</param>
+        [Theory]
+        [InlineData("PART_ButtonScrollUp", "Automation_ScrollUpButton_Name")]
+        [InlineData("PART_ButtonScrollDown", "Automation_ScrollDownButton_Name")]
+        public void ConsoleScrollBarArrowButton_TakesItsNameFromStrings(string partName, string nameKey)
+        {
+            // Arrange
+            var xaml = LoadView("ConsoleView.xaml");
+            XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+            // Act
+            var button = xaml.Descendants()
+                .Single(e => e.Name.LocalName == "RepeatButton" && e.Attribute(x + "Name")?.Value == partName);
+
+            // Assert
+            Assert.Equal("{x:Static resx:Strings." + nameKey + "}", button.Attribute("AutomationProperties.Name")?.Value);
+        }
+
+        /// <summary>
+        /// Verifies that every resource file names both arrow buttons of the log list scrollbar, each with the culture's
+        /// word for its own direction, so no name is missing, left in English or swapped with the other (issue #8643).
+        /// </summary>
+        /// <param name="resxFile">The resource file under <c>src/Servy.Manager/Resources</c>.</param>
+        /// <param name="upWord">The culture's word for "up", as the translation uses it.</param>
+        /// <param name="downWord">The culture's word for "down", as the translation uses it.</param>
+        [Theory]
+        [InlineData("Strings.resx", "Up", "Down")]
+        [InlineData("Strings.de.resx", "oben", "unten")]
+        [InlineData("Strings.es.resx", "arriba", "abajo")]
+        [InlineData("Strings.fr.resx", "haut", "bas")]
+        [InlineData("Strings.it.resx", "alto", "basso")]
+        [InlineData("Strings.ja.resx", "上", "下")]
+        [InlineData("Strings.ko.resx", "위", "아래")]
+        [InlineData("Strings.pt-BR.resx", "Cima", "Baixo")]
+        [InlineData("Strings.pt-PT.resx", "cima", "baixo")]
+        [InlineData("Strings.zh-CN.resx", "上", "下")]
+        [InlineData("Strings.zh-TW.resx", "上", "下")]
+        public void ConsoleScrollBarArrowButtonNames_SayTheirOwnDirection(string resxFile, string upWord, string downWord)
+        {
+            // Arrange
+            var resx = XDocument.Load(Path.Combine(
+                AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.Manager", "Resources", resxFile));
+
+            // Act
+            var values = resx.Descendants("data")
+                .ToDictionary(e => e.Attribute("name")?.Value ?? string.Empty, e => e.Element("value")?.Value ?? string.Empty);
+            values.TryGetValue("Automation_ScrollUpButton_Name", out var up);
+            values.TryGetValue("Automation_ScrollDownButton_Name", out var down);
+
+            // Assert
+            Assert.Contains(upWord, up, StringComparison.Ordinal);
+            Assert.Contains(downWord, down, StringComparison.Ordinal);
+            Assert.NotEqual(up, down);
+        }
+
+        /// <summary>
         /// Verifies that the column header context menu item that shows or hides the given column has a stable
         /// <c>AutomationId</c> and the shared help text.
         /// </summary>
