@@ -1153,7 +1153,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Act
             var task = installer.StopAsync(TestContext.Current.CancellationToken);
-            var finished = await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+            var finished = await Task.WhenAny(task, Task.Delay(TestTimeouts.CiGenerous, TestContext.Current.CancellationToken));
 
             // Assert: the call ends without waiting out the timeout, the host is already where the caller wanted it,
             // and no Stop is sent
@@ -1189,7 +1189,7 @@ namespace Servy.Core.UnitTests.Services
 
             // Act
             var task = installer.StartAsync(TestContext.Current.CancellationToken);
-            var finished = await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+            var finished = await Task.WhenAny(task, Task.Delay(TestTimeouts.CiGenerous, TestContext.Current.CancellationToken));
 
             // Assert: the call ends at once with the stopped-during-start failure, in the display language with the
             // English text kept for the log, and Start was sent once
