@@ -1092,6 +1092,32 @@ namespace Servy.Core.UnitTests.Logging
             Assert.Equal(expected, TestReflection.GetFieldStatic<int>(typeof(Logger), "_maxBackupLogFiles"));
         }
 
+        [Fact]
+        public void Initialize_LogDirectory_NullKeepsTheCurrentOneAndEmptyResetsIt()
+        {
+            // Arrange
+            var customDirectory = Path.Combine(Path.GetTempPath(), "ServyTestLogs", Guid.NewGuid().ToString("N"));
+            try
+            {
+                Logger.Initialize(null, logDirectory: customDirectory);
+
+                // Act
+                Logger.Initialize(null, logDirectory: null);
+                var afterNull = Logger.EffectiveLogsPath;
+                Logger.Initialize(null, logDirectory: string.Empty);
+                var afterEmpty = Logger.EffectiveLogsPath;
+
+                // Assert
+                Assert.Equal(customDirectory, afterNull);
+                Assert.Equal(AppConfig.LogsFolderPath, afterEmpty);
+            }
+            finally
+            {
+                // The directory is sticky, so a failure must not leave it set for the next test
+                Logger.Initialize(null, logDirectory: AppConfig.LogsFolderPath);
+            }
+        }
+
         [Theory]
         [InlineData(false, DateRotationType.Weekly, true)]
         [InlineData(true, DateRotationType.None, false)]
