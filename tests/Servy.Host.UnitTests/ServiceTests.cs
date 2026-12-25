@@ -1703,6 +1703,28 @@ namespace Servy.Host.UnitTests
         }
 
         [Fact]
+        public void OnStart_PipeDaclCannotBeBuilt_StopsTheService()
+        {
+            // Arrange: StartListening throws, so the service has no listener to run with
+            var logger = new Mock<IServyLogger>();
+            logger.Setup(l => l.CreateScoped(It.IsAny<string>())).Returns(() => logger.Object);
+            _repository.Setup(r => r.GetAllAsync(false, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new[] { new ServiceDto { Name = "a", RunAsLocalSystem = false, UserAccount = "svc-a" } });
+            using (var probe = new LifecycleProbe(logger.Object, _pipes.Object, _repository.Object, _api.Object, _identifier.Object))
+            {
+                probe.ResolveAccount = account => throw new InvalidOperationException("LSA unavailable");
+
+                // Act: ServiceBase.Stop() runs outside the Service Control Manager here, so anything it throws after
+                // OnStop is recorded rather than asserted
+                Record.Exception(() => probe.RunOnStart());
+
+                // Assert: the probe is not disposed yet, so only OnStop, which ServiceBase.Stop() calls, can have
+                // flushed the logger
+                logger.Verify(l => l.Dispose(), Times.Once);
+            }
+        }
+
+        [Fact]
         public async Task Dispose_HostNeverStopped_EndsTheListeners()
         {
             // Arrange: a listening host that gets no stop, as on a Windows shutdown, where only Dispose runs
