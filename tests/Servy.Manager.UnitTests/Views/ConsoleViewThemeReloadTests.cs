@@ -1669,6 +1669,59 @@ namespace Servy.Manager.UnitTests.Views
         }
 
         /// <summary>
+        /// Verifies that the arrows of the scrollbar take the hover color under the mouse and the drag color while pressed, and go
+        /// back to their color at rest when they are released and the mouse leaves (issue #8640).
+        /// </summary>
+        /// <param name="theme">The theme.</param>
+        [Theory]
+        [InlineData("Light")]
+        [InlineData("Dark")]
+        [InlineData("HC")]
+        public void LogScrollBar_ArrowUnderTheMouseOrPressed_ChangesColor(string theme)
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                var expected = GetExpectedColors(view, theme);
+                var buttons = GetDescendants<RepeatButton>(GetLogScrollBar(view))
+                    .Where(button => button.Name.StartsWith("PART_ButtonScroll", StringComparison.Ordinal))
+                    .ToArray();
+                Color GetArrowColor(RepeatButton button) =>
+                    ((SolidColorBrush)GetDescendants<System.Windows.Shapes.Path>(button).Single().Fill).Color;
+                Assert.Equal(2, buttons.Length);
+
+                foreach (var button in buttons)
+                {
+                    try
+                    {
+                        // Act
+                        MoveMouseOver(button);
+                        var isMouseOver = button.IsMouseOver;
+                        var underTheMouse = GetArrowColor(button);
+                        TestReflection.InvokeNonPublic(button, "set_IsPressed", true);
+                        var pressed = GetArrowColor(button);
+                        TestReflection.InvokeNonPublic(button, "set_IsPressed", false);
+                        MoveMouseOver(null);
+                        var afterLeaving = GetArrowColor(button);
+
+                        // Assert
+                        Assert.True(isMouseOver);
+                        Assert.Equal(expected.Hover, underTheMouse);
+                        Assert.Equal(expected.Drag, pressed);
+                        Assert.Equal(expected.Idle, afterLeaving);
+                        Assert.NotEqual(afterLeaving, underTheMouse);
+                        Assert.NotEqual(underTheMouse, pressed);
+                    }
+                    finally
+                    {
+                        TestReflection.InvokeNonPublic(button, "set_IsPressed", false);
+                        MoveMouseOver(null);
+                    }
+                }
+            }, theme: theme);
+        }
+
+        /// <summary>
         /// Verifies that dragging the thumb up scrolls the log list and pauses the console, and that the list still only creates
         /// the lines in view (issue #8640).
         /// </summary>
