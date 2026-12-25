@@ -666,6 +666,31 @@ namespace Servy.Core.UnitTests.IO
             }
         }
 
+        [Theory]
+        [InlineData("20260325_000001.(1)")]
+        [InlineData("20260325_000001.(1).(2)")]
+        public void EnforceMaxRotations_ExpiredFileHasCollisionSuffix_IsDeleted(string middle)
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "service.log");
+            string expired = Path.Combine(TempDirectory, $"service.{middle}.log");
+            string newest = Path.Combine(TempDirectory, "service.20260325_000002.log");
+            File.WriteAllText(expired, "old");
+            File.WriteAllText(newest, "new");
+            File.SetLastWriteTimeUtc(expired, DateTime.UtcNow.AddMinutes(-10));
+            File.SetLastWriteTimeUtc(newest, DateTime.UtcNow);
+
+            using (var writer = CreateWriter(baseLog, maxRotations: 1))
+            {
+                // Act
+                TestReflection.InvokeNonPublic(writer, "EnforceMaxRotations");
+            }
+
+            // Assert
+            Assert.False(File.Exists(expired), "A rotated file with a collision suffix counts as a rotated file.");
+            Assert.True(File.Exists(newest), "The newest rotated file is within the retention limit.");
+        }
+
         [Fact]
         public void EnforceMaxRotations_NoExtension_CoversIsNullOrEmpty()
         {
