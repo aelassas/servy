@@ -1667,7 +1667,7 @@ namespace Servy.Manager.UnitTests.ViewModels
                     vm.SelectedService = service;
 
                     // A pause is ignored until the logs of the new selection are loaded (#8628)
-                    Assert.True(SpinWait.SpinUntil(() => !TestReflection.GetField<bool>(vm, "_isSwitchingService"), TimeSpan.FromSeconds(10)));
+                    Assert.True(SpinWait.SpinUntil(() => !TestReflection.GetField<bool>(vm, "_isSwitchingService"), TestTimeouts.CiGenerous));
                     vm.SetPaused(true);
                     Assert.True(vm.IsPaused);
 
