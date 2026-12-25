@@ -907,7 +907,9 @@ namespace Servy.Host.IntegrationTests
         /// </summary>
         private sealed class InMemoryDbContext : IAppDbContext, IDisposable
         {
-            private readonly string _connectionString = $"Data Source=ServyHostTests_{Guid.NewGuid():N};Mode=Memory;Cache=Shared;";
+            // System.Data.SQLite has no Mode or Cache keyword and reads "Data Source=<name>" as a file in the working directory,
+            // so the named shared-cache memory database is requested through FullUri.
+            private readonly string _connectionString = $"FullUri=file:ServyHostTests_{Guid.NewGuid():N}?mode=memory&cache=shared;";
             private readonly SQLiteConnection _master;
 
             public InMemoryDbContext()
