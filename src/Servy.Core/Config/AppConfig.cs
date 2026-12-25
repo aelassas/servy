@@ -351,6 +351,11 @@ namespace Servy.Core.Config
         public const int DefaultPerformanceMaxCachedServices = 10;
 
         /// <summary>
+        /// The default maximum number of services whose dependency tree expansion state is kept in memory while another service is shown.
+        /// </summary>
+        public const int DefaultDependenciesMaxCachedServices = 100;
+
+        /// <summary>
         /// Default Wait chunk in milliseconds. Used in pre-launch and pre-stop hooks.
         /// </summary>
         public const int DefaultWaitChunkMs = 5_000;
@@ -1348,6 +1353,11 @@ namespace Servy.Core.Config
         public const int MinDependenciesRefreshIntervalMs = 100;
         /// <summary>Maximum allowed interval for refreshing service dependency trees (5 minutes).</summary>
         public const int MaxDependenciesRefreshIntervalMs = 300_000;
+
+        /// <summary>Minimum number of services whose dependency tree expansion state is kept; <c>0</c> keeps none.</summary>
+        public const int MinDependenciesMaxCachedServices = 0;
+        /// <summary>Maximum number of services whose dependency tree expansion state is kept, so the memory they use stays bounded.</summary>
+        public const int MaxDependenciesMaxCachedServices = 1_000;
 
         /// <summary>Minimum delay for search input debouncing to prevent UI flicker.</summary>
         public const int MinSearchDebounceDelayMs = 100;

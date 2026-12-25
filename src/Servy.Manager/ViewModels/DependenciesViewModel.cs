@@ -32,6 +32,16 @@ namespace Servy.Manager.ViewModels
         private readonly IAppConfiguration _appConfig;
         private readonly IMessageBoxService _messageBoxService;
 
+        // Expansion states of the services that are not shown, by service name (Windows ignores its case)
+        private readonly Dictionary<string, HashSet<string>> _expansions =
+            new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+        // The names in _expansions, from the least to the most recently used
+        private readonly List<string> _expansionOrder = new List<string>();
+        private readonly int _maxCachedServices;
+
+        // Expansion state of the selected service until its tree is loaded; from then on, the tree itself has it
+        private HashSet<string> _pendingExpansion;
+
         #endregion
 
         #region Properties - Service Data
@@ -42,12 +52,24 @@ namespace Servy.Manager.ViewModels
         /// Gets or sets the currently selected service.
         /// Changing this reloads the dependency tree and restarts PID monitoring for the new service.
         /// </summary>
+        /// <remarks>
+        /// The expanded and collapsed nodes of the previous service are kept, and applied to its current dependencies when it is
+        /// selected again, for up to <see cref="IAppConfiguration.DependenciesMaxCachedServices"/> services (issue #8642).
+        /// </remarks>
         public DependencyService SelectedService
         {
             get => _selectedService;
             set
             {
                 if (ReferenceEquals(_selectedService, value)) return;
+
+                // Saved first, because a refreshed list selects a new item of the same service.
+                // Evicted last, so a service is never evicted by the return to it.
+                SaveExpansion();
+                _pendingExpansion = TakeExpansion(value);
+                EvictExpansions();
+                DependencyTree.Clear();   // its state is saved; the load below must not read it as the tree of the new selection
+
                 _selectedService = value;
                 OnPropertyChanged(nameof(SelectedService));
                 OnPropertyChanged(nameof(IsServiceSelected));
@@ -115,6 +137,7 @@ namespace Servy.Manager.ViewModels
             _serviceManager = serviceManager ?? throw new ArgumentNullException(nameof(serviceManager));
             _appConfig = appConfig ?? throw new ArgumentNullException(nameof(appConfig));
             _messageBoxService = messageBoxService ?? throw new ArgumentNullException(nameof(messageBoxService));
+            _maxCachedServices = _appConfig.DependenciesMaxCachedServices;
 
             RefreshCommand = new AsyncCommand(LoadDependencyTreeAsync, name: nameof(RefreshCommand));
             ExpandAllCommand = new RelayCommand<object>(_ => SetExpansion(DependencyTree, true));
@@ -222,74 +245,141 @@ namespace Servy.Manager.ViewModels
         }
 
         /// <summary>
-        /// Collects the service names of the nodes that are currently expanded, walking the specified
-        /// collection and all their children.
-        /// Uses the same explicit stack and visited set as <see cref="SetExpansion"/>, because the
-        /// dependency graph is a DAG in which one node instance is shared across several branches.
+        /// Lists a node and everything below it, each with its path of service names from the root (for example <c>Parent\Child</c>).
+        /// A service that several branches depend on is listed once per branch.
+        /// Uses an explicit stack to prevent stack overflow on deep graphs, and does not enter a node again below itself.
         /// </summary>
-        /// <param name="nodes">The collection of <see cref="ServiceDependencyNode"/> to process.</param>
-        /// <returns>
-        /// A case-insensitive set of the service names whose nodes were expanded; empty when none was.
-        /// </returns>
-        private HashSet<string> CollectExpanded(IEnumerable<ServiceDependencyNode> nodes)
+        /// <param name="root">The root of the tree.</param>
+        /// <returns>The nodes and their paths; a node always comes before its dependencies.</returns>
+        private static IEnumerable<(ServiceDependencyNode Node, string Path)> WalkPaths(ServiceDependencyNode root)
         {
-            var expanded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var visited = new HashSet<ServiceDependencyNode>();
-            var stack = new Stack<ServiceDependencyNode>(nodes);
+            var ancestors = new HashSet<ServiceDependencyNode>();
+            var stack = new Stack<(ServiceDependencyNode Node, string Path)>();
+            stack.Push((root, root.ServiceName));
 
             while (stack.Count > 0)
             {
-                var node = stack.Pop();
-                if (!visited.Add(node)) continue;
-
-                if (node.IsExpanded && !string.IsNullOrEmpty(node.ServiceName))
+                var (node, path) = stack.Pop();
+                if (path == null)
                 {
-                    expanded.Add(node.ServiceName);
+                    ancestors.Remove(node);   // everything below this node is done
+                    continue;
                 }
 
-                if (node.Dependencies != null)
+                if (!ancestors.Add(node)) continue;
+
+                yield return (node, path);
+
+                stack.Push((node, null));
+                foreach (var child in node.Dependencies)
                 {
-                    foreach (var child in node.Dependencies)
-                    {
-                        stack.Push(child);
-                    }
+                    // Windows does not allow a backslash in a service name
+                    stack.Push((child, path + "\\" + child.ServiceName));
                 }
             }
-
-            return expanded;
         }
 
         /// <summary>
-        /// Re-expands the nodes whose service name is contained in the specified set, walking the
-        /// specified collection and all their children. Nodes outside the set are left untouched,
-        /// so the freshly expanded root stays open.
-        /// Uses the same explicit stack and visited set as <see cref="SetExpansion"/>.
+        /// Collects the paths of the nodes that are not in their default state: a collapsed root, and every other node that is expanded.
         /// </summary>
-        /// <param name="nodes">The collection of <see cref="ServiceDependencyNode"/> to process.</param>
-        /// <param name="expanded">The service names to re-expand, as returned by <see cref="CollectExpanded"/>.</param>
-        private void RestoreExpansion(IEnumerable<ServiceDependencyNode> nodes, HashSet<string> expanded)
+        /// <param name="root">The root of the tree.</param>
+        /// <returns>A case-insensitive set of paths; empty when the root has no dependencies.</returns>
+        private static HashSet<string> CollectExpansion(ServiceDependencyNode root)
         {
-            var visited = new HashSet<ServiceDependencyNode>();
-            var stack = new Stack<ServiceDependencyNode>(nodes);
+            var expansion = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (root.Dependencies.Count == 0) return expansion;
 
-            while (stack.Count > 0)
+            foreach (var (node, path) in WalkPaths(root))
             {
-                var node = stack.Pop();
-                if (!visited.Add(node)) continue;
-
-                if (expanded.Contains(node.ServiceName))
+                var isExpandedByDefault = ReferenceEquals(node, root);
+                if (node.IsExpanded != isExpandedByDefault)
                 {
-                    node.IsExpanded = true;
-                }
-
-                if (node.Dependencies != null)
-                {
-                    foreach (var child in node.Dependencies)
-                    {
-                        stack.Push(child);
-                    }
+                    expansion.Add(path);
                 }
             }
+
+            return expansion;
+        }
+
+        /// <summary>
+        /// Expands or collapses every node of a tree. A node whose path is not in the specified set gets its default state:
+        /// expanded for the root, collapsed for every other node.
+        /// </summary>
+        /// <param name="root">The root of the tree.</param>
+        /// <param name="expansion">
+        /// The paths returned by <see cref="CollectExpansion"/>, or <see langword="null"/> to use the default state everywhere.
+        /// </param>
+        private static void RestoreExpansion(ServiceDependencyNode root, HashSet<string> expansion)
+        {
+            foreach (var (node, path) in WalkPaths(root))
+            {
+                var isExpandedByDefault = ReferenceEquals(node, root);
+                var isDefault = expansion == null || !expansion.Contains(path);
+                node.IsExpanded = isDefault ? isExpandedByDefault : !isExpandedByDefault;
+            }
+        }
+
+        /// <summary>
+        /// Indicates whether <see cref="DependencyTree"/> shows the dependencies of the specified service. It does not while they
+        /// are being loaded, after a load that failed, or when Windows could not read the service.
+        /// </summary>
+        /// <param name="serviceName">The name of the service.</param>
+        /// <returns><see langword="true"/> when the tree on screen is the one of that service; otherwise, <see langword="false"/>.</returns>
+        private bool IsTreeLoaded(string serviceName)
+        {
+            return DependencyTree.Count > 0
+                && !DependencyTree[0].IsUnavailable
+                && string.Equals(DependencyTree[0].ServiceName, serviceName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Keeps the expansion state of the selected service as the most recently used one. When its tree is not loaded, the state
+        /// that was still waiting for that tree is kept. Does nothing when every node has its default state.
+        /// </summary>
+        private void SaveExpansion()
+        {
+            var serviceName = _selectedService?.Name;
+            var expansion = IsTreeLoaded(serviceName) ? CollectExpansion(DependencyTree[0]) : _pendingExpansion;
+            if (string.IsNullOrEmpty(serviceName) || expansion == null || expansion.Count == 0) return;
+
+            _expansions[serviceName] = expansion;
+            _expansionOrder.Add(serviceName);
+        }
+
+        /// <summary>
+        /// Removes the kept expansion state of a service, so the selected service never has a second copy that could become outdated.
+        /// </summary>
+        /// <param name="service">The service, or <see langword="null"/>.</param>
+        /// <returns>The kept expansion state, or <see langword="null"/> when there is none.</returns>
+        private HashSet<string> TakeExpansion(DependencyService service)
+        {
+            var serviceName = service?.Name;
+            if (string.IsNullOrEmpty(serviceName) || !_expansions.TryGetValue(serviceName, out var expansion)) return null;
+
+            RemoveExpansion(serviceName);
+            return expansion;
+        }
+
+        /// <summary>
+        /// Drops the least recently used expansion states until no more than
+        /// <see cref="IAppConfiguration.DependenciesMaxCachedServices"/> services are left.
+        /// </summary>
+        private void EvictExpansions()
+        {
+            while (_expansions.Count > _maxCachedServices)
+            {
+                RemoveExpansion(_expansionOrder[0]);
+            }
+        }
+
+        /// <summary>
+        /// Drops the kept expansion state of a service, which frees its place for another service.
+        /// </summary>
+        /// <param name="serviceName">The name of the service.</param>
+        private void RemoveExpansion(string serviceName)
+        {
+            _expansions.Remove(serviceName);
+            _expansionOrder.RemoveAll(name => string.Equals(name, serviceName, StringComparison.OrdinalIgnoreCase));
         }
 
         #endregion
@@ -319,12 +409,12 @@ namespace Servy.Manager.ViewModels
                 }
                 serviceName = SelectedService.Name;
 
-                // Capture which branches the user had open only if the currently displayed tree
-                // belongs to the same service being reloaded. This prevents expansion leakage across
-                // different service selections while preserving branch expansion on refreshes.
-                var expanded = DependencyTree.Count > 0 && string.Equals(DependencyTree[0].ServiceName, serviceName, StringComparison.OrdinalIgnoreCase)
-                    ? CollectExpanded(DependencyTree)
-                    : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                // A refresh keeps the branches as they are, except that it opens the root again.
+                if (IsTreeLoaded(serviceName))
+                {
+                    _pendingExpansion = CollectExpansion(DependencyTree[0]);
+                    _pendingExpansion.Remove(DependencyTree[0].ServiceName);
+                }
 
                 IsBusy = true;
                 DependencyTree.Clear();
@@ -338,14 +428,15 @@ namespace Servy.Manager.ViewModels
 
                 if (root != null)
                 {
-                    root.IsExpanded = true;
+                    RestoreExpansion(root, _pendingExpansion);
                     DependencyTree.Add(root);
+                }
 
-                    // Restore the previous expansion state; the root stays open regardless.
-                    if (expanded.Count > 0)
-                    {
-                        RestoreExpansion(DependencyTree, expanded);
-                    }
+                // The tree has the state now, and a service that is not installed has none.
+                // A service that Windows could not read keeps it for the next load.
+                if (root == null || !root.IsUnavailable)
+                {
+                    _pendingExpansion = null;
                 }
             }
             catch (OperationCanceledException) { /* Ignored */ }
