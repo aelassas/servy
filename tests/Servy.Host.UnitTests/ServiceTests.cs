@@ -1188,7 +1188,7 @@ namespace Servy.Host.UnitTests
 
                 // Act
                 _sut.StartListening();
-                var observed = logged.Wait(TimeSpan.FromSeconds(10));
+                var observed = logged.Wait(TestTimeouts.CiGenerous);
                 _sut.StopListening();
 
                 // Assert: a failed retry is logged rather than left unobserved in the background task
@@ -1353,7 +1353,7 @@ namespace Servy.Host.UnitTests
                 var a = Task.Run(() => _sut.RefreshPipeSecurityAsync(CancellationToken.None));
                 try
                 {
-                    Assert.True(resolving.Wait(TimeSpan.FromSeconds(10)), "Rebuild A never reached the account lookup.");
+                    Assert.True(resolving.Wait(TestTimeouts.CiGenerous), "Rebuild A never reached the account lookup.");
                     await _sut.RefreshPipeSecurityAsync(CancellationToken.None);
                     var publishedByB = Granted(accountY);
                     release.Set();
@@ -1453,7 +1453,7 @@ namespace Servy.Host.UnitTests
 
                 // Act
                 probe.RunOnStart();
-                var logged = accepted.WaitHandle.WaitOne(TimeSpan.FromSeconds(10));
+                var logged = accepted.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                 probe.RunOnStop();
 
                 // Assert
@@ -1479,7 +1479,7 @@ namespace Servy.Host.UnitTests
 
                 // Act
                 probe.RunOnStart();
-                var logged = accepted.WaitHandle.WaitOne(TimeSpan.FromSeconds(10));
+                var logged = accepted.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                 probe.RunOnStop();
 
                 // Assert: the scope carries the host's name, and the lines written after OnStart go to it, not to the root logger (#8090, #8109)
@@ -1534,7 +1534,7 @@ namespace Servy.Host.UnitTests
                 {
                     // Act
                     var stop = Task.Run(() => probe.RunOnStop());
-                    var returned = stop.Wait(TimeSpan.FromSeconds(10));
+                    var returned = stop.Wait(TestTimeouts.CiGenerous);
 
                     // Assert: the flush gives up after AppConfig.LoggerFlushTimeoutMs instead of waiting for the hung Dispose
                     Assert.True(returned);
@@ -1635,7 +1635,7 @@ namespace Servy.Host.UnitTests
 
                 // Act
                 _sut.StartListening();
-                var allCreated = created.Wait(TimeSpan.FromSeconds(10));
+                var allCreated = created.Wait(TestTimeouts.CiGenerous);
                 _sut.StopListening();
 
                 // Assert: one instance per listener, and only the first carries FILE_FLAG_FIRST_PIPE_INSTANCE (#7537)
@@ -1661,7 +1661,7 @@ namespace Servy.Host.UnitTests
 
                 // Act
                 _sut.StartListening();
-                var allCreated = created.Wait(TimeSpan.FromSeconds(10));
+                var allCreated = created.Wait(TestTimeouts.CiGenerous);
                 _sut.StopListening();
 
                 // Assert: one refused attempt with the flag, then every listener's instance without it, and a warning
@@ -1699,7 +1699,7 @@ namespace Servy.Host.UnitTests
 
                 // Act
                 _sut.StartListening();
-                var observed = reported.Wait(TimeSpan.FromSeconds(10));
+                var observed = reported.Wait(TestTimeouts.CiGenerous);
                 _sut.StopListening();
 
                 // Assert: the failure reached the accept loop as it is, no instance was asked for without the flag,
@@ -1757,7 +1757,7 @@ namespace Servy.Host.UnitTests
                     using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
                     {
                         client.Connect(3000);
-                        observed = logged.WaitHandle.WaitOne(TimeSpan.FromSeconds(10));
+                        observed = logged.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                     }
 
                     // Assert
@@ -1803,7 +1803,7 @@ namespace Servy.Host.UnitTests
                     using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
                     {
                         client.Connect(3000);
-                        observed = released.WaitHandle.WaitOne(TimeSpan.FromSeconds(10));
+                        observed = released.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                     }
 
                     host.StopListening();
@@ -1837,7 +1837,7 @@ namespace Servy.Host.UnitTests
                     using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
                     {
                         client.Connect(3000);
-                        observed = released.WaitHandle.WaitOne(TimeSpan.FromSeconds(10));
+                        observed = released.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                     }
 
                     host.StopListening();
@@ -1890,7 +1890,7 @@ namespace Servy.Host.UnitTests
                     using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
                     {
                         client.Connect(10000);
-                        observed = handled.WaitHandle.WaitOne(TimeSpan.FromSeconds(10));
+                        observed = handled.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                     }
 
                     // Assert: a listener that gave up after its failure would leave no instance to connect to
@@ -1931,7 +1931,7 @@ namespace Servy.Host.UnitTests
                     using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
                     {
                         client.Connect(3000);
-                        observed = warned.WaitHandle.WaitOne(TimeSpan.FromSeconds(10));
+                        observed = warned.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                     }
 
                     // Assert
@@ -1958,11 +1958,11 @@ namespace Servy.Host.UnitTests
             using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
             {
                 client.Connect(3000);
-                Assert.True(reading.WaitHandle.WaitOne(TimeSpan.FromSeconds(10)));
+                Assert.True(reading.WaitHandle.WaitOne(TestTimeouts.CiGenerous));
 
                 // The handler is tracked right after it starts, which can be just after its read began
                 var handlers = TestReflection.GetField<System.Collections.Concurrent.ConcurrentDictionary<Task, bool>>(host, "_activeHandlers");
-                Assert.True(SpinWait.SpinUntil(() => !handlers.IsEmpty, TimeSpan.FromSeconds(10)));
+                Assert.True(SpinWait.SpinUntil(() => !handlers.IsEmpty, TestTimeouts.CiGenerous));
                 return handlers.Keys.ToArray();
             }
         }
@@ -1988,7 +1988,7 @@ namespace Servy.Host.UnitTests
 
                     // Act
                     host.StopListening();
-                    var finished = Task.WaitAll(handlers, TimeSpan.FromSeconds(10));
+                    var finished = Task.WaitAll(handlers, TestTimeouts.CiGenerous);
 
                     // Assert: a shutdown is not a timeout and not a failure, so nothing is logged
                     Assert.True(finished);
@@ -2020,7 +2020,7 @@ namespace Servy.Host.UnitTests
 
                     // Act
                     host.StopListening();
-                    var finished = Task.WaitAll(handlers, TimeSpan.FromSeconds(10));
+                    var finished = Task.WaitAll(handlers, TestTimeouts.CiGenerous);
 
                     // Assert: the failure was caused by the shutdown, so it is neither a timeout nor an error
                     Assert.True(finished);
@@ -2053,7 +2053,7 @@ namespace Servy.Host.UnitTests
                     using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
                     {
                         client.Connect(3000);
-                        observed = warned.WaitHandle.WaitOne(TimeSpan.FromSeconds(10));
+                        observed = warned.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                     }
 
                     host.StopListening();
@@ -2091,7 +2091,7 @@ namespace Servy.Host.UnitTests
                     using (var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
                     {
                         client.Connect(3000);
-                        observed = warned.WaitHandle.WaitOne(TimeSpan.FromSeconds(10));
+                        observed = warned.WaitHandle.WaitOne(TestTimeouts.CiGenerous);
                     }
 
                     // Same drain as the sibling tests: the request timeout has already ended the repository call by the
