@@ -1488,6 +1488,35 @@ namespace Servy.Host.UnitTests
             Assert.False(refreshed);
         }
 
+        [Fact]
+        public async Task RefreshPipeSecurityAsync_HostStopsDuringTheReadOfARetry_CancelsThatRead()
+        {
+            // Arrange: the first read fails, so a retry is scheduled; the retry's read ends only when its token does
+            var reads = 0;
+            var reading = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var cancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _sut.UnresolvedAccountRetryDelayMs = 1;
+            _sut.ServerStreamFactory = (name, security) => throw new IOException("All pipe instances are busy.");
+            _repository.Setup(r => r.GetAllAsync(false, It.IsAny<CancellationToken>()))
+                .Returns<bool, CancellationToken>(async (decrypt, token) =>
+                {
+                    if (Interlocked.Increment(ref reads) == 1) throw new IOException("database is locked");
+                    reading.TrySetResult(true);
+                    try { await Task.Delay(Timeout.Infinite, token); }
+                    catch (OperationCanceledException) { cancelled.TrySetResult(true); throw; }
+                    return Enumerable.Empty<ServiceDto>();
+                });
+
+            // Act: stop the host while the retry is reading
+            _sut.StartListening();
+            await reading.Task.WaitAsync(TestTimeouts.CiGenerous, TestContext.Current.CancellationToken);
+            _sut.StopListening();
+            var finished = await Task.WhenAny(cancelled.Task, Task.Delay(TestTimeouts.CiGenerousMs, CancellationToken.None));
+
+            // Assert: the stop reached the retry's read
+            Assert.Same(cancelled.Task, finished);
+        }
+
         #endregion
 
         #region Service lifecycle
