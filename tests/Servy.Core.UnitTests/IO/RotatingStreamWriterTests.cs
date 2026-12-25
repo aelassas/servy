@@ -1385,7 +1385,7 @@ namespace Servy.Core.UnitTests.IO
                 using (new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
                 {
                     var rotator = Task.Run(() => writer.WriteLine("trigger_rotation"), CancellationToken.None);
-                    rotationChecked.Wait(2000, CancellationToken.None);
+                    Assert.True(rotationChecked.Wait(TestTimeouts.CiGenerous, CancellationToken.None), "The rotator never reached CheckRotation.");
 
                     var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -1446,8 +1446,7 @@ namespace Servy.Core.UnitTests.IO
             var testTime = new DateTime(2026, 6, 9, 9, 5, 0, DateTimeKind.Utc);
             using (var writeReachedRotationCheckSignal = new ManualResetEventSlim(false))
             {
-                // Intercept the execution path inside the system thread loop when CheckRotation queries the current clock.
-                // This guarantees the stream writer has completed its flush cycle and is transitioning to evaluation states.
+                // Signals each clock read: the constructor makes one, and CheckRotation makes one during the write.
                 Func<DateTime> timeProvider = () =>
                 {
                     writeReachedRotationCheckSignal.Set();
@@ -1464,19 +1463,28 @@ namespace Servy.Core.UnitTests.IO
                     useLocalTimeForRotation: false,
                     timeProvider: timeProvider))
                 {
+                    // The constructor calls timeProvider once, so drop that Set: the next one comes from CheckRotation.
+                    writeReachedRotationCheckSignal.Reset();
+
                     var locker = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                    Thread rotationThread = null;
 
                     // Act
                     try
                     {
                         var rotateTask = Task.Run(() =>
                         {
+                            rotationThread = Thread.CurrentThread;
                             writer.Write("trigger_rotation");
                             writer.Flush();
                         }, CancellationToken.None);
 
-                        // Block the test execution thread until the background worker thread provably enters the rotation lifecycle
-                        writeReachedRotationCheckSignal.Wait(2000, CancellationToken.None);
+                        Assert.True(writeReachedRotationCheckSignal.Wait(TestTimeouts.CiGenerous, CancellationToken.None),
+                            "The write never reached CheckRotation.");
+
+                        // The only sleep on that thread is the delay after a failed move, so the first attempt has hit the lock
+                        Assert.True(SpinWait.SpinUntil(() => (rotationThread.ThreadState & ThreadState.WaitSleepJoin) != 0, TestTimeouts.CiGenerous),
+                            "The first move attempt never failed on the locked file.");
 
                         // Release the file lock before PerformPhysicalRotation exhausts all sync retry attempts
                         locker.Dispose();
