@@ -873,7 +873,13 @@ namespace Servy.Host
                     using (var client = _callerIdentifier.Pin(pipe))
                     {
                         var request = await _namedPipesService.ReadAsync<IpcRequestDto>(pipe, requestCts.Token);
-                        if (request == null) return;
+                        if (request == null)
+                        {
+                            // Where the read ignores its token, the timeout closes the pipe and the read ends with no data instead of an exception
+                            if (requestCts.IsCancellationRequested && !ct.IsCancellationRequested)
+                                _logger?.Warn("A Servy host named pipe client did not complete its request in time; the connection was closed.");
+                            return;
+                        }
 
                         var caller = _callerIdentifier.Identify(pipe, client);
                         var response = await ProcessRequestAsync(request, caller, requestCts.Token);

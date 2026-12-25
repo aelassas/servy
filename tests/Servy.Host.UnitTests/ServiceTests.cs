@@ -2165,6 +2165,38 @@ namespace Servy.Host.UnitTests
         }
 
         [Fact]
+        public void HandleConnectionAsync_ShutdownEndsTheReadWithNoData_EndsWithoutALogEntry()
+        {
+            // Arrange: the read returns null, as it does when the pipe is closed under a read that ignores its token
+            var logger = new Mock<IServyLogger>();
+            var pipeName = "ServyHostUnit_" + Guid.NewGuid().ToString("N");
+            using (var reading = new ManualResetEventSlim())
+            {
+                _pipes.Setup(p => p.ReadAsync<IpcRequestDto>(It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
+                    .Returns<Stream, CancellationToken>(async (stream, token) =>
+                    {
+                        reading.Set();
+                        try { await Task.Delay(Timeout.Infinite, token); }
+                        catch (OperationCanceledException) { /* the closed pipe ends the read with no data */ }
+                        return null;
+                    });
+                using (var host = ListeningHost(logger, pipeName, requestTimeoutMs: 60000))
+                {
+                    var handlers = ConnectUntilTheReadIsPending(host, pipeName, reading);
+
+                    // Act
+                    host.StopListening();
+                    var finished = Task.WaitAll(handlers, TestTimeouts.CiGenerous);
+
+                    // Assert: the shutdown ended the read, so the missing request is neither a timeout nor an error
+                    Assert.True(finished);
+                    logger.Verify(l => l.Warn(It.IsAny<string>(), It.IsAny<Exception>()), Times.Never);
+                    logger.Verify(l => l.Error(It.IsAny<string>(), It.IsAny<Exception>()), Times.Never);
+                }
+            }
+        }
+
+        [Fact]
         public void HandleConnectionAsync_PipeClosedByTheTimeout_WarnsOnceAndLogsNoError()
         {
             // Arrange: the read fails with an IOException once the request timeout ended its token
@@ -2298,9 +2330,10 @@ namespace Servy.Host.UnitTests
                 var finished = await Task.WhenAny(handler, Task.Delay(TestTimeouts.CiGenerousMs, CancellationToken.None));
 
                 // Assert: the timeout closed the pipe, which ended the read (with no data or with an exception, depending
-                // on the runtime) and the handler with it
+                // on the runtime) and the handler with it, and both ways log the timeout once
                 Assert.Same(handler, finished);
                 Assert.True(endedAfterTheTimeout);
+                _logger.Verify(l => l.Warn(It.Is<string>(m => m.Contains("did not complete its request in time")), null), Times.Once);
                 _logger.Verify(l => l.Error(It.IsAny<string>(), It.IsAny<Exception>()), Times.Never);
             }
         }
