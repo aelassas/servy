@@ -4,9 +4,10 @@ namespace Servy.Services
     /// Tells whether a service log on account is the Windows user running Servy.
     /// </summary>
     /// <remarks>
-    /// <see cref="ViewModels.MainViewModel"/> calls it when Install is clicked for a service loaded for editing whose
-    /// User Account and Password were left untouched: when the account is the logged-in user, the stored password is
-    /// kept and neither the Log On Password prompt nor the "Passwords do not match." check stops the install.
+    /// <see cref="ViewModels.MainViewModel"/> calls it when Install is clicked for a service that was loaded for editing
+    /// or just installed and whose Service Name, User Account and Password were left untouched since: when the account is
+    /// the logged-in user, the stored password is kept and neither the Log On Password prompt nor the "Passwords do not
+    /// match." check stops the install.
     /// </remarks>
     public interface ICurrentUserService
     {

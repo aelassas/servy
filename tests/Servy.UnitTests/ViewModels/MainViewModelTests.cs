@@ -727,6 +727,241 @@ namespace Servy.UnitTests.ViewModels
             _serviceCommandsMock.Verify(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
+        [Theory]
+        [InlineData("NewService", @".\Administrator")]
+        [InlineData(" NewService ", @" .\Administrator ")]
+        public async Task InstallCommand_InstalledServiceUnchanged_KeepsTheInstalledPasswordWithoutPrompting(string serviceName, string userAccount)
+        {
+            // Arrange
+            ServiceDto capturedDto = null;
+            string capturedConfirmPassword = null;
+            _serviceCommandsMock
+                .Setup(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .Callback<ServiceDto, string, bool, CancellationToken>((dto, confirmPassword, runAsLocalSystem, token) =>
+                {
+                    capturedDto = dto;
+                    capturedConfirmPassword = confirmPassword;
+                })
+                .ReturnsAsync(true);
+            _currentUserService.Setup(c => c.IsCurrentUser(@".\Administrator")).Returns(true);
+            FillNewUserAccountService(userAccount);
+            _viewModel.ServiceName = serviceName;
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+            Assert.Equal(string.Empty, _viewModel.ConfirmPassword);
+            capturedDto = null;
+            capturedConfirmPassword = null;
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(It.IsAny<string>()), Times.Never);
+            _serviceCommandsMock.Verify(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+            Assert.NotNull(capturedDto);
+            Assert.Equal(@".\Administrator", capturedDto.UserAccount);
+            Assert.Equal("installed-password", capturedDto.Password);
+            Assert.Equal("installed-password", capturedConfirmPassword);
+            Assert.Equal(string.Empty, _viewModel.ConfirmPassword);
+        }
+
+        [Fact]
+        public async Task InstallCommand_EditedServiceReinstalledWithNewPassword_KeepsTheNewPasswordWithoutPrompting()
+        {
+            // Arrange
+            ServiceDto capturedDto = null;
+            string capturedConfirmPassword = null;
+            _serviceCommandsMock
+                .Setup(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .Callback<ServiceDto, string, bool, CancellationToken>((dto, confirmPassword, runAsLocalSystem, token) =>
+                {
+                    capturedDto = dto;
+                    capturedConfirmPassword = confirmPassword;
+                })
+                .ReturnsAsync(true);
+            _currentUserService.Setup(c => c.IsCurrentUser(It.IsAny<string>())).Returns(true);
+            await LoadUserAccountServiceAsync(@".\Administrator");
+            _viewModel.Password = "new-password";
+            _viewModel.ConfirmPassword = "new-password";
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+            capturedDto = null;
+            capturedConfirmPassword = null;
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(It.IsAny<string>()), Times.Never);
+            Assert.NotNull(capturedDto);
+            Assert.Equal("new-password", capturedDto.Password);
+            Assert.Equal("new-password", capturedConfirmPassword);
+        }
+
+        [Theory]
+        [InlineData("RenamedService", @".\Administrator", "installed-password")]
+        [InlineData("NewService", @".\Operator", "installed-password")]
+        [InlineData("NewService", @".\Administrator", "changed-password")]
+        public async Task InstallCommand_InstalledServiceLogOnChanged_PromptsForThePassword(string serviceName, string userAccount, string password)
+        {
+            // Arrange
+            _serviceCommandsMock
+                .Setup(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+            _currentUserService.Setup(c => c.IsCurrentUser(It.IsAny<string>())).Returns(true);
+            _passwordPromptService
+                .Setup(p => p.PromptForPasswordAsync(It.IsAny<string>()))
+                .ReturnsAsync((string)null);
+            FillNewUserAccountService(@".\Administrator");
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+            _viewModel.ServiceName = serviceName;
+            _viewModel.UserAccount = userAccount;
+            _viewModel.Password = password;
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(userAccount), Times.Once);
+            _serviceCommandsMock.Verify(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task InstallCommand_InstalledServiceNotRunAsCurrentUser_PromptsForThePassword()
+        {
+            // Arrange
+            _serviceCommandsMock
+                .Setup(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+            _currentUserService.Setup(c => c.IsCurrentUser(It.IsAny<string>())).Returns(false);
+            _passwordPromptService
+                .Setup(p => p.PromptForPasswordAsync(It.IsAny<string>()))
+                .ReturnsAsync((string)null);
+            FillNewUserAccountService(@".\Operator");
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _currentUserService.Verify(c => c.IsCurrentUser(@".\Operator"), Times.Once);
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(@".\Operator"), Times.Once);
+            _serviceCommandsMock.Verify(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task InstallCommand_PasswordChangedWhileInstalling_PromptsForThePassword()
+        {
+            // Arrange
+            _serviceCommandsMock
+                .Setup(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .Callback(() => _viewModel.Password = "typed-while-installing")
+                .ReturnsAsync(true);
+            _currentUserService.Setup(c => c.IsCurrentUser(It.IsAny<string>())).Returns(true);
+            _passwordPromptService
+                .Setup(p => p.PromptForPasswordAsync(It.IsAny<string>()))
+                .ReturnsAsync((string)null);
+            FillNewUserAccountService(@".\Administrator");
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(@".\Administrator"), Times.Once);
+            _serviceCommandsMock.Verify(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task InstallCommand_NewServiceInstallFailed_PromptsForThePasswordOnRetry()
+        {
+            // Arrange
+            _serviceCommandsMock
+                .Setup(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(false);
+            _currentUserService.Setup(c => c.IsCurrentUser(It.IsAny<string>())).Returns(true);
+            _passwordPromptService
+                .Setup(p => p.PromptForPasswordAsync(It.IsAny<string>()))
+                .ReturnsAsync((string)null);
+            FillNewUserAccountService(@".\Administrator");
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+            _viewModel.ConfirmPassword = string.Empty;
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(@".\Administrator"), Times.Once);
+            _serviceCommandsMock.Verify(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task InstallCommand_EditedServiceInstallFailed_StillKeepsTheLoadedPassword()
+        {
+            // Arrange
+            string capturedConfirmPassword = null;
+            _serviceCommandsMock
+                .Setup(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .Callback<ServiceDto, string, bool, CancellationToken>((dto, confirm, runAsLocalSystem, token) => capturedConfirmPassword = confirm)
+                .ReturnsAsync(false);
+            _currentUserService.Setup(c => c.IsCurrentUser(It.IsAny<string>())).Returns(true);
+            _passwordPromptService
+                .Setup(p => p.PromptForPasswordAsync(It.IsAny<string>()))
+                .ReturnsAsync((string)null);
+            await LoadUserAccountServiceAsync(@".\Administrator");
+            _viewModel.Password = "new-password";
+            _viewModel.ConfirmPassword = "new-password";
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+            _viewModel.Password = "stored-password";
+            _viewModel.ConfirmPassword = string.Empty;
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(It.IsAny<string>()), Times.Never);
+            Assert.Equal("stored-password", capturedConfirmPassword);
+        }
+
+        [Fact]
+        public async Task InstallCommand_EditedServiceInstalledAsLocalSystem_PromptsWhenSwitchedBackToTheUserAccount()
+        {
+            // Arrange
+            _serviceCommandsMock
+                .Setup(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+            _currentUserService.Setup(c => c.IsCurrentUser(It.IsAny<string>())).Returns(true);
+            _passwordPromptService
+                .Setup(p => p.PromptForPasswordAsync(It.IsAny<string>()))
+                .ReturnsAsync((string)null);
+            await LoadUserAccountServiceAsync(@".\Administrator");
+            _viewModel.RunAsLocalSystem = true;
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+            _viewModel.RunAsLocalSystem = false;
+            _viewModel.UserAccount = @".\Administrator";
+            _viewModel.Password = "stored-password";
+            _viewModel.ConfirmPassword = string.Empty;
+
+            // Act
+            await _viewModel.InstallCommand.ExecuteAsync(null);
+
+            // Assert
+            _passwordPromptService.Verify(p => p.PromptForPasswordAsync(@".\Administrator"), Times.Once);
+            _serviceCommandsMock.Verify(s => s.InstallServiceAsync(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        /// <summary>
+        /// Fills the form with a new service that logs on as <paramref name="userAccount"/> and a confirmed password.
+        /// </summary>
+        /// <param name="userAccount">The user account the new service logs on as.</param>
+        private void FillNewUserAccountService(string userAccount)
+        {
+            _viewModel.ServiceName = "NewService";
+            _viewModel.ExecutablePath = @"C:\app\test.exe";
+            _viewModel.RunAsLocalSystem = false;
+            _viewModel.UserAccount = userAccount;
+            _viewModel.Password = "installed-password";
+            _viewModel.ConfirmPassword = "installed-password";
+        }
+
         /// <summary>
         /// Builds the stored configuration of a service that logs on as <paramref name="userAccount"/> with a stored password.
         /// </summary>
