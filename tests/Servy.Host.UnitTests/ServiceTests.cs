@@ -1054,6 +1054,37 @@ namespace Servy.Host.UnitTests
         }
 
         [Fact]
+        public void ListenForPipeConnectionsAsync_EveryInstance_GetsItsOwnCopyOfThePublishedDacl()
+        {
+            // Arrange: record the security object each listener passes to the factory
+            var received = new List<PipeSecurity>();
+            using (var all = new ManualResetEventSlim())
+            {
+                _sut.ServerStreamFactory = (name, security) =>
+                {
+                    lock (received)
+                    {
+                        received.Add(security);
+                        if (received.Count == AppConfig.ServyHostListenerCount) all.Set();
+                    }
+                    throw new IOException("All pipe instances are busy.");
+                };
+
+                // Act
+                _sut.StartListening();
+                var observed = all.Wait(TestTimeouts.CiGenerous, TestContext.Current.CancellationToken);
+                _sut.StopListening();
+
+                // Assert: no instance got the published object or shares one with another instance (#7355)
+                Assert.True(observed);
+                PipeSecurity[] snapshot;
+                lock (received) snapshot = received.ToArray();
+                Assert.All(snapshot, security => Assert.NotSame(_sut.CurrentPipeSecurity, security));
+                Assert.Equal(snapshot.Length, snapshot.Distinct().Count());
+            }
+        }
+
+        [Fact]
         public async Task RefreshPipeSecurityAsync_AccountRemoved_IsNoLongerGranted()
         {
             // Arrange
