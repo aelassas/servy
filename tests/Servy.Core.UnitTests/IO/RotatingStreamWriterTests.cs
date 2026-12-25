@@ -2238,6 +2238,21 @@ namespace Servy.Core.UnitTests.IO
         }
 
         [Fact]
+        public void WriteLine_RefusingReparsePoints_HandleDoesNotResolveToPath_ReleasesTheHandle()
+        {
+            // Arrange
+            using (var writer = CreateRefusingWriter(_logFilePath, _ => false, (handle, path) => false))
+            {
+                // Act
+                writer.WriteLine("line through a redirected handle");
+
+                // Assert
+                Assert.Null(TestReflection.GetField<FileStream?>(writer, "_baseStream"));
+                using (new FileStream(_logFilePath, FileMode.Open, FileAccess.Read, FileShare.None)) { }
+            }
+        }
+
+        [Fact]
         public void Rotation_RefusingReparsePoints_AncestorBecomesReparsePointBeforeRename_KeepsFileAndDisablesCapture()
         {
             // Arrange
