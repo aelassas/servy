@@ -1860,7 +1860,7 @@ namespace Servy.Manager.UnitTests.ViewModels
 
                     // Assert - the console loaded the log as it is now, and the old state is gone
                     Assert.False(vm.IsPaused);
-                    Assert.Empty(TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates")!);
+                    AssertNoSavedPausedState(vm);
                     int expectedLines = change == "log deleted" ? 0 : change == "log cleared" ? 1 : 2;
                     Assert.Equal(expectedLines, vm.RawLines.Count);
                 }
@@ -1963,15 +1963,35 @@ namespace Servy.Manager.UnitTests.ViewModels
         /// <param name="vm">The view model.</param>
         /// <param name="name">The name of the service.</param>
         /// <param name="stdoutPath">The path of its log, which has lines.</param>
-        /// <returns>The service, which is selected and paused again and has a saved state.</returns>
+        /// <returns>The service, which is selected and paused again.</returns>
         private async Task<ConsoleService> PauseLeaveAndReturnAsync(ConsoleViewModel vm, string name, string stdoutPath)
         {
             var service = await SelectAndPauseAsync(vm, name, stdoutPath);
             await SelectAndLoadAsync(vm, null!);
             await SelectAndLoadAsync(vm, service);
             Assert.True(vm.IsPaused);
-            Assert.Single(TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates")!);
+            AssertNoSavedPausedState(vm);
             return service;
+        }
+
+        /// <summary>
+        /// Checks that no paused state is kept, neither for a service that is not shown nor for the selected one.
+        /// </summary>
+        /// <param name="vm">The view model.</param>
+        private static void AssertNoSavedPausedState(ConsoleViewModel vm)
+        {
+            Assert.Empty(SavedNames(vm));
+            Assert.Null(TestReflection.GetField<ConsolePausedState>(vm, "_pendingPausedState"));
+        }
+
+        /// <summary>
+        /// Gets the names of the services whose paused state is kept, in alphabetical order.
+        /// </summary>
+        /// <param name="vm">The view model.</param>
+        /// <returns>The service names.</returns>
+        private static string[] SavedNames(ConsoleViewModel vm)
+        {
+            return TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates")!.Keys.OrderBy(name => name).ToArray();
         }
 
         /// <summary>
@@ -2096,14 +2116,14 @@ namespace Servy.Manager.UnitTests.ViewModels
         }
 
         [Theory]
-        [InlineData(1, new[] { "Oldest" })]
-        [InlineData(2, new[] { "Left", "Oldest" })]
+        [InlineData(1, new[] { "Left" })]
+        [InlineData(2, new[] { "Left", "Other" })]
         public async Task SelectedService_ReturnToTheOldestPausedServiceFromAPausedOne_DoesNotEvictIt(int cap, string[] expectedNames)
         {
             // Arrange, Act & Assert
             await Helper.RunOnSTA(async () =>
             {
-                // Arrange - every place is taken and the selected service is paused as well
+                // Arrange - every place is taken and the selected service is paused as well, so the return frees the place it needs
                 _appConfigMock.Setup(c => c.ConsoleMaxPausedServices).Returns(cap);
                 using (var log = new TempFile(".log").Write("one\r\ntwo\r\n"))
                 using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
@@ -2116,9 +2136,59 @@ namespace Servy.Manager.UnitTests.ViewModels
                     // Act
                     await SelectAndLoadAsync(vm, oldest);
 
-                    // Assert
+                    // Assert - the service on screen does not count
                     Assert.True(vm.IsPaused);
-                    Assert.Equal(expectedNames, TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates")!.Keys.OrderBy(name => name));
+                    Assert.Equal(expectedNames, SavedNames(vm));
+                }
+            });
+        }
+
+        [Fact]
+        public async Task SelectedService_CapIsOne_KeepsOnePausedServiceBesidesTheOneOnScreen()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - two paused services and room for one of them
+                _appConfigMock.Setup(c => c.ConsoleMaxPausedServices).Returns(1);
+                using (var logA = new TempFile(".log").Write("one\r\ntwo\r\n"))
+                using (var logB = new TempFile(".log").Write("one\r\ntwo\r\nthree\r\n"))
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var serviceA = await SelectAndPauseAsync(vm, "A", logA.Path);
+                    var linesOfA = vm.RawLines.ToList();
+                    var serviceB = await SelectAndPauseAsync(vm, "B", logB.Path);
+                    var linesOfB = vm.RawLines.ToList();
+
+                    foreach (var round in new[] { 1, 2 })
+                    {
+                        // Act - back and forth
+                        await SelectAndLoadAsync(vm, serviceA);
+
+                        // Assert - each of them comes back paused with its own lines, and the other one is kept
+                        Assert.True(vm.IsPaused, $"A in round {round}");
+                        Assert.Equal(linesOfA, vm.RawLines);
+                        Assert.Equal(new[] { "B" }, SavedNames(vm));
+                        await SelectAndLoadAsync(vm, serviceB);
+                        Assert.True(vm.IsPaused, $"B in round {round}");
+                        Assert.Equal(linesOfB, vm.RawLines);
+                        Assert.Equal(new[] { "A" }, SavedNames(vm));
+                    }
+
+                    // Act - a third paused service takes the only place away from A
+                    var serviceC = await SelectAndPauseAsync(vm, "C", logA.Path);
+
+                    // Assert - only the least recently used one opens live
+                    Assert.Equal(new[] { "B" }, SavedNames(vm));
+                    await SelectAndLoadAsync(vm, serviceB);
+                    Assert.True(vm.IsPaused);
+                    Assert.Equal(linesOfB, vm.RawLines);
+                    await SelectAndLoadAsync(vm, serviceC);
+                    Assert.True(vm.IsPaused);
+                    await SelectAndLoadAsync(vm, serviceA);
+                    Assert.False(vm.IsPaused);
+                    Assert.Equal(new[] { "C" }, SavedNames(vm));
                 }
             });
         }
@@ -2144,7 +2214,7 @@ namespace Servy.Manager.UnitTests.ViewModels
 
                     // Assert - nothing was saved, not even for a moment, and the service opens live
                     Assert.Equal(0, saves);
-                    Assert.Empty(TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates")!);
+                    AssertNoSavedPausedState(vm);
                     await SelectAndLoadAsync(vm, service);
                     Assert.False(vm.IsPaused);
                     Assert.Equal(2, vm.RawLines.Count);
@@ -2248,7 +2318,7 @@ namespace Servy.Manager.UnitTests.ViewModels
                         // Assert
                         Assert.False(vm.IsPaused);
                         Assert.Empty(vm.RawLines);
-                        Assert.Empty(TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates")!);
+                        AssertNoSavedPausedState(vm);
                         Assert.Contains("Could not check the logs of a paused console; showing its live logs.", log);
                     });
                 }
@@ -2282,7 +2352,7 @@ namespace Servy.Manager.UnitTests.ViewModels
                     // Assert - neither the saved state nor the lines of the other service are left
                     Assert.False(vm.IsPaused);
                     Assert.Empty(vm.RawLines);
-                    Assert.Empty(TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates")!);
+                    AssertNoSavedPausedState(vm);
                 }
             });
         }
@@ -2302,7 +2372,7 @@ namespace Servy.Manager.UnitTests.ViewModels
 
                     // Act
                     vm.ClearSelectionCommand.Execute(null);
-                    Assert.Empty(TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates")!);
+                    AssertNoSavedPausedState(vm);
                     await WaitUntilAsync(() => TestReflection.GetField<LogTailer>(vm, "_activeStdoutTailer") != null);
 
                     // Assert
@@ -2328,7 +2398,7 @@ namespace Servy.Manager.UnitTests.ViewModels
             // Arrange, Act & Assert
             await Helper.RunOnSTA(async () =>
             {
-                // Arrange - the selected service is paused, with or without a saved state
+                // Arrange - the selected service is paused, with or without a return to it
                 using (var log = new TempFile(".log").Write("one\r\ntwo\r\n"))
                 using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
                 using (var vm = CreateViewModel())
@@ -2354,7 +2424,7 @@ namespace Servy.Manager.UnitTests.ViewModels
 
                     // Assert - the console shows the logs as they are now
                     Assert.False(vm.IsPaused);
-                    Assert.Empty(TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates")!);
+                    AssertNoSavedPausedState(vm);
                     await WaitUntilAsync(() => vm.RawLines.Count == expectedLines);
                 }
             });
@@ -2381,7 +2451,7 @@ namespace Servy.Manager.UnitTests.ViewModels
 
                         // Assert
                         Assert.False(vm.IsPaused);
-                        Assert.Empty(TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates")!);
+                        AssertNoSavedPausedState(vm);
                         await WaitUntilAsync(() => vm.RawLines.Count == 0);
                     });
                 }
@@ -2440,9 +2510,10 @@ namespace Servy.Manager.UnitTests.ViewModels
                     // Act
                     TestReflection.InvokeNonPublic(vm, "HandleTailFailure", exception, sessionId);
 
-                    // Assert
+                    // Assert - the pause is saved for the next visit only when it did not end
                     Assert.Equal(expectedPaused, vm.IsPaused);
-                    Assert.Equal(expectedPaused ? 1 : 0, TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates")!.Count);
+                    await SelectAndLoadAsync(vm, null!);
+                    Assert.Equal(expectedPaused ? new[] { "App" } : new string[0], SavedNames(vm));
                 }
             });
         }
@@ -2566,7 +2637,7 @@ namespace Servy.Manager.UnitTests.ViewModels
 
                     // Assert - the console loaded the logs as they are now, and the old state is gone
                     Assert.False(vm.IsPaused);
-                    Assert.Empty(TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates")!);
+                    AssertNoSavedPausedState(vm);
                     Assert.Equal(expectedLines, vm.RawLines.Count);
                 }
             });
@@ -2582,7 +2653,7 @@ namespace Servy.Manager.UnitTests.ViewModels
             // Arrange, Act & Assert
             await Helper.RunOnSTA(async () =>
             {
-                // Arrange - the selected service is paused with two logs, with or without a saved state
+                // Arrange - the selected service is paused with two logs, with or without a return to it
                 using (var outLog = new TempFile(".log").Write("out one\r\nout two\r\n"))
                 using (var errLog = new TempFile(".log").Write("err one\r\nerr two\r\n"))
                 using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
@@ -2607,7 +2678,7 @@ namespace Servy.Manager.UnitTests.ViewModels
 
                     // Assert - the console shows the logs as they are now
                     Assert.False(vm.IsPaused);
-                    Assert.Empty(TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates")!);
+                    AssertNoSavedPausedState(vm);
                     await WaitUntilAsync(() => vm.RawLines.Count == expectedLines);
                 }
             });

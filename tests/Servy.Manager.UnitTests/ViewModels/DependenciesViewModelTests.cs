@@ -548,6 +548,42 @@ namespace Servy.Manager.UnitTests.ViewModels
         }
 
         [Fact]
+        public async Task SelectedService_CacheSizeOne_KeepsOneServiceBesidesTheOneOnScreen()
+        {
+            await RunWithViewModelAsync(1, async vm =>
+            {
+                // Arrange - A is kept while B is shown
+                foreach (var name in new[] { "A", "B", "C" })
+                {
+                    SetupTree(name, () => Node(name, Node("Dep", Node("Leaf"))));
+                }
+
+                await SelectAsync(vm, new DependencyService { Name = "A" });
+                Find(vm, @"A\Dep").IsExpanded = true;
+                await SelectAsync(vm, new DependencyService { Name = "B" });
+                Find(vm, @"B\Dep").IsExpanded = true;
+                var keptWhileBIsShown = TestReflection.GetField<List<string>>(vm, "_expansionOrder").ToArray();
+
+                // Act - back to A, then on to a third service
+                await SelectAsync(vm, new DependencyService { Name = "A" });
+                var shownAfterTheReturn = ExpandedPaths(vm);
+                var keptWhileAIsShown = TestReflection.GetField<List<string>>(vm, "_expansionOrder").ToArray();
+                await SelectAsync(vm, new DependencyService { Name = "C" });
+                var keptWhileCIsShown = TestReflection.GetField<List<string>>(vm, "_expansionOrder").ToArray();
+
+                // Assert - the service on screen does not count, and only the least recently used one is dropped
+                Assert.Equal(new[] { "A" }, keptWhileBIsShown);
+                Assert.Equal(new[] { "A", @"A\Dep" }, shownAfterTheReturn);
+                Assert.Equal(new[] { "B" }, keptWhileAIsShown);
+                Assert.Equal(new[] { "A" }, keptWhileCIsShown);
+                await SelectAsync(vm, new DependencyService { Name = "A" });
+                Assert.Equal(new[] { "A", @"A\Dep" }, ExpandedPaths(vm));
+                await SelectAsync(vm, new DependencyService { Name = "B" });
+                Assert.Equal(new[] { "B" }, ExpandedPaths(vm));
+            });
+        }
+
+        [Fact]
         public async Task SelectedService_MoreServicesThanTheCacheSize_DropsTheLeastRecentlyUsedOnly()
         {
             await RunWithViewModelAsync(2, async vm =>

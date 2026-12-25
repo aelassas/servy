@@ -50,7 +50,7 @@ namespace Servy.Manager.UnitTests.Views
         private const int LineCount = 300;
 
         /// <summary>
-        /// The number of services whose paused state is kept, unless a test needs another one.
+        /// The number of services whose paused state is kept, besides the one on screen.
         /// </summary>
         private const int MaxPausedServices = 2;
 
@@ -73,12 +73,10 @@ namespace Servy.Manager.UnitTests.Views
         /// </summary>
         /// <param name="test">The test body.</param>
         /// <param name="repository">The repository of the view model, or <see langword="null"/> for one without services.</param>
-        /// <param name="maxPausedServices">The number of services whose paused state is kept.</param>
         /// <param name="theme">The theme, <c>Light</c>, <c>Dark</c> or <c>HC</c>, or <see langword="null"/> for the placeholder brushes. The
         /// high-contrast dictionaries use the system colors of the machine that runs the test.</param>
         private static void OnConsoleView(
-            Action<ConsoleView, ConsoleViewModel> test, Mock<IServiceRepository>? repository = null, int maxPausedServices = MaxPausedServices,
-            string? theme = null)
+            Action<ConsoleView, ConsoleViewModel> test, Mock<IServiceRepository>? repository = null, string? theme = null)
         {
             var app = Helper.EnsureApplication();
             app.Dispatcher.Invoke(() =>
@@ -109,7 +107,7 @@ namespace Servy.Manager.UnitTests.Views
 
                     var appConfig = new Mock<IAppConfiguration>();
                     appConfig.Setup(c => c.ConsoleMaxLines).Returns(LineCount);
-                    appConfig.Setup(c => c.ConsoleMaxPausedServices).Returns(maxPausedServices);
+                    appConfig.Setup(c => c.ConsoleMaxPausedServices).Returns(MaxPausedServices);
                     appConfig.Setup(c => c.ConsoleRefreshIntervalMs).Returns(100);
 
                     using (var vm = new ConsoleViewModel(
@@ -1191,7 +1189,7 @@ namespace Servy.Manager.UnitTests.Views
                         // Assert
                         AssertPausedAt(view, vm, offsets[i], selected[i]);
                     }
-                }, CreateRepository(("First", 1, firstLog.Path), ("Second", 2, secondLog.Path), ("Third", 3, thirdLog.Path)), maxPausedServices: 3);
+                }, CreateRepository(("First", 1, firstLog.Path), ("Second", 2, secondLog.Path), ("Third", 3, thirdLog.Path)));
             }
         }
 
