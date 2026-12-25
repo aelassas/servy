@@ -292,6 +292,517 @@ namespace Servy.Manager.UnitTests.ViewModels
 
         #endregion
 
+        #region Expansion State of Services That Are Not Shown (#8642)
+
+        [Fact]
+        public async Task SelectedService_SwitchAwayAndBack_RestoresTheExpandedNodesOfTheCurrentTree()
+        {
+            await RunWithViewModelAsync(100, async vm =>
+            {
+                // Arrange - three levels; the node below the collapsed node C is expanded too
+                SetupTree("A", () => Node("A", Node("B", Node("D", Node("E"))), Node("C", Node("F", Node("G")))));
+                SetupTree("Other", () => Node("Other", Node("B", Node("D"))));
+                var serviceA = new DependencyService { Name = "A" };
+                await SelectAsync(vm, serviceA);
+                Find(vm, @"A\B").IsExpanded = true;
+                Find(vm, @"A\B\D").IsExpanded = true;
+                Find(vm, @"A\C\F").IsExpanded = true;
+                var firstRoot = Assert.Single(vm.DependencyTree);
+
+                // Act
+                await SelectAsync(vm, new DependencyService { Name = "Other" });
+                var expandedInOther = ExpandedPaths(vm);
+                await SelectAsync(vm, serviceA);
+
+                // Assert - the state is back on a tree that was loaded again, and the other service did not get it
+                Assert.Equal(new[] { "Other" }, expandedInOther);
+                Assert.NotSame(firstRoot, Assert.Single(vm.DependencyTree));
+                _mockServiceManager.Verify(m => m.GetDependencies("A", It.IsAny<CancellationToken>()), Times.Exactly(2));
+                Assert.Equal(new[] { "A", @"A\B", @"A\B\D", @"A\C\F" }, ExpandedPaths(vm));
+            });
+        }
+
+        [Fact]
+        public async Task SelectedService_SwitchAwayAndBack_KeepsACollapsedRootCollapsed()
+        {
+            await RunWithViewModelAsync(100, async vm =>
+            {
+                // Arrange
+                SetupTree("A", () => Node("A", Node("B", Node("C"))));
+                SetupTree("Other", () => Node("Other"));
+                var serviceA = new DependencyService { Name = "A" };
+                await SelectAsync(vm, serviceA);
+                Find(vm, "A").IsExpanded = false;
+                Find(vm, @"A\B").IsExpanded = true;
+
+                // Act
+                await SelectAsync(vm, new DependencyService { Name = "Other" });
+                await SelectAsync(vm, serviceA);
+
+                // Assert
+                Assert.Equal(new[] { @"A\B" }, ExpandedPaths(vm));
+            });
+        }
+
+        [Fact]
+        public async Task LoadDependencyTreeAsync_Refresh_OpensACollapsedRootAgain()
+        {
+            await RunWithViewModelAsync(100, async vm =>
+            {
+                // Arrange
+                SetupTree("A", () => Node("A", Node("B", Node("C"))));
+                await SelectAsync(vm, new DependencyService { Name = "A" });
+                Find(vm, "A").IsExpanded = false;
+                Find(vm, @"A\B").IsExpanded = true;
+
+                // Act
+                await vm.LoadDependencyTreeAsync(null);
+
+                // Assert
+                Assert.Equal(new[] { "A", @"A\B" }, ExpandedPaths(vm));
+            });
+        }
+
+        [Theory]
+        [InlineData(false)] // the user switches to another service and back
+        [InlineData(true)]  // the user refreshes the tree
+        public async Task DependencyTree_SameDependencyUnderTwoParents_KeepsTheirStatesApart(bool refresh)
+        {
+            await RunWithViewModelAsync(100, async vm =>
+            {
+                // Arrange - Shared is expanded below B only
+                SetupTree("A", () => Node("A", Node("B", Node("Shared", Node("X"))), Node("C", Node("Shared", Node("X")))));
+                SetupTree("Other", () => Node("Other"));
+                var serviceA = new DependencyService { Name = "A" };
+                await SelectAsync(vm, serviceA);
+                Find(vm, @"A\B").IsExpanded = true;
+                Find(vm, @"A\C").IsExpanded = true;
+                Find(vm, @"A\B\Shared").IsExpanded = true;
+
+                // Act
+                if (refresh)
+                {
+                    await vm.LoadDependencyTreeAsync(null);
+                }
+                else
+                {
+                    await SelectAsync(vm, new DependencyService { Name = "Other" });
+                    await SelectAsync(vm, serviceA);
+                }
+
+                // Assert
+                Assert.Equal(new[] { "A", @"A\B", @"A\B\Shared", @"A\C" }, ExpandedPaths(vm));
+            });
+        }
+
+        [Fact]
+        public async Task SelectedService_NodeInstanceSharedByTwoBranchesAndACycle_KeepsOnePathPerBranch()
+        {
+            await RunWithViewModelAsync(100, async vm =>
+            {
+                // Arrange - one Shared instance below B and C, which also points back to the root
+                var shared = Node("Shared");
+                var root = Node("A", Node("B", shared), Node("C", shared));
+                shared.Dependencies.Add(root);
+                SetupTree("A", () => root);
+                SetupTree("Other", () => Node("Other"));
+                await SelectAsync(vm, new DependencyService { Name = "A" });
+                shared.IsExpanded = true;
+
+                // Act
+                await SelectAsync(vm, new DependencyService { Name = "Other" });
+
+                // Assert - the walk ends, and has the shared node once per branch
+                var kept = TestReflection.GetField<Dictionary<string, HashSet<string>>>(vm, "_expansions")["A"];
+                Assert.Equal(new[] { @"A\B\Shared", @"A\C\Shared" }, kept.OrderBy(path => path, StringComparer.Ordinal));
+            });
+        }
+
+        [Fact]
+        public async Task SelectedService_NamesDifferInCase_RestoresTheExpansionState()
+        {
+            await RunWithViewModelAsync(100, async vm =>
+            {
+                // Arrange - the second selection and its tree have the same names in upper case
+                SetupTree("ServiceA", () => Node("ServiceA", Node("Dep", Node("Leaf"))));
+                SetupTree("SERVICEA", () => Node("SERVICEA", Node("DEP", Node("LEAF"))));
+                SetupTree("Other", () => Node("Other"));
+                await SelectAsync(vm, new DependencyService { Name = "ServiceA" });
+                Find(vm, @"ServiceA\Dep").IsExpanded = true;
+                await SelectAsync(vm, new DependencyService { Name = "Other" });
+
+                // Act
+                await SelectAsync(vm, new DependencyService { Name = "SERVICEA" });
+
+                // Assert - the state is applied and its entry is taken out of the cache
+                Assert.Equal(new[] { "SERVICEA", @"SERVICEA\DEP" }, ExpandedPaths(vm));
+                Assert.Empty(TestReflection.GetField<Dictionary<string, HashSet<string>>>(vm, "_expansions"));
+                Assert.Empty(TestReflection.GetField<List<string>>(vm, "_expansionOrder"));
+            });
+        }
+
+        [Fact]
+        public async Task SelectedService_DependencyRemovedMeanwhile_DropsItsPathAndKeepsTheOthers()
+        {
+            await RunWithViewModelAsync(100, async vm =>
+            {
+                // Arrange
+                var tree = Node("A", Node("B", Node("D")), Node("C", Node("E")));
+                SetupTree("A", () => tree);
+                SetupTree("Other", () => Node("Other"));
+                var serviceA = new DependencyService { Name = "A" };
+                await SelectAsync(vm, serviceA);
+                Find(vm, @"A\B").IsExpanded = true;
+                Find(vm, @"A\C").IsExpanded = true;
+                await SelectAsync(vm, new DependencyService { Name = "Other" });
+                tree = Node("A", Node("C", Node("E")));
+
+                // Act
+                await SelectAsync(vm, serviceA);
+                var expandedWithoutB = ExpandedPaths(vm);
+                await SelectAsync(vm, new DependencyService { Name = "Other" });
+                var kept = TestReflection.GetField<Dictionary<string, HashSet<string>>>(vm, "_expansions")["A"].ToArray();
+
+                // Assert - B is not remembered, so it is collapsed when it comes back later
+                Assert.Equal(new[] { "A", @"A\C" }, expandedWithoutB);
+                Assert.Equal(new[] { @"A\C" }, kept);
+                tree = Node("A", Node("B", Node("D")), Node("C", Node("E")));
+                await SelectAsync(vm, serviceA);
+                Assert.Equal(new[] { "A", @"A\C" }, ExpandedPaths(vm));
+            });
+        }
+
+        [Fact]
+        public async Task SelectedService_DependencyAddedMeanwhile_ShowsItCollapsedAndKeepsTheOthers()
+        {
+            await RunWithViewModelAsync(100, async vm =>
+            {
+                // Arrange
+                var tree = Node("A", Node("B", Node("D")));
+                SetupTree("A", () => tree);
+                SetupTree("Other", () => Node("Other"));
+                var serviceA = new DependencyService { Name = "A" };
+                await SelectAsync(vm, serviceA);
+                Find(vm, @"A\B").IsExpanded = true;
+                await SelectAsync(vm, new DependencyService { Name = "Other" });
+                tree = Node("A", Node("New", Node("D")), Node("B", Node("D"), Node("New", Node("X"))));
+
+                // Act
+                await SelectAsync(vm, serviceA);
+
+                // Assert
+                Assert.False(Find(vm, @"A\New").IsExpanded);
+                Assert.False(Find(vm, @"A\B\New").IsExpanded);
+                Assert.Equal(new[] { "A", @"A\B" }, ExpandedPaths(vm));
+            });
+        }
+
+        [Fact]
+        public async Task SelectedService_DependencyMovedToAnotherParent_DoesNotGetItsOldState()
+        {
+            await RunWithViewModelAsync(100, async vm =>
+            {
+                // Arrange - Moved is expanded below B
+                var tree = Node("A", Node("B", Node("Moved", Node("X"))), Node("C", Node("Y")));
+                SetupTree("A", () => tree);
+                SetupTree("Other", () => Node("Other"));
+                var serviceA = new DependencyService { Name = "A" };
+                await SelectAsync(vm, serviceA);
+                Find(vm, @"A\B").IsExpanded = true;
+                Find(vm, @"A\B\Moved").IsExpanded = true;
+                Find(vm, @"A\C").IsExpanded = true;
+                await SelectAsync(vm, new DependencyService { Name = "Other" });
+                tree = Node("A", Node("B", Node("Z")), Node("C", Node("Moved", Node("X")), Node("Y")));
+
+                // Act
+                await SelectAsync(vm, serviceA);
+
+                // Assert
+                Assert.False(Find(vm, @"A\C\Moved").IsExpanded);
+                Assert.Equal(new[] { "A", @"A\B", @"A\C" }, ExpandedPaths(vm));
+            });
+        }
+
+        [Fact]
+        public async Task SelectedService_CacheSizeZero_KeepsNothing()
+        {
+            await RunWithViewModelAsync(0, async vm =>
+            {
+                // Arrange
+                SetupTree("A", () => Node("A", Node("B", Node("C"))));
+                SetupTree("Other", () => Node("Other"));
+                var serviceA = new DependencyService { Name = "A" };
+                await SelectAsync(vm, serviceA);
+                Find(vm, "A").IsExpanded = false;
+                Find(vm, @"A\B").IsExpanded = true;
+
+                // Act
+                await SelectAsync(vm, new DependencyService { Name = "Other" });
+                var kept = TestReflection.GetField<Dictionary<string, HashSet<string>>>(vm, "_expansions").Count;
+                await SelectAsync(vm, serviceA);
+
+                // Assert - the tree has its default state
+                Assert.Equal(0, kept);
+                Assert.Equal(new[] { "A" }, ExpandedPaths(vm));
+            });
+        }
+
+        [Fact]
+        public async Task SelectedService_MoreServicesThanTheCacheSize_DropsTheLeastRecentlyUsedOnly()
+        {
+            await RunWithViewModelAsync(2, async vm =>
+            {
+                // Arrange - A and B are kept while C is shown
+                foreach (var name in new[] { "A", "B", "C", "D" })
+                {
+                    SetupTree(name, () => Node(name, Node("Dep", Node("Leaf"))));
+                }
+
+                foreach (var name in new[] { "A", "B", "C" })
+                {
+                    await SelectAsync(vm, new DependencyService { Name = name });
+                    Find(vm, name + @"\Dep").IsExpanded = true;
+                }
+
+                var keptWhileCIsShown = TestReflection.GetField<List<string>>(vm, "_expansionOrder").ToArray();
+
+                // Act - the return to A makes B the least recently used one, and D then needs a place for A
+                await SelectAsync(vm, new DependencyService { Name = "A" });
+                var keptWhileAIsShown = TestReflection.GetField<List<string>>(vm, "_expansionOrder").ToArray();
+                await SelectAsync(vm, new DependencyService { Name = "D" });
+                var keptWhileDIsShown = TestReflection.GetField<List<string>>(vm, "_expansionOrder").ToArray();
+
+                // Assert - the service on screen does not count
+                Assert.Equal(new[] { "A", "B" }, keptWhileCIsShown);
+                Assert.Equal(new[] { "B", "C" }, keptWhileAIsShown);
+                Assert.Equal(new[] { "C", "A" }, keptWhileDIsShown);
+                await SelectAsync(vm, new DependencyService { Name = "A" });
+                Assert.Equal(new[] { "A", @"A\Dep" }, ExpandedPaths(vm));
+                await SelectAsync(vm, new DependencyService { Name = "B" });
+                Assert.Equal(new[] { "B" }, ExpandedPaths(vm));
+            });
+        }
+
+        [Theory]
+        [InlineData(true, false)]  // uninstalled while another service was shown
+        [InlineData(true, true)]   // uninstalled while it was shown, then refreshed
+        [InlineData(false, false)] // lost its last dependency while another service was shown
+        [InlineData(false, true)]  // lost its last dependency while it was shown, then refreshed
+        public async Task SelectedService_UninstalledOrWithoutDependencies_DropsOnlyItsOwnState(bool uninstalled, bool refresh)
+        {
+            await RunWithViewModelAsync(100, async vm =>
+            {
+                // Arrange - Kept and A are both kept while Other is shown
+                var tree = Node("A", Node("B", Node("C")));
+                SetupTree("A", () => tree);
+                SetupTree("Kept", () => Node("Kept", Node("B", Node("C"))));
+                SetupTree("Other", () => Node("Other"));
+                var serviceA = new DependencyService { Name = "A" };
+                await SelectAsync(vm, new DependencyService { Name = "Kept" });
+                Find(vm, @"Kept\B").IsExpanded = true;
+                await SelectAsync(vm, serviceA);
+                Find(vm, "A").IsExpanded = false;
+                Find(vm, @"A\B").IsExpanded = true;
+                await SelectAsync(vm, new DependencyService { Name = "Other" });
+                var keptBefore = TestReflection.GetField<List<string>>(vm, "_expansionOrder").ToArray();
+
+                // Act
+                if (refresh) await SelectAsync(vm, serviceA);
+                tree = uninstalled ? null : Node("A");
+                if (refresh) await vm.LoadDependencyTreeAsync(null);
+                else await SelectAsync(vm, serviceA);
+                await SelectAsync(vm, new DependencyService { Name = "Other" });
+
+                // Assert - A starts with the default state when it has dependencies again
+                Assert.Equal(new[] { "Kept", "A" }, keptBefore);
+                Assert.Equal(new[] { "Kept" }, TestReflection.GetField<List<string>>(vm, "_expansionOrder"));
+                tree = Node("A", Node("B", Node("C")));
+                await SelectAsync(vm, serviceA);
+                Assert.Equal(new[] { "A" }, ExpandedPaths(vm));
+                await SelectAsync(vm, new DependencyService { Name = "Kept" });
+                Assert.Equal(new[] { "Kept", @"Kept\B" }, ExpandedPaths(vm));
+            });
+        }
+
+        [Fact]
+        public async Task SelectedService_LeftBeforeItsTreeIsLoaded_KeepsItsState()
+        {
+            using (var gate = new ManualResetEventSlim(true))
+            {
+                await RunWithViewModelAsync(100, async vm =>
+                {
+                    try
+                    {
+                        // Arrange
+                        SetupTree("A", () =>
+                        {
+                            gate.Wait(TestTimeouts.CiGenerous);
+                            return Node("A", Node("B", Node("C")));
+                        });
+                        SetupTree("Other", () => Node("Other"));
+                        var serviceA = new DependencyService { Name = "A" };
+                        await SelectAsync(vm, serviceA);
+                        Find(vm, "A").IsExpanded = false;
+                        Find(vm, @"A\B").IsExpanded = true;
+                        await SelectAsync(vm, new DependencyService { Name = "Other" });
+
+                        // Act - A is selected and left again while its dependencies are still being read
+                        gate.Reset();
+                        vm.SelectedService = serviceA;
+                        var shownWhileLoading = vm.DependencyTree.Count;
+                        await SelectAsync(vm, new DependencyService { Name = "Other" });
+                        gate.Set();
+                        await SelectAsync(vm, serviceA);
+
+                        // Assert
+                        Assert.Equal(0, shownWhileLoading);
+                        Assert.Equal(new[] { @"A\B" }, ExpandedPaths(vm));
+                    }
+                    finally
+                    {
+                        gate.Set();
+                    }
+                });
+            }
+        }
+
+        [Theory]
+        [InlineData(false)] // the load throws
+        [InlineData(true)]  // Windows cannot read the service, which gives an unavailable root
+        public async Task SelectedService_LoadFailed_KeepsTheStateForTheNextLoad(bool unavailableRoot)
+        {
+            await RunWithViewModelAsync(100, async vm =>
+            {
+                // Arrange
+                var fail = false;
+                SetupTree("A", () =>
+                {
+                    if (!fail) return Node("A", Node("B", Node("C")));
+                    if (!unavailableRoot) throw new InvalidOperationException("SCM error");
+                    return new ServiceDependencyNode("A", "A", isUnavailable: true);
+                });
+                SetupTree("Other", () => Node("Other"));
+                var serviceA = new DependencyService { Name = "A" };
+                await SelectAsync(vm, serviceA);
+                Find(vm, @"A\B").IsExpanded = true;
+                await SelectAsync(vm, new DependencyService { Name = "Other" });
+
+                // Act - the return to A fails, and so does a refresh; then the user leaves A and comes back
+                fail = true;
+                await SelectAsync(vm, serviceA);
+                await vm.LoadDependencyTreeAsync(null);
+                await SelectAsync(vm, new DependencyService { Name = "Other" });
+                fail = false;
+                await SelectAsync(vm, serviceA);
+
+                // Assert
+                Assert.Equal(new[] { "A", @"A\B" }, ExpandedPaths(vm));
+            });
+        }
+
+        /// <summary>
+        /// Runs a test body on an STA thread with a view model that keeps the expansion state of the given number of services.
+        /// </summary>
+        /// <param name="maxCachedServices">The value of <see cref="IAppConfiguration.DependenciesMaxCachedServices"/>.</param>
+        /// <param name="body">The test body.</param>
+        /// <returns>A task that completes when the test body has finished and the view model is disposed.</returns>
+        private Task RunWithViewModelAsync(int maxCachedServices, Func<DependenciesViewModel, Task> body)
+        {
+            _mockAppConfig.Setup(c => c.DependenciesMaxCachedServices).Returns(maxCachedServices);
+
+            return Helper.RunOnSTA(async () =>
+            {
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var viewModel = CreateViewModel())
+                {
+                    await body(viewModel);
+                }
+            }, createApp: true);
+        }
+
+        /// <summary>
+        /// Selects a service and waits until its dependencies are loaded.
+        /// </summary>
+        /// <param name="viewModel">The view model.</param>
+        /// <param name="service">The service to select.</param>
+        /// <returns>A task that completes when the load has finished.</returns>
+        private static async Task SelectAsync(DependenciesViewModel viewModel, DependencyService service)
+        {
+            viewModel.SelectedService = service;
+            await Helper.WaitUntilAsync(
+                () => !viewModel.IsBusy,
+                TestTimeouts.CiGenerous,
+                TimeSpan.FromMilliseconds(20),
+                TestContext.Current.CancellationToken);
+        }
+
+        /// <summary>
+        /// Sets the dependencies that the service manager returns for a service.
+        /// </summary>
+        /// <param name="serviceName">The name of the service.</param>
+        /// <param name="createTree">Creates the tree of each load; <see langword="null"/> stands for a service that is not installed.</param>
+        private void SetupTree(string serviceName, Func<ServiceDependencyNode?> createTree)
+        {
+            _mockServiceManager.Setup(m => m.GetDependencies(serviceName, It.IsAny<CancellationToken>())).Returns(() => createTree());
+        }
+
+        /// <summary>
+        /// Creates a collapsed node.
+        /// </summary>
+        /// <param name="serviceName">The service name, also used as display name.</param>
+        /// <param name="dependencies">The nodes below it.</param>
+        /// <returns>The node.</returns>
+        private static ServiceDependencyNode Node(string serviceName, params ServiceDependencyNode[] dependencies)
+        {
+            var node = new ServiceDependencyNode(serviceName, serviceName);
+            foreach (var dependency in dependencies)
+            {
+                node.Dependencies.Add(dependency);
+            }
+
+            return node;
+        }
+
+        /// <summary>
+        /// Finds a node of the tree on screen.
+        /// </summary>
+        /// <param name="viewModel">The view model.</param>
+        /// <param name="path">The service names from the root to the node, separated by backslashes.</param>
+        /// <returns>The node.</returns>
+        private static ServiceDependencyNode Find(DependenciesViewModel viewModel, string path)
+        {
+            IEnumerable<ServiceDependencyNode> level = viewModel.DependencyTree;
+            ServiceDependencyNode? found = null;
+            foreach (var name in path.Split('\\'))
+            {
+                found = Assert.Single(level, node => node.ServiceName == name);
+                level = found.Dependencies;
+            }
+
+            return found!;
+        }
+
+        /// <summary>
+        /// Lists the paths of the expanded nodes of the tree on screen, in alphabetical order.
+        /// </summary>
+        /// <param name="viewModel">The view model.</param>
+        /// <returns>The paths, with the service names separated by backslashes.</returns>
+        private static string[] ExpandedPaths(DependenciesViewModel viewModel)
+        {
+            IEnumerable<string> Walk(ServiceDependencyNode node, string path)
+            {
+                var below = node.Dependencies.SelectMany(child => Walk(child, path + @"\" + child.ServiceName));
+                return node.IsExpanded ? new[] { path }.Concat(below) : below;
+            }
+
+            return viewModel.DependencyTree
+                .SelectMany(root => Walk(root, root.ServiceName))
+                .OrderBy(path => path, StringComparer.Ordinal)
+                .ToArray();
+        }
+
+        #endregion
+
         #region Command Traversal & Tree Expansion Structure Tests
 
         [Fact]

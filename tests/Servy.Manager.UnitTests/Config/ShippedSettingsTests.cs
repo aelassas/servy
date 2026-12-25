@@ -44,5 +44,23 @@ namespace Servy.Manager.UnitTests.Config
             // Assert
             Assert.Equal(AppConfig.DefaultPerformanceMaxCachedServices.ToString(), Assert.Single(values));
         }
+
+        /// <summary>
+        /// Verifies that the cap on kept dependency tree expansion states is shipped with its default value (issue #8642).
+        /// </summary>
+        [Fact]
+        public void DependenciesMaxCachedServices_IsShippedWithItsDefault()
+        {
+            // Arrange
+            var file = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.Manager", "appsettings.manager.json");
+
+            // Act
+            var values = JObject.Parse(File.ReadAllText(file)).Properties()
+                .Where(property => property.Name == nameof(IAppConfiguration.DependenciesMaxCachedServices))
+                .Select(property => property.Value.ToString());
+
+            // Assert
+            Assert.Equal(AppConfig.DefaultDependenciesMaxCachedServices.ToString(), Assert.Single(values));
+        }
     }
 }

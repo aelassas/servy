@@ -149,6 +149,9 @@ namespace Servy.Manager
         public int DependenciesRefreshIntervalMs { get; private set; }
 
         /// <inheritdoc />
+        public int DependenciesMaxCachedServices { get; private set; }
+
+        /// <inheritdoc />
         public bool ForceSoftwareRendering => _bootstrapper.ForceSoftwareRendering;
 
         /// <inheritdoc />
@@ -374,6 +377,11 @@ namespace Servy.Manager
                         AppConfig.DefaultMonitoringRefreshIntervalMs,
                         AppConfig.MinDependenciesRefreshIntervalMs,
                         AppConfig.MaxDependenciesRefreshIntervalMs);
+
+                    DependenciesMaxCachedServices = ConfigParser.GetConfigIntClamped(config, "DependenciesMaxCachedServices",
+                        AppConfig.DefaultDependenciesMaxCachedServices,
+                        AppConfig.MinDependenciesMaxCachedServices,
+                        AppConfig.MaxDependenciesMaxCachedServices);
 
                     SearchDebounceDelayMs = ConfigParser.GetConfigInt(config, "SearchDebounceDelayMs",
                         AppConfig.DefaultSearchDebounceDelayMs,

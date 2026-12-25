@@ -586,6 +586,36 @@ namespace Servy.Core.UnitTests.Helpers
                 Assert.Contains(expectedWarning, captured.Log);
         }
 
+        [Theory]
+        [InlineData(null, 100, null)]
+        [InlineData("", 100, null)]
+        [InlineData("100", 100, null)]
+        [InlineData("0", 0, null)]
+        [InlineData("1000", 1000, null)]
+        [InlineData("-1", 0, "Configuration value '-1' for 'DependenciesMaxCachedServices' is out of the allowed range [0-1000]. Using the nearest allowed value: 0.")]
+        [InlineData("1001", 1000, "Configuration value '1001' for 'DependenciesMaxCachedServices' is out of the allowed range [0-1000]. Using the nearest allowed value: 1000.")]
+        [InlineData("many", 100, "Invalid integer value 'many' for DependenciesMaxCachedServices. Falling back to default: 100.")]
+        public void GetConfigIntClamped_DependenciesMaxCachedServices_ClampsAndWarns(string? value, int expected, string? expectedWarning)
+        {
+            // Arrange
+            var config = new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?> { { "DependenciesMaxCachedServices", value } })
+                .Build();
+
+            // Act
+            var captured = LogCapture.Run(() => ConfigParser.GetConfigIntClamped(config, "DependenciesMaxCachedServices",
+                AppConfig.DefaultDependenciesMaxCachedServices,
+                AppConfig.MinDependenciesMaxCachedServices,
+                AppConfig.MaxDependenciesMaxCachedServices));
+
+            // Assert
+            Assert.Equal(expected, captured.Result);
+            if (expectedWarning == null)
+                Assert.DoesNotContain("DependenciesMaxCachedServices", captured.Log);
+            else
+                Assert.Contains(expectedWarning, captured.Log);
+        }
+
         #endregion
     }
 }

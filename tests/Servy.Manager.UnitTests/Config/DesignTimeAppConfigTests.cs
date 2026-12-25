@@ -30,6 +30,7 @@ namespace Servy.Manager.UnitTests.Config
             Assert.Equal(AppConfig.DefaultConsoleMaxLines, config.ConsoleMaxLines);
             Assert.Equal(AppConfig.DefaultConsoleMaxPausedServices, config.ConsoleMaxPausedServices);
             Assert.Equal(AppConfig.DefaultPerformanceMaxCachedServices, config.PerformanceMaxCachedServices);
+            Assert.Equal(AppConfig.DefaultDependenciesMaxCachedServices, config.DependenciesMaxCachedServices);
             Assert.Equal(AppConfig.DefaultLogsWindowDays, config.LogsWindowDays);
             Assert.Equal(AppConfig.DefaultSearchDebounceDelayMs, config.SearchDebounceDelayMs);
             Assert.Equal(AppConfig.DefaultMaxBulkOperationParallelism, config.MaxBulkOperationParallelism);

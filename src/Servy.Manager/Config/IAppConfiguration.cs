@@ -49,6 +49,12 @@ namespace Servy.Manager.Config
         int DependenciesRefreshIntervalMs { get; }
 
         /// <summary>
+        /// Gets the maximum number of services whose dependency tree expansion state is kept in memory while another service is shown;
+        /// <c>0</c> keeps none.
+        /// </summary>
+        int DependenciesMaxCachedServices { get; }
+
+        /// <summary>
         /// Gets the file path to the published Servy Desktop application executable.
         /// </summary>
         string? DesktopAppPublishPath { get; }
