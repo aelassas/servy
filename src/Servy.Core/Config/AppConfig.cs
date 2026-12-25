@@ -1865,8 +1865,8 @@ namespace Servy.Core.Config
         public const int ServyHostServiceTimeoutSeconds = 30;
 
         /// <summary>
-        /// The time in milliseconds the Servy host service waits, when it stops, for its listener and for each of the
-        /// requests it is handling to finish.
+        /// The time in milliseconds the Servy host service waits, when it stops, for its listener to finish, and then
+        /// once more for all the requests it is handling together.
         /// </summary>
         public const int ServyHostStopWaitMs = 2000;
 
