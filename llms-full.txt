@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-25T06:50:42Z
+> Generated on: 2026-12-25T08:35:56Z
 
 ---
 
@@ -8058,6 +8058,7 @@ Starting with v11.2, Servy writes that backup next to the database, as `%Program
 1. [Why does my editor show "not authorized" / "Access is denied" for `%ProgramData%\Servy\logs` after opening Servy or Servy Manager?](https://github.com/aelassas/servy/wiki/FAQ#why-does-my-editor-show-not-authorized--access-is-denied-for-programdataservylogs-after-opening-servy-or-servy-manager)
 1. [Can Servy send notifications or emails on service failures or restarts?](https://github.com/aelassas/servy/wiki/FAQ#can-servy-send-notifications-or-emails-on-service-failures-or-restarts)
 1. [Does Servy provide CPU and RAM monitoring?](https://github.com/aelassas/servy/wiki/FAQ#does-servy-provide-cpu-and-ram-monitoring)
+1. [How does Servy Manager cache the state of each service, and how do I change or disable it?](https://github.com/aelassas/servy/wiki/FAQ#how-does-servy-manager-cache-the-state-of-each-service-and-how-do-i-change-or-disable-it)
 1. [How do I monitor my service using a Heartbeat URL?](https://github.com/aelassas/servy/wiki/FAQ#how-do-i-monitor-my-service-using-a-heartbeat-url)
 1. [How can I get failure alerts sent to Slack, Microsoft Teams, Phone Call, or WhatsApp?](https://github.com/aelassas/servy/wiki/FAQ#how-can-i-get-failure-alerts-sent-to-slack-microsoft-teams-phone-call-or-whatsapp)
 
@@ -8345,6 +8346,88 @@ Metrics details include:
  * **Process Tree Aggregation:** Servy dynamically aggregates metrics across the entire process tree. This means the reported performance data includes the core wrapped service process as well as all active child and descendant processes spawned by it.
 
 **Note on RAM values:** Operators comparing Servy to Task Manager will notice that Servy's RAM values are generally higher than Task Manager's default "Memory" column. This is intentional. Task Manager defaults to showing the *Private Working Set* (only the memory currently sitting in physical RAM). Because Windows aggressively pages background service memory to disk under pressure, Working Set is an unreliable metric for monitoring background services. Servy uses the Commit Size to ensure you see the true memory footprint of your service, making it much easier to detect memory leaks and actual resource consumption.
+
+### How does Servy Manager cache the state of each service, and how do I change or disable it?
+
+The **Performance**, **Console** and **Dependencies** tabs of [Servy Manager](https://github.com/aelassas/servy/wiki/Servy-Manager) keep the state of a service in memory when you select another one, so it is there again when you return. Each tab has its own cache and its own limit:
+
+| Tab | Setting | Default | Range | What is cached |
+| :--- | :--- | :--- | :--- | :--- |
+| **Performance** | `PerformanceMaxCachedServices` | `10` | `0` to `50` | CPU and RAM graphs and values |
+| **Console** | `ConsoleMaxPausedServices` | `10` | `0` to `50` | Paused state (log lines, scroll position, selected logs and **Resume** button) |
+| **Dependencies** | `DependenciesMaxCachedServices` | `100` | `0` to `1000` | Expanded and collapsed nodes of the dependency tree |
+
+The caches are kept in memory only, so they are empty when Servy Manager starts.
+
+**Change the limits**
+
+Edit the settings file of Servy Manager as an administrator:
+
+* **.NET 10 build:** `%ProgramFiles%\Servy\appsettings.manager.json`
+* **.NET Framework 4.8 build:** `Servy.Manager.exe.config`, in the folder where Servy is installed
+
+For example, to keep more graphs and dependency trees, and fewer paused consoles, set these keys in `appsettings.manager.json` and leave the other settings as they are:
+
+```json
+{
+  "PerformanceMaxCachedServices": 20,
+  "ConsoleMaxPausedServices": 5,
+  "DependenciesMaxCachedServices": 200
+}
+```
+
+In `Servy.Manager.exe.config`, the same keys are in the `appSettings` section:
+
+```xml
+<appSettings>
+  <add key="PerformanceMaxCachedServices" value="20" />
+  <add key="ConsoleMaxPausedServices" value="5" />
+  <add key="DependenciesMaxCachedServices" value="200" />
+</appSettings>
+```
+
+**Disable caching**
+
+`0` disables caching completely for that tab: nothing is kept when you select another service. You can set it for one tab or for all of them:
+
+```json
+{
+  "PerformanceMaxCachedServices": 0,
+  "ConsoleMaxPausedServices": 0,
+  "DependenciesMaxCachedServices": 0
+}
+```
+
+Restart Servy Manager after you edit the file, because the settings are read only at startup. See [Manager App Settings](https://github.com/aelassas/servy/wiki/Advanced-Configuration#manager-app-settings) for how invalid values are handled.
+
+**How the limit works (least recently used)**
+
+The limit `N` is the number of services kept in memory **besides the one on screen**. The service on screen does not count. When you switch from service **A** to service **B**:
+
+1. The state of **A** is saved in the cache, if there is something to keep (for example, the Console tab saves only a paused console).
+1. The state of **B** is taken out of the cache and shown, if it is there. This way, returning to a service never evicts it.
+1. If the cache now holds more than `N` services, the least recently used one is evicted.
+
+For example, with `ConsoleMaxPausedServices` set to `1` and three running services:
+
+| Step | On screen | Cache after the step |
+| :--- | :--- | :--- |
+| Pause **1** | **1** (paused) | empty |
+| Switch to **2** and pause it | **2** (paused) | **1** |
+| Switch to **3** and pause it | **3** (paused) | **2** (**1** is evicted) |
+| Go back to **1** | **1** (live, it was evicted) | **3** (**2** is evicted) |
+| Go back to **2** | **2** (live, it was evicted) | **3** |
+| Go back to **3** | **3** (still paused) | empty |
+
+So `1` is enough to switch back and forth between **2** services without losing either state. To cycle through **3** services, set the limit to at least `2`.
+
+**What is restored, and when it is dropped**
+
+* **Performance:** The graphs and values are shown again, and new samples are added to them. Servy Manager does not collect samples for a service that is not on screen, so the time in between is missing from the graphs. The graphs start again if the service was stopped or restarted in the meantime (it has a new PID).
+* **Console:** The scroll position, the selected logs and the **Resume** button come back. Only a paused console is cached; a live one always loads its logs again. The paused state is dropped if the service was stopped or restarted, if the path of one of its logs changed, or if one of its logs was cleared, rotated or deleted, or cannot be opened.
+* **Dependencies:** The dependencies are always read again from Windows, and the expanded and collapsed nodes are applied to the current tree. The state of a dependency that no longer exists is dropped.
+
+See [Performance](https://github.com/aelassas/servy/wiki/Servy-Manager#performance), [Console](https://github.com/aelassas/servy/wiki/Servy-Manager#console) and [Dependencies](https://github.com/aelassas/servy/wiki/Servy-Manager#dependencies) for more details about each tab.
 
 ### How do I monitor my service using a Heartbeat URL?
 
