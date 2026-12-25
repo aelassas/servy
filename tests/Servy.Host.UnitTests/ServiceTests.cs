@@ -2168,6 +2168,40 @@ namespace Servy.Host.UnitTests
             }
         }
 
+        [Fact]
+        public void HandleConnectionAsync_ConnectionEnds_IsNoLongerTrackedAndLeavesNoWaitingInstanceBehind()
+        {
+            // Arrange: the read stays pending until the test lets it end, so the handler is seen while it is tracked
+            var logger = new Mock<IServyLogger>();
+            var pipeName = "ServyHostUnit_" + Guid.NewGuid().ToString("N");
+            var finish = new TaskCompletionSource<IpcRequestDto?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using (var reading = new ManualResetEventSlim())
+            {
+                _pipes.Setup(p => p.ReadAsync<IpcRequestDto>(It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
+                    .Returns<Stream, CancellationToken>((stream, token) =>
+                    {
+                        reading.Set();
+                        return finish.Task;
+                    });
+                using (var host = ListeningHost(logger, pipeName, requestTimeoutMs: 60000))
+                {
+                    var handlers = TestReflection.GetField<System.Collections.Concurrent.ConcurrentDictionary<Task, bool>>(host, "_activeHandlers");
+                    var waiting = TestReflection.GetField<HashSet<CancellationTokenSource>>(host, "_waitingInstanceCts");
+
+                    // Act
+                    var tracked = ConnectUntilTheReadIsPending(host, pipeName, reading);
+                    finish.SetResult(null);
+                    var released = SpinWait.SpinUntil(() => handlers.IsEmpty, TestTimeouts.CiGenerous);
+                    host.StopListening();
+
+                    // Assert: the host forgets the connection and, once stopped, every instance it created
+                    Assert.Single(tracked);
+                    Assert.True(released, "The finished handler is still tracked.");
+                    Assert.Empty(waiting);
+                }
+            }
+        }
+
         #endregion
     }
 }
