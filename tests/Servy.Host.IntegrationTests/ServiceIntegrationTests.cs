@@ -474,6 +474,7 @@ namespace Servy.Host.IntegrationTests
             {
                 new SecurityIdentifier(WellKnownSidType.NetworkServiceSid, null),
                 new SecurityIdentifier(WellKnownSidType.LocalServiceSid, null),
+                (SecurityIdentifier)new NTAccount(Environment.MachineName, sandbox.LocalUser).Translate(typeof(SecurityIdentifier)),
             };
 
             // Act
