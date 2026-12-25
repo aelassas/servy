@@ -692,6 +692,28 @@ namespace Servy.Core.UnitTests.IO
         }
 
         [Fact]
+        public void EnforceMaxRotations_WithinTheLimitAgain_ResetsTheFailureCounter()
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "service.log");
+            string kept = Path.Combine(TempDirectory, "service.20260325_000001.log");
+            File.WriteAllText(kept, "kept");
+
+            using (var writer = CreateWriter(baseLog, maxRotations: 1))
+            {
+                TestReflection.SetField(writer, "_consecutiveDeletionFailures", AppConfig.LogRotationDeletionFailureEscalationThreshold - 1);
+
+                // Act
+                // One rotated file and a limit of one, so there is nothing to delete
+                TestReflection.InvokeNonPublic(writer, "EnforceMaxRotations");
+
+                // Assert
+                Assert.Equal(0, TestReflection.GetField<int>(writer, "_consecutiveDeletionFailures"));
+                Assert.True(File.Exists(kept));
+            }
+        }
+
+        [Fact]
         public void EnforceMaxRotations_NoExtension_CoversIsNullOrEmpty()
         {
             // Arrange
