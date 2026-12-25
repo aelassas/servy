@@ -1107,6 +1107,28 @@ namespace Servy.Core.UnitTests.Logging
         }
 
         [Fact]
+        public void Log_WhenTheWriterLogsDuringAWrite_TheNestedEntryGoesToTheFallbackLog()
+        {
+            // Arrange: deleting the open log file makes the writer call Logger.Warn from inside the next write
+            Logger.Initialize(_testFileName);
+            Logger.Info("Before the deletion");
+            File.Delete(_fullLogPath);
+
+            // Act
+            Logger.Info("Triggers the nested warning");
+            Logger.Info("After the nested warning");
+            Logger.Shutdown();
+
+            // Assert
+            Assert.True(File.Exists(_writeFallbackPath), "The nested warning should have been routed to the write fallback log.");
+            string fallbackContent = File.ReadAllText(_writeFallbackPath);
+            Assert.Contains($"RE-ENTRANT LOGGER AVOIDED: Log file '{_fullLogPath}' no longer exists", fallbackContent);
+            string content = File.ReadAllText(_fullLogPath);
+            Assert.DoesNotContain("no longer exists", content);
+            Assert.Contains("After the nested warning", content);
+        }
+
+        [Fact]
         public void Info_ThaiBuddhistCulture_TimestampHasTheGregorianYear()
         {
             // Arrange
