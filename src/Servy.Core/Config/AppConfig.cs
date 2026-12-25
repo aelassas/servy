@@ -956,7 +956,7 @@ namespace Servy.Core.Config
         public const int LogRotationCriticalFailureCooldownMs = 600_000; // 10 Minutes
 
         /// <summary>
-        /// The maximum number of synchronous retries for the low-level <c>File.Move</c> operation
+        /// Total attempts (initial call plus retries) for the low-level <c>File.Move</c> operation
         /// during a rotation event.
         /// </summary>
         public const int LogRotationMaxSyncRetries = 3;
@@ -1244,7 +1244,7 @@ namespace Servy.Core.Config
         public const int KeyProviderLockTimeoutSeconds = 30;
 
         /// <summary>
-        /// Maximum number of retry attempts when reading protected key files before failing.
+        /// Total attempts (initial read plus retries) when reading protected key files before failing.
         /// </summary>
         public const int KeyProviderReadMaxRetries = 3;
 
@@ -1297,12 +1297,12 @@ namespace Servy.Core.Config
         public static readonly ImmutableArray<string> AllowedConfigFileExtensions = ImmutableArray.Create(".json", ".xml");
 
         /// <summary>
-        /// Specifies the maximum number of retry attempts for <c>CreateToolhelp32Snapshot</c> when encountering
+        /// Specifies the total attempts (initial call plus retries) for <c>CreateToolhelp32Snapshot</c> when encountering
         /// <c>ERROR_BAD_LENGTH</c> (0x18) caused by rapid process creation/destruction races.
         /// </summary>
         /// <remarks>
         /// On busy systems with high process churn, the kernel snapshot size estimation can race with process lifecycles.
-        /// Retrying up to 5 times with thread yields follows Microsoft's recommended mitigation guidance.
+        /// Making up to 5 attempts with thread yields follows Microsoft's recommended mitigation guidance.
         /// </remarks>
         public const int Toolhelp32SnapshotMaxRetries = 5;
 
@@ -1375,7 +1375,7 @@ namespace Servy.Core.Config
         public const int MaxLogsWindowDays = 30;
 
         /// <summary>
-        /// Defines the maximum number of retry attempts permitted when setting text into the system clipboard.
+        /// Defines the total attempts (initial call plus retries) permitted when setting text into the system clipboard.
         /// </summary>
         /// <remarks>
         /// <para>
@@ -1386,7 +1386,7 @@ namespace Servy.Core.Config
         /// </para>
         /// <para>
         /// To handle these transient locks without crashing or freezing the UI dispatcher thread,
-        /// the application retries up to <c>5</c> times before logging a warning and giving up.
+        /// the application makes up to <c>5</c> attempts before logging a warning and giving up.
         /// </para>
         /// </remarks>
         public const int ClipboardComMaxRetries = 5;
