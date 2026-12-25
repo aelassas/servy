@@ -299,6 +299,56 @@ namespace Servy.Core.UnitTests.Logging
             Assert.Equal(expectWritten, File.Exists(_writeFallbackPath));
         }
 
+        [Fact]
+        public void FallbackLogs_WithACustomLogDirectory_AreWrittenInThatDirectory()
+        {
+            // Arrange
+            var customDirectory = Path.Combine(Path.GetTempPath(), "ServyTestLogs", Guid.NewGuid().ToString("N"));
+            var customLogPath = Path.Combine(customDirectory, _testFileName);
+            var customInitFallback = Path.Combine(customDirectory, "LoggerInitializationErrors.log");
+            var customWriteFallback = Path.Combine(customDirectory, "LoggerWriteErrors.log");
+            try
+            {
+                Logger.Initialize(_testFileName, logDirectory: customDirectory);
+                Logger.Info("Establishing file context on disk");
+                Logger.Shutdown(); // Flush and release the handle so the test can lock the file
+                Logger.Initialize(_testFileName); // no directory on purpose: the custom one is remembered
+
+                // Act
+                using (new FileStream(customLogPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                {
+                    Logger.Info("This write should fail on the lock.");
+                }
+
+                try
+                {
+                    TestReflection.SetFieldStatic(typeof(Logger), "_isLogging", true);
+                    Logger.Warn("Reentrant probe");
+                }
+                finally
+                {
+                    TestReflection.SetFieldStatic(typeof(Logger), "_isLogging", false);
+                }
+
+                Logger.Initialize("Invalid\0Char.log");
+
+                // Assert
+                string writeFallback = File.Exists(customWriteFallback) ? File.ReadAllText(customWriteFallback) : string.Empty;
+                Assert.Contains("Failed to write log entry: ", writeFallback);
+                Assert.Contains("RE-ENTRANT LOGGER AVOIDED: Reentrant probe", writeFallback);
+                Assert.True(File.Exists(customInitFallback), "The initialization fallback log should be in the custom directory.");
+                Assert.False(File.Exists(_writeFallbackPath), "No write fallback log should be in the default directory.");
+                Assert.False(File.Exists(_initFallbackPath), "No initialization fallback log should be in the default directory.");
+            }
+            finally
+            {
+                // The directory is sticky, so a failure must not leave it set for the next test
+                Logger.Shutdown();
+                Logger.Initialize(null, logDirectory: AppConfig.LogsFolderPath);
+                try { Directory.Delete(customDirectory, recursive: true); } catch { }
+            }
+        }
+
         #endregion
 
         #region Log Level Tests
