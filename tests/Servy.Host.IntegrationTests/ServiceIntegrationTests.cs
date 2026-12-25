@@ -157,8 +157,12 @@ namespace Servy.Host.IntegrationTests
             // Arrange
             _host.StartListening();
 
-            // Act & Assert
-            Assert.False(await Client().RefreshPipeAccessAsync(TestContext.Current.CancellationToken));
+            // Act
+            var refreshed = await Client().RefreshPipeAccessAsync(TestContext.Current.CancellationToken);
+
+            // Assert: refused by the host, which identified the caller; an unreachable host also gives false
+            Assert.False(refreshed);
+            Assert.False(_identifier.LastWasRemote);
         }
 
         [Fact]
