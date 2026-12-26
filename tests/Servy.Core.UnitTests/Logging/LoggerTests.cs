@@ -1365,6 +1365,34 @@ namespace Servy.Core.UnitTests.Logging
         }
 
         [Fact]
+        public void Log_WhileAnotherThreadIsLogging_StillWritesToTheLog()
+        {
+            // Arrange
+            Logger.Initialize(_testFileName);
+
+            try
+            {
+                // The guard belongs to this thread only: a write in progress here must not divert other threads
+                TestReflection.SetFieldStatic(typeof(Logger), "_isLogging", true);
+
+                // Act
+                var other = new Thread(() => Logger.Info("Entry from another thread"));
+                other.Start();
+                other.Join();
+            }
+            finally
+            {
+                TestReflection.SetFieldStatic(typeof(Logger), "_isLogging", false);
+            }
+
+            Logger.Shutdown();
+
+            // Assert
+            Assert.False(File.Exists(_writeFallbackPath), "An entry from another thread must not be treated as re-entrant.");
+            Assert.Contains("Entry from another thread", File.ReadAllText(_fullLogPath));
+        }
+
+        [Fact]
         public void Log_WhenTheWriterLogsDuringAWrite_TheNestedEntryGoesToTheFallbackLog()
         {
             // Arrange: deleting the open log file makes the writer call Logger.Warn from inside the next write
