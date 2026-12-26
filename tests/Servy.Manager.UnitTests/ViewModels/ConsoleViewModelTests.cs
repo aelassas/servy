@@ -955,6 +955,31 @@ namespace Servy.Manager.UnitTests.ViewModels
             });
         }
 
+        [Fact]
+        public async Task HistorySort_StderrWrittenBeforeStdout_ShowsTheOlderStreamFirst()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange - the history lines take their time from the last write of their file
+                using (var outLog = new TempFile(".log").Write("newer line\r\n"))
+                using (var errLog = new TempFile(".log").Write("older line\r\n"))
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var lastWrite = new DateTime(2026, 1, 30, 10, 0, 0, DateTimeKind.Utc);
+                    File.SetLastWriteTimeUtc(outLog.Path, lastWrite);
+                    File.SetLastWriteTimeUtc(errLog.Path, lastWrite.AddMinutes(-5));
+
+                    // Act
+                    await (Task)TestReflection.InvokeNonPublic(vm, "SwitchServiceAsync", outLog.Path, errLog.Path);
+
+                    // Assert - stdout is loaded first, so only the time puts stderr on top
+                    Assert.Equal(new[] { "older line", "newer line" }, vm.RawLines.Select(l => l.Text));
+                }
+            });
+        }
+
         #endregion
 
         #region Advanced Code-Gap Coverage (CreateServiceItem, SwitchService, StartLiveTail, Dispose Branches)
