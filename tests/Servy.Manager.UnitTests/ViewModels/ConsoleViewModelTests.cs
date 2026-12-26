@@ -2148,8 +2148,10 @@ namespace Servy.Manager.UnitTests.ViewModels
             });
         }
 
-        [Fact]
-        public async Task SelectedService_ReturnToAnOlderPausedService_EvictsTheUntouchedOneFirst()
+        [Theory]
+        [InlineData("Older")]
+        [InlineData("OLDER")] // the service name in another case is the same service
+        public async Task SelectedService_ReturnToAnOlderPausedService_EvictsTheUntouchedOneFirst(string returnName)
         {
             // Arrange, Act & Assert
             await Helper.RunOnSTA(async () =>
@@ -2160,9 +2162,10 @@ namespace Servy.Manager.UnitTests.ViewModels
                 using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
                 using (var vm = CreateViewModel())
                 {
-                    var older = await SelectAndPauseAsync(vm, "Older", log.Path);
+                    await SelectAndPauseAsync(vm, "Older", log.Path);
                     await SelectAndPauseAsync(vm, "Untouched", log.Path);
-                    await SelectAndLoadAsync(vm, older);
+                    SetupRunning(returnName, 1, log.Path);
+                    await SelectAndLoadAsync(vm, new ConsoleService { Name = returnName, Pid = 1, StdoutPath = log.Path });
                     Assert.True(vm.IsPaused);
                     await SelectAndPauseAsync(vm, "Third", log.Path);
 
@@ -2170,7 +2173,7 @@ namespace Servy.Manager.UnitTests.ViewModels
                     await SelectAndLoadAsync(vm, null);
 
                     // Assert
-                    Assert.Equal(new[] { "Older", "Third" }, TestReflection.GetField<Dictionary<string, ConsolePausedState>>(vm, "_pausedStates").Keys.OrderBy(name => name));
+                    Assert.Equal(new[] { returnName, "Third" }, SavedNames(vm));
                 }
             });
         }
