@@ -524,6 +524,28 @@ namespace Servy.Service.UnitTests.Helpers
             Assert.Equal("C:\\Inherited\\Child\\Grandchild", expanded["DEPENDENT_VAR"]);
         }
 
+        [Theory]
+        [InlineData("SERVY_TEST_SELF_REF")]
+        [InlineData("servy_test_self_ref")]   // the variable names itself in another case
+        public void ExpandEnvironmentVariables_DependentOfASelfReference_InsertsTheInheritedValueLiterally(string selfReference)
+        {
+            // Arrange - "$$" is a substitution pattern in a regex replacement string, and must stay as it is
+            const string name = "SERVY_TEST_SELF_REF";
+            SetTempOsVariable(name, "C:\\Share$$");
+            var vars = new List<EnvironmentVariable>
+            {
+                new EnvironmentVariable { Name = name, Value = $"%{selfReference}%\\Child" },
+                new EnvironmentVariable { Name = "SERVY_TEST_DEPENDENT", Value = $"%{name}%\\Grandchild" }
+            };
+
+            // Act
+            var expanded = EnvironmentVariableHelper.ExpandEnvironmentVariables(vars, allowOverriddenRuntimeVars: false);
+
+            // Assert
+            Assert.Equal("C:\\Share$$\\Child", expanded[name]);
+            Assert.Equal("C:\\Share$$\\Child\\Grandchild", expanded["SERVY_TEST_DEPENDENT"]);
+        }
+
         [Fact]
         public void ExpandEnvironmentVariables_ShouldHandleIndirectCircularReferencesGracefully()
         {
