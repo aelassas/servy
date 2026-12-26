@@ -6,6 +6,8 @@ using Servy.Core.Native;
 using Servy.Testing;
 using System.Globalization;
 using System.Reflection;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text.RegularExpressions;
 
 namespace Servy.Core.UnitTests.Logging
@@ -1241,6 +1243,35 @@ namespace Servy.Core.UnitTests.Logging
             {
                 // The directory is sticky, so a failure must not leave it set for the next test
                 Logger.Initialize(null, logDirectory: AppConfig.LogsFolderPath);
+            }
+        }
+
+        [Fact]
+        public void Initialize_ExistingLogDirectoryWithAUsersRule_PurgesTheRuleAndKeepsInheritance()
+        {
+            // Arrange
+            var logDirectory = new DirectoryInfo(Path.Combine(Path.GetTempPath(), "ServyTestLogs", Guid.NewGuid().ToString("N")));
+            logDirectory.Create();
+            var users = new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null);
+            var acl = logDirectory.GetAccessControl();
+            acl.AddAccessRule(new FileSystemAccessRule(users, FileSystemRights.Write, AccessControlType.Allow));
+            logDirectory.SetAccessControl(acl);
+            try
+            {
+                // Act
+                Logger.Initialize(_testFileName, logDirectory: logDirectory.FullName);
+
+                // Assert
+                var secured = logDirectory.GetAccessControl();
+                var explicitRules = secured.GetAccessRules(true, false, typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>();
+                Assert.DoesNotContain(explicitRules, r => r.IdentityReference == users);
+                Assert.False(secured.AreAccessRulesProtected, "The log directory must keep the entries it inherits.");
+            }
+            finally
+            {
+                // The directory is sticky, so a failure must not leave it set for the next test
+                Logger.Initialize(null, logDirectory: AppConfig.LogsFolderPath);
+                try { logDirectory.Delete(recursive: true); } catch { }
             }
         }
 
