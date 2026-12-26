@@ -1,0 +1,113 @@
+# ==========================================================================================
+# GitHub Actions Workflow - Update Copyright Year
+# ------------------------------------------------------------------------------------------
+# Updates the copyright year on both main and net48 branches using each branch's
+# Update-Year.ps1 script:
+# - main: LICENSE.txt, Directory.Build.props, and src/Servy.CLI/Servy.psd1
+# - net48: LICENSE.txt, src/Servy.CLI/Servy.psd1, and all AssemblyInfo.cs files
+# Then commits and pushes any changes back to each branch.
+#
+# Triggers:
+# - Manually via workflow_dispatch with an optional 4-digit year input.
+# ==========================================================================================
+name: update-year
+
+on:
+  workflow_dispatch:
+    inputs:
+      year:
+        description: 'Optional 4-digit year (defaults to the current year on the runner)'
+        required: false
+        type: string
+
+concurrency:
+  group: update-year-${{ github.ref }}
+  cancel-in-progress: false
+
+# Default to read-only for the entire workflow
+permissions:
+  contents: read
+
+jobs:
+  update-year:
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    # Explicitly elevate for this job only to allow the push
+    permissions:
+      contents: write
+
+    env:
+      MAX_RETRIES: 5
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 #v6.0.3
+
+      - name: Initialize Git Script Helpers
+        uses: ./.github/actions/setup-git-helpers
+
+      - name: Resolve Target Year
+        id: resolve-year
+        shell: pwsh
+        env:
+          INPUT_YEAR: ${{ inputs.year }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:INPUT_YEAR)) {
+              $targetYear = (Get-Date).Year
+          } else {
+              if ($env:INPUT_YEAR -notmatch '^\d{4}$') {
+                  throw "Invalid year input '$env:INPUT_YEAR'. Provide a 4-digit year (2000-9999)."
+              }
+              $targetYear = [int]$env:INPUT_YEAR
+          }
+
+          Write-Host "Target copyright year: $targetYear"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "year=$targetYear"
+
+      - name: Update copyright year on main and net48 branches
+        shell: pwsh
+        env:
+          TARGET_YEAR: ${{ steps.resolve-year.outputs.year }}
+        run: |
+          . "$env:RUNNER_TEMP\git-helpers.ps1"
+
+          # Env vars are strings; -MaxRetries is [int]
+          $maxRetries = [int]$env:MAX_RETRIES
+          $targetYear = [int]$env:TARGET_YEAR
+
+          # Configure commit identity for this checkout (repo-local; both branch iterations reuse it)
+          Set-BotGitIdentity
+
+          $branches = @("main", "net48")
+          foreach ($branch in $branches) {
+              Write-Host "Starting copyright year update for branch: $branch"
+
+              # Fetch the branch tip safely without modifying active local branch head refs directly
+              Invoke-Git fetch origin $branch
+              Invoke-Git checkout -B $branch
+              Invoke-Git reset --hard "origin/$branch"
+
+              & .\Update-Year.ps1 -Year $targetYear
+              if ($LASTEXITCODE -ne 0) {
+                  throw "Update-Year.ps1 failed with exit $LASTEXITCODE on branch $branch."
+              }
+
+              $hasChanges = (Invoke-Git status --porcelain) -join "`n"
+              if (-not [string]::IsNullOrWhiteSpace($hasChanges)) {
+                  Invoke-Git add --all
+
+                  git diff --staged --quiet
+                  if ($LASTEXITCODE -ne 0) {
+                      Invoke-Git commit -m "chore: update copyright year to $targetYear"
+                      Invoke-PushWithRetry -PullRef $branch -PushRef $branch -MaxRetries $maxRetries
+                      Write-Host "Successfully committed and pushed copyright year update ($targetYear) to $branch"
+                  } else {
+                      Write-Host "Index is clean after staging. Skipping commit on $branch branch."
+                  }
+              } else {
+                  Write-Host "No changes detected on $branch branch, skipping commit."
+              }
+
+              Write-Host "Finished processing branch: $branch`n"
+          }
