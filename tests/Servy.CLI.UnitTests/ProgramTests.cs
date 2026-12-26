@@ -2,6 +2,7 @@ using Servy.CLI.Resources;
 using Servy.CLI.Runtime;
 using Servy.CLI.UnitTests.Runtime;
 using Servy.Core.Config;
+using Servy.Core.Logging;
 using Servy.Testing;
 
 namespace Servy.CLI.UnitTests
@@ -601,6 +602,42 @@ namespace Servy.CLI.UnitTests
             Assert.Throws<ObjectDisposedException>(() => runtime.DbContext!.CreateConnection());
             var disposed = Assert.Throws<ObjectDisposedException>(() => runtime.SecureData!.Encrypt("text"));
             Assert.Equal(nameof(DeferredSecureData), disposed.ObjectName);
+        }
+
+        [Fact]
+        public async Task RunAsync_SettingsFileSetsAnIgnoredKey_LogsAWarningNamingTheKeyAndTheFile()
+        {
+            // Arrange
+            // The bytes are restored afterwards: other tests read the settings file the build copied here.
+            string settingsFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, AppConfig.ServyCliSettingsFileName);
+            byte[] original = File.ReadAllBytes(settingsFile);
+            string logDirectory = Path.Combine(Path.GetTempPath(), "ServyTestLogs", Guid.NewGuid().ToString("N"));
+            var runtime = new FakeCliRuntime();
+            string[] args = { "--version" };
+            string log;
+
+            try
+            {
+                File.WriteAllText(settingsFile, "{ \"Security\": { \"AESKeyFilePath\": \"D:/keys/aes.key\" } }");
+
+                // RunAsync opens its own log file, so LogCapture cannot read it back; the folder set here stays in force.
+                Logger.Shutdown();
+                Logger.Initialize("Servy.CLI.log", logDirectory: logDirectory);
+
+                // Act
+                await ConsoleCapture.RunAsync(async () => await Program.RunAsync(args, runtime));
+                log = File.ReadAllText(Path.Combine(logDirectory, "Servy.CLI.log"));
+            }
+            finally
+            {
+                File.WriteAllBytes(settingsFile, original);
+                Logger.Initialize(null, logDirectory: AppConfig.LogsFolderPath);
+                Logger.Shutdown();
+                if (Directory.Exists(logDirectory)) Directory.Delete(logDirectory, recursive: true);
+            }
+
+            // Assert
+            Assert.Contains($"{AppConfig.ServyCliSettingsFileName} sets Security:AESKeyFilePath, which Servy ignores", log);
         }
 
         [Fact]
