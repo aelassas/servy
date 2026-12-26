@@ -810,6 +810,33 @@ namespace Servy.Core.UnitTests.IO
             Assert.True(File.Exists(newest), "The newest rotated file is within the retention limit.");
         }
 
+        /// <summary>
+        /// Two rotations in the same second give the later file a collision suffix, which sorts before the plain name.
+        /// Retention must go by the time of the last write, not by the name.
+        /// </summary>
+        [Fact]
+        public void EnforceMaxRotations_NameOrderDiffersFromTimeOrder_KeepsTheFileWrittenLast()
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "service.log");
+            string older = Path.Combine(TempDirectory, "service.20260325_000001.log");
+            string newer = Path.Combine(TempDirectory, "service.20260325_000001.(1).log");
+            File.WriteAllText(older, "old");
+            File.WriteAllText(newer, "new");
+            File.SetLastWriteTimeUtc(older, DateTime.UtcNow.AddMinutes(-10));
+            File.SetLastWriteTimeUtc(newer, DateTime.UtcNow);
+
+            using (var writer = CreateWriter(baseLog, maxRotations: 1))
+            {
+                // Act
+                TestReflection.InvokeNonPublic(writer, "EnforceMaxRotations");
+            }
+
+            // Assert
+            Assert.True(File.Exists(newer), "The file written last must be kept.");
+            Assert.False(File.Exists(older), "The file written first is the expired one.");
+        }
+
         [Fact]
         public void EnforceMaxRotations_WithinTheLimitAgain_ResetsTheFailureCounter()
         {
