@@ -2278,6 +2278,33 @@ namespace Servy.Core.UnitTests.IO
                 handleNamesPath);
         }
 
+        /// <summary>
+        /// The public constructor must pass on a handle check that compares the handle with the intended path,
+        /// or a redirected handle is accepted (#7527).
+        /// </summary>
+        [Fact]
+        public void PublicConstructor_RefusingReparsePoints_ComparesTheHandleWithTheRealPath()
+        {
+            // Arrange
+            string otherFile = Path.Combine(TempDirectory, "other.log");
+            File.WriteAllText(otherFile, "other");
+
+            using (var writer = new RotatingStreamWriter(_logFilePath, true, 1024, false, DateRotationType.Daily, 0, false, refuseReparsePoints: true))
+            {
+                var handleNamesPath = TestReflection.GetField<Func<SafeFileHandle, string, bool>>(writer, "_handleNamesPath");
+                using (var stream = new FileStream(otherFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                {
+                    // Act
+                    bool ownPath = handleNamesPath(stream.SafeFileHandle, Path.GetFullPath(otherFile));
+                    bool logPath = handleNamesPath(stream.SafeFileHandle, Path.GetFullPath(_logFilePath));
+
+                    // Assert
+                    Assert.True(ownPath, "A handle must be accepted for the file it was opened on.");
+                    Assert.False(logPath, "A handle on another file must not pass as the log file.");
+                }
+            }
+        }
+
         [Fact]
         public void Constructor_RefusingReparsePoints_AncestorIsReparsePoint_ThrowsBeforeCreatingDirectory()
         {
