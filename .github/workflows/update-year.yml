@@ -1,11 +1,11 @@
 # ==========================================================================================
 # GitHub Actions Workflow - Update Copyright Year
 # ------------------------------------------------------------------------------------------
-# Updates the copyright year on both main and net48 branches using each branch's
-# Update-Year.ps1 script:
+# Updates the copyright year on main, net48, and servy.wiki:
 # - main: LICENSE.txt, Directory.Build.props, and src/Servy.CLI/Servy.psd1
 # - net48: LICENSE.txt, src/Servy.CLI/Servy.psd1, and all AssemblyInfo.cs files
-# Then commits and pushes any changes back to each branch.
+# - servy.wiki: _Footer.md
+# Then commits and pushes any changes back to each target.
 #
 # Triggers:
 # - Manually via workflow_dispatch with an optional 4-digit year input.
@@ -110,4 +110,71 @@ jobs:
               }
 
               Write-Host "Finished processing branch: $branch`n"
+          }
+
+      - name: Checkout Wiki Repository
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 #v6.0.3
+        with:
+          repository: aelassas/servy.wiki
+          path: servy-wiki
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update copyright year in servy.wiki (_Footer.md)
+        shell: pwsh
+        env:
+          TARGET_YEAR: ${{ steps.resolve-year.outputs.year }}
+        run: |
+          . "$env:RUNNER_TEMP\git-helpers.ps1"
+
+          $maxRetries = [int]$env:MAX_RETRIES
+          $targetYear = [int]$env:TARGET_YEAR
+          $footerPath = Join-Path $PWD 'servy-wiki\_Footer.md'
+
+          if (-not (Test-Path -LiteralPath $footerPath -PathType Leaf)) {
+              throw "Wiki footer file not found: '$footerPath'."
+          }
+
+          $utf8NoBom = [System.Text.UTF8Encoding]::new($false, $true)
+          $content = [System.IO.File]::ReadAllText($footerPath, $utf8NoBom)
+
+          $pattern = '(?m)^(Copyright \u00A9 )(\d{4})( Akram El Assas \| Licensed under the \[MIT License\]\(https://github\.com/aelassas/servy/blob/main/LICENSE\.txt\)\r?)$'
+          $regex = [System.Text.RegularExpressions.Regex]::new($pattern)
+          $matchesFound = $regex.Matches($content)
+
+          if ($matchesFound.Count -eq 0) {
+              throw "Expected copyright pattern not found in 'servy.wiki/_Footer.md'."
+          }
+          if ($matchesFound.Count -gt 1) {
+              throw "Expected exactly 1 copyright match in 'servy.wiki/_Footer.md', found $($matchesFound.Count)."
+          }
+
+          $match = $matchesFound[0]
+          $currentYear = $match.Groups[2].Value
+          if ($currentYear -eq [string]$targetYear) {
+              Write-Host "servy.wiki/_Footer.md is already set to $targetYear. Skipping."
+              exit 0
+          }
+
+          $replacement = $match.Groups[1].Value + [string]$targetYear + $match.Groups[3].Value
+          $updatedContent = $regex.Replace($content, $replacement, 1)
+          [System.IO.File]::WriteAllText($footerPath, $updatedContent, $utf8NoBom)
+          Write-Host "Updated servy.wiki/_Footer.md: $currentYear -> $targetYear"
+
+          Push-Location 'servy-wiki'
+          try {
+              Set-BotGitIdentity
+              $wikiBranch = (Invoke-Git rev-parse --abbrev-ref HEAD).Trim()
+
+              Invoke-Git add -- _Footer.md
+              git diff --staged --quiet
+              if ($LASTEXITCODE -ne 0) {
+                  Invoke-Git commit -m "docs: update copyright year to $targetYear in _Footer.md"
+                  Invoke-PushWithRetry -PullRef $wikiBranch -PushRef $wikiBranch -MaxRetries $maxRetries
+                  Write-Host "Successfully committed and pushed _Footer.md update ($targetYear) to servy.wiki ($wikiBranch)."
+              } else {
+                  Write-Host "Index is clean after staging in servy.wiki. Skipping commit."
+              }
+          }
+          finally {
+              Pop-Location
           }
