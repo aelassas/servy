@@ -43,8 +43,10 @@ namespace Servy.Service.Helpers
             var expandedEnv = EnvironmentVariableHelper.ExpandEnvironmentVariablesEncoded(vars, allowOverriddenRuntimeVars);
 
             // 2. Audit the user-configured variables (system entries were inherited, not configured).
+            // A blocked override is skipped too: the dictionary then holds the inherited value, not the configured one.
             // The escape token contains no '%', so a correctly escaped '%%' cannot match as a placeholder.
-            foreach (var name in vars.Select(v => v.Name).Where(n => !string.IsNullOrWhiteSpace(n)))
+            foreach (var name in vars.Select(v => v.Name).Where(n => !string.IsNullOrWhiteSpace(n)
+                && !EnvironmentVariableHelper.IsOverrideBlocked(n, allowOverriddenRuntimeVars)))
             {
                 if (expandedEnv.TryGetValue(name, out var value))
                 {

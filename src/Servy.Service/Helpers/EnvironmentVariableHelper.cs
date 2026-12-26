@@ -163,6 +163,20 @@ namespace Servy.Service.Helpers
             StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
+        /// Indicates whether a configured value for the specified variable is ignored because the variable is protected.
+        /// </summary>
+        /// <param name="name">The name of the environment variable, exactly as configured.</param>
+        /// <param name="allowOverriddenRuntimeVars">
+        /// <c>true</c> if the service may override the protected runtime variables; it has no effect on the immutable system variables.
+        /// </param>
+        /// <returns><c>true</c> if the configured value is ignored; otherwise, <c>false</c>.</returns>
+        internal static bool IsOverrideBlocked(string name, bool allowOverriddenRuntimeVars)
+        {
+            return ImmutableProtectedVariables.Contains(name)
+                || (!allowOverriddenRuntimeVars && OverridableProtectedVariables.Contains(name));
+        }
+
+        /// <summary>
         /// Builds a dictionary of environment variables by merging the current system environment
         /// with the provided custom environment variables. All values are expanded so that system
         /// and custom variables can reference each other (e.g. %ProgramData%, %MY_CUSTOM_VAR%).
