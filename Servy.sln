@@ -15,6 +15,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "_global", "_global", "{02EA
 		Get-FileEncoding.test.ps1 = Get-FileEncoding.test.ps1
 		LICENSE.txt = LICENSE.txt
 		README.md = README.md
+		Update-Year.ps1 = Update-Year.ps1
+		Update-Year.test.ps1 = Update-Year.test.ps1
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{C42DD4B4-CFB7-472A-BA76-77D57CC1CFDE}"
