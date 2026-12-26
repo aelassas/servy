@@ -432,6 +432,20 @@ namespace Servy.Core.UnitTests.Logging
             }
         }
 
+        [Fact]
+        public void Log_MessageWithSurroundingWhitespace_IsTrimmed()
+        {
+            // Arrange
+            Logger.Initialize(_testFileName);
+
+            // Act
+            Logger.Info("  \tindented message  ");
+            Logger.Shutdown();
+
+            // Assert
+            Assert.EndsWith("[INFO] | indented message" + Environment.NewLine, File.ReadAllText(_fullLogPath));
+        }
+
         #endregion
 
         #region Report Tests
