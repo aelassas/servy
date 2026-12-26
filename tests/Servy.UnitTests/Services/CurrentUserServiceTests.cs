@@ -103,6 +103,21 @@ namespace Servy.UnitTests.Services
             Assert.Equal(new[] { "jdoe" }, service.TranslatedNames);
         }
 
+        [Theory]
+        [InlineData(@"CONTOSO\jdoe", true)]
+        [InlineData(@"CONTOSO\other", false)]
+        public void IsCurrentUser_AccountDoesNotTranslateWhileTheCurrentUserSidIsKnown_ComparesTheNames(string userAccount, bool expected)
+        {
+            // Arrange: no entry in Sids, so the account name does not translate, as when the domain cannot be reached
+            var service = new FakeCurrentUserService("WS01", @"CONTOSO\jdoe", currentUserSid: "S-1-5-21-9-9-9-1104");
+
+            // Act
+            var result = service.IsCurrentUser(userAccount);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
         [Fact]
         public void IsCurrentUser_BareNameWithoutSids_IsNotExpandedToTheMachineName()
         {
