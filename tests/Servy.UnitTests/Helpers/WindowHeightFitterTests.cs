@@ -1,4 +1,5 @@
 using Servy.Helpers;
+using System.Globalization;
 
 namespace Servy.UnitTests.Helpers
 {
@@ -502,6 +503,31 @@ namespace Servy.UnitTests.Helpers
 
             // Assert
             Assert.False(shouldSave);
+        }
+
+        [Fact]
+        public void FormatHeightToSaveAndTryParseSavedHeight_UnderADecimalCommaCulture_KeepTheInvariantForm()
+        {
+            // Arrange
+            var previous = CultureInfo.CurrentCulture;
+            CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+            try
+            {
+                // Act
+                var saved = WindowHeightFitter.FormatHeightToSave(712.35, 500, isNormalState: true);
+                var parsed = WindowHeightFitter.TryParseSavedHeight("712.35", out var height);
+                var commaParsed = WindowHeightFitter.TryParseSavedHeight("712,35", out _);
+
+                // Assert
+                Assert.Equal("712.35", saved);
+                Assert.True(parsed);
+                Assert.Equal(712.35, height);
+                Assert.False(commaParsed);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previous;
+            }
         }
     }
 }
