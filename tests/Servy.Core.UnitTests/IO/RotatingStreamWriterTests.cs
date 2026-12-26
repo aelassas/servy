@@ -2364,6 +2364,45 @@ namespace Servy.Core.UnitTests.IO
             }
         }
 
+        /// <summary>
+        /// A writer that does not refuse reparse points must not run the checks of one that does.
+        /// </summary>
+        [Fact]
+        public void WriteLine_NotRefusingReparsePoints_NeverConsultsTheHandleCheck()
+        {
+            // Arrange
+            int handleChecks = 0;
+            Func<SafeFileHandle, string, bool> handleNamesPath = (handle, path) =>
+            {
+                handleChecks++;
+                return false;
+            };
+
+            using (var writer = new RotatingStreamWriter(_logFilePath, true, 1024, false, DateRotationType.Daily, 0, false, null, null, handleNamesPath))
+            {
+                // Act
+                writer.WriteLine("line");
+            }
+
+            // Assert
+            Assert.Equal(0, handleChecks);
+            Assert.Equal("line" + Environment.NewLine, File.ReadAllText(_logFilePath));
+        }
+
+        /// <summary>
+        /// The public constructor leaves the reparse-point checks off unless the caller asks for them.
+        /// </summary>
+        [Fact]
+        public void PublicConstructor_RefuseReparsePointsNotSet_LeavesTheChecksOff()
+        {
+            // Arrange & Act
+            using (var writer = new RotatingStreamWriter(_logFilePath, true, 1024, false, DateRotationType.Daily, 0, false))
+            {
+                // Assert
+                Assert.Null(TestReflection.GetField<Func<string, bool>?>(writer, "_hasAncestorReparsePoint"));
+            }
+        }
+
         [Fact]
         public void Constructor_RefusingReparsePoints_AncestorIsReparsePoint_ThrowsBeforeCreatingDirectory()
         {
