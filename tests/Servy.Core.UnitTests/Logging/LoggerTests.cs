@@ -1422,6 +1422,35 @@ namespace Servy.Core.UnitTests.Logging
             Assert.DoesNotContain("| Exception:", content);
         }
 
+        [Theory]
+        [InlineData(LogLevel.Debug, "DEBUG")]
+        [InlineData(LogLevel.Info, "INFO")]
+        [InlineData(LogLevel.Warn, "WARN")]
+        [InlineData(LogLevel.Error, "ERROR")]
+        public void LeveledMethods_WithAMessageAndAnException_WriteBoth(LogLevel level, string levelName)
+        {
+            // Arrange
+            // An exception that was never thrown has no stack trace, so the entry is fully predictable
+            Logger.Initialize(_testFileName, LogLevel.Debug);
+            var ex = new InvalidOperationException("boom");
+
+            // Act
+            switch (level)
+            {
+                case LogLevel.Debug: Logger.Debug("Operation failed", ex); break;
+                case LogLevel.Info: Logger.Info("Operation failed", ex); break;
+                case LogLevel.Warn: Logger.Warn("Operation failed", ex); break;
+                case LogLevel.Error: Logger.Error("Operation failed", ex); break;
+                default: throw new ArgumentOutOfRangeException(nameof(level), level, "No arrangement for this level.");
+            }
+            Logger.Shutdown();
+
+            // Assert
+            Assert.EndsWith(
+                $"[{levelName}] | Operation failed | Exception: InvalidOperationException: boom" + Environment.NewLine,
+                File.ReadAllText(_fullLogPath));
+        }
+
         [Fact]
         public void Log_WhenReentrantLoggingDetected_WritesToFallbackLogAndShortCircuits()
         {
