@@ -3168,6 +3168,8 @@ namespace Servy.Core.UnitTests.IO
             int minutes = AppConfig.LogRotationCriticalFailureCooldownMs / AppConfig.MillisecondsPerMinute;
             Assert.Contains("Log rotation critical failure", log, StringComparison.Ordinal);
             Assert.Contains($"Rotation will be disabled for {minutes} minutes", log, StringComparison.Ordinal);
+            // The type comes only from the exception that is passed along; the message has just its text
+            Assert.Contains("ArgumentException", log, StringComparison.Ordinal);
         }
 
         /// <summary>
