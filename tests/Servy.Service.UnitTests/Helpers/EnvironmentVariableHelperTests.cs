@@ -252,6 +252,24 @@ namespace Servy.Service.UnitTests.Helpers
         }
 
         [Fact]
+        public void ExpandEnvironmentVariables_InjectedSystemPlaceholderInADifferentCase_StillExpands()
+        {
+            // Arrange - SERVY_TEST_APP_HOME gets the system placeholder through SERVY_TEST_LOG_DIR
+            SetTempOsVariable("SERVY_TEST_SYSTEM_DIR", "C:\\Data");
+            var vars = new List<EnvironmentVariable>
+            {
+                new EnvironmentVariable { Name = "SERVY_TEST_LOG_DIR", Value = "%servy_test_system_dir%\\logs" },
+                new EnvironmentVariable { Name = "SERVY_TEST_APP_HOME", Value = "%SERVY_TEST_LOG_DIR%\\bin" }
+            };
+
+            // Act
+            var expanded = EnvironmentVariableHelper.ExpandEnvironmentVariables(vars, allowOverriddenRuntimeVars: false);
+
+            // Assert
+            Assert.Equal("C:\\Data\\logs\\bin", expanded["SERVY_TEST_APP_HOME"]);
+        }
+
+        [Fact]
         public void ExpandEnvironmentVariables_ShouldExpandMixedSystemAndCustomVariables()
         {
             // Arrange
