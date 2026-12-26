@@ -23,8 +23,9 @@ on:
         required: false
         type: string
 
+# One group for every ref: each run pushes to the same three targets, whatever branch it was started from
 concurrency:
-  group: update-year-${{ github.ref }}
+  group: update-year
   cancel-in-progress: false
 
 # Default to read-only for the entire workflow
@@ -59,7 +60,7 @@ jobs:
           if ([string]::IsNullOrWhiteSpace($env:INPUT_YEAR)) {
               $targetYear = (Get-Date).Year
           } else {
-              if ($env:INPUT_YEAR -notmatch '^\d{4}$') {
+              if ($env:INPUT_YEAR -notmatch '^[2-9][0-9]{3}$') {
                   throw "Invalid year input '$env:INPUT_YEAR'. Provide a 4-digit year (2000-9999)."
               }
               $targetYear = [int]$env:INPUT_YEAR
@@ -98,7 +99,8 @@ jobs:
 
               $hasChanges = (Invoke-Git status --porcelain) -join "`n"
               if (-not [string]::IsNullOrWhiteSpace($hasChanges)) {
-                  Invoke-Git add --all
+                  # --update stages tracked files only: Update-Year.ps1 never creates one
+                  Invoke-Git add --update
 
                   git diff --staged --quiet
                   if ($LASTEXITCODE -ne 0) {

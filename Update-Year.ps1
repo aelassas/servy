@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 
 <#
 .SYNOPSIS
@@ -6,7 +6,7 @@
 
 .DESCRIPTION
     Updates the copyright year using strict [System.IO.File] I/O and Get-FileEncoding.ps1
-    (no Get-Content or Set-Content). Preserves each file's detected encoding/BOM policy
+    (no Get-Content or Set-Content). Preserves each file's detected encoding/BOM
     and line endings, fails loudly if a target file or expected copyright line is missing
     or duplicated, and skips writing files that are already up to date.
 
@@ -49,7 +49,8 @@ if (-not (Test-Path -LiteralPath $encodingHelperPath)) {
 }
 . $encodingHelperPath
 
-$resolvedBaseDir = (Resolve-Path -LiteralPath $BaseDir).Path
+# ProviderPath, not Path: the [System.IO.File] calls below cannot open a PSDrive or provider-qualified path
+$resolvedBaseDir = (Resolve-Path -LiteralPath $BaseDir).ProviderPath
 
 # Target files and exact single-match regex patterns
 # Group 1 = prefix before year, Group 2 = 4-digit year, Group 3 = suffix after year
@@ -57,17 +58,14 @@ $targets = @(
     @{
         RelativePath = 'LICENSE.txt'
         Pattern      = '(?m)^(Copyright \(c\) )(\d{4})( Akram El Assas\r?)$'
-        ExpectBom    = $false
     },
     @{
         RelativePath = 'Directory.Build.props'
         Pattern      = '(<Copyright>Copyright \u00A9 )(\d{4})( Akram El Assas\. All rights reserved\.</Copyright>)'
-        ExpectBom    = $false
     },
     @{
         RelativePath = 'src\Servy.CLI\Servy.psd1'
         Pattern      = "(?m)^(\s*Copyright\s*=\s*'Copyright \u00A9 )(\d{4})( Akram El Assas\. All rights reserved\.'\r?)$"
-        ExpectBom    = $true
     }
 )
 
@@ -108,15 +106,13 @@ foreach ($target in $targets) {
         $updatedContent = $regex.Replace($content, $replacement, 1)
     }
 
-    $targetEncoding = New-Object System.Text.UTF8Encoding($target.ExpectBom, $true)
-
     $plan.Add([PSCustomObject]@{
         RelativePath   = $target.RelativePath
         FullPath       = $fullPath
         CurrentYear    = $currentYear
         NeedsUpdate    = ($updatedContent -cne $content)
         UpdatedContent = $updatedContent
-        TargetEncoding = $targetEncoding
+        TargetEncoding = $sourceEncoding
     })
 }
 
@@ -139,4 +135,5 @@ foreach ($item in $plan) {
     $updatedCount++
 }
 
-Write-Host "`nSummary: $updatedCount updated, $unchangedCount unchanged." -ForegroundColor Cyan
+$updatedLabel = if ($DryRun) { 'would be updated' } else { 'updated' }
+Write-Host "`nSummary: $updatedCount $updatedLabel, $unchangedCount unchanged." -ForegroundColor Cyan
