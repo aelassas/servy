@@ -1304,6 +1304,26 @@ namespace Servy.Core.UnitTests.Logging
         }
 
         [Fact]
+        public void Initialize_WithOnlyAFileName_UsesTheDocumentedDefaults()
+        {
+            // Arrange
+            // (the fixture has already reset the static logger)
+
+            // Act
+            Logger.Initialize(_testFileName);
+
+            // Assert
+            var writer = TestReflection.GetFieldStatic<RotatingStreamWriter?>(typeof(Logger), "_writer");
+            Assert.NotNull(writer);
+            Assert.Equal((int)LogLevel.Info, TestReflection.GetFieldStatic<int>(typeof(Logger), "_currentLogLevel"));
+            Assert.Equal(AppConfig.DefaultEnableInternalLogSizeRotation, TestReflection.GetField<bool>(writer, "_enableSizeRotation"));
+            Assert.Equal(AppConfig.ToBytes(AppConfig.DefaultRotationSizeMB), TestReflection.GetField<long>(writer, "_rotationSizeInBytes"));
+            Assert.Equal(DateRotationType.None, TestReflection.GetField<DateRotationType>(writer, "_dateRotationType"));
+            Assert.Equal(AppConfig.DefaultUseLocalTimeForRotation, TestReflection.GetField<bool>(writer, "_useLocalTimeForRotation"));
+            Assert.Equal(AppConfig.LoggerDefaultMaxBackupLogFiles, TestReflection.GetField<int>(writer, "_maxRotations"));
+        }
+
+        [Fact]
         public void Setters_RejectNonPositiveSizeAndNegativeBackupCount_AndKeepTheCurrentValues()
         {
             // Arrange
