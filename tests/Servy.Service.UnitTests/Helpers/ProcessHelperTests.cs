@@ -140,6 +140,34 @@ namespace Servy.Service.UnitTests.Helpers
             }
         }
 
+        [Theory]
+        [InlineData("JAVA_OPTS")] // Tier 2, blocked while the policy is off
+        [InlineData("HOMEDRIVE")] // Tier 1, always blocked
+        public void ExpandAndAudit_BlockedProtectedVariable_DoesNotAuditTheInheritedValue(string name)
+        {
+            // Arrange
+            // #8721: a blocked override leaves the inherited value in the dictionary. Its placeholder
+            // is the machine's, not the service's, so it must not be reported.
+            string original = Environment.GetEnvironmentVariable(name);
+            Environment.SetEnvironmentVariable(name, "%SERVY_TEST_NOT_DEFINED%");
+
+            try
+            {
+                var vars = new List<EnvironmentVariable> { new EnvironmentVariable { Name = name, Value = "configured" } };
+
+                // Act
+                var result = ProcessHelper.ExpandAndAudit(vars, false, "arg1", _mockLogger.Object, "Test");
+
+                // Assert
+                Assert.Equal("%SERVY_TEST_NOT_DEFINED%", result.env[name]);
+                VerifyNoRealWarnings();
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable(name, original);
+            }
+        }
+
         [Fact]
         public void ExpandAndAudit_WithUnexpandedPlaceholders_LogsWarnings()
         {
