@@ -992,7 +992,7 @@ namespace Servy.Manager.UnitTests.ViewModels
         #region Advanced Code-Gap Coverage (CreateServiceItem, SwitchService, StartLiveTail, Dispose Branches)
 
         [Fact]
-        public void CreateServiceItem_ValidServiceInput_MapsToConsoleServiceWithNullFields()
+        public void CreateServiceItem_ValidServiceInput_MapsNameAndPidAndLeavesThePathsNull()
         {
             // Arrange, Act & Assert
             Helper.RunOnSTA(() =>
@@ -1001,7 +1001,7 @@ namespace Servy.Manager.UnitTests.ViewModels
                 using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
                 using (var vm = CreateViewModel())
                 {
-                    var service = new Service { Name = "EngineService" };
+                    var service = new Service { Name = "EngineService", Pid = 4321 };
 
                     // Act
                     var result = TestReflection.InvokeNonPublic(vm, "CreateServiceItem", service);
@@ -1009,7 +1009,7 @@ namespace Servy.Manager.UnitTests.ViewModels
                     // Assert
                     var item = Assert.IsType<ConsoleService>(result);
                     Assert.Equal("EngineService", item.Name);
-                    Assert.Null(item.Pid);
+                    Assert.Equal(4321, item.Pid);
                     Assert.Null(item.StdoutPath);
                     Assert.Null(item.StderrPath);
                 }
