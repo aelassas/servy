@@ -272,7 +272,7 @@ namespace Servy.UI.IntegrationTests.Services
             var captured = await ConsoleCapture.RunAsync(() => _service.CheckUpdatesAsync(Caption));
 
             // Assert
-            _mockMessageBox.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), Caption), Times.Once);
+            _mockMessageBox.Verify(m => m.ShowConfirmAsync(Strings.Msg_UpdateAvailablePrompt, Caption), Times.Once);
             Assert.Contains($"[HEADLESS INFO] CheckUpdates: opening browser URL {AppConfig.LatestReleaseLink}", captured.StdOut);
         }
 
@@ -296,7 +296,7 @@ namespace Servy.UI.IntegrationTests.Services
             // Declining ends the method: the prompt was shown once, nothing else was reported and the
             // release page was never requested (the headless console line is absent).
             Assert.DoesNotContain("opening browser URL", captured.StdOut);
-            _mockMessageBox.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), Caption), Times.Once);
+            _mockMessageBox.Verify(m => m.ShowConfirmAsync(Strings.Msg_UpdateAvailablePrompt, Caption), Times.Once);
             _mockMessageBox.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
             _mockMessageBox.Verify(m => m.ShowInfoAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
         }
