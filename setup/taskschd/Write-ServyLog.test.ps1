@@ -32,6 +32,19 @@ function Remove-TestArtifacts {
     if (Test-Path -LiteralPath $DirRoot) { Remove-Item -LiteralPath $DirRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
+# Returns the log mutex name Write-ServyLog derives from a log path, without its Global\ or Local\ prefix.
+function Get-LogMutexName {
+    param([Parameter(Mandatory = $true)][string]$LogPath)
+
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $bytes = $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes([System.IO.Path]::GetFullPath($LogPath).ToLowerInvariant()))
+    } finally {
+        $sha.Dispose()
+    }
+    return "ServyLog_" + [System.BitConverter]::ToString($bytes).Replace('-', '')
+}
+
 # Clear anything a previous run left behind before starting.
 Write-Host "Preparing test environment..." -ForegroundColor Cyan
 Remove-TestArtifacts
@@ -309,13 +322,7 @@ try {
 
     # Arrange: another process holds this log's mutex for longer than Write-ServyLog waits for it
     $BusyLog   = Join-Path $ScriptDir "test_prune_busy.log"
-    $busySha   = [System.Security.Cryptography.SHA256]::Create()
-    try {
-        $busyBytes = $busySha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes([System.IO.Path]::GetFullPath($BusyLog).ToLowerInvariant()))
-    } finally {
-        $busySha.Dispose()
-    }
-    $busyName  = "ServyLog_" + [System.BitConverter]::ToString($busyBytes).Replace('-', '')
+    $busyName = Get-LogMutexName -LogPath $BusyLog
     $HolderSeconds = 25
     $holder = Start-Job -ArgumentList $busyName, $HolderSeconds -ScriptBlock {
         param([string]$Name, [int]$Seconds)
@@ -381,13 +388,7 @@ try {
     # Arrange: a helper process takes this log's mutex and is killed while it holds it (#2253).
     # The suite keeps its own handle open, so the mutex outlives the helper and is left abandoned.
     $AbandonLog = Join-Path $ScriptDir "test_prune_abandon.log"
-    $abandonSha = [System.Security.Cryptography.SHA256]::Create()
-    try {
-        $abandonBytes = $abandonSha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes([System.IO.Path]::GetFullPath($AbandonLog).ToLowerInvariant()))
-    } finally {
-        $abandonSha.Dispose()
-    }
-    $abandonName = "ServyLog_" + [System.BitConverter]::ToString($abandonBytes).Replace('-', '')
+    $abandonName = Get-LogMutexName -LogPath $AbandonLog
     try { $keeper = New-Object System.Threading.Mutex($false, "Global\$abandonName") }
     catch [System.UnauthorizedAccessException] { $keeper = New-Object System.Threading.Mutex($false, "Local\$abandonName") }
     try {
@@ -471,13 +472,7 @@ try {
     $SquatRetryLog  = Join-Path $ScriptDir "test_prune_squatretry.log"
     $squatNames = @{}
     foreach ($squatPath in @($SquatLog, $SquatLocalLog, $SquatRetryLog)) {
-        $squatSha = [System.Security.Cryptography.SHA256]::Create()
-        try {
-            $squatBytes = $squatSha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes([System.IO.Path]::GetFullPath($squatPath).ToLowerInvariant()))
-        } finally {
-            $squatSha.Dispose()
-        }
-        $squatNames[$squatPath] = "ServyLog_" + [System.BitConverter]::ToString($squatBytes).Replace('-', '')
+        $squatNames[$squatPath] = Get-LogMutexName -LogPath $squatPath
     }
     function Get-ServyLogMutexOwnerSid { param($Mutex) return $SquatSid }
     try {
@@ -601,13 +596,7 @@ try {
         # Arrange: a mutex the suite created first, whose owner cannot be read, as when its creator withholds
         # READ_CONTROL from the DACL
         $SquatUnreadableLog = Join-Path $ScriptDir "test_prune_squatunreadable.log"
-        $unreadableSha = [System.Security.Cryptography.SHA256]::Create()
-        try {
-            $unreadableBytes = $unreadableSha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes([System.IO.Path]::GetFullPath($SquatUnreadableLog).ToLowerInvariant()))
-        } finally {
-            $unreadableSha.Dispose()
-        }
-        $unreadableName = "ServyLog_" + [System.BitConverter]::ToString($unreadableBytes).Replace('-', '')
+        $unreadableName = Get-LogMutexName -LogPath $SquatUnreadableLog
         function Get-ServyLogMutexOwnerSid { param($Mutex) throw [System.UnauthorizedAccessException]::new("Attempted to perform an unauthorized operation.") }
         $unreadableKeeper = New-Object System.Threading.Mutex($false, "Global\$unreadableName")
         try {
@@ -638,13 +627,7 @@ try {
         }
         foreach ($trustedSid in $trustedOwners) {
             $TrustedLog = Join-Path $ScriptDir "test_prune_trusted.log"
-            $trustedSha = [System.Security.Cryptography.SHA256]::Create()
-            try {
-                $trustedBytes = $trustedSha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes([System.IO.Path]::GetFullPath($TrustedLog).ToLowerInvariant()))
-            } finally {
-                $trustedSha.Dispose()
-            }
-            $trustedName = "ServyLog_" + [System.BitConverter]::ToString($trustedBytes).Replace('-', '')
+            $trustedName = Get-LogMutexName -LogPath $TrustedLog
             [System.IO.File]::WriteAllText($TrustedLog, "TRUSTED-EXISTING`n")
             Set-Item -Path Function:\Get-ServyLogMutexOwnerSid -Value ([scriptblock]::Create("param(`$Mutex) return '$trustedSid'"))
             $trustedKeeper = New-Object System.Threading.Mutex($false, "Global\$trustedName")
