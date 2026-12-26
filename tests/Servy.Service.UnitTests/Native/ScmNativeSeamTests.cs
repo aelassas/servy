@@ -26,8 +26,6 @@ namespace Servy.Service.UnitTests.Native
     /// </summary>
     public class ScmNativeSeamTests : IDisposable
     {
-        private const int SetServiceStatusPollTimeoutMs = 10_000;
-
         private readonly ServiceTestContext _ctx;
         private readonly FakeScmNative _scm;
         private readonly Mock<IStreamWriter> _mockStdoutWriter;
@@ -271,7 +269,7 @@ namespace Servy.Service.UnitTests.Native
 
             // Assert
             Assert.True(WaitForStatusCall(), "The PRESHUTDOWN registration never reached the native seam.");
-            Assert.True(SpinWait.SpinUntil(successLogged, SetServiceStatusPollTimeoutMs), "The successful registration was never logged.");
+            Assert.True(SpinWait.SpinUntil(successLogged, TestTimeouts.CiGenerous), "The successful registration was never logged.");
         }
 
         [Fact]
@@ -288,7 +286,7 @@ namespace Servy.Service.UnitTests.Native
 
             // Assert
             Assert.True(WaitForStatusCall(), "The PRESHUTDOWN registration never reached the native seam.");
-            Assert.True(SpinWait.SpinUntil(failureLogged, SetServiceStatusPollTimeoutMs), "The Win32 error the seam reported was never logged.");
+            Assert.True(SpinWait.SpinUntil(failureLogged, TestTimeouts.CiGenerous), "The Win32 error the seam reported was never logged.");
             scopedLogger.Verify(l => l.Info("Service signaled RUNNING to SCM with PRESHUTDOWN support natively enabled.", It.IsAny<Exception>()), Times.Never);
         }
 
@@ -305,7 +303,7 @@ namespace Servy.Service.UnitTests.Native
 
             // Assert
             Assert.True(WaitForStatusCall(), "The PRESHUTDOWN registration never reached the native seam.");
-            Assert.True(SpinWait.SpinUntil(abortLogged, SetServiceStatusPollTimeoutMs), "The cancelled registration was never logged as aborted.");
+            Assert.True(SpinWait.SpinUntil(abortLogged, TestTimeouts.CiGenerous), "The cancelled registration was never logged as aborted.");
         }
 
         [Fact]
@@ -322,7 +320,7 @@ namespace Servy.Service.UnitTests.Native
 
             // Assert
             Assert.True(WaitForStatusCall(), "The PRESHUTDOWN registration never reached the native seam.");
-            Assert.True(SpinWait.SpinUntil(errorLogged, SetServiceStatusPollTimeoutMs), "The unexpected registration failure was never logged with its exception.");
+            Assert.True(SpinWait.SpinUntil(errorLogged, TestTimeouts.CiGenerous), "The unexpected registration failure was never logged with its exception.");
         }
 
         [Fact]
@@ -337,7 +335,7 @@ namespace Servy.Service.UnitTests.Native
             TestReflection.SetField(service, "_isTearingDown", true);
 
             // Assert
-            Assert.True(SpinWait.SpinUntil(skipLogged, SetServiceStatusPollTimeoutMs), "The tearing-down service never logged the skipped registration.");
+            Assert.True(SpinWait.SpinUntil(skipLogged, TestTimeouts.CiGenerous), "The tearing-down service never logged the skipped registration.");
             Assert.Empty(_scm.StatusCalls);
         }
 
@@ -415,18 +413,7 @@ namespace Servy.Service.UnitTests.Native
         /// <returns><see langword="true"/> when a status call arrived within the timeout.</returns>
         private bool WaitForStatusCall()
         {
-            var deadline = DateTime.UtcNow.AddMilliseconds(SetServiceStatusPollTimeoutMs);
-            while (DateTime.UtcNow < deadline)
-            {
-                if (_scm.StatusCalls.Count > 0)
-                {
-                    return true;
-                }
-
-                Thread.Sleep(25);
-            }
-
-            return _scm.StatusCalls.Count > 0;
+            return SpinWait.SpinUntil(() => _scm.StatusCalls.Count > 0, TestTimeouts.CiGenerous);
         }
 
         /// <summary>Disposes every service this fixture built.</summary>
