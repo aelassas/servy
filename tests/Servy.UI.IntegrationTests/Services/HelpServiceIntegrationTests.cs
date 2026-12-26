@@ -428,6 +428,67 @@ namespace Servy.UI.IntegrationTests.Services
             _mockMessageBox.Verify(m => m.ShowInfoAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
         }
 
+        [Theory]
+        [InlineData("{ \"tag_name\": \"\" }", "Update check response carried no tag_name")]
+        [InlineData("{ \"tag_name\": \"not-a-version\" }", "unrecognized remote release tag format: 'not-a-version'")]
+        public async Task CheckUpdates_UnusableTag_LogsWhyTheCheckWasRejected(string json, string expected)
+        {
+            // Arrange
+            SetupHandlerResponse(json);
+
+            // Act
+            var log = await LogCapture.RunAsync(() => _service.CheckUpdatesAsync(Caption, CancellationToken.None));
+
+            // Assert
+            Assert.Contains(expected, log);
+        }
+
+        [Fact]
+        public async Task CheckUpdates_RequestTimesOut_LogsTheTimeout()
+        {
+            // Arrange
+            SetupHandlerFailure(new OperationCanceledException());
+
+            // Act
+            var log = await LogCapture.RunAsync(() => _service.CheckUpdatesAsync(Caption, CancellationToken.None));
+
+            // Assert
+            Assert.Contains("Update check timed out.", log);
+            Assert.DoesNotContain("Update check canceled.", log);
+        }
+
+        [Fact]
+        public async Task CheckUpdates_CallerTokenAlreadyCanceled_LogsTheCancellation()
+        {
+            // Arrange
+            SetupTokenAwareHandlerResponse("{ \"tag_name\": \"v1.0.0\" }");
+            using (var callerCts = new CancellationTokenSource())
+            {
+                callerCts.Cancel();
+
+                // Act
+                var log = await LogCapture.RunAsync(() => _service.CheckUpdatesAsync(Caption, callerCts.Token));
+
+                // Assert
+                Assert.Contains("Update check canceled.", log);
+                Assert.DoesNotContain("Update check timed out.", log);
+            }
+        }
+
+        [Fact]
+        public async Task CheckUpdates_RequestFails_LogsTheException()
+        {
+            // Arrange
+            SetupHandlerFailure(new HttpRequestException("no route to host"));
+
+            // Act
+            var log = await LogCapture.RunAsync(() => _service.CheckUpdatesAsync(Caption, CancellationToken.None));
+
+            // Assert
+            Assert.Contains("Failed to check for updates", log);
+            Assert.Contains("no route to host", log);
+        }
+
         /// <summary>
         /// Injects a strict handler mock that answers every request with an OK response carrying the given body.
         /// </summary>
