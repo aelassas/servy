@@ -2954,5 +2954,31 @@ namespace Servy.Core.UnitTests.IO
             // Assert
             Assert.Single(Directory.GetFiles(TempDirectory, "denied.2*.log"));
         }
+
+        /// <summary>
+        /// A failed flush while the log is closed can lose the last output. The warning is the only trace of it.
+        /// </summary>
+        [Fact]
+        public void Dispose_FlushFails_LogsAWarningThatNamesTheFile()
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "flush-fails.log");
+            var closedStream = new MemoryStream();
+            var brokenWriter = new StreamWriter(closedStream);
+            brokenWriter.Write("buffered"); // still in the StreamWriter, so its flush has to write to the closed stream
+            closedStream.Dispose();
+
+            var writer = new RotatingStreamWriter(baseLog, true, 1024, false, DateRotationType.Daily, 0, false);
+            TestReflection.SetField(writer, "_writer", brokenWriter);
+
+            // Act
+            string log = LogCapture.Run(() =>
+            {
+                writer.Dispose();
+            });
+
+            // Assert
+            Assert.Contains("[WARN] | CloseWriter: Flush failed for 'flush-fails.log': ", log, StringComparison.Ordinal);
+        }
     }
 }
