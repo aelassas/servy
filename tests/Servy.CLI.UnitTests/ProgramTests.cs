@@ -580,6 +580,30 @@ namespace Servy.CLI.UnitTests
         }
 
         [Fact]
+        public async Task RunAsync_BootstrapCompletes_HandsOverTheCoreSettingsAndDisposesTheSharedObjects()
+        {
+            // Arrange
+            // An unsupported file type ends the import handler before any repository call, so the outcome does not depend on the host.
+            var settings = CoreSettingsLoader.Load();
+            var runtime = new FakeCliRuntime();
+            string[] args = { "import", "-c", "bogus", "-p", "C:\\NonExistent\\in.xml", "--quiet" };
+
+            // Act
+            await ConsoleCapture.RunAsync(async () => await Program.RunAsync(args, runtime));
+
+            // Assert
+            Assert.Equal(new[] { settings.ConnectionString, settings.AESKeyFilePath, settings.AESIVFilePath }, runtime.DatabaseSettings);
+
+            // A token that can be cancelled is what lets Ctrl+C stop the extraction and the waits.
+            Assert.True(runtime.BinariesToken.CanBeCanceled);
+
+            // The finally block has disposed both objects by the time RunAsync returns.
+            Assert.Throws<ObjectDisposedException>(() => runtime.DbContext!.CreateConnection());
+            var disposed = Assert.Throws<ObjectDisposedException>(() => runtime.SecureData!.Encrypt("text"));
+            Assert.Equal(nameof(DeferredSecureData), disposed.ObjectName);
+        }
+
+        [Fact]
         public async Task RunAsync_UpperCaseVerb_IsFoldedToLowerCaseBeforeParsing()
         {
             // Arrange
