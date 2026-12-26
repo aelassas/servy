@@ -462,6 +462,24 @@ namespace Servy.Service.UnitTests.Helpers
             Assert.NotEqual(systemRootValue, resultValue);
         }
 
+        [Fact]
+        public void ExpandEnvironmentVariables_SystemValueHoldingAPlaceholder_IsInsertedLiterally()
+        {
+            // Arrange - Windows expands one level only, so the placeholder inside the system value stays text
+            SetTempOsVariable("SERVY_TEST_INNER", "C:\\Inner");
+            SetTempOsVariable("SERVY_TEST_OUTER", "%SERVY_TEST_INNER%\\logs");
+            var vars = new List<EnvironmentVariable>
+            {
+                new EnvironmentVariable { Name = "SERVY_TEST_TARGET", Value = "%SERVY_TEST_OUTER%\\app" }
+            };
+
+            // Act
+            var expanded = EnvironmentVariableHelper.ExpandEnvironmentVariables(vars, allowOverriddenRuntimeVars: false);
+
+            // Assert
+            Assert.Equal("%SERVY_TEST_INNER%\\logs\\app", expanded["SERVY_TEST_TARGET"]);
+        }
+
         #endregion
 
         #region Self-Referencing and Cycle Paths
