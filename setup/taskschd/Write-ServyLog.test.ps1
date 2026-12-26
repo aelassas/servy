@@ -593,6 +593,44 @@ try {
 
         Write-Host "PASS: Without the lock, a sharing violation on the log is retried and the entry is written." -ForegroundColor Green
 
+        # Arrange: a log that another writer keeps open with FileShare.None for the whole write, once without the
+        # lock (an untrusted mutex owner) and once with it (no other mutex). The Start-Sleep stand-in counts the pauses and
+        # stops a retry loop that never gives up.
+        foreach ($heldCase in @(@{ Squatted = $true; Pauses = 4; Warnings = 2 }, @{ Squatted = $false; Pauses = 0; Warnings = 1 })) {
+            $HeldLog = Join-Path $ScriptDir "test_prune_held.log"
+            $heldKeeper = $null
+            if ($heldCase.Squatted) {
+                $heldKeeper = New-Object System.Threading.Mutex($false, "Global\$(Get-LogMutexName -LogPath $HeldLog)")
+            }
+            $heldStream = New-Object System.IO.FileStream($HeldLog, [System.IO.FileMode]::OpenOrCreate, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
+            $script:HeldPauses = 0
+            function Start-Sleep {
+                param([int]$Milliseconds)
+                $script:HeldPauses++
+                if ($script:HeldPauses -gt 20) { throw "the open was retried more than 20 times" }
+            }
+            try {
+                # Act: one write to a log that never becomes free
+                $heldWarnings = @()
+                Write-ServyLog -FilePath $HeldLog -Message "HELD-PROBE" -WarningVariable +heldWarnings -WarningAction SilentlyContinue
+            }
+            finally {
+                Remove-Item -LiteralPath Function:\Start-Sleep
+                $heldStream.Dispose()
+                if ($null -ne $heldKeeper) { $heldKeeper.Dispose() }
+            }
+
+            # Assert: the open gave up after its attempts, and the failure is the last warning
+            $heldText = @($heldWarnings | ForEach-Object { "$_" })
+            if ($script:HeldPauses -ne $heldCase.Pauses -or $heldText.Count -ne $heldCase.Warnings -or $heldText[-1] -notmatch '^Servy Critical Logging Failure: ') {
+                Write-Host "FAIL: [HeldFileCase] A log that stays locked (squatted mutex: $($heldCase.Squatted)) should be given up after $($heldCase.Pauses) pause(s) with a failure warning; got $($script:HeldPauses) pause(s) and warnings [$($heldText -join '; ')]." -ForegroundColor Red
+                Write-Host "====================================================" -ForegroundColor Cyan
+                exit 1
+            }
+        }
+
+        Write-Host "PASS: A log that stays locked is given up after five attempts without the lock and one attempt with it." -ForegroundColor Green
+
         # Arrange: a mutex the suite created first, whose owner cannot be read, as when its creator withholds
         # READ_CONTROL from the DACL
         $SquatUnreadableLog = Join-Path $ScriptDir "test_prune_squatunreadable.log"
