@@ -129,6 +129,31 @@ namespace Servy.UI.UnitTests.Commands
             Assert.False(wasExecuted);
         }
 
+        [Fact]
+        public async Task ExecuteAsync_RefusedByThePredicate_ReleasesTheReentrancyLatch()
+        {
+            // Arrange
+            bool allowed = false;
+            int runs = 0;
+            var command = new AsyncCommand(
+                _ =>
+                {
+                    runs++;
+                    return Task.CompletedTask;
+                },
+                _ => allowed);
+
+            // Act
+            await command.ExecuteAsync(null); // refused after the latch was taken
+            allowed = true;
+            var canExecute = command.CanExecute(null);
+            await command.ExecuteAsync(null);
+
+            // Assert
+            Assert.True(canExecute);
+            Assert.Equal(1, runs);
+        }
+
         #endregion
 
         #region Execute (Async Void & Exceptions)
