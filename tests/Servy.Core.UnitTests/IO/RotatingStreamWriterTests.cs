@@ -1873,6 +1873,28 @@ namespace Servy.Core.UnitTests.IO
             Assert.Contains("second", File.ReadAllText(rotated[0]));
         }
 
+        /// <summary>
+        /// The short cooldown set before a rename must last <c>LogRotationCooldownMs</c>, or nearly every write
+        /// retries the rename while another process holds the log.
+        /// </summary>
+        [Fact]
+        public void PrepareRotation_BlocksTheNextAttemptForTheConfiguredCooldown()
+        {
+            // Arrange
+            var now = new DateTime(2020, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+
+            using (var writer = CreateWriter(_logFilePath, timeProvider: () => now))
+            {
+                // Act
+                TestReflection.InvokeNonPublic(writer, "PrepareRotation", new object[] { now });
+
+                // Assert
+                Assert.Equal(
+                    now.AddMilliseconds(AppConfig.LogRotationCooldownMs),
+                    TestReflection.GetField<DateTime>(writer, "_rotationCooldownUntil"));
+            }
+        }
+
         [Fact]
         public void DateRotation_RenameDeferred_KeepsLastRotationDateAndRetriesAfterTheCooldown()
         {
