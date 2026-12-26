@@ -129,6 +129,22 @@ namespace Servy.Host.UnitTests
         }
 
         [Fact]
+        public void Constructor_LeavesTheConfiguredDelaysInPlace()
+        {
+            // Arrange: production never sets these two delays, so their defaults are the values the host runs with
+            var expectedRequestTimeoutMs = AppConfig.ServyHostDefaultRequestTimeoutMs;
+            var expectedRetryDelayMs = AppConfig.ServyHostUnresolvedAccountRetryDelayMs;
+
+            // Act: read the delays of a freshly constructed service
+            var requestTimeoutMs = _sut.RequestTimeoutMs;
+            var retryDelayMs = _sut.UnresolvedAccountRetryDelayMs;
+
+            // Assert: both keep the configured defaults
+            Assert.Equal(expectedRequestTimeoutMs, requestTimeoutMs);
+            Assert.Equal(expectedRetryDelayMs, retryDelayMs);
+        }
+
+        [Fact]
         public async Task ProcessRequestAsync_NullArguments_Throw()
         {
             // Arrange, Act & Assert: a null request or caller is rejected
