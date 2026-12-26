@@ -2,8 +2,10 @@ using Servy.CLI.Resources;
 using Servy.CLI.Runtime;
 using Servy.CLI.UnitTests.Runtime;
 using Servy.Core.Config;
+using Servy.Core.Logging;
 using Servy.Testing;
 using System;
+using System.Configuration;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -590,6 +592,41 @@ namespace Servy.CLI.UnitTests
             Assert.Throws<ObjectDisposedException>(() => runtime.DbContext.CreateConnection());
             var disposed = Assert.Throws<ObjectDisposedException>(() => runtime.SecureData.Encrypt("text"));
             Assert.Equal(nameof(DeferredSecureData), disposed.ObjectName);
+        }
+
+        [Fact]
+        public async Task RunAsync_SettingsFileSetsAnIgnoredKey_LogsAWarningNamingTheKeyAndTheFile()
+        {
+            // Arrange
+            // A pre-10.2 Servy.CLI.exe.config that still points the database elsewhere.
+            string logDirectory = Path.Combine(Path.GetTempPath(), "ServyTestLogs", Guid.NewGuid().ToString("N"));
+            var runtime = new FakeCliRuntime();
+            string[] args = { "--version" };
+            string log;
+
+            try
+            {
+                ConfigurationManager.AppSettings["DefaultConnection"] = "Data Source=D:\\old\\Servy.db";
+
+                // RunAsync opens its own log file, so LogCapture cannot read it back; the folder set here stays in force.
+                Logger.Shutdown();
+                Logger.Initialize("Servy.CLI.log", logDirectory: logDirectory);
+
+                // Act
+                await ConsoleCapture.RunAsync(async () => await Program.RunAsync(args, runtime));
+                log = File.ReadAllText(Path.Combine(logDirectory, "Servy.CLI.log"));
+            }
+            finally
+            {
+                // AppSettings refuses Remove, and a blank value counts as unset.
+                ConfigurationManager.AppSettings["DefaultConnection"] = string.Empty;
+                Logger.Initialize(null, logDirectory: AppConfig.LogsFolderPath);
+                Logger.Shutdown();
+                if (Directory.Exists(logDirectory)) Directory.Delete(logDirectory, recursive: true);
+            }
+
+            // Assert
+            Assert.Contains("Servy.CLI.exe.config sets DefaultConnection, which Servy ignores", log);
         }
 
         [Fact]
