@@ -109,7 +109,7 @@
     <value>start service '{0}'</value>
   </data>
   <data name="Msg_StartServiceSuggestion" xml:space="preserve">
-    <value>Ensure the service is installed, the executable path is valid, and the service account has 'Log On As Service' rights.</value>
+    <value>Ensure the service is installed, the executable path is valid, and the service account has the 'Log on as a service' right.</value>
   </data>
   <data name="Msg_StopServiceAction" xml:space="preserve">
     <value>stop service '{0}'</value>

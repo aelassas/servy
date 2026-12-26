@@ -1088,7 +1088,7 @@ namespace Servy.CLI.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ensure the service is installed, the executable path is valid, and the service account has &apos;Log On As Service&apos; rights..
+        ///   Looks up a localized string similar to Ensure the service is installed, the executable path is valid, and the service account has the &apos;Log on as a service&apos; right..
         /// </summary>
         public static string Msg_StartServiceSuggestion {
             get {
