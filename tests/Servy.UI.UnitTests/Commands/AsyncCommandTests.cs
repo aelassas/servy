@@ -85,6 +85,27 @@ namespace Servy.UI.UnitTests.Commands
             Assert.True(canExecuteWhenIdle);
         }
 
+        [Fact]
+        public void CanExecute_WithAParameter_HandsItToThePredicate()
+        {
+            // Arrange
+            var parameter = new object();
+            object seen = null;
+            var command = new AsyncCommand(
+                _ => Task.CompletedTask,
+                p =>
+                {
+                    seen = p;
+                    return true;
+                });
+
+            // Act
+            command.CanExecute(parameter);
+
+            // Assert
+            Assert.Same(parameter, seen);
+        }
+
         #endregion
 
         #region ExecuteAsync (Logic & Re-entrancy)
@@ -283,6 +304,33 @@ namespace Servy.UI.UnitTests.Commands
             Assert.True(command.CanExecute(null));
         }
 
+        [Fact]
+        public async Task Execute_WithAParameter_HandsItToThePredicateAndTheDelegate()
+        {
+            // Arrange
+            var parameter = new object();
+            object seenByPredicate = null;
+            object seenByDelegate = null;
+            var command = new AsyncCommand(
+                p =>
+                {
+                    seenByDelegate = p;
+                    return Task.CompletedTask;
+                },
+                p =>
+                {
+                    seenByPredicate = p;
+                    return true;
+                });
+
+            // Act
+            await ExecuteAndWaitAsync(command, parameter);
+
+            // Assert
+            Assert.Same(parameter, seenByPredicate);
+            Assert.Same(parameter, seenByDelegate);
+        }
+
         #endregion
 
         [Fact]
@@ -307,8 +355,9 @@ namespace Servy.UI.UnitTests.Commands
         /// waits (bounded) for the async void operation to finish and restores the previous context.
         /// </summary>
         /// <param name="command">The command to execute.</param>
+        /// <param name="parameter">The command parameter, as WPF hands it to <see cref="AsyncCommand.Execute"/>.</param>
         /// <returns>The context the operation ran under, for the caller's own assertions.</returns>
-        private static async Task<TestSynchronizationContext> ExecuteAndWaitAsync(AsyncCommand command)
+        private static async Task<TestSynchronizationContext> ExecuteAndWaitAsync(AsyncCommand command, object parameter = null)
         {
             var previousContext = SynchronizationContext.Current;
             var testContext = new TestSynchronizationContext();
@@ -316,7 +365,7 @@ namespace Servy.UI.UnitTests.Commands
             {
                 SynchronizationContext.SetSynchronizationContext(testContext);
 
-                command.Execute(null);
+                command.Execute(parameter);
 
                 // Bound the wait: a change that leaves an operation pending must fail the run
                 // rather than hang it.
