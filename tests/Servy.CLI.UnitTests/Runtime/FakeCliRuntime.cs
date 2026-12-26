@@ -39,6 +39,18 @@ namespace Servy.CLI.UnitTests.Runtime
         /// <summary>Gets or sets the exception <see cref="EnsureServiceBinariesAsync"/> throws, or <see langword="null"/> to succeed.</summary>
         public Exception EnsureServiceBinariesThrows { get; set; }
 
+        /// <summary>Gets the connection string, the AES key path and the AES IV path <see cref="EnsureDatabase"/> received, in that order.</summary>
+        public string[] DatabaseSettings { get; private set; }
+
+        /// <summary>Gets the database context <see cref="EnsureDatabase"/> received.</summary>
+        public IAppDbContext DbContext { get; private set; }
+
+        /// <summary>Gets the encryption service <see cref="EnsureDatabase"/> received.</summary>
+        public ISecureData SecureData { get; private set; }
+
+        /// <summary>Gets the token <see cref="EnsureServiceBinariesAsync"/> received.</summary>
+        public CancellationToken BinariesToken { get; private set; }
+
         public bool IsSqliteVersionSafe(out string detectedVersion)
         {
             Calls.Add(nameof(IsSqliteVersionSafe));
@@ -55,12 +67,16 @@ namespace Servy.CLI.UnitTests.Runtime
         public void EnsureDatabase(string connectionString, string aesKeyFilePath, string aesIVFilePath, IAppDbContext dbContext, ISecureData secureData)
         {
             Calls.Add(nameof(EnsureDatabase));
+            DatabaseSettings = new[] { connectionString, aesKeyFilePath, aesIVFilePath };
+            DbContext = dbContext;
+            SecureData = secureData;
             if (EnsureDatabaseThrows != null) throw EnsureDatabaseThrows;
         }
 
         public Task EnsureServiceBinariesAsync(IServiceRepository serviceRepository, Func<string, IServiceControllerWrapper> controllerFactory, CancellationToken cancellationToken)
         {
             Calls.Add(nameof(EnsureServiceBinariesAsync));
+            BinariesToken = cancellationToken;
             if (EnsureServiceBinariesThrows != null) throw EnsureServiceBinariesThrows;
             return Task.CompletedTask;
         }
