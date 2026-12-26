@@ -424,6 +424,26 @@ try {
     }
     Write-Host "  [OK] The caller's moniker reaches ISCC.exe unchanged." -ForegroundColor Gray
 
+    # --- ISCC.exe is given the script, the version, the architecture and the configuration --
+    # Non-default values, so a directive that is dropped or hard-coded cannot pass.
+
+    # Arrange
+    $argsLog = Join-Path $tempDir "args-attempts.txt"
+    $argsCompiler = Join-Path $tempDir "iscc-args.ps1"
+    New-FakeInnoCompiler -Path $argsCompiler -AttemptLog $argsLog -FailuresBeforeSuccess 0
+    $expectedArgs = "probe.iss /DMyAppVersion=9.8 /DArch=arm64 /DBuildConfiguration=Debug /DTfm=$probeTfm"
+
+    # Act
+    Invoke-BuildInstaller -InnoCompiler $argsCompiler -IssFile "probe.iss" -Version "9.8" -Arch "arm64" -BuildConfiguration "Debug" -Tfm $probeTfm | Out-Null
+    $actualArgs = (Get-Content -LiteralPath $argsLog -Raw).Trim()
+
+    # Assert
+    if ($actualArgs -ne $expectedArgs) {
+        Write-Host "FAIL: ISCC.exe was given '$actualArgs' instead of '$expectedArgs'." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "  [OK] ISCC.exe receives the script, version, architecture and configuration of the caller." -ForegroundColor Gray
+
     Write-Host ""
     Write-Host "SUCCESS: publish-common.ps1 retry policy, moniker and exclusion list tests passed." -ForegroundColor Green
     exit 0
