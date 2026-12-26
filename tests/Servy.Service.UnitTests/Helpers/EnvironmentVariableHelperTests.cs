@@ -219,6 +219,25 @@ namespace Servy.Service.UnitTests.Helpers
         }
 
         [Fact]
+        public void ExpandEnvironmentVariables_ReferenceInADifferentCase_IsExpandedByBothOverloads()
+        {
+            // Arrange - environment variable names ignore case on Windows
+            var vars = new List<EnvironmentVariable>
+            {
+                new EnvironmentVariable { Name = "SERVY_TEST_LOG_DIR", Value = "C:\\Logs" },
+                new EnvironmentVariable { Name = "SERVY_TEST_APP_HOME", Value = "%servy_test_log_dir%\\bin" }
+            };
+
+            // Act
+            var expanded = EnvironmentVariableHelper.ExpandEnvironmentVariables(vars, allowOverriddenRuntimeVars: false);
+            string result = EnvironmentVariableHelper.ExpandEnvironmentVariables("--log %Servy_Test_Log_Dir%", expanded);
+
+            // Assert
+            Assert.Equal("C:\\Logs\\bin", expanded["SERVY_TEST_APP_HOME"]);
+            Assert.Equal("--log C:\\Logs", result);
+        }
+
+        [Fact]
         public void ExpandEnvironmentVariables_CustomRefToVarHoldingSystemPlaceholder_ResolvesFully()
         {
             // Arrange
