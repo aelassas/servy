@@ -321,6 +321,27 @@ namespace Servy.Service.UnitTests.Helpers
             Assert.Equal("C:\\MyApp\\data", result);
         }
 
+        [Fact]
+        public void ExpandEnvironmentVariables_ReplacedSystemVariableReachedThroughAnotherVariable_UsesTheConfiguredValue()
+        {
+            // Arrange - SERVY_TEST_ROOT exists in the system and is replaced; LEAF reaches it through MIDDLE,
+            // and ROOT is listed first, so only a second pass can substitute it in LEAF
+            SetTempOsVariable("SERVY_TEST_ROOT", "C:\\Inherited");
+            var vars = new List<EnvironmentVariable>
+            {
+                new EnvironmentVariable { Name = "SERVY_TEST_ROOT", Value = "C:\\Configured" },
+                new EnvironmentVariable { Name = "SERVY_TEST_LEAF", Value = "%SERVY_TEST_MIDDLE%\\bin" },
+                new EnvironmentVariable { Name = "SERVY_TEST_MIDDLE", Value = "%SERVY_TEST_ROOT%\\app" }
+            };
+
+            // Act
+            var expanded = EnvironmentVariableHelper.ExpandEnvironmentVariables(vars, allowOverriddenRuntimeVars: false);
+
+            // Assert
+            Assert.Equal("C:\\Configured\\app", expanded["SERVY_TEST_MIDDLE"]);
+            Assert.Equal("C:\\Configured\\app\\bin", expanded["SERVY_TEST_LEAF"]);
+        }
+
         #endregion
 
         #region Percent Escaping (%%) Paths
