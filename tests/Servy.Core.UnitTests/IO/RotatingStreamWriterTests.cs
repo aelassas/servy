@@ -681,6 +681,36 @@ namespace Servy.Core.UnitTests.IO
             Assert.False(File.Exists(older), "The pass must still run and delete the expired rotated file.");
         }
 
+        /// <summary>
+        /// Two logs can share a folder and the start of their name. Retention of one must not count or delete the
+        /// rotated files of the other (#603).
+        /// </summary>
+        /// <param name="otherFile">A file that matches the search pattern but is not a rotated file of this log.</param>
+        [Theory]
+        [InlineData("service.err.20200101_000000.log")] // a rotated file of service.err.log
+        [InlineData("service.20200101_000000.bak.log")] // a copy someone made of a rotated file
+        public void EnforceMaxRotations_StampIsOnlyPartOfTheMiddle_FileIsNeverDeleted(string otherFile)
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "service.log");
+            string other = Path.Combine(TempDirectory, otherFile);
+            string newest = Path.Combine(TempDirectory, "service.20260325_000002.log");
+            File.WriteAllText(other, "not a rotated file of service.log");
+            File.WriteAllText(newest, "new");
+            File.SetLastWriteTimeUtc(other, DateTime.UtcNow.AddHours(-1));
+            File.SetLastWriteTimeUtc(newest, DateTime.UtcNow);
+
+            using (var writer = CreateWriter(baseLog, maxRotations: 1))
+            {
+                // Act
+                TestReflection.InvokeNonPublic(writer, "EnforceMaxRotations");
+            }
+
+            // Assert
+            Assert.True(File.Exists(other), "Retention may only delete the rotated files of its own log.");
+            Assert.True(File.Exists(newest), "The newest rotated file is within the retention limit.");
+        }
+
         [Fact]
         public void EnforceMaxRotations_UsesLocalTimeOrderingClock_WhenConfigured()
         {
