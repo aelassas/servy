@@ -386,6 +386,25 @@ namespace Servy.UI.UnitTests.Validation
             _validationRulesMock.Verify(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task ValidateAsync_SkipPathExistenceChecks_HandsTheImportModeToTheRules(bool importMode)
+        {
+            // Arrange
+            var dto = new ServiceDto { Name = "Staged", ExecutablePath = @"D:\NotDeployed\app.exe" };
+            _validationRulesMock
+                .Setup(r => r.Validate(dto, null, null, It.IsAny<bool>(), true))
+                .Returns(new ValidationResult());
+
+            // Act
+            var result = await _validator.ValidateAsync(dto, null, null, importMode, skipPathExistenceChecks: true, cancellationToken: CancellationToken.None);
+
+            // Assert
+            Assert.True(result);
+            _validationRulesMock.Verify(r => r.Validate(dto, null, null, importMode, true), Times.Once);
+        }
+
         [Fact]
         public async Task ValidateAsync_SkipPathExistenceChecksFalse_UsesTheStrictRules()
         {
