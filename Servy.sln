@@ -28,6 +28,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "_global", "_global", "{02EA
 		llms.txt = llms.txt
 		README.md = README.md
 		Update-FileHelpers.ps1 = Update-FileHelpers.ps1
+		Update-Year.ps1 = Update-Year.ps1
+		Update-Year.test.ps1 = Update-Year.test.ps1
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "apps", "apps", "{525B29D4-743C-4A5B-BFB6-82A3F981495E}"
@@ -80,6 +82,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "workflows", "workflows", "{
 		.github\workflows\sonar.yml = .github\workflows\sonar.yml
 		.github\workflows\test-project.yml = .github\workflows\test-project.yml
 		.github\workflows\test.yml = .github\workflows\test.yml
+		.github\workflows\update-year.yml = .github\workflows\update-year.yml
 		.github\workflows\wiki.yml = .github\workflows\wiki.yml
 		.github\workflows\winget.yml = .github\workflows\winget.yml
 	EndProjectSection
