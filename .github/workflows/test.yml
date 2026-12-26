@@ -35,6 +35,7 @@ on:
       - '.github/workflows/scoop.yml'
       - '.github/workflows/security.yml'
       - '.github/workflows/sonar.yml'
+      - '.github/workflows/update-year.yml'
       - '.github/workflows/wiki.yml'
       - '.github/workflows/winget.yml'
   pull_request:

@@ -36,6 +36,7 @@ on:
       - '.github/workflows/security.yml'
       - '.github/workflows/test-project.yml'
       - '.github/workflows/test.yml'
+      - '.github/workflows/update-year.yml'
       - '.github/workflows/wiki.yml'
       - '.github/workflows/winget.yml'
   # pull_request:
