@@ -2609,10 +2609,10 @@ namespace Servy.Core.UnitTests.IO
     /// <summary>
     /// Covers the <see cref="RotatingStreamWriter"/> behaviour that is only observable through the static
     /// <c>Logger</c>: the <c>EnforceMaxRotations</c> "Persistent failure" escalations, the capture-disabled,
-    /// oversize, rotation-gate and circuit-breaker messages, and the recreation of a deleted or renamed log
-    /// file. Asserting on that writer requires <see cref="LoggerCollection"/>, so these cases live in a class
-    /// of their own rather than taking the whole of <see cref="RotatingStreamWriterTests"/> out of parallel
-    /// execution.
+    /// oversize, rotation-gate, circuit-breaker, deferred-rename and failed-flush messages, and the recreation
+    /// of a deleted or renamed log file. Asserting on that writer requires <see cref="LoggerCollection"/>, so
+    /// these cases live in a class of their own rather than taking the whole of
+    /// <see cref="RotatingStreamWriterTests"/> out of parallel execution.
     /// </summary>
     [Collection(LoggerCollection.Name)] // the cases that assert on log output read it through the static Logger
     public class RotatingStreamWriterRetentionAlarmTests : TempDirectoryTestBase
