@@ -400,6 +400,7 @@ namespace Servy.Core.UnitTests.Logging
         [Theory]
         [InlineData("Line1\nLine2", "Line1 ; Line2")]
         [InlineData("Line1\r\nLine2", "Line1 ; Line2")]
+        [InlineData("Line1\rLine2", "Line1 ; Line2")]     // Lone carriage return
         [InlineData("Line1\u2028Line2", "Line1 ; Line2")] // Unicode Line Separator
         [InlineData("Line1\u2029Line2", "Line1 ; Line2")] // Unicode Paragraph Separator
         [InlineData("Line1\u0085Line2", "Line1 ; Line2")] // Next Line (NEL)
