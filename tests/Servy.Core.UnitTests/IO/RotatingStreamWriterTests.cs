@@ -2603,6 +2603,59 @@ namespace Servy.Core.UnitTests.IO
             Assert.Equal("second" + Environment.NewLine, File.ReadAllText(_logFilePath));
         }
 
+        /// <summary>
+        /// Several writes can wait for the same rotation. All of them must continue when it ends, not only one.
+        /// </summary>
+        [Fact]
+        public void WriteLine_TwoWritesWaitForTheSameRotation_BothContinueWhenItEnds()
+        {
+            // Arrange
+            RotatingStreamWriter? writer = null;
+            var waiting = new List<Thread>();
+            bool renameIsNext = false;
+
+            // CheckRotation reads the clock after the write, so the next path check is the one before the rename
+            Func<DateTime> clock = () =>
+            {
+                renameIsNext = writer != null && waiting.Count == 0;
+                return DateTime.UtcNow;
+            };
+
+            // Runs on the rotating thread, outside the writer's lock, while the rename is still pending
+            Func<string, bool> pathCheck = _ =>
+            {
+                if (renameIsNext)
+                {
+                    renameIsNext = false;
+                    foreach (string line in new[] { "second", "third" })
+                    {
+                        var thread = new Thread(() => writer!.WriteLine(line)) { IsBackground = true };
+                        waiting.Add(thread);
+                        thread.Start();
+                    }
+                    SpinWait.SpinUntil(() => waiting.All(t => (t.ThreadState & ThreadState.WaitSleepJoin) != 0), TestTimeouts.CiGenerous);
+                }
+
+                return false;
+            };
+
+            using (writer = CreateRefusingWriter(_logFilePath, pathCheck, (handle, path) => true, rotationSizeInBytes: 100, timeProvider: clock))
+            {
+                writer.RotationWaitTimeoutMs = 2 * TestTimeouts.CiGenerousMs; // only the end of the rotation may end the waits
+
+                // Act
+                writer.WriteLine(new string('X', 100));
+
+                // Assert
+                Assert.Equal(2, waiting.Count);
+                Assert.All(waiting, t => Assert.True(t.Join(TestTimeouts.CiGenerous), "The end of the rotation did not release every waiting write."));
+            }
+
+            string content = File.ReadAllText(_logFilePath);
+            Assert.Contains("second", content, StringComparison.Ordinal);
+            Assert.Contains("third", content, StringComparison.Ordinal);
+        }
+
         #endregion
     }
 
