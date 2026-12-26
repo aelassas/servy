@@ -73,7 +73,8 @@ Get-Content -LiteralPath $configPath | ForEach-Object {
     if ($_ -match "^\s*$") { return }
     if ($_ -match "^\s*([^=]+)=(.*)$") {
         $key = $matches[1].Trim().ToUpperInvariant()
-        $val = $matches[2]
+        # Trim first: the quote patterns below are anchored, so a space next to a quote would keep the quotes.
+        $val = $matches[2].Trim()
 
         # CONFIG PARSER: strip surrounding quotes and any trailing inline comment.
         # A quoted value may contain '#' safely; only an unquoted value has its
