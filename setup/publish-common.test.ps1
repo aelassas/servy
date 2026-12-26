@@ -444,8 +444,57 @@ try {
     }
     Write-Host "  [OK] ISCC.exe receives the script, version, architecture and configuration of the caller." -ForegroundColor Gray
 
+    # --- Assert-ServyVersion accepts Major.Minor only ---------------------------------
+
+    # Arrange
+    $rejectedVersions = @("1", "1.2.3", "v1.2", "1.2-beta", "1.x")
+    $wronglyAccepted = @()
+    $validError = $null
+
+    # Act
+    try { Assert-ServyVersion -Version "11.3" } catch { $validError = $_ }
+    foreach ($candidate in $rejectedVersions) {
+        $rejection = $null
+        try { Assert-ServyVersion -Version $candidate } catch { $rejection = $_ }
+        if ($null -eq $rejection -or -not $rejection.Exception.Message.Contains("'$candidate'")) { $wronglyAccepted += $candidate }
+    }
+
+    # Assert
+    if ($null -ne $validError -or $wronglyAccepted.Count -ne 0) {
+        Write-Host "FAIL: Assert-ServyVersion refused '11.3' ('$validError') or did not refuse by name: $($wronglyAccepted -join ', ')." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "  [OK] Assert-ServyVersion accepts Major.Minor only and names the refused value." -ForegroundColor Gray
+
+    # --- New-PortablePackage passes both paths to 7-Zip and stops on a non-zero exit code --
+
+    # Arrange: stand-ins for 7z.exe, one that records its arguments and one that fails
+    $sevenZipLog = Join-Path $tempDir "7z-args.txt"
+    $sevenZipOk = Join-Path $tempDir "7z-ok.ps1"
+    $sevenZipFail = Join-Path $tempDir "7z-fail.ps1"
+    Set-Content -LiteralPath $sevenZipOk -Value "Set-Content -LiteralPath '$sevenZipLog' -Value `$args", "exit 0" -Encoding UTF8
+    Set-Content -LiteralPath $sevenZipFail -Value "exit 2" -Encoding UTF8
+    $packageError = $null
+
+    # Act
+    New-PortablePackage -SevenZipExe $sevenZipOk -OutputArchive "out dir/pkg.7z" -PackageFolder "stage dir/pkg" | Out-Null
+    $sevenZipArgs = @(Get-Content -LiteralPath $sevenZipLog)
+    try { New-PortablePackage -SevenZipExe $sevenZipFail -OutputArchive "pkg.7z" -PackageFolder "pkg" | Out-Null }
+    catch { $packageError = $_ }
+
+    # Assert
+    if ($sevenZipArgs[0] -ne "a" -or $sevenZipArgs[-2] -ne "out dir/pkg.7z" -or $sevenZipArgs[-1] -ne "stage dir/pkg") {
+        Write-Host "FAIL: 7-Zip was given '$($sevenZipArgs -join '|')'." -ForegroundColor Red
+        exit 1
+    }
+    if ($null -eq $packageError -or $packageError.Exception.Message -ne "7-Zip failed with exit code 2") {
+        Write-Host "FAIL: a failing 7-Zip run should throw its exit code, got '$packageError'." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "  [OK] New-PortablePackage passes both paths to 7-Zip and throws on a non-zero exit code." -ForegroundColor Gray
+
     Write-Host ""
-    Write-Host "SUCCESS: publish-common.ps1 retry policy, moniker and exclusion list tests passed." -ForegroundColor Green
+    Write-Host "SUCCESS: publish-common.ps1 retry policy, moniker, exclusion list, version and portable package tests passed." -ForegroundColor Green
     exit 0
 }
 catch {
