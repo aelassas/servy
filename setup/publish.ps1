@@ -25,7 +25,9 @@
     Requirements:
         1. .NET SDK (dotnet CLI must be available in PATH).
         2. Inno Setup (ISCC.exe) installed and accessible.
-        3. 7-Zip installed with `7z` available in PATH.
+        3. 7-Zip (7z.exe) installed and accessible.
+    ISCC.exe and 7z.exe are resolved by Resolve-Tool (tools-config.ps1): SERVY_TOOL_ISCC / SERVY_TOOL_7z,
+    then PATH, then the default installation folders.
 #>
 # publish.ps1
 # Main setup bundle script for building the self-contained installer.
