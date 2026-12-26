@@ -601,7 +601,7 @@ namespace Servy.Core.UnitTests.Logging
 
         /// <summary>
         /// Splits the captured log text into entries without depending on the host's line
-        /// terminator, so the assertions read the same on the Windows runner and here.
+        /// terminator, so the assertions read the same on every platform.
         /// </summary>
         private static string[] ReadEntries(string content)
         {
@@ -745,8 +745,8 @@ namespace Servy.Core.UnitTests.Logging
         {
             // Arrange
             // Two open "[Inner -> " contexts are outstanding when the cap is hit: Middle (depth 1)
-            // and the huge leaf (depth 2). The only other truncation test puts its payload on a flat
-            // exception, so the cut always lands at depth 0 where there is nothing to close.
+            // and the huge leaf (depth 2). The other truncation tests put their payload on a flat
+            // exception, so their cut always lands at depth 0 where there is nothing to close.
             int cap = AppConfig.LoggerMaxFormattedExceptionLength;
             var leaf = new Exception(new string('x', cap + 1024));
             var ex = new Exception("Root", new Exception("Middle", leaf));
