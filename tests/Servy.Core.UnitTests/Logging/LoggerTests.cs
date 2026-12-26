@@ -1009,6 +1009,29 @@ namespace Servy.Core.UnitTests.Logging
             Assert.Equal(innerBracketCount, closingBracketCount);
         }
 
+        [Fact]
+        public void FormatException_SiblingAfterAChainOverTheDepthLimit_IsStillWritten()
+        {
+            // Arrange
+            var deep = new Exception("Deep end");
+            for (int i = 0; i < AppConfig.LoggerMaxInnerExceptionDepth; i++)
+            {
+                deep = new Exception("Deep wrapper", deep);
+            }
+
+            var sibling = new InvalidOperationException("Sibling after the deep chain");
+            Logger.Initialize(_testFileName);
+
+            // Act
+            Logger.Error("Deep sibling", new AggregateException("Batch failed", deep, sibling));
+            Logger.Shutdown();
+
+            // Assert
+            string content = File.ReadAllText(_fullLogPath);
+            Assert.Contains("[Inner -> ... depth limit reached]", content);
+            Assert.EndsWith(" [Inner -> InvalidOperationException: Sibling after the deep chain]", IsolateExceptionSegment(content, "Deep sibling"));
+        }
+
         #endregion
 
         #region Dynamic Configuration Setters Tests
