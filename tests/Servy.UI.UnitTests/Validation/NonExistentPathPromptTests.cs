@@ -2,6 +2,7 @@ using Moq;
 using Servy.Core.DTOs;
 using Servy.Core.Helpers;
 using Servy.Core.Resources;
+using Servy.Testing;
 using Servy.UI.Services;
 using Servy.UI.Validation;
 
@@ -12,6 +13,8 @@ namespace Servy.UI.UnitTests.Validation
     /// missing-path import and install prompts, so the decision tests live here; each application keeps only the tests
     /// that prove it passes its own arguments.
     /// </summary>
+    // LogCapture re-initializes the process-wide static Logger, so every class that uses it runs in one collection
+    [Collection("StaticLogger")]
     public class NonExistentPathPromptTests
     {
         private const string Caption = "Test caption";
@@ -269,6 +272,58 @@ namespace Servy.UI.UnitTests.Validation
             Assert.False(result);
             Assert.Equal(string.Format(Strings.Msg_InstallPathsNotFoundConfirmation, "- executable path: " + NotDeployedExe), prompt());
             _messageBoxServiceMock.Verify(m => m.ShowConfirmAsync(It.IsAny<string>(), Caption), Times.Once);
+        }
+
+        #endregion
+
+        #region Log Lines
+
+        [Theory]
+        [InlineData(true, "XML file 'import.xml' imported with paths that do not exist on this machine:")]
+        [InlineData(false, "XML import of 'import.xml' declined: its paths do not exist on this machine.")]
+        public async Task ConfirmImportAsync_PathsDoNotExist_LogsTheAnswer(bool answer, string expected)
+        {
+            // Arrange
+            PathsExist(false);
+            AnswerPrompt(answer);
+            var skipped = (true, (string?)null, (ServiceDto?)NotDeployedDto());
+
+            // Act
+            var log = await LogCapture.RunAsync(async () =>
+            {
+                await NonExistentPathPrompt.ConfirmImportAsync(
+                    _processHelperMock.Object, _messageBoxServiceMock.Object, Caption, skipped, "XML", "import.xml");
+            });
+
+            // Assert: the accepted import also names each missing path
+            Assert.Contains(expected, log);
+            Assert.Equal(answer, log.Contains(NotDeployedExe));
+        }
+
+        [Theory]
+        [InlineData(false, false, "Install of 'StagedService' stopped: its configuration is not valid.")]
+        [InlineData(true, false, "Install of 'StagedService' cancelled: its paths do not exist on this machine.")]
+        [InlineData(true, true, "Installing 'StagedService' with paths that do not exist on this machine:")]
+        public async Task ConfirmInstallAsync_PathsDoNotExist_LogsTheOutcome(bool valid, bool answer, string expected)
+        {
+            // Arrange
+            PathsExist(false);
+            AnswerPrompt(answer);
+            var dto = NotDeployedDto();
+            _validatorMock
+                .Setup(v => v.ValidateAsync(dto, null, null, true, true, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(valid);
+
+            // Act
+            var captured = await LogCapture.RunAsync(() => NonExistentPathPrompt.ConfirmInstallAsync(
+                _processHelperMock.Object, _validatorMock.Object, _messageBoxServiceMock.Object, Caption, dto,
+                wrapperExePath: null, confirmPassword: null, importMode: true, validateWhenAllPathsExist: false,
+                TestContext.Current.CancellationToken));
+
+            // Assert: the confirmed install also names each missing path
+            Assert.Equal(answer, captured.Result);
+            Assert.Contains(expected, captured.Log);
+            Assert.Equal(answer, captured.Log.Contains(NotDeployedExe));
         }
 
         #endregion
