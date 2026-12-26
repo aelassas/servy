@@ -2473,6 +2473,57 @@ namespace Servy.Core.UnitTests.IO
             Assert.True(TestReflection.GetField<bool>(writer, "_captureDisabled"));
         }
 
+        /// <summary>
+        /// A write that arrives while another thread is renaming the log must wait, or it opens the file that is
+        /// about to be archived (#1357).
+        /// </summary>
+        [Fact]
+        public void WriteLine_AnotherThreadIsRotating_WaitsUntilTheRenameIsDone()
+        {
+            // Arrange
+            RotatingStreamWriter? writer = null;
+            Thread? second = null;
+            bool renameIsNext = false;
+            bool secondWriteWaited = false;
+
+            // CheckRotation reads the clock after the write, so the next path check is the one before the rename
+            Func<DateTime> clock = () =>
+            {
+                renameIsNext = writer != null && second == null;
+                return DateTime.UtcNow;
+            };
+
+            // Runs on the rotating thread, outside the writer's lock, while the rename is still pending
+            Func<string, bool> pathCheck = _ =>
+            {
+                if (renameIsNext)
+                {
+                    renameIsNext = false;
+                    second = new Thread(() => writer!.WriteLine("second")) { IsBackground = true };
+                    second.Start();
+                    SpinWait.SpinUntil(() => !second.IsAlive || (second.ThreadState & ThreadState.WaitSleepJoin) != 0, TestTimeouts.CiGenerous);
+                    secondWriteWaited = second.IsAlive;
+                }
+
+                return false;
+            };
+
+            using (writer = CreateRefusingWriter(_logFilePath, pathCheck, (handle, path) => true, rotationSizeInBytes: 10, timeProvider: clock))
+            {
+                writer.RotationWaitTimeoutMs = 2 * TestTimeouts.CiGenerousMs; // only the end of the rotation may end the wait
+
+                // Act
+                writer.WriteLine("a line longer than the rotation size");
+
+                // Assert
+                Assert.NotNull(second);
+                Assert.True(second.Join(TestTimeouts.CiGenerous), "The end of the rotation did not release the second write.");
+                Assert.True(secondWriteWaited, "The second write opened the log while its rename was still pending.");
+            }
+
+            Assert.Equal("second" + Environment.NewLine, File.ReadAllText(_logFilePath));
+        }
+
         #endregion
     }
 
