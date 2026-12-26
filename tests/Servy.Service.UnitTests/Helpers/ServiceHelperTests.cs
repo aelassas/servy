@@ -1607,6 +1607,19 @@ namespace Servy.Service.UnitTests.Helpers
             Assert.Equal(input, result);
         }
 
+        [Theory]
+        [InlineData("{\"password\":\"my secret\"} started", "{\"password\":********} started")]
+        [InlineData("[PASSWORD=\"my secret\"] started", "[PASSWORD=********] started")]
+        [InlineData("Server=db;Password=\"my secret\";Encrypt=true", "Server=db;Password=********;Encrypt=true")]
+        public void MaskRawArguments_QuotedValueBeforeADelimiter_KeepsWhatFollows(string input, string expected)
+        {
+            // Arrange & Act
+            var result = ServiceHelper.MaskRawArguments(input);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
         [Fact]
         public void MaskRawArguments_LongRunOfUrlStarts_DoesNotTimeOut()
         {
