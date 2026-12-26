@@ -1581,6 +1581,38 @@ namespace Servy.Core.UnitTests.IO
         }
 
         /// <summary>
+        /// A write that is woken while a rotation is still in progress must wait again, or it opens the file that is
+        /// about to be archived (#1357).
+        /// </summary>
+        [Fact]
+        public void WriteLine_WokenWhileARotationIsStillInProgress_WaitsAgain()
+        {
+            // Arrange
+            using (var writer = CreateWriter(_logFilePath))
+            {
+                writer.RotationWaitTimeoutMs = 2 * TestTimeouts.CiGenerousMs; // only the pulse below may end the first wait
+                var gate = TestReflection.GetField<object>(writer, "_lock");
+                TestReflection.SetField(writer, "_rotationInProgress", true);
+                var caller = new Thread(() => writer.WriteLine("line during a rotation")) { IsBackground = true };
+                caller.Start();
+                Assert.True(SpinWait.SpinUntil(() => (caller.ThreadState & ThreadState.WaitSleepJoin) != 0, TestTimeouts.CiGenerous), "The write never waited for the rotation.");
+
+                // Act: wake the write without ending the rotation; its second wait is short and times out
+                lock (gate)
+                {
+                    writer.RotationWaitTimeoutMs = 50;
+                    Monitor.PulseAll(gate);
+                }
+                bool returned = caller.Join(TestTimeouts.CiGenerous);
+                TestReflection.SetField(writer, "_rotationInProgress", false); // let Dispose pass the gate
+
+                // Assert
+                Assert.True(returned, "The second wait never timed out.");
+                Assert.False(File.Exists(_logFilePath), "A write must not open the log while a rotation is in progress.");
+            }
+        }
+
+        /// <summary>
         /// Drives a REAL rotation and lets WriteInternal's own finally block release the parked
         /// writer. <see cref="WaitForRotationToSettle_WhenRotationCompletes_WakesBlockedWriterAndWritesLine"/>
         /// pulses the gate from the test thread instead, so the production
