@@ -38,18 +38,8 @@ namespace Servy.Core.IntegrationTests.Helpers
         {
             foreach (var process in _trackedProcesses)
             {
-                try
-                {
-                    if (!process.HasExited)
-                    {
-                        process.Kill();
-                    }
-                    process.Dispose();
-                }
-                catch
-                {
-                    // Swallow cleanup errors to prevent test runner crashes
-                }
+                // The whole tree: a parent can be tracked while its child is not, when the spawn failed halfway
+                TestProcessCleanup.KillAndDispose(process);
             }
 
             foreach (var file in _tempFiles)

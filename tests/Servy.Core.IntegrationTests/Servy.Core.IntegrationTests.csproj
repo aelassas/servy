@@ -128,6 +128,7 @@
     <Compile Include="Helpers\ProcessIntegrationTestsCollection.cs" />
     <Compile Include="Helpers\ProcessKillerIntegrationTests.cs" />
     <Compile Include="Helpers\ResourceHelperIntegrationTests.cs" />
+    <Compile Include="Helpers\TestProcessStarterIntegrationTests.cs" />
     <Compile Include="Logging\EventLogLoggerIntegrationTests.cs" />
     <Compile Include="Logging\PowerShellEventIdsIntegrationTests.cs" />
     <Compile Include="NamedPipes\NamedPipesServiceIntegrationTests.cs" />
