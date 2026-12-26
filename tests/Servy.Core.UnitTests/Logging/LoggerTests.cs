@@ -791,6 +791,24 @@ namespace Servy.Core.UnitTests.Logging
         }
 
         [Fact]
+        public void FormatException_SiblingAfterANestedChain_ClosesEveryLevelOfTheChainFirst()
+        {
+            // Arrange
+            var first = new InvalidOperationException("Task A failed", new TimeoutException("Cause of A"));
+            var second = new InvalidOperationException("Task B failed");
+            Logger.Initialize(_testFileName);
+
+            // Act
+            Logger.Error("Nested sibling", new AggregateException("Batch failed", first, second));
+            Logger.Shutdown();
+
+            // Assert: Task B is a sibling of Task A, not a child of it
+            Assert.Contains(
+                "[Inner -> InvalidOperationException: Task A failed [Inner -> TimeoutException: Cause of A]] [Inner -> InvalidOperationException: Task B failed]",
+                File.ReadAllText(_fullLogPath));
+        }
+
+        [Fact]
         public void FormatException_UnrollsReflectionTypeLoadException_HandlesNullAndNonNullLoaderExceptions()
         {
             // Arrange
