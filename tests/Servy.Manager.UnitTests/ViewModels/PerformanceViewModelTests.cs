@@ -962,8 +962,10 @@ namespace Servy.Manager.UnitTests.ViewModels
             }, createApp: true);
         }
 
-        [Fact]
-        public void SelectedService_ReturnToAnOlderService_MakesItTheMostRecentlyUsedOne()
+        [Theory]
+        [InlineData("Older")]
+        [InlineData("OLDER")] // the service name in another case is the same service
+        public void SelectedService_ReturnToAnOlderService_MakesItTheMostRecentlyUsedOne(string returnName)
         {
             Helper.RunOnSTA(() =>
             {
@@ -972,17 +974,16 @@ namespace Servy.Manager.UnitTests.ViewModels
                 using (new AmbientAppServicesScope(services => services.AddSingleton(_mockProcessKiller.Object)))
                 using (var vm = CreateViewModel())
                 {
-                    var older = new PerformanceService { Name = "Older", Pid = 1 };
-                    SelectAndTick(vm, older, 10, 5);
+                    SelectAndTick(vm, new PerformanceService { Name = "Older", Pid = 1 }, 10, 5);
                     SelectAndTick(vm, new PerformanceService { Name = "Untouched", Pid = 2 }, 20, 5);
-                    Select(vm, older);
+                    Select(vm, new PerformanceService { Name = returnName, Pid = 1 });
                     SelectAndTick(vm, new PerformanceService { Name = "Third", Pid = 3 }, 30, 5);
 
                     // Act
                     Select(vm, null);
 
                     // Assert
-                    Assert.Equal(new[] { "Older", "Third" }, CachedNames(vm));
+                    Assert.Equal(new[] { returnName, "Third" }, CachedNames(vm));
                 }
             }, createApp: true);
         }
