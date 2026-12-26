@@ -171,6 +171,15 @@ $testCases = @(
     @{ Name = "Mail address stays"; Input = '--mail bob@example.com'; Expected = '--mail bob@example.com' },
     @{ Name = "Long run of URL starts does not time out"; Input = ("a://b:" * 15000) + "c@h"; Expected = ("a://b:" * 14999) + "a://********@h" },
 
+    # --- Each part of the compound-keyword separator, and each character that ends a quoted value ---
+    # Arrange (the loop below is the Act and the Assert)
+    @{ Name = "Hyphenated flag: --access-key"; Input = "myapp.exe --access-key abc123"; Expected = "myapp.exe --access-key ********" },
+    @{ Name = "Underscored compound: CONN_STR"; Input = "CONN_STR=abc123"; Expected = "CONN_STR=********" },
+    @{ Name = "Prefixed underscored compound: MYAPI_KEY"; Input = "MYAPI_KEY=abc123"; Expected = "MYAPI_KEY=********" },
+    @{ Name = "Quoted value before a closing brace"; Input = '{"password":"my secret"} started'; Expected = '{"password":********} started' },
+    @{ Name = "Quoted value before a closing bracket"; Input = '[PASSWORD="my secret"] started'; Expected = '[PASSWORD=********] started' },
+    @{ Name = "Quoted value before a semicolon"; Input = 'Server=db;Password="my secret";Encrypt=true'; Expected = 'Server=db;Password=********;Encrypt=true' },
+
     @{ Name = "False Positive Boundary Exemption"; Input = "PASSWORDLESS login attempt"; Expected = "PASSWORDLESS login attempt" }
 )
 
@@ -257,7 +266,7 @@ foreach ($case in $testCases) {
     $timeoutParam = if ($case.ContainsKey("TimeoutMs")) { $case.TimeoutMs } else { 2000 }
     $actual = Protect-SensitiveString -Text $case.Input -TimeoutMs $timeoutParam
 
-    if ($actual -eq $case.Expected) {
+    if ($actual -ceq $case.Expected) {
         Write-Host "[PASS] " -ForegroundColor Green -NoNewline
         Write-Host "$($case.Name)" -ForegroundColor Gray
         $passedCount++
