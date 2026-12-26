@@ -2897,6 +2897,35 @@ namespace Servy.Core.UnitTests.IO
         }
 
         /// <summary>
+        /// The breaker is reset once: without it the reset message is logged again for every write until the
+        /// next rotation.
+        /// </summary>
+        [Fact]
+        public void CheckRotation_WritesAfterTheCooldown_LogTheBreakerResetOnce()
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "breaker-reset-once.log");
+            var now = new DateTime(2026, 6, 9, 9, 5, 0, DateTimeKind.Utc);
+            string log;
+
+            using (var writer = new RotatingStreamWriter(baseLog, true, 1024, false, DateRotationType.Daily, 0, false, () => now))
+            {
+                TestReflection.SetField(writer, "_rotationDisabled", true);
+                TestReflection.SetField(writer, "_disabledCooldownUntil", now.AddMilliseconds(-1));
+
+                // Act: both lines stay below the size limit, so no rotation resets the breaker instead
+                log = LogCapture.Run(() =>
+                {
+                    writer.WriteLine("first line after the cooldown");
+                    writer.WriteLine("second line after the cooldown");
+                });
+            }
+
+            // Assert
+            Assert.Equal(1, log.Split(new[] { "circuit breaker resetting" }, StringSplitOptions.None).Length - 1);
+        }
+
+        /// <summary>
         /// A writer that times out at the rotation gate drops its line (#6873); the <c>Logger.Warn</c> is
         /// the only trace of that. Without this case it can be deleted with every test green (#8268).
         /// </summary>
@@ -2961,6 +2990,30 @@ namespace Servy.Core.UnitTests.IO
             int minutes = AppConfig.LogRotationCriticalFailureCooldownMs / AppConfig.MillisecondsPerMinute;
             Assert.Contains("Log rotation critical failure", log, StringComparison.Ordinal);
             Assert.Contains($"Rotation will be disabled for {minutes} minutes", log, StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// A permanent rename failure is not retried: it is tried once and logged once.
+        /// </summary>
+        [Fact]
+        public void PerformPhysicalRotation_PermanentFailure_IsNotRetried()
+        {
+            // Arrange
+            string baseLog = Path.Combine(TempDirectory, "breaker-once.log");
+            string rotatedPath = Path.Combine(TempDirectory, "breaker-once.20260101_120000.log");
+            string log;
+
+            using (var writer = new RotatingStreamWriter(baseLog, true, 10, false, DateRotationType.Daily, 0, false))
+            {
+                // Act: an empty source path makes File.Move throw ArgumentException, which trips the breaker
+                log = LogCapture.Run(() =>
+                {
+                    TestReflection.InvokeNonPublic(writer, "PerformPhysicalRotation", new object[] { string.Empty, rotatedPath });
+                });
+            }
+
+            // Assert
+            Assert.Equal(1, log.Split(new[] { "Log rotation critical failure" }, StringSplitOptions.None).Length - 1);
         }
 
         /// <summary>
