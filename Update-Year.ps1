@@ -6,7 +6,7 @@
 
 .DESCRIPTION
     Updates the copyright year across the net48 branch using strict [System.IO.File] I/O
-    and Get-FileEncoding.ps1. Preserves each file's BOM policy and line endings,
+    and Get-FileEncoding.ps1. Preserves each file's encoding/BOM and line endings,
     pre-validates every target before writing, and skips files that are already up to date.
 
 .PARAMETER Year
@@ -48,7 +48,8 @@ if (-not (Test-Path -LiteralPath $encodingHelperPath)) {
 }
 . $encodingHelperPath
 
-$resolvedBaseDir = (Resolve-Path -LiteralPath $BaseDir).Path
+# ProviderPath, not Path: the [System.IO.File] calls below cannot open a PSDrive or provider-qualified path
+$resolvedBaseDir = (Resolve-Path -LiteralPath $BaseDir).ProviderPath
 
 # Exclude build, VCS, and dependency folders when scanning for AssemblyInfo.cs
 $excludedDirRegex = '[\\/](bin|obj|\.git|packages|node_modules|artifacts)([\\/]|$)'
@@ -61,13 +62,11 @@ $targets.Add(@{
     RelativePath = 'LICENSE.txt'
     FullPath     = Join-Path $resolvedBaseDir 'LICENSE.txt'
     Pattern      = '(?m)^(Copyright \(c\) )(\d{4})( Akram El Assas\r?)$'
-    ExpectBom    = $false
 })
 $targets.Add(@{
     RelativePath = 'src\Servy.CLI\Servy.psd1'
     FullPath     = Join-Path $resolvedBaseDir 'src\Servy.CLI\Servy.psd1'
     Pattern      = "(?m)^(\s*Copyright\s*=\s*'Copyright \u00A9 )(\d{4})( Akram El Assas\. All rights reserved\.'\r?)$"
-    ExpectBom    = $true
 })
 
 # Discover all AssemblyInfo.cs files in the repository
@@ -90,7 +89,6 @@ foreach ($file in $assemblyInfoFiles) {
         RelativePath = $relativePath
         FullPath     = $file.FullName
         Pattern      = $assemblyInfoPattern
-        ExpectBom    = $false
     })
 }
 
@@ -130,15 +128,13 @@ foreach ($target in $targets) {
         $updatedContent = $regex.Replace($content, $replacement, 1)
     }
 
-    $targetEncoding = New-Object System.Text.UTF8Encoding($target.ExpectBom, $true)
-
     $plan.Add([PSCustomObject]@{
         RelativePath   = $target.RelativePath
         FullPath       = $target.FullPath
         CurrentYear    = $currentYear
         NeedsUpdate    = ($updatedContent -cne $content)
         UpdatedContent = $updatedContent
-        TargetEncoding = $targetEncoding
+        TargetEncoding = $sourceEncoding
     })
 }
 
@@ -161,4 +157,5 @@ foreach ($item in $plan) {
     $updatedCount++
 }
 
-Write-Host "`nSummary: $updatedCount updated, $unchangedCount unchanged." -ForegroundColor Cyan
+$updatedLabel = if ($DryRun) { 'would be updated' } else { 'updated' }
+Write-Host "`nSummary: $updatedCount $updatedLabel, $unchangedCount unchanged." -ForegroundColor Cyan
