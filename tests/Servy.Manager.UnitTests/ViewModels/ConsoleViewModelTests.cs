@@ -874,6 +874,34 @@ namespace Servy.Manager.UnitTests.ViewModels
             });
         }
 
+        [Fact]
+        public void Dispose_DetachesThePausedStateEventsAndStopsTheLiveTailer()
+        {
+            // Arrange, Act & Assert
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange - a view is subscribed and a live tailer runs
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_mockProcessKiller.Object)))
+                {
+                    var vm = CreateViewModel();
+                    vm.PausedStateSaving += _ => { };
+                    vm.PausedStateRestored += _ => { };
+                    int sessionId = TestReflection.GetField<int>(vm, "_currentSessionId");
+                    TestReflection.InvokeNonPublic(vm, "StartLiveTail", "out.log", LogType.StdOut, 0L, DateTime.UtcNow, sessionId, CancellationToken.None);
+                    Assert.NotNull(TestReflection.GetField<LogTailer>(vm, "_activeStdoutTailer"));
+
+                    // Act
+                    vm.Dispose();
+
+                    // Assert
+                    Assert.Null(TestReflection.GetField<Action<ConsolePausedState>>(vm, "PausedStateSaving"));
+                    Assert.Null(TestReflection.GetField<Action<ConsolePausedState>>(vm, "PausedStateRestored"));
+                    Assert.Null(TestReflection.GetField<LogTailer>(vm, "_activeStdoutTailer"));
+                    Assert.Null(TestReflection.GetField<Delegate>(vm, "_stdoutTailerHandler"));
+                }
+            });
+        }
+
         #endregion
 
         #region Sorting Logic Proof Tests
