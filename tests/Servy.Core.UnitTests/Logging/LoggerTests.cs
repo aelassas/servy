@@ -10,6 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using System.Threading;
 using Xunit;
 
 namespace Servy.Core.UnitTests.Logging
@@ -1367,6 +1368,34 @@ namespace Servy.Core.UnitTests.Logging
             Assert.True(File.Exists(_writeFallbackPath), "Write fallback log should have been created for re-entrant logging.");
             string fallbackContent = File.ReadAllText(_writeFallbackPath);
             Assert.Contains("RE-ENTRANT LOGGER AVOIDED: Reentrant warning message", fallbackContent);
+        }
+
+        [Fact]
+        public void Log_WhileAnotherThreadIsLogging_StillWritesToTheLog()
+        {
+            // Arrange
+            Logger.Initialize(_testFileName);
+
+            try
+            {
+                // The guard belongs to this thread only: a write in progress here must not divert other threads
+                TestReflection.SetFieldStatic(typeof(Logger), "_isLogging", true);
+
+                // Act
+                var other = new Thread(() => Logger.Info("Entry from another thread"));
+                other.Start();
+                other.Join();
+            }
+            finally
+            {
+                TestReflection.SetFieldStatic(typeof(Logger), "_isLogging", false);
+            }
+
+            Logger.Shutdown();
+
+            // Assert
+            Assert.False(File.Exists(_writeFallbackPath), "An entry from another thread must not be treated as re-entrant.");
+            Assert.Contains("Entry from another thread", File.ReadAllText(_fullLogPath));
         }
 
         [Fact]
