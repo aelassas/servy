@@ -1515,6 +1515,20 @@ namespace Servy.Core.UnitTests.Logging
         }
 
         [Fact]
+        public void Info_EntryPrefix_HasTheTimestampWithMilliseconds()
+        {
+            // Arrange
+            Logger.Initialize(_testFileName, useLocalTimeForRotation: false);
+
+            // Act
+            Logger.Info("prefix probe");
+            Logger.Shutdown();
+
+            // Assert
+            Assert.Matches(@"^\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}Z\] \[INFO\] \| prefix probe", File.ReadAllText(_fullLogPath));
+        }
+
+        [Fact]
         public void Shutdown_WhenAlreadyShutdown_DoesNotThrow()
         {
             // Arrange
