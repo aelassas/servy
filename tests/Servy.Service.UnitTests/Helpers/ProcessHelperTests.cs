@@ -163,6 +163,23 @@ namespace Servy.Service.UnitTests.Helpers
         }
 
         [Fact]
+        public void ExpandAndAudit_PermittedRuntimeOverrideWithPlaceholder_IsAudited()
+        {
+            // Arrange - the policy permits the override, so the child gets the configured value
+            var vars = new List<EnvironmentVariable> { new EnvironmentVariable { Name = "JAVA_OPTS", Value = "%SERVY_TEST_NOT_DEFINED%" } };
+
+            // Act
+            var result = ProcessHelper.ExpandAndAudit(vars, true, "arg1", _mockLogger.Object, "Test");
+
+            // Assert
+            Assert.Equal("%SERVY_TEST_NOT_DEFINED%", result.env["JAVA_OPTS"]);
+            _mockLogger.Verify(l => l.Warn(
+                "Unexpanded environment variable %SERVY_TEST_NOT_DEFINED% in [Test] Environment Variable 'JAVA_OPTS'",
+                It.IsAny<Exception>()),
+                Times.Once);
+        }
+
+        [Fact]
         public void ExpandAndAudit_WithUnexpandedPlaceholders_LogsWarnings()
         {
             // Arrange
