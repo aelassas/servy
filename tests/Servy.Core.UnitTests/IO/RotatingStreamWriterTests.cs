@@ -532,6 +532,27 @@ namespace Servy.Core.UnitTests.IO
             Assert.False(File.Exists(path), "A disposed writer must not lazily create the file.");
         }
 
+        /// <summary>
+        /// Another process can empty the log while the writer holds it open. The next line must start at the new
+        /// end of the file, not at the old offset behind a run of NUL bytes.
+        /// </summary>
+        [Fact]
+        public void WriteLine_FileEmptiedByAnotherProcess_WritesAtTheNewEndOfFile()
+        {
+            // Arrange
+            using (var writer = CreateWriter(_logFilePath))
+            {
+                writer.WriteLine("line before the file is emptied");
+                using (new FileStream(_logFilePath, FileMode.Truncate, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete)) { }
+
+                // Act
+                writer.WriteLine("next line");
+            }
+
+            // Assert
+            Assert.Equal("next line" + Environment.NewLine, File.ReadAllText(_logFilePath));
+        }
+
         [Fact]
         public void EnforceMaxRotations_CoversAllBranches()
         {
