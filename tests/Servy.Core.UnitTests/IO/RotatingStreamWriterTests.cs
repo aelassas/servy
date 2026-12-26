@@ -417,6 +417,20 @@ namespace Servy.Core.UnitTests.IO
         }
 
         [Fact]
+        public void RotationWaitTimeoutMs_NotSet_IsTheConfiguredWait()
+        {
+            // Arrange: a writer as production builds it, with the wait left at its default
+            using (var writer = new RotatingStreamWriter(_logFilePath, false, 0, false, DateRotationType.Daily, 0, false))
+            {
+                // Act: read the wait a write uses when it meets a rotation
+                var wait = writer.RotationWaitTimeoutMs;
+
+                // Assert: a write waits this long for the rotation before the line is skipped
+                Assert.Equal(AppConfig.LogRotationWaitTimeoutMs, wait);
+            }
+        }
+
+        [Fact]
         public void Dispose_IsIdempotent_AndDoesNotCrashOnSubsequentCalls()
         {
             // Arrange
