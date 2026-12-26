@@ -161,6 +161,22 @@ namespace Servy.Core.UnitTests.Logging
         }
 
         [Fact]
+        public void Initialize_WithEmptyFileName_OnALiveLogger_ShutsTheWriterDown()
+        {
+            // Arrange
+            Logger.Initialize(_testFileName);
+            Logger.Info("Before the reset");
+
+            // Act
+            Logger.Initialize(string.Empty);
+            Logger.Info("After the reset");
+
+            // Assert
+            Assert.Null(TestReflection.GetFieldStatic<RotatingStreamWriter>(typeof(Logger), "_writer"));
+            Assert.DoesNotContain("After the reset", File.ReadAllText(_fullLogPath));
+        }
+
+        [Fact]
         public void Initialize_WhenFileNameIsInvalid_FailsSilentlyAndWritesToFallback()
         {
             // Arrange
