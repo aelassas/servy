@@ -15,22 +15,14 @@ namespace Servy.Core.IntegrationTests.Helpers
         private readonly List<Process> _processes = new List<Process>();
 
         /// <summary>
-        /// Kills the child processes and deletes the temporary files the tests created.
+        /// Kills the child processes with their descendants and deletes the temporary files the tests created.
         /// </summary>
         public void Dispose()
         {
             foreach (var process in _processes)
             {
-                try
-                {
-                    if (!process.HasExited)
-                    {
-                        process.Kill();
-                        process.WaitForExit(TestTimeouts.ProcessKillerPerAttemptExitWaitSeconds * 1000);
-                    }
-                }
-                catch { /* Ignore cleanup errors */ }
-                finally { process.Dispose(); }
+                // The whole tree: the cmd.exe copy runs a ping that would otherwise outlive it by up to 30 seconds
+                TestProcessCleanup.KillAndDispose(process);
             }
 
             foreach (var file in _tempFiles)

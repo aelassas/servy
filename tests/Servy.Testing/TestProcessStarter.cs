@@ -31,7 +31,11 @@ namespace Servy.Testing
         /// Killing the stalled instance is also what unblocks the reader task still sitting in <c>ReadLine</c>.
         /// A start that exits early (for example with 0xC0000142, STATUS_DLL_INIT_FAILED, while the runner is loaded) is
         /// retried only after a pause of 500 ms times the attempt number, because retrying at once lands inside the same
-        /// transient window (see #7988). A stalled instance is replaced without a pause, as its budget already elapsed.
+        /// transient window (see #7988). The default of eight attempts keeps retrying for about 14 seconds: the six used
+        /// before spanned 7.5 seconds, and all of them landed inside one such window (see #8734).
+        /// A stalled instance is replaced without a pause, as its budget already elapsed. Its whole process tree is killed:
+        /// it may have started its child and stalled before reporting it, and a surviving child holds the inherited output
+        /// pipe of the test runner open, so the runner waits for it after the last test (see #8734).
         /// Every started process is handed to <paramref name="onStarted"/>, so the caller's teardown cleans up whatever
         /// this method leaves behind.
         /// </remarks>
@@ -49,7 +53,7 @@ namespace Servy.Testing
             Func<string, bool> accept,
             TimeSpan budget,
             Action<Process> onStarted,
-            int maxAttempts = 6)
+            int maxAttempts = 8)
         {
             var outcomes = new List<string>();
 

@@ -150,7 +150,11 @@ jobs:
                   '--',
                   '--coverage',
                   '--coverage-output-format', 'cobertura',
-                  '--coverage-output', 'coverage.cobertura.xml'
+                  '--coverage-output', 'coverage.cobertura.xml',
+                  # End a run without test activity for 5 minutes and write the running tests to a *_hang.log
+                  '--hangdump',
+                  '--hangdump-timeout', '5m',
+                  '--hangdump-type', 'Mini'
               )
 
               & dotnet @dotnetArgs
@@ -158,6 +162,8 @@ jobs:
               if ($LASTEXITCODE -ne 0) {
                   $failed = $true
                   Write-Host "::error::Tests failed for project: $projName"
+                  Get-ChildItem "$env:GITHUB_WORKSPACE/TestResults/$subDirName/$projName" -Recurse -Filter '*_hang.log' -ErrorAction SilentlyContinue |
+                      ForEach-Object { Write-Host "Running when $($_.Name) was written:"; Get-Content $_.FullName }
               }
           }
 
@@ -176,9 +182,12 @@ jobs:
         run: |
           dotnet test Servy.sln --configuration Release --no-build `
             --filter "Category!=Stress" `
-            --results-directory "$env:GITHUB_WORKSPACE/TestResults/Release"
+            --results-directory "$env:GITHUB_WORKSPACE/TestResults/Release" `
+            -- --hangdump --hangdump-timeout 5m --hangdump-type Mini
           if ($LASTEXITCODE -ne 0) {
               Write-Host "::error::Release test run failed"
+              Get-ChildItem "$env:GITHUB_WORKSPACE/TestResults/Release" -Recurse -Filter '*_hang.log' -ErrorAction SilentlyContinue |
+                  ForEach-Object { Write-Host "Running when $($_.Name) was written:"; Get-Content $_.FullName }
               Write-Error "Release test run failed."
           }
 
@@ -222,6 +231,7 @@ jobs:
           name: test-diagnostics-${{ matrix.arch }}
           path: |
             TestResults/**/*.dmp
+            TestResults/**/*_hang.log
             TestResults/**/*.xml
             TestResults/**/*.trx
           if-no-files-found: ignore
