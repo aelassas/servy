@@ -165,4 +165,27 @@ $unknownKeys = @($p2.Keys | Where-Object { $importParameters -notcontains $_ })
 Assert-True "Import-ServyServiceConfig was found in Servy.psm1 with its parameters" ($importParameters -contains 'Path' -and $importParameters -contains 'SkipPathValidation')
 Assert-Equal "Every restore import key binds to an Import-ServyServiceConfig parameter" $unknownKeys.Count 0
 
+# --- 5. Dump Path Check Of The Script Itself ---
+# The script body needs an elevated Windows session, which the CI runners have
+$isElevatedWindows = $false
+if ($env:OS -eq 'Windows_NT') {
+    $testPrincipal = New-Object System.Security.Principal.WindowsPrincipal([System.Security.Principal.WindowsIdentity]::GetCurrent())
+    $isElevatedWindows = $testPrincipal.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+if ($isElevatedWindows) {
+    Write-Host "`n5. Testing the dump path check of Servy-Restore.ps1..." -ForegroundColor Yellow
+
+    # Arrange: a folder, which Servy-Dump.ps1 accepts as a destination but which is no archive
+    $folderPath = [System.IO.Path]::GetTempPath().TrimEnd('\')
+
+    # Act
+    & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File $scriptPath -DumpArchivePath $folderPath | Out-Null
+
+    # Assert
+    Assert-Equal "A folder as the dump path exits with code 3" $LASTEXITCODE 3
+}
+else {
+    Write-Host "`n5. Skipped: the dump path check needs an elevated Windows session." -ForegroundColor Yellow
+}
+
 Invoke-TestSummary
