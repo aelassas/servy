@@ -213,6 +213,27 @@ try {
     }
     Write-Host "  [OK] The copy filter excludes every pattern in the shared array, nested included." -ForegroundColor Gray
 
+    # --- Remove-ItemSafely removes a filled folder and accepts a missing path ---------
+
+    # Arrange
+    $staleDir = Join-Path $bracketRoot "stale[1]"
+    [void][System.IO.Directory]::CreateDirectory((Join-Path $staleDir "nested"))
+    [System.IO.File]::WriteAllText((Join-Path (Join-Path $staleDir "nested") "old.dll"), "stale")
+    $removeError = $null
+
+    # Act
+    try {
+        Remove-ItemSafely -Path $staleDir
+        Remove-ItemSafely -Path (Join-Path $bracketRoot "never-created")
+    }
+    catch { $removeError = $_ }
+
+    # Assert
+    if ($null -ne $removeError -or (Test-Path -LiteralPath $staleDir)) {
+        Write-Host "FAIL: Remove-ItemSafely should remove '$staleDir' and ignore a missing path, got '$removeError'." -ForegroundColor Red
+        exit 1
+    }
+
     # --- Copy-CommonArtifacts catches a leaked file even under a bracketed path -------
     # Simulate a bug in Copy-TaskSchdArtifacts that copies files unfiltered into a
     # bracketed destination, verifying the post-copy leak check still throws SECURITY ERROR.
