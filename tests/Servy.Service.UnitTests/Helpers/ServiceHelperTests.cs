@@ -416,6 +416,25 @@ namespace Servy.Service.UnitTests.Helpers
             Assert.Equal(system32, options.StartupDirectory);
         }
 
+        [Fact]
+        public void EnsureValidStartupDirectory_ExecutableWithoutAFolder_FallsBackToSystem32AndNamesTheEmptyValue()
+        {
+            // Arrange
+            // Path.GetDirectoryName returns an empty string, not null, for a bare file name.
+            var options = new StartOptions { StartupDirectory = " ", ExecutablePath = "app.exe" };
+            string system32 = Environment.GetFolderPath(Environment.SpecialFolder.System);
+            var mockLog = new Mock<IServyLogger>();
+
+            // Act
+            _helper.EnsureValidStartupDirectory(options, mockLog.Object);
+
+            // Assert
+            Assert.Equal(system32, options.StartupDirectory);
+            mockLog.Verify(l => l.Warn(
+                $"Working directory '[Empty]' is invalid or inaccessible. Falling back to '{system32}'.",
+                It.IsAny<Exception>()), Times.Once);
+        }
+
         #endregion
 
         #region ICommandLineProvider & Options Parsing Tests
@@ -550,6 +569,24 @@ namespace Servy.Service.UnitTests.Helpers
             // Assert
             Assert.False(result);
             mockLog.Verify(l => l.Report(LogLevel.Info, "[Startup Parameters]", It.Is<string>(b => b.Contains("- serviceName: TestService\n"))), Times.Once);
+        }
+
+        [Theory]
+        [InlineData(null, "Executable path not provided.")]
+        [InlineData(@"C:\Nonexistent\fake.exe", @"Executable path C:\Nonexistent\fake.exe is invalid.")]
+        public void ValidateAndLog_PathViolation_NamesTheFieldAndTheValue(string? executablePath, string expected)
+        {
+            // Arrange
+            var options = new StartOptions { ServiceName = "TestService", ExecutablePath = executablePath };
+            var mockLog = new Mock<IServyLogger>();
+            _mockProcessHelper.Setup(ph => ph.ValidatePath(It.IsAny<string>(), It.IsAny<bool>())).Returns(false);
+
+            // Act
+            var result = _helper.ValidateAndLog(options, mockLog.Object);
+
+            // Assert
+            Assert.False(result);
+            mockLog.Verify(l => l.Error(expected, It.IsAny<Exception>()), Times.Once);
         }
 
         #endregion
