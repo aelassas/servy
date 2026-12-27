@@ -21,6 +21,8 @@
     Also tests that Update-ServyService forwards only the given parameters to
     servy-cli update, turns switches off and clears text values (#8824), also
     when they are whitespace only or a SERVY_* variable is set (#8828).
+    Also tests that the public functions pass -Quiet and their own error text
+    to servy-cli, and Import-ServyServiceConfig its --config and --path (#8825).
 
 .NOTES
     Compatible with PowerShell 2.0 and later.
@@ -1063,6 +1065,82 @@ finally {
     Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
     Remove-Variable -Name ServyTestUpdateArgs, ServyTestUpdateEnv -Scope Global -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $optionTestExe) { Remove-Item -LiteralPath $optionTestExe -Force -ErrorAction SilentlyContinue }
+}
+
+Write-Host ""
+
+# --- 16. -Quiet, Error Context and Import Arguments (#8825) ---
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host " Running Quiet, Error Context and Import Argument Tests" -ForegroundColor Cyan
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host ""
+
+$servyModule = Get-Module Servy
+$forwardingTestFile = [System.IO.Path]::GetTempFileName()
+
+# Each call with the error context it must pass; $forward carries -Quiet, or nothing
+$forwardingCases = @(
+    @{ Call = { Install-ServyService -Name 'Svc' -Path $forwardingTestFile @forward };   Context = "Failed to install service 'Svc'" },
+    @{ Call = { Start-ServyService -Name 'Svc' @forward };                               Context = "Failed to start service 'Svc'" },
+    @{ Call = { Stop-ServyService -Name 'Svc' @forward };                                Context = "Failed to stop service 'Svc'" },
+    @{ Call = { Restart-ServyService -Name 'Svc' @forward };                             Context = "Failed to restart service 'Svc'" },
+    @{ Call = { Update-ServyService -Name 'Svc' @forward };                              Context = "Failed to update service 'Svc'" },
+    @{ Call = { Uninstall-ServyService -Name 'Svc' @forward };                           Context = "Failed to uninstall service 'Svc'" },
+    @{ Call = { Get-ServyServiceStatus -Name 'Svc' @forward };                           Context = "Failed to get status of service 'Svc'" },
+    @{ Call = { Show-ServyService -Name 'Svc' @forward };                                Context = "Failed to show service 'Svc'" },
+    @{ Call = { Show-ServyServices @forward };                                           Context = "Failed to list services" },
+    @{ Call = { Export-ServyServiceConfig -Name 'Svc' -ConfigFileType 'xml' -Path 'svc.xml' @forward }; Context = "Failed to export configuration for service 'Svc'" },
+    @{ Call = { Import-ServyServiceConfig -ConfigFileType 'xml' -Path $forwardingTestFile @forward };   Context = "Failed to import configuration from '$forwardingTestFile'" },
+    @{ Call = { Get-ServyVersion @forward };                                             Context = "Failed to get Servy CLI version" },
+    @{ Call = { Get-ServyHelp @forward };                                                Context = "Failed to display Servy CLI help" },
+    @{ Call = { Get-ServyHelp -Command 'install' @forward };                             Context = "Failed to display Servy CLI help" }
+)
+
+try {
+    & $servyModule {
+        function script:Assert-Administrator { }
+        function script:Invoke-ServyCli {
+            param([string]$Command, [array]$Arguments, [switch]$Quiet, [string]$ErrorContext, [hashtable]$EnvironmentVariables)
+            $global:ServyTestCall = @($Quiet.IsPresent, $ErrorContext, ($Arguments -join ' '))
+        }
+    }
+
+    foreach ($case in $forwardingCases) {
+        foreach ($quiet in @($true, $false)) {
+            # Arrange
+            $global:ServyTestCall = @()
+            $forward = @{}
+            if ($quiet) { $forward['Quiet'] = $true }
+
+            # Act
+            & $case.Call
+
+            # Assert
+            Assert-InstallForwarding -Condition ($global:ServyTestCall.Count -eq 3 -and $global:ServyTestCall[0] -eq $quiet -and $global:ServyTestCall[1] -ceq $case.Context) `
+                -Description "$("$($case.Call)".Trim()) passes Quiet=$quiet and [$($case.Context)]" -ActualArgs $global:ServyTestCall
+        }
+    }
+
+    # Arrange
+    $global:ServyTestCall = @()
+
+    # Act
+    Import-ServyServiceConfig -ConfigFileType 'json' -Path $forwardingTestFile
+
+    # Assert
+    $expectedPathArg = @(& $servyModule { param($value) Add-Arg @() '--path' $value } $forwardingTestFile)[0]
+    Assert-InstallForwarding -Condition ($global:ServyTestCall[2] -ceq "--config=`"json`" $expectedPathArg") `
+        -Description "Import-ServyServiceConfig passes --config and --path and nothing else" -ActualArgs $global:ServyTestCall
+}
+catch {
+    $script:TotalTests++
+    $script:FailedTests++
+    Write-Host "  [FAIL] Quiet and error context tests threw an exception: $_" -ForegroundColor Red
+}
+finally {
+    Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
+    Remove-Variable -Name ServyTestCall -Scope Global -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $forwardingTestFile) { Remove-Item -LiteralPath $forwardingTestFile -Force -ErrorAction SilentlyContinue }
 }
 
 Write-Host ""
