@@ -273,7 +273,7 @@ namespace Servy.UI.UnitTests.Commands
         public async Task ExecuteAsync_InnerTaskFailsOrIsCancelled_ReleasesTheReentrancyLatch(bool isCancellation)
         {
             // Branch: the finally block of ExecuteAsync (Interlocked.Exchange(ref _isExecuting, 0)) on the
-            // faulted and cancelled paths. CanExecute was only ever read after a successful run.
+            // faulted and cancelled paths. CanExecute_DuringExecution_ReturnsFalse covers a successful run.
 
             // Arrange
             var command = new AsyncCommand(_ => isCancellation
@@ -290,9 +290,9 @@ namespace Servy.UI.UnitTests.Commands
         [Fact]
         public async Task Execute_SuccessfulInnerTask_CompletesWithoutException()
         {
-            // Branch: the success path of the try block in Execute(object parameter). Both existing
-            // Execute-level tests deliberately throw or cancel, so the ordinary "the command ran
-            // fine" path through the async void entry point was never exercised.
+            // Branch: the success path of the try block in Execute(object parameter), the ordinary
+            // "the command ran fine" path through the async void entry point. The failure and cancellation
+            // tests above end in one of its two catch arms instead.
 
             // Arrange
             bool wasExecuted = false;
