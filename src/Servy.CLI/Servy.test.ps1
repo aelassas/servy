@@ -846,6 +846,65 @@ finally {
 
 Write-Host ""
 
+# --- 14. Command Wrappers (#8813) ---
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host " Running Command Wrapper Tests" -ForegroundColor Cyan
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host ""
+
+$servyModule = Get-Module Servy
+
+# Each call with the servy-cli command, the arguments and the elevation check it must produce
+$wrapperCases = @(
+    @{ Call = { Start-ServyService -Name 'Svc' };                 Command = 'start';     Args = '--name="Svc"';            Admin = 1 },
+    @{ Call = { Stop-ServyService -Name 'Svc' };                  Command = 'stop';      Args = '--name="Svc"';            Admin = 1 },
+    @{ Call = { Restart-ServyService -Name 'Svc' };               Command = 'restart';   Args = '--name="Svc"';            Admin = 1 },
+    @{ Call = { Uninstall-ServyService -Name 'Svc' };             Command = 'uninstall'; Args = '--name="Svc"';            Admin = 1 },
+    @{ Call = { Get-ServyServiceStatus -Name 'Svc' };             Command = 'status';    Args = '--name="Svc"';            Admin = 0 },
+    @{ Call = { Show-ServyService -Name 'Svc' };                  Command = 'show';      Args = '--name="Svc"';            Admin = 1 },
+    @{ Call = { Show-ServyService -Name 'Svc' -Decrypt };         Command = 'show';      Args = '--name="Svc" --decrypt';  Admin = 1 },
+    @{ Call = { Show-ServyServices };                             Command = 'show';      Args = '';                        Admin = 1 },
+    @{ Call = { Show-ServyServices -Search 'web' };               Command = 'show';      Args = '--search="web"';          Admin = 1 },
+    @{ Call = { Export-ServyServiceConfig -Name 'Svc' -ConfigFileType 'json' -Path 'svc.json' }; Command = 'export'; Args = '--name="Svc" --config="json" --path="svc.json"'; Admin = 1 },
+    @{ Call = { Get-ServyVersion };                               Command = '--version'; Args = '';                        Admin = 0 },
+    @{ Call = { Get-ServyHelp };                                  Command = '--help';    Args = '';                        Admin = 0 },
+    @{ Call = { Get-ServyHelp -Command 'install' };               Command = 'install';   Args = '--help';                  Admin = 0 }
+)
+
+try {
+    & $servyModule {
+        function script:Assert-Administrator { $global:ServyTestAdminChecks++ }
+        function script:Invoke-ServyCli {
+            param([string]$Command, [array]$Arguments, [switch]$Quiet, [string]$ErrorContext, [hashtable]$EnvironmentVariables)
+            $global:ServyTestCall = @($Command, ($Arguments -join ' '), $Quiet.IsPresent)
+        }
+    }
+
+    foreach ($case in $wrapperCases) {
+        # Arrange
+        $global:ServyTestCall = @()
+        $global:ServyTestAdminChecks = 0
+
+        # Act
+        & $case.Call
+
+        # Assert
+        Assert-InstallForwarding -Condition ($global:ServyTestCall[0] -ceq $case.Command -and $global:ServyTestCall[1] -ceq $case.Args -and $global:ServyTestAdminChecks -eq $case.Admin) `
+            -Description "$("$($case.Call)".Trim()) runs [$($case.Command) $($case.Args)] with $($case.Admin) elevation check(s), got $($global:ServyTestAdminChecks)" -ActualArgs $global:ServyTestCall
+    }
+}
+catch {
+    $script:TotalTests++
+    $script:FailedTests++
+    Write-Host "  [FAIL] Command wrapper tests threw an exception: $_" -ForegroundColor Red
+}
+finally {
+    Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
+    Remove-Variable -Name ServyTestCall, ServyTestAdminChecks -Scope Global -ErrorAction SilentlyContinue
+}
+
+Write-Host ""
+
 # ----------------------------------------------------------------
 # Summary Output
 # ----------------------------------------------------------------
