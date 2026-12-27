@@ -4028,6 +4028,7 @@ namespace Servy.Manager.UnitTests.ViewModels
         [Theory]
         [InlineData((int)ServiceStartType.Manual, ServiceStartType.Manual)] // a valid stored value wins over the default
         [InlineData(99, ServiceStartType.Automatic)] // out of range falls back to AppConfig.DefaultStartupType (#6073)
+        [InlineData((int)ServiceStartType.Unknown, ServiceStartType.Automatic)] // 0 is a member, but not a startup type (#8827)
         public void GetServiceUpdateInfo_StartupTypeNullInOsButPresentInDto_FallsBackToTheValidatedDtoStartupType(
             int storedStartupType, ServiceStartType expected)
         {

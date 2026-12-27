@@ -1231,7 +1231,10 @@ namespace Servy.Manager.ViewModels
 
                 if (update.StartupType == null && serviceDto != null && serviceDto.StartupType.HasValue)
                 {
-                    update.StartupType = ConfigParser.ParseEnum(serviceDto.StartupType, AppConfig.DefaultStartupType);
+                    // ParseEnum accepts Unknown (0) because it is a declared member, but it cannot be installed.
+                    update.StartupType = serviceDto.StartupType == (int)ServiceStartType.Unknown
+                        ? AppConfig.DefaultStartupType
+                        : ConfigParser.ParseEnum(serviceDto.StartupType, AppConfig.DefaultStartupType);
                 }
 
                 // The SCM does not know this service, so the stored description is the only authority:
