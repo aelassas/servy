@@ -15,6 +15,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Servy.Core.UnitTests\Services\FakeServiceHandles.cs" Link="Shared\FakeServiceHandles.cs" />
+    <Compile Include="..\Servy.Core.UnitTests\Services\ServiceManagerInstallArrange.cs" Link="Shared\ServiceManagerInstallArrange.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Servy.CLI\Servy.CLI.csproj" />
     <ProjectReference Include="..\Servy.Testing\Servy.Testing.csproj" />
   </ItemGroup>

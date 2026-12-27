@@ -54,16 +54,7 @@ namespace Servy.CLI.Commands
 
                 // SECURITY: Read sensitive values from environment variables first,
                 // falling back to command line options to prevent credential leakage.
-                opts.Password = GetSecureValue(opts.Password, AppConfig.PasswordEnvVarName);
-                opts.ProcessParameters = GetSecureValue(opts.ProcessParameters, AppConfig.ProcessParametersEnvVarName);
-                opts.EnvironmentVariables = GetSecureValue(opts.EnvironmentVariables, AppConfig.EnvironmentVariablesEnvVarName);
-                opts.FailureProgramParameters = GetSecureValue(opts.FailureProgramParameters, AppConfig.FailureProgramParametersEnvVarName);
-                opts.PreLaunchParameters = GetSecureValue(opts.PreLaunchParameters, AppConfig.PreLaunchParametersEnvVarName);
-                opts.PreLaunchEnvironmentVariables = GetSecureValue(opts.PreLaunchEnvironmentVariables, AppConfig.PreLaunchEnvironmentVariablesEnvVarName);
-                opts.PostLaunchParameters = GetSecureValue(opts.PostLaunchParameters, AppConfig.PostLaunchParametersEnvVarName);
-                opts.PreStopParameters = GetSecureValue(opts.PreStopParameters, AppConfig.PreStopParametersEnvVarName);
-                opts.PostStopParameters = GetSecureValue(opts.PostStopParameters, AppConfig.PostStopParametersEnvVarName);
-                opts.HeartbeatUrl = GetSecureValue(opts.HeartbeatUrl, AppConfig.HeartbeatUrlEnvVarName);
+                ResolveSensitiveOptions(opts);
 
                 // Validate options
                 var validation = _validator.Validate(opts);
@@ -203,38 +194,6 @@ namespace Servy.CLI.Commands
                     return res.ToFailure();
                 }
             });
-        }
-
-        /// <summary>
-        /// Helper method to securely resolve sensitive fields by prioritizing environment variables over CLI options.
-        /// </summary>
-        /// <param name="optionValue">The explicit option value passed via the command-line interface.</param>
-        /// <param name="envVarName">The name of the environment variable to inspect for an override value.</param>
-        /// <returns>
-        /// The non-whitespace environment variable value if set; otherwise, falls back to <paramref name="optionValue"/>.
-        /// </returns>
-        private static string? GetSecureValue(string? optionValue, string envVarName)
-        {
-            var envValue = Environment.GetEnvironmentVariable(envVarName);
-
-            if (envValue == null)
-                return optionValue;
-
-            // Set but blank: warn and fall back to the command line rather than silently
-            // installing an empty password or parameter string.
-            if (string.IsNullOrWhiteSpace(envValue))
-            {
-                Logger.Warn($"Environment variable '{envVarName}' contains only whitespace and will be ignored.");
-                return optionValue;
-            }
-
-            if (!string.IsNullOrEmpty(optionValue) && !string.Equals(envValue, optionValue, StringComparison.Ordinal))
-            {
-                Logger.Warn($"Environment variable '{envVarName}' is overriding the explicitly provided command-line option.");
-            }
-
-            Logger.Info($"Using value from environment variable '{envVarName}'.");
-            return envValue;
         }
     }
 }

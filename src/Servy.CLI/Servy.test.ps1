@@ -18,6 +18,8 @@
     CLI that writes UTF-8 when redirected, as servy-cli does (#8415).
     Also tests that Import-ServyServiceConfig forwards -SkipPathValidation to
     servy-cli import as --skipPathValidation, and only when it is given (#8462).
+    Also tests that Update-ServyService forwards only the given parameters to
+    servy-cli update, turns switches off and clears text values (#8824).
 
 .NOTES
     Compatible with PowerShell 2.0 and later.
@@ -868,7 +870,9 @@ $wrapperCases = @(
     @{ Call = { Export-ServyServiceConfig -Name 'Svc' -ConfigFileType 'json' -Path 'svc.json' }; Command = 'export'; Args = '--name="Svc" --config="json" --path="svc.json"'; Admin = 1 },
     @{ Call = { Get-ServyVersion };                               Command = '--version'; Args = '';                        Admin = 0 },
     @{ Call = { Get-ServyHelp };                                  Command = '--help';    Args = '';                        Admin = 0 },
-    @{ Call = { Get-ServyHelp -Command 'install' };               Command = 'install';   Args = '--help';                  Admin = 0 }
+    @{ Call = { Get-ServyHelp -Command 'install' };               Command = 'install';   Args = '--help';                  Admin = 0 },
+    @{ Call = { Get-ServyHelp -Command 'update' };                Command = 'update';    Args = '--help';                  Admin = 0 },
+    @{ Call = { Update-ServyService -Name 'Svc' };                Command = 'update';    Args = '--name="Svc"';            Admin = 1 }
 )
 
 try {
@@ -901,6 +905,150 @@ catch {
 finally {
     Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
     Remove-Variable -Name ServyTestCall, ServyTestAdminChecks -Scope Global -ErrorAction SilentlyContinue
+}
+
+Write-Host ""
+
+# --- 15. Update-ServyService Forwarding (#8824) ---
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host " Running Update-ServyService Forwarding Tests" -ForegroundColor Cyan
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host ""
+
+$servyModule = Get-Module Servy
+$optionTestExe = [System.IO.Path]::GetTempFileName()
+$optionTestDir = Split-Path -Parent $optionTestExe
+foreach ($name in @('Path', 'FailureProgramPath', 'PreLaunchPath', 'PostLaunchPath', 'PreStopPath', 'PostStopPath')) { $optionValues[$name] = $optionTestExe }
+
+# Every switch with the option that turns the setting on and the one that turns it off
+$updateSwitches = @{
+    PreserveServiceState       = @('--preserveServiceState', '--disablePreserveServiceState')
+    EnableConsoleUI            = @('--enableConsoleUI', '--disableConsoleUI')
+    EnableRotation             = @('--enableSizeRotation', '--disableSizeRotation')
+    EnableSizeRotation         = @('--enableSizeRotation', '--disableSizeRotation')
+    EnableDateRotation         = @('--enableDateRotation', '--disableDateRotation')
+    UseLocalTimeForRotation    = @('--useLocalTimeForRotation', '--disableUseLocalTimeForRotation')
+    EnableHealth               = @('--enableHealth', '--disableHealth')
+    RecoveryOnCleanExit        = @('--recoveryOnCleanExit', '--disableRecoveryOnCleanExit')
+    EnableHeartbeatUrlFlags    = @('--enableHeartbeatUrlFlags', '--disableHeartbeatUrlFlags')
+    PreLaunchIgnoreFailure     = @('--preLaunchIgnoreFailure', '--disablePreLaunchIgnoreFailure')
+    AllowOverriddenRuntimeVars = @('--allowOverriddenRuntimeVars', '--disableAllowOverriddenRuntimeVars')
+    EnableDebugLogs            = @('--debug', '--disableDebug')
+    PreStopLogAsError          = @('--preStopLogAsError', '--disablePreStopLogAsError')
+}
+
+# Every text parameter an empty string clears; the sensitive ones are cleared on the command line as well
+$clearableParams = @(
+    'DisplayName', 'Description', 'StartupDir', 'CpuAffinity', 'Stdout', 'Stderr', 'FailureProgramPath', 'FailureProgramStartupDir',
+    'Deps', 'User', 'PreLaunchPath', 'PreLaunchStartupDir', 'PreLaunchStdout', 'PreLaunchStderr', 'PostLaunchPath',
+    'PostLaunchStartupDir', 'PreStopPath', 'PreStopStartupDir', 'PostStopPath', 'PostStopStartupDir',
+    'Params', 'EnvVars', 'FailureProgramParams', 'PreLaunchParams', 'PreLaunchEnv', 'PostLaunchParams', 'PreStopParams',
+    'PostStopParams', 'HeartbeatUrl'
+)
+
+try {
+    & $servyModule {
+        function script:Assert-Administrator { }
+        function script:Invoke-ServyCli {
+            param([string]$Command, [array]$Arguments, [switch]$Quiet, [string]$ErrorContext, [hashtable]$EnvironmentVariables)
+            $global:ServyTestUpdateArgs = @($Command) + @($Arguments)
+            $global:ServyTestUpdateEnv = $EnvironmentVariables.Clone()
+        }
+    }
+
+    # Arrange
+    $global:ServyTestUpdateArgs = @()
+
+    # Act
+    Update-ServyService @optionValues
+
+    # Assert
+    foreach ($name in $optionValues.Keys) {
+        $flag = '--' + $name.Substring(0, 1).ToLowerInvariant() + $name.Substring(1)
+        $expectedArg = @(& $servyModule { param($key, $value) Add-Arg @() $key $value } $flag $optionValues[$name])[0]
+        Assert-InstallForwarding -Condition ($global:ServyTestUpdateArgs -ccontains $expectedArg) `
+            -Description "Update-ServyService forwards -$name as $expectedArg" -ActualArgs $global:ServyTestUpdateArgs
+    }
+    Assert-InstallForwarding -Condition ($global:ServyTestUpdateArgs[0] -ceq 'update' -and $global:ServyTestUpdateArgs.Count -eq ($optionValues.Count + 1)) `
+        -Description "Update-ServyService runs update with only the $($optionValues.Count) given options" -ActualArgs $global:ServyTestUpdateArgs
+
+    foreach ($name in $updateSwitches.Keys) {
+        foreach ($on in @($true, $false)) {
+            # Arrange
+            $global:ServyTestUpdateArgs = @()
+            $switchParams = @{ Name = 'Svc'; $name = $on }
+            if ($on) { $expectedFlag = $updateSwitches[$name][0] } else { $expectedFlag = $updateSwitches[$name][1] }
+
+            # Act
+            Update-ServyService @switchParams -WarningAction SilentlyContinue
+
+            # Assert
+            Assert-InstallForwarding -Condition (($global:ServyTestUpdateArgs -join ' ') -ceq "update --name=`"Svc`" $expectedFlag") `
+                -Description "Update-ServyService -${name}:`$$on adds $expectedFlag and nothing else" -ActualArgs $global:ServyTestUpdateArgs
+        }
+    }
+
+    foreach ($name in $clearableParams) {
+        # Arrange
+        $global:ServyTestUpdateArgs = @()
+        $clearParams = @{ Name = 'Svc'; $name = '' }
+        $flag = '--' + $name.Substring(0, 1).ToLowerInvariant() + $name.Substring(1)
+
+        # Act
+        Update-ServyService @clearParams
+
+        # Assert
+        Assert-InstallForwarding -Condition ($global:ServyTestUpdateArgs.Count -eq 3 -and $global:ServyTestUpdateArgs -ccontains "$flag `"`"" -and $global:ServyTestUpdateArgs -ccontains '--name="Svc"') `
+            -Description "Update-ServyService -$name `"`" passes $flag as an empty string" -ActualArgs $global:ServyTestUpdateArgs
+    }
+
+    # Arrange
+    $global:ServyTestUpdateArgs = @()
+    [Environment]::SetEnvironmentVariable('SERVY_PASSWORD', 'session-password', 'Process')
+
+    # Act
+    Update-ServyService -Name 'Svc' -Password (New-Object System.Security.SecureString)
+
+    # Assert
+    Assert-InstallForwarding -Condition (($global:ServyTestUpdateArgs -join ' ') -ceq 'update --name="Svc" --password ""' -and $global:ServyTestUpdateEnv['SERVY_PASSWORD'] -ceq '') `
+        -Description "An empty -Password is passed as an empty string and hides SERVY_PASSWORD of the session" -ActualArgs $global:ServyTestUpdateArgs
+
+    # Arrange
+    $global:ServyTestUpdateArgs = @()
+    $global:ServyTestUpdateEnv = @{}
+    $sensitiveParams = @{ Name = 'Svc' }
+    foreach ($case in $sensitiveCases) { $sensitiveParams[$case.Name] = $case.Value }
+    $sensitiveParams['Password'] = ConvertTo-SecureString 'secret-password' -AsPlainText -Force
+
+    # Act
+    Update-ServyService @sensitiveParams
+
+    # Assert
+    foreach ($case in $sensitiveCases) {
+        Assert-InstallForwarding -Condition ($global:ServyTestUpdateEnv[$case.EnvVar] -ceq $case.Value) `
+            -Description "Update-ServyService passes -$($case.Name) in $($case.EnvVar)" -ActualArgs $global:ServyTestUpdateArgs
+    }
+    Assert-InstallForwarding -Condition (($global:ServyTestUpdateArgs -join ' ') -ceq 'update --name="Svc"') `
+        -Description "Update-ServyService puts no sensitive value on the servy-cli command line" -ActualArgs $global:ServyTestUpdateArgs
+
+    # Act
+    $exported = @((Get-Module Servy).ExportedFunctions.Keys)
+    $manifestText = [System.IO.File]::ReadAllText((Join-Path (Split-Path -Parent $scriptPath) 'Servy.psd1'))
+
+    # Assert
+    Assert-InstallForwarding -Condition ($exported -ccontains 'Update-ServyService' -and $manifestText.Contains("'Update-ServyService'")) `
+        -Description "Update-ServyService is exported by the module and its manifest" -ActualArgs $exported
+}
+catch {
+    $script:TotalTests++
+    $script:FailedTests++
+    Write-Host "  [FAIL] Update-ServyService forwarding tests threw an exception: $_" -ForegroundColor Red
+}
+finally {
+    foreach ($case in $sensitiveCases) { [Environment]::SetEnvironmentVariable($case.EnvVar, $null, 'Process') }
+    Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
+    Remove-Variable -Name ServyTestUpdateArgs, ServyTestUpdateEnv -Scope Global -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $optionTestExe) { Remove-Item -LiteralPath $optionTestExe -Force -ErrorAction SilentlyContinue }
 }
 
 Write-Host ""

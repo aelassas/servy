@@ -1186,6 +1186,78 @@ namespace Servy.CLI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The options {0} and {1} cannot be used together..
+        /// </summary>
+        public static string Msg_UpdateConflictingFlags {
+            get {
+                return ResourceManager.GetString("Msg_UpdateConflictingFlags", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No changes were specified for service &apos;{0}&apos;. Nothing was updated..
+        /// </summary>
+        public static string Msg_UpdateNoChanges {
+            get {
+                return ResourceManager.GetString("Msg_UpdateNoChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The stored configuration of service &apos;{0}&apos; was updated. The service is not installed in Windows, so there were no Windows service settings to change..
+        /// </summary>
+        public static string Msg_UpdateNotInstalledSuccess {
+            get {
+                return ResourceManager.GetString("Msg_UpdateNotInstalledSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The --password option requires --user: service &apos;{0}&apos; runs under the Local System account, which has no password..
+        /// </summary>
+        public static string Msg_UpdatePasswordWithoutUser {
+            get {
+                return ResourceManager.GetString("Msg_UpdatePasswordWithoutUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to update service &apos;{0}&apos;.
+        /// </summary>
+        public static string Msg_UpdateServiceAction {
+            get {
+                return ResourceManager.GetString("Msg_UpdateServiceAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The specified service &apos;{0}&apos; does not exist..
+        /// </summary>
+        public static string Msg_UpdateServiceNotFound {
+            get {
+                return ResourceManager.GetString("Msg_UpdateServiceNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ensure the option values are correct and you are running with Administrator privileges..
+        /// </summary>
+        public static string Msg_UpdateServiceSuggestion {
+            get {
+                return ResourceManager.GetString("Msg_UpdateServiceSuggestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service &apos;{0}&apos; updated successfully. Restart the service for the runtime and process configuration changes to take effect..
+        /// </summary>
+        public static string Msg_UpdateSuccess {
+            get {
+                return ResourceManager.GetString("Msg_UpdateSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Wrapper executable not found at: {0}. Ensure Servy is properly installed..
         /// </summary>
         public static string Msg_WrapperNotFound {

@@ -2,7 +2,12 @@ using Servy.CLI.Resources;
 using Servy.CLI.Runtime;
 using Servy.CLI.UnitTests.Runtime;
 using Servy.Core.Config;
+using Servy.Core.DTOs;
 using Servy.Core.Logging;
+using Servy.Core.Security;
+using Servy.Core.Services;
+using Servy.Infrastructure.Data;
+using Servy.Infrastructure.Helpers;
 using Servy.Testing;
 
 namespace Servy.CLI.UnitTests
@@ -184,7 +189,7 @@ namespace Servy.CLI.UnitTests
             // regression that routes the failure message to stdout, or drops it entirely, is caught.
             Assert.False(string.IsNullOrWhiteSpace(result.StdErr), "The failure message must still reach stderr; --quiet suppresses the progress animation only.");
 
-            // start is the eighth MapResult lambda mapped with requireDatabase: true, and the only one
+            // start is the ninth MapResult lambda mapped with requireDatabase: true, and the only one
             // Main_DatabaseBoundVerb_BootstrapsDatabaseBeforeReachingItsHandler does not cover. Pinning
             // the message here is what makes that mapping falsifiable: remapped to requireDatabase:
             // false the verb would reach EnsureServiceBinariesAsync, or its own handler, and still end
@@ -239,10 +244,10 @@ namespace Servy.CLI.UnitTests
 
             // Assert
             // This test, the RunAsync tests of the status verb and the RunAsync tests whose bootstrap completes
-            // reach the single PrintAndReturnAsync line the nine MapResult verb
+            // reach the single PrintAndReturnAsync line the ten MapResult verb
             // lambdas return through. Main_QuietFlagProvided_AltersExecutionToQuietPath, the
             // Main_DatabaseBoundVerb_BootstrapsDatabaseBeforeReachingItsHandler theory and the RunAsync tests
-            // that make a bootstrap step throw enter the other eight lambdas too, but they throw in the
+            // that make a bootstrap step throw enter the other nine lambdas too, but they throw in the
             // bootstrap before they get there.
             Assert.Equal((int)CliExitCode.Success, result.Result);
             Assert.Contains("Service status for 'NonExistentServiceForTestingOnly': NotInstalled", result.StdOut);
@@ -251,6 +256,7 @@ namespace Servy.CLI.UnitTests
         [Theory]
         [InlineData("install -n NonExistentServiceForTestingOnly -p C:\\NonExistent\\app.exe")]
         [InlineData("uninstall -n NonExistentServiceForTestingOnly")]
+        [InlineData("update -n NonExistentServiceForTestingOnly --description New")]
         [InlineData("stop -n NonExistentServiceForTestingOnly")]
         [InlineData("restart -n NonExistentServiceForTestingOnly")]
         [InlineData("export -n NonExistentServiceForTestingOnly -c xml -p C:\\NonExistent\\out.xml")]
@@ -259,8 +265,8 @@ namespace Servy.CLI.UnitTests
         public async Task Main_DatabaseBoundVerb_BootstrapsDatabaseBeforeReachingItsHandler(string commandLine)
         {
             // Arrange
-            // These seven verbs are seven of the eight MapResult lambdas mapped with
-            // requireDatabase: true - start, the eighth, is pinned the same way by
+            // These eight verbs are eight of the nine MapResult lambdas mapped with
+            // requireDatabase: true - start, the ninth, is pinned the same way by
             // Main_QuietFlagProvided_AltersExecutionToQuietPath - so
             // ExecuteWithRuntimeAsync runs EnsureDatabase before the handler. The fixture overrides the
             // key with a relative AESKeyFilePath, so AppFoldersHelper.EnsureFolders rejects it on its
@@ -348,6 +354,7 @@ namespace Servy.CLI.UnitTests
         [Theory]
         [InlineData("install", "install -n NonExistentServiceForTestingOnly -p C:\\NonExistent\\app.exe")]
         [InlineData("uninstall", "uninstall -n NonExistentServiceForTestingOnly")]
+        [InlineData("update", "update -n NonExistentServiceForTestingOnly --description New")]
         [InlineData("start", "start -n NonExistentServiceForTestingOnly")]
         [InlineData("stop", "stop -n NonExistentServiceForTestingOnly")]
         [InlineData("restart", "restart -n NonExistentServiceForTestingOnly")]
@@ -418,10 +425,11 @@ namespace Servy.CLI.UnitTests
         [InlineData("start -n NonExistentServiceForTestingOnly --quiet")]
         [InlineData("restart -n NonExistentServiceForTestingOnly --quiet")]
         [InlineData("import -c xml -p C:\\NonExistent\\in.xml --quiet")]
+        [InlineData("update -n NonExistentServiceForTestingOnly --description New --quiet")]
         public async Task RunAsync_VerbNeedingTheBinaries_EnsuresTheDatabaseThenTheBinariesBeforeItsHandler(string commandLine)
         {
             // Arrange
-            // These four verbs are the MapResult lambdas mapped with requireBinaries: true. The binaries step throws,
+            // These five verbs are the MapResult lambdas mapped with requireBinaries: true. The binaries step throws,
             // so the handler is never reached and the stderr text can only come from that step.
             var runtime = new FakeCliRuntime { EnsureServiceBinariesThrows = new InvalidOperationException("binaries step reached") };
             string[] args = commandLine.Split(' ');
@@ -435,6 +443,75 @@ namespace Servy.CLI.UnitTests
             Assert.Equal(
                 new[] { nameof(ICliRuntime.IsSqliteVersionSafe), nameof(ICliRuntime.EnsureDatabase), nameof(ICliRuntime.EnsureServiceBinariesAsync) },
                 runtime.Calls);
+        }
+
+        /// <summary>
+        /// Runs <c>update</c> from the command line to a real database for a service that is stored but not installed: the given
+        /// options are changed, and the encrypted value, the runtime state and the other settings are kept.
+        /// </summary>
+        [Fact]
+        public async Task RunAsync_Update_ChangesOnlyTheGivenOptionsInTheDatabase()
+        {
+            // Arrange
+            var directory = Path.Combine(Path.GetTempPath(), $"ServyUpdate_{Guid.NewGuid():N}");
+            Directory.CreateDirectory(directory);
+            var connectionString = $"Data Source={Path.Combine(directory, "Servy.db")};Version=3;Pooling=False;";
+            var keyPath = Path.Combine(directory, "aes_key.dat");
+            var ivPath = Path.Combine(directory, "aes_iv.dat");
+            var serviceName = $"ServyUpdate_{Guid.NewGuid():N}";
+            CoreSettingsLoader.TestOverride = new CoreSettingsLoader.CoreSettings(connectionString, keyPath, ivPath);
+            CLI.Commands.BaseCommand.BypassElevationCheck = true;
+
+            try
+            {
+                using (var dbContext = new AppDbContext(connectionString))
+                using (var keyProvider = new ProtectedKeyProvider(keyPath, ivPath))
+                using (var secureData = new SecureData(keyProvider))
+                {
+                    DatabaseInitializer.InitializeDatabase(dbContext, connection => SQLiteDbInitializer.Initialize(connection, secureData));
+                    var repository = new ServiceRepository(new DapperExecutor(dbContext), secureData, new XmlServiceSerializer(), new JsonServiceSerializer());
+                    await repository.UpsertAsync(
+                        new ServiceDto
+                        {
+                            Name = serviceName,
+                            Description = "Stored description",
+                            ExecutablePath = typeof(ProgramTests).Assembly.Location,
+                            Parameters = "--stored",
+                            EnableHealthMonitoring = true,
+                            EnableDebugLogs = true,
+                            StartTimeout = 22,
+                            StopTimeout = 23,
+                            Pid = 4321,
+                            RunAsLocalSystem = true,
+                        },
+                        preserveExistingRuntimeState: false,
+                        preserveExistingCredentials: false,
+                        cancellationToken: TestContext.Current.CancellationToken);
+                    string[] args = { "update", "--name", serviceName, "--description", "", "--stopTimeout", "33", "--disableHealth", "--quiet" };
+
+                    // Act
+                    var result = await ConsoleCapture.RunAsync(async () => await Program.RunAsync(args, new FakeCliRuntime()));
+
+                    // Assert
+                    Assert.Equal(string.Empty, result.StdErr);
+                    Assert.Equal((int)CliExitCode.Success, result.Result);
+                    Assert.Contains(string.Format(Strings.Msg_UpdateNotInstalledSuccess, serviceName), result.StdOut);
+                    var updated = await repository.GetByNameAsync(serviceName, decrypt: true, cancellationToken: TestContext.Current.CancellationToken);
+                    Assert.True(string.IsNullOrEmpty(updated!.Description));
+                    Assert.Equal(33, updated!.StopTimeout);
+                    Assert.False(updated!.EnableHealthMonitoring);
+                    Assert.True(updated!.EnableDebugLogs);
+                    Assert.Equal(22, updated!.StartTimeout);
+                    Assert.Equal("--stored", updated!.Parameters);
+                    Assert.Equal(4321, updated!.Pid);
+                }
+            }
+            finally
+            {
+                CLI.Commands.BaseCommand.BypassElevationCheck = false;
+                try { Directory.Delete(directory, recursive: true); }
+                catch (IOException) { /* The temp folder is left behind when a file is still open */ }
+            }
         }
 
         [Fact]
