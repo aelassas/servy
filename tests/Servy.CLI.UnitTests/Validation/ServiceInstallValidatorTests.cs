@@ -994,6 +994,122 @@ namespace Servy.CLI.UnitTests.Validation
         }
 
         /// <summary>
+        /// Checks that a merged configuration that breaks a rule is not handed to the caller.
+        /// </summary>
+        [Fact]
+        public void ValidateUpdate_RuleBroken_ReturnsNoMergedConfiguration()
+        {
+            // Arrange
+            var invalid = new ValidationResult();
+            invalid.Errors.Add("refused");
+            _rulesMock.Setup(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>())).Returns(invalid);
+            var options = new UpdateServiceOptions { ServiceDescription = "New" };
+
+            // Act
+            var result = _validator.ValidateUpdate(options, new ServiceDto { Name = "Svc", ExecutablePath = "app.exe" }, out var merged);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal("refused", result.Message);
+            Assert.Null(merged);
+        }
+
+        /// <summary>
+        /// Checks that a password of spaces is refused under Local System too: spaces can be part of a password.
+        /// </summary>
+        [Fact]
+        public void ValidateUpdate_WhitespacePasswordForLocalSystem_IsRefused()
+        {
+            // Arrange
+            AcceptEveryConfiguration();
+            var existing = new ServiceDto { Name = "Svc", ExecutablePath = "app.exe", RunAsLocalSystem = true };
+
+            // Act
+            var result = _validator.ValidateUpdate(new UpdateServiceOptions { Password = "   " }, existing, out var merged);
+
+            // Assert
+            Assert.Equal(string.Format(Strings.Msg_UpdatePasswordWithoutUser, "Svc"), result.Message);
+            Assert.Null(merged);
+        }
+
+        /// <summary>
+        /// Checks that a blank startup type, which asks for the default, is not refused while the service state is preserved.
+        /// </summary>
+        /// <param name="blank">The given startup type.</param>
+        [Theory]
+        [InlineData("")]
+        [InlineData("   ")]
+        public void ValidateUpdate_BlankStartupTypeWhileStateIsPreserved_IsAccepted(string blank)
+        {
+            // Arrange
+            AcceptEveryConfiguration();
+            var existing = new ServiceDto { Name = "Svc", ExecutablePath = "app.exe", PreserveServiceState = true };
+
+            // Act
+            var result = _validator.ValidateUpdate(new UpdateServiceOptions { ServiceStartType = blank }, existing, out var merged);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.True(merged.PreserveServiceState);
+        }
+
+        /// <summary>
+        /// Checks that the first pair of conflicting switches is the one that is reported.
+        /// </summary>
+        [Fact]
+        public void ValidateUpdate_TwoConflicts_ReportsTheFirst()
+        {
+            // Arrange
+            var options = new UpdateServiceOptions { EnableConsoleUI = true, DisableConsoleUI = true, EnableDebugLogs = true, DisableDebug = true };
+
+            // Act
+            var result = _validator.ValidateUpdate(options, new ServiceDto { Name = "Svc" }, out _);
+
+            // Assert
+            Assert.Equal(string.Format(Strings.Msg_UpdateConflictingFlags, "--enableConsoleUI", "--disableConsoleUI"), result.Message);
+        }
+
+        /// <summary>
+        /// Checks that a password left in the record of a Local System service is not reused when an account is given, even if
+        /// the record still names that account.
+        /// </summary>
+        [Fact]
+        public void ValidateUpdate_AccountLeftInALocalSystemRecord_DoesNotReuseItsPassword()
+        {
+            // Arrange
+            AcceptEveryConfiguration();
+            var existing = new ServiceDto { Name = "Svc", ExecutablePath = "app.exe", RunAsLocalSystem = true, UserAccount = @".\old", Password = "stale" };
+
+            // Act
+            var result = _validator.ValidateUpdate(new UpdateServiceOptions { User = @".\old" }, existing, out var merged);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.Null(merged.Password);
+        }
+
+        /// <summary>
+        /// Checks that <c>install</c> passes a text option of spaces on as it was given; only <c>update</c> clears it.
+        /// </summary>
+        [Fact]
+        public void Validate_WhitespaceText_IsPassedOnAsGiven()
+        {
+            // Arrange
+            ServiceDto validated = null;
+            _rulesMock.Setup(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
+                .Callback((ServiceDto dto, string a, string b, bool c) => validated = dto)
+                .Returns(new ValidationResult());
+            var options = CreateValidOptions();
+            options.ProcessParameters = "   ";
+
+            // Act
+            _validator.Validate(options);
+
+            // Assert
+            Assert.Equal("   ", validated.Parameters);
+        }
+
+        /// <summary>
         /// Makes the validation rules accept every configuration.
         /// </summary>
         private void AcceptEveryConfiguration()
