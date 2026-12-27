@@ -238,11 +238,8 @@ namespace Servy.CLI.UnitTests
             });
 
             // Assert
-            // Together with RunAsync_StatusVerb_TakesTheFastPathWithoutAnyBootstrapStep,
-            // RunAsync_UnelevatedStatusVerb_TakesTheFastPathWithoutTheElevationCheck,
-            // RunAsync_UpperCaseVerb_IsFoldedToLowerCaseBeforeParsing and the two RunAsync_BootstrapComplete*
-            // tests (export and import), this is one of six
-            // tests that reach the single PrintAndReturnAsync line the nine MapResult verb
+            // This test, the RunAsync tests of the status verb and the RunAsync_BootstrapComplete* tests
+            // reach the single PrintAndReturnAsync line the nine MapResult verb
             // lambdas return through. Main_QuietFlagProvided_AltersExecutionToQuietPath, the
             // Main_DatabaseBoundVerb_BootstrapsDatabaseBeforeReachingItsHandler theory and the RunAsync tests
             // that make a bootstrap step throw enter the other eight lambdas too, but they throw in the
