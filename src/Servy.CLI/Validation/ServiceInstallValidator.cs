@@ -86,6 +86,15 @@ namespace Servy.CLI.Validation
             // A numeric or enumerated option given as an empty string is null here and goes back to its default
             ServiceDtoHelper.HydrateDefaults(dto);
 
+            // While the service state is preserved, HydrateDefaults replaces the startup type with the preserved one, so the
+            // option would be ignored without a word
+            if (dto!.PreserveServiceState == true && !string.IsNullOrWhiteSpace(opts.ServiceStartType))
+            {
+                var startupTypeError = string.Format(Strings.Msg_UpdateStartupTypeWhilePreserved, stored.Name);
+                Logger.Warn($"Service update validation failed for '{stored.Name}': {startupTypeError}");
+                return CommandResult.Fail(startupTypeError);
+            }
+
             if (dto!.RunAsLocalSystem == true && !string.IsNullOrEmpty(dto.Password))
             {
                 var passwordError = string.Format(Strings.Msg_UpdatePasswordWithoutUser, stored.Name);

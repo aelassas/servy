@@ -914,6 +914,53 @@ namespace Servy.CLI.UnitTests.Validation
         }
 
         /// <summary>
+        /// Checks that a startup type is refused instead of being ignored when the service preserves its state across system
+        /// reboots, whether that setting is stored or turned on by the same command.
+        /// </summary>
+        /// <param name="storedPreserve">Whether the stored service preserves its state.</param>
+        /// <param name="preserve">Whether the command turns the setting on.</param>
+        /// <param name="startupType">The given startup type.</param>
+        [Theory]
+        [InlineData(true, false, "Disabled")]
+        [InlineData(true, false, "Manual")]
+        [InlineData(false, true, "Disabled")]
+        public void ValidateUpdate_StartupTypeWhileStateIsPreserved_IsRefused(bool storedPreserve, bool preserve, string startupType)
+        {
+            // Arrange
+            AcceptEveryConfiguration();
+            var existing = new ServiceDto { Name = "Svc", ExecutablePath = "app.exe", PreserveServiceState = storedPreserve };
+            var options = new UpdateServiceOptions { PreserveServiceState = preserve, ServiceStartType = startupType };
+
+            // Act
+            var result = _validator.ValidateUpdate(options, existing, out var merged);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(string.Format(Strings.Msg_UpdateStartupTypeWhilePreserved, "Svc"), result.Message);
+            Assert.Null(merged);
+        }
+
+        /// <summary>
+        /// Checks that a startup type is applied when the same command turns off preserving the service state.
+        /// </summary>
+        [Fact]
+        public void ValidateUpdate_StartupTypeWithPreservedStateTurnedOff_IsApplied()
+        {
+            // Arrange
+            AcceptEveryConfiguration();
+            var existing = new ServiceDto { Name = "Svc", ExecutablePath = "app.exe", PreserveServiceState = true };
+            var options = new UpdateServiceOptions { DisablePreserveServiceState = true, ServiceStartType = nameof(ServiceStartType.Disabled) };
+
+            // Act
+            var result = _validator.ValidateUpdate(options, existing, out var merged);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.False(merged!.PreserveServiceState);
+            Assert.Equal((int)ServiceStartType.Disabled, merged!.StartupType);
+        }
+
+        /// <summary>
         /// Makes the validation rules accept every configuration.
         /// </summary>
         private void AcceptEveryConfiguration()

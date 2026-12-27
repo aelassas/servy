@@ -1742,7 +1742,7 @@ function Update-ServyService {
             Switch to preserve the service state across system reboots. Optional.
             When enabled, starting or restarting the service through Servy sets its startup type to the one given by
             -PreservedStartupType, and stopping it through Servy sets it to Manual, so after a reboot the service runs
-            only if it was running before. -StartupType is not used while it is enabled.
+            only if it was running before. -StartupType cannot be used while it is enabled.
             Starts and stops from services.msc or sc.exe, crashes and OS shutdowns leave the startup type unchanged.
 
         .PARAMETER PreservedStartupType

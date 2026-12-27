@@ -1249,6 +1249,15 @@ namespace Servy.CLI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The --startupType option cannot be used while service &apos;{0}&apos; preserves its state across system reboots. Use --preservedStartupType, or turn the setting off with --disablePreserveServiceState..
+        /// </summary>
+        public static string Msg_UpdateStartupTypeWhilePreserved {
+            get {
+                return ResourceManager.GetString("Msg_UpdateStartupTypeWhilePreserved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Service &apos;{0}&apos; updated successfully. Restart the service for the runtime and process configuration changes to take effect..
         /// </summary>
         public static string Msg_UpdateSuccess {

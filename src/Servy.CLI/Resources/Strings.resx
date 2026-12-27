@@ -414,6 +414,9 @@
   <data name="Msg_UpdateServiceSuggestion" xml:space="preserve">
     <value>Ensure the option values are correct and you are running with Administrator privileges.</value>
   </data>
+  <data name="Msg_UpdateStartupTypeWhilePreserved" xml:space="preserve">
+    <value>The --startupType option cannot be used while service '{0}' preserves its state across system reboots. Use --preservedStartupType, or turn the setting off with --disablePreserveServiceState.</value>
+  </data>
   <data name="Msg_UpdateSuccess" xml:space="preserve">
     <value>Service '{0}' updated successfully. Restart the service for the runtime and process configuration changes to take effect.</value>
   </data>
