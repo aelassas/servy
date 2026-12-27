@@ -536,6 +536,24 @@ try {
     Write-Host "PASS: An abandoned mutex is recovered with one warning and the entry is written, and a failed write is reported without reaching the caller." -ForegroundColor Green
     Write-Host "====================================================" -ForegroundColor Cyan
 
+    # --- MUTEX OWNER LOOKUP ---
+    # Phase 7 replaces this lookup, so its real result is checked here. Named objects have an owner on Windows only.
+    if ($IsWindows -or $PSVersionTable.PSEdition -eq 'Desktop') {
+        # Arrange: a mutex this process owns
+        $ownedMutex = New-Object System.Threading.Mutex($false, "Local\ServyLogOwner_$([guid]::NewGuid().ToString('N'))")
+        $expectedOwner = [System.Security.Principal.WindowsIdentity]::GetCurrent().Owner.Value
+
+        # Act
+        try { $actualOwner = Get-ServyLogMutexOwnerSid -Mutex $ownedMutex }
+        finally { $ownedMutex.Dispose() }
+
+        # Assert
+        if ($actualOwner -ne $expectedOwner) {
+            Write-Host "FAIL: The owner of a new mutex should be '$expectedOwner', got '$actualOwner'." -ForegroundColor Red
+            exit 1
+        }
+    }
+
     # --- PHASE 7: UNTRUSTED MUTEX OWNER VERIFICATION (#8409) ---
     Write-Host "`nTesting log mutexes created first by an untrusted account..." -ForegroundColor Cyan
 
