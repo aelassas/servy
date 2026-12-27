@@ -276,6 +276,30 @@ try {
 
     Write-Host "PASS: Log lines are '[yyyy-MM-dd HH:mm:ss.fffZ] message' in UTC, UTF-8 without BOM, and culture-invariant." -ForegroundColor Green
 
+    # --- DEFAULT LIMITS ---
+    # Arrange: a log of exactly the 10 MB default, beside 11 older segments, one more than the default keeps
+    $DefaultLog = Join-Path $ScriptDir "test_prune_default.log"
+    $defaultStream = [System.IO.File]::Create($DefaultLog)
+    try { $defaultStream.SetLength(10MB) } finally { $defaultStream.Dispose() }
+    foreach ($n in 1..11) {
+        $oldSegment = Join-Path $ScriptDir ("test_prune_default_20200101_0000{0:D2}.log" -f $n)
+        [System.IO.File]::WriteAllText($oldSegment, "OLD-$n")
+        [System.IO.File]::SetLastWriteTime($oldSegment, [datetime]::new(2020, 1, 1).AddMinutes($n))
+    }
+
+    # Act: two writes without -MaxSizeBytes and -MaxBackupFiles, one at the limit and one over it
+    Write-ServyLog -FilePath $DefaultLog -Message "DEFAULT-01"
+    $atLimit = @(Get-ChildItem -LiteralPath $ScriptDir -Filter "test_prune_default_*.log").Count
+    Write-ServyLog -FilePath $DefaultLog -Message "DEFAULT-02"
+    $overLimit = @(Get-ChildItem -LiteralPath $ScriptDir -Filter "test_prune_default_*.log").Count
+    $defaultLines = @(Get-Content -LiteralPath $DefaultLog)
+
+    # Assert: the first write did not rotate; the second rotated and pruned down to 10 segments
+    if ($atLimit -ne 11 -or $overLimit -ne 10 -or $defaultLines.Count -ne 1 -or $defaultLines[0] -notmatch 'DEFAULT-02$') {
+        Write-Host "FAIL: The default limits should be 10 MB and 10 backups; got $atLimit segments at the limit, $overLimit over it, and $($defaultLines.Count) active line(s)." -ForegroundColor Red
+        exit 1
+    }
+
     # --- PHASE 4: LOG DIRECTORY VERIFICATION ---
     Write-Host "`nTesting a missing log directory with wildcard characters in its name..." -ForegroundColor Cyan
 
