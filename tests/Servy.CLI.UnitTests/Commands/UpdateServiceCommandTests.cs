@@ -844,6 +844,86 @@ namespace Servy.CLI.UnitTests.Commands
         #endregion
 
         /// <summary>
+        /// Checks that a sensitive value given only through its environment variable counts as an update.
+        /// <c>Update-ServyService</c> passes every sensitive parameter this way, so no option is set.
+        /// </summary>
+        [Fact]
+        public async Task Execute_SensitiveValueOnlyInItsEnvironmentVariable_IsAnUpdate()
+        {
+            // Arrange
+            Environment.SetEnvironmentVariable(AppConfig.ProcessParametersEnvVarName, "--from-environment");
+            var options = new UpdateServiceOptions { ServiceName = ServiceName };
+
+            // Act
+            var result = await _command.ExecuteAsync(options, TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.True(result.IsSuccess, result.Message);
+            var written = Assert.Single(_writes);
+            Assert.Equal(new[] { nameof(ServiceDto.Parameters) }, ChangedProperties(written));
+            Assert.Equal("--from-environment", written.Parameters);
+        }
+
+        /// <summary>
+        /// Checks that new credentials are written for a service that is only stored, instead of the stored ones being kept.
+        /// </summary>
+        [Fact]
+        public async Task Execute_ServiceNotInstalled_WritesTheNewCredentials()
+        {
+            // Arrange
+            _api.Setup(x => x.GetServices()).Returns(new List<WindowsServiceInfo>());
+            var options = new UpdateServiceOptions { ServiceName = ServiceName, User = @".\svc-new", Password = "new-password" };
+
+            // Act
+            var result = await _command.ExecuteAsync(options, TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.True(result.IsSuccess, result.Message);
+            var written = Assert.Single(_writes);
+            Assert.Equal(@".\svc-new", written.UserAccount);
+            Assert.Equal("new-password", written.Password);
+        }
+
+        /// <summary>
+        /// Checks that the caller's token reaches the database and the service manager, whether the service is installed or
+        /// only stored, that an installed service gets the wrapper of the CLI, and that a failure keeps its message.
+        /// </summary>
+        /// <param name="installed">Whether the service is installed in Windows.</param>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task Execute_CallerToken_ReachesTheDatabaseAndTheServiceManager(bool installed)
+        {
+            // Arrange
+            using (var cts = new CancellationTokenSource())
+            {
+                var token = cts.Token;
+                Core.Services.InstallServiceOptions? installOptions = null;
+                var manager = new Mock<IServiceManager>();
+                manager.Setup(x => x.IsServiceInstalled(ServiceName, token)).Returns(installed);
+                manager.Setup(x => x.InstallServiceAsync(It.IsAny<Core.Services.InstallServiceOptions>(), token))
+                    .Callback((Core.Services.InstallServiceOptions given, CancellationToken _) => installOptions = given)
+                    .ReturnsAsync(OperationResult.Failure("the service manager refused"));
+                var command = new UpdateServiceCommand(_repository, manager.Object, new ServiceInstallValidator(_rules.Object));
+                var options = new UpdateServiceOptions { ServiceName = ServiceName, ServiceDescription = "New" };
+
+                // Act
+                var result = await command.ExecuteAsync(options, token);
+
+                // Assert
+                manager.Verify(x => x.IsServiceInstalled(ServiceName, token), Times.Once);
+                _dapper.Verify(x => x.QuerySingleOrDefaultAsync<ServiceDto?>(It.IsAny<string>(), It.IsAny<object>(), null, It.Is<CancellationToken>(t => t != token)), Times.Never);
+                _dapper.Verify(x => x.ExecuteScalarAsync<int>(It.IsAny<string>(), It.IsAny<object>(), null, token), installed ? Times.Never() : Times.Once());
+                Assert.Equal(!installed, result.IsSuccess);
+                if (installed)
+                {
+                    Assert.Equal("the service manager refused", result.Message);
+                    Assert.Equal(AppConfig.ServyServiceCLIExe, Path.GetFileName(installOptions!.WrapperExePath));
+                }
+            }
+        }
+
+        /// <summary>
         /// Restores the service wrapper, the environment variables and the elevation check.
         /// </summary>
         public void Dispose()
