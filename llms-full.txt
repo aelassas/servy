@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-25T08:35:56Z
+> Generated on: 2026-12-27T17:09:04Z
 
 ---
 
@@ -254,7 +254,7 @@ You can also run the service under:
 
 * `NT AUTHORITY\NetworkService`
 * `NT AUTHORITY\LocalService`
-* Passwordless accounts
+* Virtual accounts (`NT SERVICE\<ServiceName>`) and other accounts without a password (see [Security](https://github.com/aelassas/servy/wiki/Security))
 
 <img alt="servy-config-logon-builtin-accounts" src="https://github.com/user-attachments/assets/e3470555-b359-4d84-a6f4-e2d16cd76d1b" />
 
@@ -594,7 +594,7 @@ Servy is a service wrapper that transforms any executable, script, or runtime (N
 ## Quick Start
 
 > [!IMPORTANT]
-> Before installing a service, make sure you are running with administrator rights and that the target account has the required access to `%ProgramData%\Servy` and any application folders it needs to use.
+> Before installing a service, make sure you are running with administrator rights and that the target account has access to the application folders it needs to use. Servy sets the permissions on `%ProgramData%\Servy` itself (see [Executable Permission Hardening](https://github.com/aelassas/servy/wiki/Security#executable-permission-hardening)).
 
 1. **Launch** `Servy.exe` (Servy GUI).
 2. **Name your service**: Enter a unique service name in the **Service Name** field.
@@ -660,6 +660,8 @@ See [Service Dependencies](https://github.com/aelassas/servy/wiki/Service-Depend
 ## Logon & Security
 
 Servy allows you to configure the service identity, supporting:
+* **Built-in Accounts**: `LocalSystem` (default), `NT AUTHORITY\LocalService`, `NT AUTHORITY\NetworkService`
+* **Virtual Accounts**: `NT SERVICE\<ServiceName>`
 * **Local Accounts**: `.\username`
 * **Domain Accounts**: `DOMAIN\username`
 * **Managed Service Accounts**: `DOMAIN\gMSA$`
@@ -817,7 +819,7 @@ You can also run the service under:
 
 - `NT AUTHORITY\NetworkService`
 - `NT AUTHORITY\LocalService`
-- Passwordless accounts
+- Virtual accounts (`NT SERVICE\<ServiceName>`) and other accounts without a password (see [Security](https://github.com/aelassas/servy/wiki/Security))
 
 <img alt="servy-config-logon-builtin-accounts" src="https://github.com/user-attachments/assets/e3470555-b359-4d84-a6f4-e2d16cd76d1b" />
 
@@ -970,7 +972,7 @@ Servy Desktop App is distributed in multiple editions to cover modern and older 
 
 ## Overview
 
-Servy Manager is a central administrative application for managing and monitoring services controlled by Servy. It provides real-time visibility into process health, CPU and memory utilization, live stream console output, dependency trees, and system log files; all interacting directly with Servy's local database and runtime state.
+Servy Manager is a central administrative application for managing and monitoring services controlled by Servy. It shows process health, CPU and memory usage and console output in real time, displays dependency trees, and searches the Servy entries in the Windows Event Log. It works directly with Servy's local database and the runtime state of the services.
 
 ### Services
 
@@ -1143,6 +1145,7 @@ Servy Manager is distributed in multiple editions to cover modern and older syst
 1. [Basic Usage](https://github.com/aelassas/servy/wiki/Servy-CLI#basic-usage)
 1. [Command Help](https://github.com/aelassas/servy/wiki/Servy-CLI#command-help)
 1. [Install Command](https://github.com/aelassas/servy/wiki/Servy-CLI#install-command)
+1. [Update Command](https://github.com/aelassas/servy/wiki/Servy-CLI#update-command)
 1. [Show Command](https://github.com/aelassas/servy/wiki/Servy-CLI#show-command)
 1. [Additional Commands](https://github.com/aelassas/servy/wiki/Servy-CLI#additional-commands)
 1. [Non-ASCII Characters in the Console](https://github.com/aelassas/servy/wiki/Servy-CLI#non-ascii-characters-in-the-console)
@@ -1172,6 +1175,9 @@ Servy.CLI <version>+<commit>
 Copyright © 2026 Akram El Assas. All rights reserved.
 
   install      Install a Windows service.
+
+  update       Update the configuration of an existing Windows service. Omitted
+               options keep their current value.
 
   uninstall    Uninstall a Windows service.
 
@@ -1260,8 +1266,8 @@ Copyright © 2026 Akram El Assas. All rights reserved.
                                   process listings.
 
   --startupType                   Service startup type. Options: Automatic,
-                                  AutomaticDelayedStart, Manual, Disabled. Defaults to
-                                  Automatic.
+                                  AutomaticDelayedStart, Manual, Disabled. Default for
+                                  a new service: Automatic.
 
   --preserveServiceState          Preserve the service state across system reboots.
                                   When enabled, starting or restarting the service
@@ -1272,29 +1278,30 @@ Copyright © 2026 Akram El Assas. All rights reserved.
                                   service is installed with the Manual startup type,
                                   and --startupType is not used. Starts and stops from
                                   services.msc or sc.exe, crashes and OS shutdowns
-                                  leave the startup type unchanged. Default is false.
+                                  leave the startup type unchanged. Default for a new
+                                  service: false.
 
   --preservedStartupType          The automatic startup type applied when the service
                                   is started or restarted through Servy while
                                   --preserveServiceState is enabled. Options:
-                                  Automatic, AutomaticDelayedStart. Defaults to
-                                  Automatic.
+                                  Automatic, AutomaticDelayedStart. Default for a new
+                                  service: Automatic.
 
   --priority                      Process priority level. Options: Idle, BelowNormal,
-                                  Normal, AboveNormal, High, RealTime. Defaults to
-                                  Normal.
+                                  Normal, AboveNormal, High, RealTime. Default for a
+                                  new service: Normal.
 
   -a, --cpuAffinity               Logical CPUs the process may run on (e.g., '0-3,8'
                                   or '0xFF00').
 
   --startTimeout                  Timeout in seconds to wait for the process to start
                                   successfully before considering the startup as
-                                  failed. Must be between 1 and 86400 seconds.
-                                  Defaults to 10 seconds.
+                                  failed. Must be between 1 and 86400 seconds. Default
+                                  for a new service: 10 seconds.
 
   --stopTimeout                   Timeout in seconds to wait for the process to exit.
-                                  Must be between 1 and 86400 seconds. Defaults to 5
-                                  seconds.
+                                  Must be between 1 and 86400 seconds. Default for a
+                                  new service: 5 seconds.
 
   --enableConsoleUI               Enable console user interface for the service. When
                                   enabled, stdout/stderr redirection is disabled.
@@ -1325,7 +1332,7 @@ Copyright © 2026 Akram El Assas. All rights reserved.
                                   and 10000. Set to 0 or leave empty for unlimited.
 
   --useLocalTimeForRotation       Use local server time for log rotation instead of
-                                  UTC. Default is false.
+                                  UTC. Default for a new service: false.
 
   --debug                         Whether debug logs are enabled. When enabled,
                                   environment variables and process parameters are
@@ -1353,8 +1360,8 @@ Copyright © 2026 Akram El Assas. All rights reserved.
                                   when health monitoring is enabled.
 
   --recoveryOnCleanExit           Enable running recovery action even if the process
-                                  exits successfully. Default is false. Only used when
-                                  health monitoring is enabled.
+                                  exits successfully. Default for a new service:
+                                  false. Only used when health monitoring is enabled.
 
   --maxRestartAttempts            Maximum restart attempts on failure. Must be between
                                   0 and 100000. Set to 0 for unlimited restart
@@ -1368,9 +1375,9 @@ Copyright © 2026 Akram El Assas. All rights reserved.
                                   sensitive parameters in OS process listings.
 
   --heartbeatUrlTimeoutSeconds    Timeout in seconds for external heartbeat URL
-                                  requests. Must be between 2 and 30 seconds. Defaults
-                                  to 10 seconds. Only used when health monitoring is
-                                  enabled.
+                                  requests. Must be between 2 and 30 seconds. Default
+                                  for a new service: 10 seconds. Only used when health
+                                  monitoring is enabled.
 
   --enableHeartbeatUrlFlags       Append /start and /fail to the heartbeat URL on
                                   service start and failure. Only used when health
@@ -1429,7 +1436,8 @@ Copyright © 2026 Akram El Assas. All rights reserved.
                                   IIS APPPOOL\MyPool). Leave the --password option or
                                   SERVY_PASSWORD environment variable empty for
                                   built-in, virtual and gMSA accounts. If this option
-                                  is not set, the service runs under Local System.
+                                  is not set, a new service runs under Local System
+                                  and an updated service keeps its account.
 
   --password                      The service account password. SECURITY WARNING: Use
                                   the SERVY_PASSWORD environment variable instead to
@@ -1633,7 +1641,7 @@ servy-cli install `
   --params="--mode=production" `
   --preLaunchPath="C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" `
   --preLaunchStartupDir="C:\Scripts" `
-  --preLaunchParams="-File C:\Scripts\GenerateConfig.ps1 -VaultUrl https://vault.example.com -SecretName AppSecrets" `
+  --preLaunchParams="-NoProfile -ExecutionPolicy Bypass -File C:\Scripts\GenerateConfig.ps1 -VaultUrl https://vault.example.com -SecretName AppSecrets" `
   --preLaunchEnv="ENV=production;CONFIG_MODE=strict" `
   --preLaunchStdout="C:\Logs\prelaunch_stdout.log" `
   --preLaunchStderr="C:\Logs\prelaunch_stderr.log" `
@@ -1652,6 +1660,30 @@ servy-cli install `
 ```
 
 For more details on CPU affinity, see the [FAQ](https://github.com/aelassas/servy/wiki/FAQ#how-and-why-should-i-use-cpu-affinity-with-servy).
+
+## Update Command
+Starting from v11.3, the `update` command changes the configuration of an existing service in place. Only the options you pass are changed: every omitted option keeps its stored value. It requires Administrator privileges.
+
+```powershell
+# Change the description and the stop timeout, and nothing else
+servy-cli update --name="MyService" --description="New description" --stopTimeout=30
+
+# Turn health monitoring off and debug logs on
+servy-cli update --name="MyService" --disableHealth --debug
+
+# Clear the description (cmd.exe, PowerShell 7.3 or later)
+servy-cli update --name="MyService" --description ""
+```
+
+* `update` accepts every option of [`install`](https://github.com/aelassas/servy/wiki/Servy-CLI#install-command). Only `--name` is required.
+* **Boolean options:** the switch turns the setting on, as with `install`, and a matching `--disable*` switch turns it off. For example, `--enableHealth` turns health monitoring on and `--disableHealth` turns it off. Without either switch the stored setting is kept, and passing both is an error. The switches are `--disablePreserveServiceState`, `--disableConsoleUI`, `--disableSizeRotation`, `--disableDateRotation`, `--disableUseLocalTimeForRotation`, `--disableDebug`, `--disableHealth`, `--disableRecoveryOnCleanExit`, `--disableHeartbeatUrlFlags`, `--disableAllowOverriddenRuntimeVars`, `--disablePreLaunchIgnoreFailure` and `--disablePreStopLogAsError`.
+* **Clearing a value:** pass an empty string as a separate argument (`--description ""`). The parser does not accept `--description=""`. A value of spaces only clears the setting too, except for `--password`, because spaces can be part of a password. A numeric or enumerated option goes back to its default. Windows PowerShell 5.1 drops empty arguments of native commands, so use [`Update-ServyService`](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module#update-a-service) there.
+* **Sensitive values:** the `SERVY_*` environment variables win over the options, as with `install`. A blank variable is ignored, so clear a sensitive value with the option (`--params ""`) while its variable is not set.
+* **Service account:** a new `--user` does not keep the password of the previous account, so pass `--password` (or set `SERVY_PASSWORD`) if the account needs one. `--user ""` moves the service to Local System.
+* **Startup type:** `--startupType` is refused while the service [preserves its state across system reboots](https://github.com/aelassas/servy/wiki/Servy-Desktop-App#preserve-service-state-across-system-reboots). Use `--preservedStartupType`, or pass `--disablePreserveServiceState` in the same command.
+* **Validation:** the resulting configuration is validated with the rules of `install`. If it is not valid, nothing is changed.
+* **When changes apply:** the display name, description, startup type, dependencies, service account and stop timeouts are applied to Windows at once. Restart the service for the other changes to take effect.
+* If the service is only stored in Servy's database (imported without `--install`), `update` changes the stored configuration and does not install the service.
 
 ## Show Command
 The `show` command prints the service configuration held in Servy's database in a form meant to be read rather than parsed. It is the human-readable counterpart of [`export`](https://github.com/aelassas/servy/wiki/Export-Import-Services), which writes the same records as XML or JSON.
@@ -1852,10 +1884,14 @@ When `servy-cli` writes directly to an interactive PowerShell or Command Prompt 
 
 Safe alternatives on Windows 7:
 
-* Run PowerShell commands in **Windows PowerShell ISE**, which uses a WPF output pane rather than `conhost.exe` and renders Unicode characters without changing `[Console]::OutputEncoding`.
-* Redirect the output to a file, which is written as UTF-8 without a BOM, and open the file in a UTF-8 editor:
-  ```text
+* Run the commands of the [PowerShell Module](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module) in **Windows PowerShell ISE**, which uses a WPF output pane rather than `conhost.exe` and renders Unicode characters without changing `[Console]::OutputEncoding`. Do not call `servy-cli` directly there: the ISE decodes its UTF-8 output with the OEM code page.
+* In **Command Prompt**, redirect the output to a file, which is written as UTF-8 without a BOM, and open the file in a UTF-8 editor:
+  ```bat
   servy-cli show -n "My Service" > status.txt
+  ```
+  In Windows PowerShell, `>` re-encodes the text and garbles it, so run the redirect through `cmd.exe` there:
+  ```powershell
+  cmd /c 'servy-cli show -n "My Service" > status.txt'
   ```
 * Read service properties into PowerShell variables with the [PowerShell Module](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module), which keeps the text as UTF-8 in memory, or manage services through [Servy Manager](https://github.com/aelassas/servy/wiki/Servy-Manager) or the [Servy Desktop App](https://github.com/aelassas/servy/wiki/Servy-Desktop-App).
 
@@ -1886,6 +1922,7 @@ Safe alternatives on Windows 7:
 1. [Usage Examples](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module#usage-examples)
    1. [Why use parameter splatting?](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module#why-use-parameter-splatting)
    1. [Install a New Service](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module#install-a-new-service)
+   1. [Update a Service](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module#update-a-service)
    1. [Show Service Configuration](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module#show-service-configuration)
    1. [Export Service Configuration](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module#export-service-configuration)
    1. [Import Service Configuration](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module#import-service-configuration)
@@ -1910,7 +1947,7 @@ The Servy PowerShell Module provides a lightweight, scriptable interface for man
 The PowerShell module (`Servy.psm1`) is authored to be compatible with **PowerShell 2.0 and later**. However, its ability to run on older operating systems depends on which version of the Servy CLI is present:
 
 * **For Windows 10 / 11 / Server 2016+**: Use the **Modern CLI (.NET 10.0+)**. This version offers the best performance and utilizes the latest Windows security features.
-* **For Windows 7 SP1 / 8 / Server 2008 R2**: Use the **Legacy CLI (.NET Framework 4.8)**. When paired with this build, the PowerShell module is fully functional on older distributions.
+* **For Windows 7 SP1 / 8.x / Server 2008 R2 to 2012 R2**: Use the **Legacy CLI (.NET Framework 4.8)**. When paired with this build, the PowerShell module is fully functional on older distributions.
 
 > [!NOTE]
 > The Task Scheduler hooks shipped under `taskschd/`
@@ -1942,6 +1979,7 @@ Get-ServyHelp
 
 # Get help for other supported commands
 Get-ServyHelp -Command "install"
+Get-ServyHelp -Command "update"
 Get-ServyHelp -Command "start"
 Get-ServyHelp -Command "stop"
 ```
@@ -1949,7 +1987,7 @@ Get-ServyHelp -Command "stop"
 ## Usage Examples
 
 **Pro Tip:** In PowerShell, switch parameters (like `-Quiet`, `-Install`, or `-EnableHealth`) are toggle flags.
-When calling a command **inline**, do not pass values like `$true` or `$false`; including the flag enables it, and omitting it leaves it disabled. When using **parameter splatting**, it is correct and idiomatic to set switch parameters to `$true` in the splat hashtable.
+When calling a command **inline**, do not pass values like `$true` or `$false`; including the flag enables it, and omitting it leaves it disabled. When using **parameter splatting**, it is correct and idiomatic to set switch parameters to `$true` in the splat hashtable. `Update-ServyService` is the exception: there `-EnableHealth:$false` turns a setting off, and omitting the switch keeps the stored setting (see [Update a Service](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module#update-a-service)).
 
 ### Why use parameter splatting?
 
@@ -1992,6 +2030,35 @@ Install-ServyService @installParams
 # Install-ServyService @params
 
 ```
+
+### Update a Service
+
+Starting from v11.3, `Update-ServyService` changes an existing service in place. Only the parameters you pass are changed, and every omitted parameter keeps its stored value.
+
+```powershell
+# Change the description and the stop timeout, and nothing else
+Update-ServyService -Name "MyService" -Description "New description" -StopTimeout 30
+
+# Turn a setting off with $false, and clear a text parameter with an empty string
+Update-ServyService -Name "MyService" -EnableHealth:$false -Params ""
+```
+
+With [splatting](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module#why-use-parameter-splatting), set the switch to `$false` in the hashtable:
+
+```powershell
+$Options = @{
+    Name         = "MyService"
+    EnableHealth = $false   # turn health monitoring off
+    Description  = ""       # clear the description
+    StopTimeout  = 30
+}
+Update-ServyService @Options
+```
+
+- A switch that is left out keeps the stored setting. The colon in `-EnableHealth:$false` is required.
+- An empty string or a string of spaces clears a text parameter, also when a `SERVY_*` environment variable is set for it. An empty `-Password` clears the stored password.
+- `-StartupType` is refused while the service preserves its state across system reboots. Use `-PreservedStartupType`, or pass `-PreserveServiceState:$false` in the same command.
+- Restart the service (`Restart-ServyService`) for process and runtime changes to take effect.
 
 ### Show Service Configuration
 
@@ -2141,6 +2208,7 @@ Uninstall-ServyService @uninstallParams
 | `Show-ServyServices` | `-Search` (string, optional)<br>`-Quiet` (switch, optional) | **Lists every service stored in the Servy database.**<br>Wraps the Servy CLI `show` command with no service name, printing one line per service with its name, display name, description, startup type, status and process id. Use `-Search` to narrow the list by a keyword matched against the service name or description, the same way the Servy Manager search box does. Requires an elevated session.<br><br>**Examples:**<br>- `Show-ServyServices`<br>- `Show-ServyServices -Search "web"` |
 | `Export-ServyServiceConfig` | `-Name` (string, **required**)<br>`-ConfigFileType` (string, **required**: `xml`, `json`)<br>`-Path` (string, **required**)<br>`-Quiet` (switch, optional) | **Exports the service configuration to a file.**<br>Saves all metadata (paths, timeouts, health checks, etc.) to an external file for backup or template creation.<br><br>**Examples:**<br>- `Export-ServyServiceConfig -Name "MyApp" -ConfigFileType "json" -Path "C:\Backups\MyApp.json"`<br>- `Export-ServyServiceConfig -Name "MyApp" -ConfigFileType "xml" -Path "C:\Backups\MyApp.xml"` |
 | `Import-ServyServiceConfig` | `-ConfigFileType` (string, **required**: `xml`, `json`)<br>`-Path` (string, **required**)<br>`-Install` (switch, optional)<br>`-SkipPathValidation` (switch, optional)<br>`-Quiet` (switch, optional) | **Imports a configuration from a file.**<br>Loads settings from a previously exported file into the Servy database. Use the `-Install` switch to register the service with Windows immediately after import. Use the `-SkipPathValidation` switch to import a configuration whose executables or startup directories do not exist on this machine yet: the paths are saved as they are and a warning lists them. The service can be installed, but it does not start until the files exist.<br><br>**Examples:**<br>- `Import-ServyServiceConfig -ConfigFileType "json" -Path "C:\Configs\NewApp.json" -Install`<br>- `Import-ServyServiceConfig -ConfigFileType "xml" -Path "C:\Configs\NewApp.xml"`<br>- `Import-ServyServiceConfig -ConfigFileType "xml" -Path "C:\Configs\NewApp.xml" -SkipPathValidation` |
+| `Update-ServyService` | `-Name` (string, **required**)<br>*(All other parameters of [Install-ServyService](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module#install-servyservice-parameter-reference), `-Path` included, are optional)* | **Updates an existing Windows service in place.**<br>Wraps the Servy CLI `update` command. Omitted parameters keep their stored value, a switch set to `$false` turns the setting off, and an empty string clears a text parameter. Requires an elevated session.<br><br>**Examples:**<br>- `Update-ServyService -Name "MyApp" -StopTimeout 30`<br>- `Update-ServyService -Name "MyApp" -EnableHealth:$false -Description ""` |
 | `Get-ServyHelp` | `-Command` (string, optional)<br>`-Quiet` (switch, optional) | **Displays the Servy CLI help manual.**<br>Provides global usage instructions or detailed parameter explanations for a specific command if requested.<br><br>**Examples:**<br>- `Get-ServyHelp`<br>- `Get-ServyHelp -Command "install"` |
 | `Get-ServyVersion` | `-Quiet` (switch, optional) | **Displays the version of the Servy binary.**<br>Outputs the version string of the `servy-cli.exe` file being utilized by the module.<br><br>**Example:**<br>- `Get-ServyVersion -Quiet` |
 | `Set-ServyHardenedFileAcl` | `-Path` (string, **required**)<br>`-IsDirectory` (switch, optional) | **Helper for the Dump and Restore scripts, not a general-purpose cmdlet.**<br>It is exported by the module only because `Servy-Dump.ps1` and `Servy-Restore.ps1` call it to lock down their staging files and folders. Makes `BUILTIN\Administrators` the owner, removes inheritance and all existing ACEs, and grants Full Control only to `BUILTIN\Administrators` and `NT AUTHORITY\SYSTEM`. |
@@ -2805,7 +2873,7 @@ If health-monitoring is disabled, the failure program will run when the **child 
 - `--failureProgramParams`: Optional parameters to pass to the failure program.
 
 > [!NOTE]
-> Health monitoring (`--enableHealth`) must be enabled to use `--heartbeatUrl` or recovery options. Setting recovery parameters without `--enableHealth` has no effect.
+> Health monitoring (`--enableHealth`) must be enabled to use `--heartbeatUrl` or recovery options. Setting recovery parameters without `--enableHealth` has no effect. The failure program is the exception: without `--enableHealth`, it runs when the process exits with a non-zero code.
 
 ## CLI Example
 
@@ -2849,7 +2917,7 @@ The following parameters are the PowerShell equivalents of the CLI health monito
 - `-FailureProgramParams`: Optional parameters passed to the failure program.
 
 > [!NOTE]
-> Health monitoring (`-EnableHealth`) must be enabled to use `-HeartbeatUrl` or recovery options. Setting recovery parameters without `-EnableHealth` has no effect.
+> Health monitoring (`-EnableHealth`) must be enabled to use `-HeartbeatUrl` or recovery options. Setting recovery parameters without `-EnableHealth` has no effect. The failure program is the exception: without `-EnableHealth`, it runs when the process exits with a non-zero code.
 
 ## PowerShell Example
 
@@ -3362,7 +3430,7 @@ The advanced tab provides additional configuration options such as service depen
 
 The `--deps` command-line option lets you specify one or more Windows service dependencies when installing a service via the CLI.
 * **Syntax:** `--deps="Service1; Service2; Service3"`
-* Windows starts the listed services first (automatic-start dependencies are started on demand); if any dependency fails to start or is disabled, the service will not start.
+* Windows starts the listed services first if they are not running yet, whether their startup type is Automatic or Manual; if any dependency fails to start or is disabled, the service will not start.
 * Multiple dependencies can be separated with **semicolons**.
 * This is especially useful for applications that rely on databases, message brokers, or other background services.
 
@@ -3382,7 +3450,7 @@ servy-cli install `
 
 The `-Deps` parameter lets you specify one or more Windows service dependencies when installing a service via PowerShell.
 * **Type:** `string` (semicolon-separated list, optional)
-* Windows starts the listed services first (Automatic-start dependencies are started on demand); if any dependency fails to start or is disabled, the service will not start.
+* Windows starts the listed services first if they are not running yet, whether their startup type is Automatic or Manual; if any dependency fails to start or is disabled, the service will not start.
 * Multiple dependencies can be separated with **semicolons**.
 * Useful for services that rely on databases, message brokers, or other background services.
 
@@ -3549,7 +3617,7 @@ Only the **Name** and **ExecutablePath** fields are required; all others are opt
 | StderrPath | string? | No | Optional path for the standard error log. |
 | StartTimeout | int? | No | The timeout in seconds to wait for the process to start successfully before considering the startup as failed (range: `1`-`86400`). |
 | StopTimeout | int? | No | The timeout in seconds to wait for the process to exit (range: `1`-`86400`). |
-| EnableConsoleUI | bool? | No | When true, the wrapped process runs with a visible console window; stdout/stderr redirection is disabled. Default is false. |
+| EnableConsoleUI | bool? | No | When true, the wrapped process gets a console in Session 0, for apps that fail without one. The window is not visible on the desktop, and stdout/stderr redirection is disabled. Default is false. |
 | EnableSizeRotation | bool? | No | Whether size-based log rotation is enabled. |
 | RotationSize | int? | No | Maximum size of the log file in Megabytes (MB) before rotation (range: `1`-`10240`). |
 | EnableDateRotation | bool? | No | Whether date-based log rotation is enabled. |
@@ -3891,8 +3959,10 @@ Additionally, Servy supports running an optional script or executable after the 
 >
 > ```powershell
 > --preLaunchPath="C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
-> --preLaunchParams="-File C:\Scripts\GenerateConfig.ps1 -VaultUrl https://vault.example.com"
+> --preLaunchParams="-NoProfile -ExecutionPolicy Bypass -File C:\Scripts\GenerateConfig.ps1 -VaultUrl https://vault.example.com"
 > ```
+>
+> `-ExecutionPolicy Bypass` applies to this one process only. Without it, the default policy of Windows clients (`Restricted`) refuses to run the script.
 >
 > Directly specifying `--preLaunchPath="C:\Scripts\GenerateConfig.ps1"` **will not work**.
 
@@ -3944,7 +4014,7 @@ servy-cli install `
   --params="--mode=production" `
   --preLaunchPath="C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" `
   --preLaunchStartupDir="C:\Scripts" `
-  --preLaunchParams="-File C:\Scripts\GenerateConfig.ps1 -VaultUrl https://vault.example.com" `
+  --preLaunchParams="-NoProfile -ExecutionPolicy Bypass -File C:\Scripts\GenerateConfig.ps1 -VaultUrl https://vault.example.com" `
   --preLaunchEnv="ENV=production;CONFIG_MODE=strict" `
   --preLaunchStdout="C:\Logs\prelaunch_stdout.log" `
   --preLaunchStderr="C:\Logs\prelaunch_stderr.log" `
@@ -3967,7 +4037,7 @@ $installParams = @{
 
     PreLaunchPath            = "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
     PreLaunchStartupDir      = "C:\Scripts"
-    PreLaunchParams          = "-File C:\Scripts\GenerateConfig.ps1 -VaultUrl https://vault.example.com"
+    PreLaunchParams          = "-NoProfile -ExecutionPolicy Bypass -File C:\Scripts\GenerateConfig.ps1 -VaultUrl https://vault.example.com"
     PreLaunchEnv             = "ENV=production;CONFIG_MODE=strict"
     PreLaunchStdout          = "C:\Logs\prelaunch_stdout.log"
     PreLaunchStderr          = "C:\Logs\prelaunch_stderr.log"
@@ -4007,7 +4077,7 @@ servy-cli install `
   --params="--mode=production" `
   --postLaunchPath="C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" `
   --postLaunchStartupDir="C:\Scripts" `
-  --postLaunchParams="-File C:\Scripts\Notify.ps1 -VaultUrl https://vault.example.com"
+  --postLaunchParams="-NoProfile -ExecutionPolicy Bypass -File C:\Scripts\Notify.ps1 -VaultUrl https://vault.example.com"
 ```
 
 ### PowerShell Example
@@ -4024,7 +4094,7 @@ $installParams = @{
 
     PostLaunchPath         = "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
     PostLaunchStartupDir   = "C:\Scripts"
-    PostLaunchParams       = "-File C:\Scripts\Notify.ps1 -VaultUrl https://vault.example.com"
+    PostLaunchParams       = "-NoProfile -ExecutionPolicy Bypass -File C:\Scripts\Notify.ps1 -VaultUrl https://vault.example.com"
 }
 
 Install-ServyService @installParams
@@ -4073,8 +4143,10 @@ Servy also supports running an optional script or executable after the service p
 >
 > ```powershell
 > --preStopPath="C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
-> --preStopParams="-File C:\Scripts\PreStop.ps1 -VaultUrl https://vault.example.com"
+> --preStopParams="-NoProfile -ExecutionPolicy Bypass -File C:\Scripts\PreStop.ps1 -VaultUrl https://vault.example.com"
 > ```
+>
+> `-ExecutionPolicy Bypass` applies to this one process only. Without it, the default policy of Windows clients (`Restricted`) refuses to run the script.
 >
 > Directly specifying `--preStopPath="C:\Scripts\PreStop.ps1"` **will not work**.
 
@@ -4128,7 +4200,7 @@ servy-cli install `
   --params="--mode=production" `
   --preStopPath="C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" `
   --preStopStartupDir="C:\Scripts" `
-  --preStopParams="-File C:\Scripts\PreStop.ps1 -VaultUrl https://vault.example.com -SecretName AppSecrets" `
+  --preStopParams="-NoProfile -ExecutionPolicy Bypass -File C:\Scripts\PreStop.ps1 -VaultUrl https://vault.example.com -SecretName AppSecrets" `
   --preStopTimeout="60" `
   --preStopLogAsError
 ```
@@ -4147,7 +4219,7 @@ $installParams = @{
 
     PreStopPath            = "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
     PreStopStartupDir      = "C:\Scripts"
-    PreStopParams          = "-File C:\Scripts\PreStop.ps1 -VaultUrl https://vault.example.com -SecretName AppSecrets"
+    PreStopParams          = "-NoProfile -ExecutionPolicy Bypass -File C:\Scripts\PreStop.ps1 -VaultUrl https://vault.example.com -SecretName AppSecrets"
     PreStopTimeout         = 60
     PreStopLogAsError      = $true
 }
@@ -4184,7 +4256,7 @@ servy-cli install `
   --params="--mode=production" `
   --postStopPath="C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" `
   --postStopStartupDir="C:\Scripts" `
-  --postStopParams="-File C:\Scripts\Notify.ps1 -VaultUrl https://vault.example.com -SecretName AppSecrets"
+  --postStopParams="-NoProfile -ExecutionPolicy Bypass -File C:\Scripts\Notify.ps1 -VaultUrl https://vault.example.com -SecretName AppSecrets"
 ```
 
 ### PowerShell Example
@@ -4201,7 +4273,7 @@ $installParams = @{
 
     PostStopPath            = "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
     PostStopStartupDir      = "C:\Scripts"
-    PostStopParams          = "-File C:\Scripts\Notify.ps1 -VaultUrl https://vault.example.com -SecretName AppSecrets"
+    PostStopParams          = "-NoProfile -ExecutionPolicy Bypass -File C:\Scripts\Notify.ps1 -VaultUrl https://vault.example.com -SecretName AppSecrets"
 }
 
 Install-ServyService @installParams
@@ -4246,11 +4318,11 @@ When a system shutdown or reboot is detected, Servy executes a specialized teard
 ## Mandatory Reinstallation
 
 > [!IMPORTANT]
-> **Compatibility:** You must reinstall your service using Servy v6.2+. Services installed with earlier versions lack the `SERVICE_ACCEPT_PRESHUTDOWN` flag in the SCM database and will ignore these high-priority notifications.
+> **Compatibility:** You must reinstall your service using Servy v6.2+. Reinstalling registers the pre-shutdown timeout of the service with Windows. A service installed with an earlier version has no such timeout, so Windows applies its global default instead.
 
 ## Extending the Shutdown Window
 
-By default, a Servy service (v6.2+, which registers for pre-shutdown notifications) receives the global `PreshutdownTimeout` window (180 seconds on standard Windows configurations) before the SCM proceeds. Servy dynamically sends wait hints and checkpoints to report shutdown progress, preventing the OS from prematurely killing the wrapper during active cleanup.
+Servy registers a pre-shutdown window for each service it installs (v6.2+): 75 seconds with the default settings, or 80 seconds with a Pre-Stop hook. It replaces the global Windows default, which is 10 seconds since Windows 10 version 1703 and 180 seconds on older versions. Servy dynamically sends wait hints and checkpoints to report shutdown progress, preventing the OS from prematurely killing the wrapper during active cleanup.
 
 ### Method 1: Per-Service Timeout Override (Recommended)
 
@@ -4270,7 +4342,7 @@ For example, a service with `-StopTimeout 90` and `-PreStopTimeout 30` that has 
 
 To grant a specific service a longer shutdown window:
 
-1. Increase the service's `-StopTimeout` (and `-PreStopTimeout` if a Pre-Stop hook is used) via the CLI, PowerShell cmdlet, or Servy Manager UI.
+1. Increase the service's `-StopTimeout` (and `-PreStopTimeout` if a Pre-Stop hook is used) via the CLI, the PowerShell cmdlet, or the Servy Desktop App.
 2. Update the service configuration and re-install.
 
 The SCM immediately honors the custom pre-shutdown timeout for that specific service - **no registry edits, no system reboots, and no impact on other services on the machine.**
@@ -4438,26 +4510,28 @@ servy-cli uninstall --name="MyApp"
 ## Jenkins Integration
 
 1. Install Servy CLI on your Jenkins Windows agent.
-2. Add a build step (Execute Windows batch command or PowerShell):
+2. Add a PowerShell build step:
 ```powershell
 # Install or update service
 servy-cli install --name="MyApp" --path="C:\MyApp\MyApp.exe" --startupType="Automatic"
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 # Start the service
 servy-cli start --name="MyApp"
+exit $LASTEXITCODE
 ```
 
-3. Use exit codes to fail the build if Servy commands fail.
+3. A step reports only the exit code of its last command, so check it after each one.
 
 ## TeamCity Integration
 
 1. Install Servy CLI on the TeamCity agent.
 2. Add a Command Line build step:
-```powershell
-servy-cli install --name="MyApp" --path="C:\TeamCity\Builds\MyApp.exe" --startupType="Automatic"
-servy-cli start --name="MyApp"
+```bat
+servy-cli install --name="MyApp" --path="C:\TeamCity\Builds\MyApp.exe" --startupType="Automatic" || exit /b 1
+servy-cli start --name="MyApp" || exit /b 1
 ```
-3. Monitor exit codes to verify success.
+3. A step reports only the exit code of its last command, so check it after each one.
 
 ## GitHub Actions Integration
 
@@ -4509,10 +4583,13 @@ jobs:
 2. Add a PowerShell task:
 ```powershell
 servy-cli install --name="MyApp" --path="$(Build.ArtifactStagingDirectory)\MyApp.exe" --startupType="Automatic"
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
 servy-cli start --name="MyApp"
+exit $LASTEXITCODE
 ```
 
-3. Use task result codes to fail pipeline on errors.
+3. A step reports only the exit code of its last command, so check it after each one.
 
 ## Automation Best Practices
 
@@ -4565,7 +4642,7 @@ The `servy-cli.exe` utility provides complete service configuration, including p
 To include `servy-cli.exe` in your installer package:
 - Extract `servy-cli.exe` directly from the modern (.NET 10.0+) build portable package (`servy-x.x-x64-portable.7z` or `servy-x.x-arm64-portable.7z`), choosing the one that matches the architecture of the target machines. Servy is built for x64 and ARM64 only; there is no 32-bit build.
 - **`servy-cli.exe` is completely self-contained** and does not require any external runtime dependencies or pre-installed frameworks (.NET runtime is embedded), making it ideal for clean, standalone installer distributions. It is a single file: `appsettings.cli.json` is optional and nothing else needs to be shipped next to it.
-- **`servy-cli.exe` carries the rest of Servy inside it.** The first `install`, `start`, `restart` or `import` command extracts the service wrapper (`Servy.Service.CLI.exe`), `Servy.Restarter.exe`, and the host service binary (`Servy.Host.exe`) into `%ProgramData%\Servy`, deletes the Sysinternals `handle64.exe` / `handle64a.exe` an earlier version left there (Servy now finds file locks through the Windows Restart Manager), then installs and starts the `Servy` host service. Do not ship or copy these files yourself, and do not install them to your application folder.
+- **`servy-cli.exe` carries the rest of Servy inside it.** The first `install`, `update`, `start`, `restart` or `import` command extracts the service wrapper (`Servy.Service.CLI.exe`), `Servy.Restarter.exe`, and the host service binary (`Servy.Host.exe`) into `%ProgramData%\Servy`, deletes the Sysinternals `handle64.exe` / `handle64a.exe` an earlier version left there (Servy now finds file locks through the Windows Restart Manager), then installs and starts the `Servy` host service. Do not ship or copy these files yourself, and do not install them to your application folder.
 - **.NET Framework 4.8 build:** if you embed the legacy build (`servy-x.x-net48-x64-portable.7z`) instead, its `servy-cli.exe` is not a single file: ship it together with the `*.dll` files from the same package, and make sure .NET Framework 4.8 is installed on the target machine. The binaries it extracts are named `Servy.Service.CLI.Net48.exe`, `Servy.Restarter.Net48.exe` and `Servy.Host.Net48.exe`.
 - **Elevation is required.** `servy-cli install` refuses to run without administrator rights, and creating, starting, stopping or deleting a Windows service needs them anyway. In an MSI, this means a deferred custom action with `Impersonate="no"`, which runs as `LocalSystem`.
 - **The service name `Servy` is reserved** for the Servy host service and is rejected by `install`. Pick any other name for your service.
@@ -4779,9 +4856,9 @@ Keep the following in mind:
 
 After running your custom installer, verify that setup, startup, and removal succeed cleanly:
 
-1. **Verify SCM Registration & Running State:** Run `sc query MyService` or check `services.msc` to confirm the service is registered and currently in the `RUNNING` state after installation. `servy-cli status --name="MyService"` reports the same from the command line.
-2. **Verify Uninstallation:** Uninstall the application via Add/Remove Programs and run `sc query MyService` to ensure the service is completely removed without leaving orphaned entries.
-3. **Verify Vault Initialization:** Confirm that the `Servy` Windows service is running (`sc query Servy`) and that the vault files are created in `%ProgramData%\Servy` (`db\Servy.db`, `security\aes_key.dat`) with restricted ACLs (see [Security](https://github.com/aelassas/servy/wiki/Security#the-double-lock-system)).
+1. **Verify SCM Registration & Running State:** Run `sc.exe query MyService` or check `services.msc` to confirm the service is registered and currently in the `RUNNING` state after installation. `servy-cli status --name="MyService"` reports the same from the command line.
+2. **Verify Uninstallation:** Uninstall the application via Add/Remove Programs and run `sc.exe query MyService` to ensure the service is completely removed without leaving orphaned entries.
+3. **Verify Vault Initialization:** Confirm that the `Servy` Windows service is running (`sc.exe query Servy`) and that the vault files are created in `%ProgramData%\Servy` (`db\Servy.db`, `security\aes_key.dat`) with restricted ACLs (see [Security](https://github.com/aelassas/servy/wiki/Security#the-double-lock-system)).
 4. **Check for Locked Files (`DELETE_PENDING`):** Ensure the service is stopped before your application files are removed or replaced (by `servy-cli stop`, or by `servy-cli uninstall`, which stops it first) so the binaries in the application folder can be removed without requiring a system reboot.
 5. **Review Installer Logs:** If the service fails to register, start, or unregister during MSI installation, run the installer with logging enabled:
    ```cmd
@@ -5161,7 +5238,7 @@ When Servy sends a `/fail` signal or stops pinging because the host machine went
 
 This document covers backup and recovery procedures for Servy service configurations using the official PowerShell utility scripts (`Servy-Dump.ps1` and `Servy-Restore.ps1`), along with architectural guidelines for machine migrations, Windows reinstalls, virtual machine cloning, imaging, and template migrations (VMware, Hyper-V, Azure, AWS).
 
-Servy automatically encrypts sensitive fields stored in its configuration database; including process parameters, environment variables, passwords, API keys, and pre/post lifecycle hooks; using a master AES key bound to the local OS installation via Windows Data Protection API (DPAPI) and the system's `MachineGuid` (`HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Cryptography\MachineGuid`). Because this cryptographic vault is strictly tied to the specific Windows installation, performing operations that alter machine identity; such as copying database files to another host, reinstalling Windows, restoring OS disk images, or cloning virtual machines (VMware/Hyper-V); permanently breaks decryption capabilities for those protected fields.
+Servy automatically encrypts sensitive fields stored in its configuration database (including process parameters, environment variables, passwords, API keys, and pre/post lifecycle hooks) using a master AES key bound to the local OS installation via Windows Data Protection API (DPAPI) and the system's `MachineGuid` (`HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Cryptography\MachineGuid`). Because this cryptographic vault is strictly tied to the specific Windows installation, performing operations that alter machine identity (such as copying database files to another host, reinstalling Windows, restoring OS disk images, or cloning virtual machines with VMware or Hyper-V) permanently breaks decryption capabilities for those protected fields.
 
 The `Servy-Dump.ps1` and `Servy-Restore.ps1` scripts exist to bridge this gap: they export service definitions (without credentials) into XML archives on the source machine and re-import them on the target, where a fresh, machine-bound cryptographic vault is initialized during the restore.
 
@@ -5463,7 +5540,7 @@ If `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Cryptography\MachineGuid` is missing, 
 > [!WARNING]
 > **DYNAMIC ENTROPY DEPENDENCY & REGISTRY SENSITIVITY**
 >
-> Servy binds its DPAPI master key (`%ProgramData%\Servy\security\aes_key.dat`) to the system's `MachineGuid`. If `MachineGuid` is modified, deleted, corrupted, or blocked by registry permissions on an active installation, Servy will fail to unprotect its keying material; causing Servy Manager, `servy-cli`, and the background service to immediately fail decryption and halt operations.
+> Servy binds its DPAPI master key (`%ProgramData%\Servy\security\aes_key.dat`) to the system's `MachineGuid`. If `MachineGuid` is modified, deleted, corrupted, or blocked by registry permissions on an active installation, Servy will fail to unprotect its keying material, causing Servy Manager, `servy-cli`, and the background service to immediately fail decryption and halt operations.
 > If you encounter a decryption failure on an existing installation:
 > * Restore the original `MachineGuid` string in `HKLM\SOFTWARE\Microsoft\Cryptography`.
 > * Fix registry Access Control Lists (ACLs) if permission restrictions prevent Servy from reading `MachineGuid`.
@@ -6058,7 +6135,7 @@ servy-cli install `
   --startupType="Automatic"
 ```
 
-By using `%JAVA_HOME%` system environment variable, Servy resolves the correct Java installation path at runtime instead of relying on a hardcoded version. This ensures the service continues to work after Java updates and keeps the configuration portable across different environments.
+By using the `%JAVA_HOME%` system environment variable, Servy resolves the correct Java installation path at runtime instead of relying on a hardcoded version. This ensures the service continues to work after Java updates and keeps the configuration portable across different environments.
 
 ### Run an Elixir Script as a Service
 
@@ -6088,17 +6165,18 @@ For Erlang, the `-s` parameters start the desired module and function. Adjust ac
 
 ## Scripting & Automation
 
-### Run a PowerShell script as a Service
+### Run a PowerShell Script as a Service
 
 ```powershell
 servy-cli install `
   --name="MyPowerShellScript" `
   --description="PowerShell automation job" `
   --path="C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" `
-  --params='-File "C:\scripts\script\my script.ps1"' `
+  --params='-NoProfile -ExecutionPolicy Bypass -File "C:\scripts\script\my script.ps1"' `
   --startupDir="C:\scripts\script" `
   --startupType="Automatic"
 ```
+`-ExecutionPolicy Bypass` applies to this one process only. Without it, the default policy of Windows clients (`Restricted`) refuses to run the script.
 
 ### Run a Batch File as a Service
 
@@ -6198,7 +6276,7 @@ servy-cli install `
   --startupType="Automatic"
 ```
 
-### Run an AutoHotkey script as a Service
+### Run an AutoHotkey Script as a Service
 
 Running AutoHotkey (AHK) as a service allows scripts to execute before user login.
 
@@ -6402,9 +6480,7 @@ Once Kopia is running as a service (server mode), use Kopia's internal Policy sy
 
 ## Tips & Notes
 
-If your application can be started from the command line, Servy can run it as a Windows service.
-
-If it cannot, Servy will not hide the problem. It will surface it clearly through logs and exit codes.
+If your application runs unattended from the command line, Servy can usually run it as a Windows service. If it does not start, check the logs and the exit code; see [Common Problems & Fixes](https://github.com/aelassas/servy/wiki/Examples-&-Recipes#common-problems--fixes).
 
 * **Environment Variables:** If your application relies on specific environment variables, ensure they are defined for the service with `--envVars` or set as System variables, as services run under the SYSTEM account by default. Runtime variables such as `JAVA_HOME` or `JAVA_OPTS` are protected: `--envVars` ignores them unless the service also has `--allowOverriddenRuntimeVars` (see [Overriding Tier 2 Runtime Variables](https://github.com/aelassas/servy/wiki/Environment-Variables#overriding-tier-2-runtime-variables)).
 * **Logging:** Use the Servy Desktop App (or `--stdout`, `--stderr` and the rotation options of `servy-cli install`) to capture `stdout`/`stderr` and configure log rotation, and the Console tab of Servy Manager to follow the output live. See [Logging & Log Rotation](https://github.com/aelassas/servy/wiki/Logging-&-Log-Rotation).
@@ -6506,7 +6582,7 @@ In previous versions, Servy relied on Windows defaults for the `%ProgramData%\Se
 * **Restricted Entry:** `SYSTEM` and `Administrators` are granted Full Control, and every other explicit entry on the folders Servy secures is removed, Allow and Deny alike; the installing user is preserved only in the non-elevated case (see the table below). This prevents Local Privilege Escalation: the risk of a standard user tampering with a service to gain Admin rights.
 
 * **Downward Inheritance:** All subfolders and files within `%ProgramData%\Servy` automatically inherit these strict parent ACLs, ensuring new service directories, configurations, and logs remain locked down by default.
-* **Custom Permissions Are Not Preserved:** On every elevated start of the Desktop App or Servy Manager, and on every elevated `servy-cli install`, `start`, `restart` or `import`, Servy removes every explicit entry for a principal other than `Administrators` and `Local System` from the vault and from every file and folder below it, and gives items owned by another principal to `BUILTIN\Administrators`. Service accounts recorded in the Servy database get their grants back straight afterwards (see [What Is Hardened](https://github.com/aelassas/servy/wiki/Security#what-is-hardened)). An ACE you add by hand for any other account is removed the next time one of these runs.
+* **Custom Permissions Are Not Preserved:** On every elevated start of the Desktop App or Servy Manager, and on every elevated `servy-cli install`, `update`, `start`, `restart` or `import`, Servy removes every explicit entry for a principal other than `Administrators` and `Local System` from the vault and from every file and folder below it, and gives items owned by another principal to `BUILTIN\Administrators`. Service accounts recorded in the Servy database get their grants back straight afterwards (see [What Is Hardened](https://github.com/aelassas/servy/wiki/Security#what-is-hardened)). An ACE you add by hand for any other account is removed the next time one of these runs.
 
 ### 2. Machine-Unique Encryption (Dynamic Entropy)
 
@@ -6520,7 +6596,7 @@ If `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Cryptography\MachineGuid` is missing o
 > [!CAUTION]
 > **DYNAMIC ENTROPY DEPENDENCY & REGISTRY SENSITIVITY**
 >
-> Servy binds its DPAPI master key (`%ProgramData%\Servy\security\aes_key.dat`) to the system's `MachineGuid`. If `MachineGuid` is modified, deleted, or corrupted on an active installation, Servy will fail to unprotect its keying material; causing Servy Manager, `servy-cli`, and the background service to immediately fail decryption and halt operations.
+> Servy binds its DPAPI master key (`%ProgramData%\Servy\security\aes_key.dat`) to the system's `MachineGuid`. If `MachineGuid` is modified, deleted, or corrupted on an active installation, Servy will fail to unprotect its keying material, causing Servy Manager, `servy-cli`, and the background service to immediately fail decryption and halt operations.
 >
 > If registry permissions block reading `MachineGuid`, Servy stops loading its keying material with an error that names `HKLM\SOFTWARE\Microsoft\Cryptography` and the reason, during initial key generation as well as on an active installation.
 >
@@ -6695,7 +6771,7 @@ A service account gets the least privilege its services need: nothing on the vau
 > Servy hardens the vault for an account:
 >
 > * when it installs a service under an account other than Local System (including `LocalService`, `NetworkService`, virtual accounts and gMSAs), and when it reconfigures an existing service under such an account;
-> * again for every account a service runs under, on every elevated start of the Desktop App or Servy Manager and on every elevated `servy-cli install`, `start`, `restart` or `import`, whether or not a binary was extracted, because the vault is purged of non-administrative entries first and each account is granted its access back right after.
+> * again for every account a service runs under, on every elevated start of the Desktop App or Servy Manager and on every elevated `servy-cli install`, `update`, `start`, `restart` or `import`, whether or not a binary was extracted, because the vault is purged of non-administrative entries first and each account is granted its access back right after.
 >
 > Local System, the `BUILTIN\Administrators` group and its members are left untouched: they keep **Full Control**, so there is nothing to restrict. The outcome is written to the Servy log. If the hardening cannot be applied, the service is still installed and the log says why; installing the service again re-applies it.
 
@@ -6716,9 +6792,9 @@ The service account needs no right on `logs\` or `logs\services\` to reach `logs
 
 Accounts are compared by SID, so a service account that runs several services (written `.\user` for one and `MACHINE\user` for another, for example) is granted the folders of all of them, and installing one more service under it keeps the folders of the others. Two services that run under the same account share that account's identity, so they can read each other's logs; give each service its own account when their logs must be isolated from each other as well.
 
-Each hardened file stops inheriting from the vault, is owned by `BUILTIN\Administrators`, and keeps **Full Control** for `NT AUTHORITY\SYSTEM` and `BUILTIN\Administrators` (well-known SIDs, so it works on any Windows language). Explicit grants to `Everyone`, `Users` and `Authenticated Users` are removed. Hardening one service account never removes another service account's entries, but the next elevated start of the Desktop App or Servy Manager, or the next elevated `servy-cli install`, `start`, `restart` or `import`, removes explicit entries for any principal that is neither `Administrators`, `Local System` nor a service account in the database. The access is taken back when a service goes away: after a service is uninstalled, or reinstalled under another account, Servy always removes the former account's entries from that service's log folder, `logs\services\<ServiceName>\` (the folder and its logs are kept, for the administrators). When no other service in the database still runs under that account (the same account written as `.\user` or `MACHINE\user` counts as one), Servy also removes the account's explicit entries from the vault root, `db\`, `security\`, every file and folder under `logs\` and under the legacy `recovery\` folder (while it is still there), and every hardened file, and revokes its access to the named pipe (once no service process still runs under it). A failure is logged and does not fail the uninstall. The service account can delete nothing outside the log folders of its own services, and no folder. A file that is a symbolic link or a junction, or that has more than one hard link, is left untouched and reported as a failure. A binary that is not present yet (for example `Servy.Service.CLI.exe` when only the Desktop App has been used) is hardened once it is extracted.
+Each hardened file stops inheriting from the vault, is owned by `BUILTIN\Administrators`, and keeps **Full Control** for `NT AUTHORITY\SYSTEM` and `BUILTIN\Administrators` (well-known SIDs, so it works on any Windows language). Explicit grants to `Everyone`, `Users` and `Authenticated Users` are removed. Hardening one service account never removes another service account's entries, but the next elevated start of the Desktop App or Servy Manager, or the next elevated `servy-cli install`, `update`, `start`, `restart` or `import`, removes explicit entries for any principal that is neither `Administrators`, `Local System` nor a service account in the database. The access is taken back when a service goes away: after a service is uninstalled, or reinstalled under another account, Servy always removes the former account's entries from that service's log folder, `logs\services\<ServiceName>\` (the folder and its logs are kept, for the administrators). When no other service in the database still runs under that account (the same account written as `.\user` or `MACHINE\user` counts as one), Servy also removes the account's explicit entries from the vault root, `db\`, `security\`, every file and folder under `logs\` and under the legacy `recovery\` folder (while it is still there), and every hardened file, and revokes its access to the named pipe (once no service process still runs under it). A failure is logged and does not fail the uninstall. The service account can delete nothing outside the log folders of its own services, and no folder. A file that is a symbolic link or a junction, or that has more than one hard link, is left untouched and reported as a failure. A binary that is not present yet (for example `Servy.Service.CLI.exe` when only the Desktop App has been used) is hardened once it is extracted.
 
-When an existing installation is upgraded to v10.2, the grants that earlier versions gave the service accounts on `db\`, `logs\`, `recovery\`, `Servy.db` and `aes_key.dat` are removed, and the log folder of each service is created and granted to its account, the next time the vault is hardened for each account, which happens on the first elevated start of the Desktop App or Servy Manager, or the first elevated `servy-cli install`, `start`, `restart` or `import`, after the upgrade. The `recovery\` folder itself is imported into `Servy.db` once, by the database migration of the upgrade, and deleted once its counters have been imported. A counter file is imported whatever its owner, so a service that ran under its own account before the upgrade keeps its counter. A counter file that is a symbolic link or junction, or has more than one hard link, is skipped with a security warning in the log, and is not deleted; the folder is then kept.
+When an existing installation is upgraded to v10.2, the grants that earlier versions gave the service accounts on `db\`, `logs\`, `recovery\`, `Servy.db` and `aes_key.dat` are removed, and the log folder of each service is created and granted to its account, the next time the vault is hardened for each account, which happens on the first elevated start of the Desktop App or Servy Manager, or the first elevated `servy-cli install`, `update`, `start`, `restart` or `import`, after the upgrade. The `recovery\` folder itself is imported into `Servy.db` once, by the database migration of the upgrade, and deleted once its counters have been imported. A counter file is imported whatever its owner, so a service that ran under its own account before the upgrade keeps its counter. A counter file that is a symbolic link or junction, or has more than one hard link, is skipped with a security warning in the log, and is not deleted; the folder is then kept.
 
 Since v10.2, `Servy.Restarter.exe` is extracted by the Desktop App, Servy Manager and `servy-cli` rather than by the service, so the service account needs no **Delete** right on it.
 
@@ -6774,7 +6850,7 @@ The script applies the hardening of those versions: write access to `db\`, `logs
 
 * **Per-Service Isolation:** Each service account reaches only its own configuration and runtime state, through the `Servy` service, and only the log folders of its own services. It cannot read the configuration database, the encryption key, the logs of services running under other accounts or Servy's own logs, and it cannot change the records of another service.
 * **Per-Service Log Folders:** Each service writes its wrapper and restarter logs to its own folder, `logs\services\<ServiceName>\`, which only its own account (plus `SYSTEM` and `Administrators`) can reach. The `stdout`/`stderr` logs of your application are written wherever you configure them and are not affected.
-* **The `Servy` Service Must Run:** A service cannot start without its configuration, so every Servy service depends on the `Servy` service. If it is stopped or disabled, the Desktop App, Servy Manager and `servy-cli` start it again on their next run; you can also start it from `services.msc`.
+* **The `Servy` Service Must Run:** A service cannot start without its configuration, so every Servy service depends on the `Servy` service. If it is stopped or disabled, the Desktop App and Servy Manager start it again on their next run, and so does an elevated `servy-cli install`, `update`, `start`, `restart` or `import`; you can also start it from `services.msc`.
 * **Zero Trust Isolation:** Per-service isolation protects co-located services from each other's service accounts. It does not protect against an administrator or `SYSTEM`, and it does not isolate the applications themselves (files, network, registry). If your security architecture requires strict multi-tenant isolation, services should be deployed across distinct Virtual Machines, isolated OS installations, or Windows Containers.
 
 ### Automatic Permissions Table (v7.9+)
@@ -6821,7 +6897,7 @@ To move Servy to a new PC, use [Servy-Dump.ps1 and Servy-Restore.ps1](https://gi
 ## Troubleshooting
 
   * **Access Denied on Startup:** This usually means the account running the service does not have permissions to the `%ProgramData%\Servy` folder. Refer to the Permissions Table above.
-  * **Service Cannot Load Its Configuration (v10.2+):** Check that the `Servy` service is installed and running (`sc.exe query Servy`), then read `%ProgramData%\Servy\logs\Servy.Host.log` and `%ProgramData%\Servy\logs\services\<ServiceName>\Servy.Service.log`. Running the Desktop App, Servy Manager or any `servy-cli` command reinstalls and starts the `Servy` service if needed; reinstalling the service re-grants its account access to the named pipe. The one exception is a service named `Servy` that does not run `Servy.Host.exe` or `Servy.Host.Net48.exe`, for example one installed under that name by an earlier version: Servy leaves it untouched and reports an error that names it, so the host service is not installed and the Servy services cannot load their configuration. Export that service, uninstall it, and import it under another name, then run any Servy command again. The same happens when the executable of the existing `Servy` service cannot be read.
+  * **Service Cannot Load Its Configuration (v10.2+):** Check that the `Servy` service is installed and running (`sc.exe query Servy`), then read `%ProgramData%\Servy\logs\Servy.Host.log` and `%ProgramData%\Servy\logs\services\<ServiceName>\Servy.Service.log`. Running the Desktop App, Servy Manager, or an elevated `servy-cli install`, `update`, `start`, `restart` or `import` reinstalls and starts the `Servy` service if needed; reinstalling the service re-grants its account access to the named pipe. The one exception is a service named `Servy` that does not run `Servy.Host.exe` or `Servy.Host.Net48.exe`, for example one installed under that name by an earlier version: Servy leaves it untouched and reports an error that names it, so the host service is not installed and the Servy services cannot load their configuration. Export that service, uninstall it, and import it under another name; the import installs the `Servy` service. The same happens when the executable of the existing `Servy` service cannot be read.
   * **Decryption Error:** This happens if the `.dat` files were moved from another computer, restored from an image, corrupted, or if the Windows `MachineGuid` was altered. Servy then refuses to save any service whose encrypted fields (`Password`, `Parameters`, `EnvironmentVariables`, `PreLaunchEnvironmentVariables`, `HeartbeatUrl` and the hook parameters `PreLaunchParameters`, `PostLaunchParameters`, `PreStopParameters`, `PostStopParameters`, `FailureProgramParameters`) cannot be decrypted, so they cannot be re-entered in place, and it never replaces an existing `aes_key.dat`. To recover:
     1. Do **not** delete or replace `aes_key.dat` or `aes_iv.dat`: a new key can never decrypt the existing database.
     2. Restore `%ProgramData%\Servy\security\aes_key.dat` and `aes_iv.dat` from a backup of **this** machine, then restart Servy.
@@ -6984,7 +7060,7 @@ The procedure below gets back to a working old installation, exports the service
 
 ### Step 1 - Stop the Services
 
-Stop every service that Servy manages, from Servy Manager, `services.msc`, or a command such as `sc stop "MyService"`. If the `Servy` host service exists, stop it too (`sc stop Servy`). Close the Servy Desktop App and Servy Manager, so that no process has `Servy.db` open.
+Stop every service that Servy manages, from Servy Manager, `services.msc`, or a command such as `sc.exe stop "MyService"`. If the `Servy` host service exists, stop it too (`sc.exe stop Servy`). Close the Servy Desktop App and Servy Manager, so that no process has `Servy.db` open.
 
 ### Step 2 - Uninstall the Latest Version
 
@@ -7338,7 +7414,7 @@ The Servy CLI provides a text-based interface for advanced users and automation 
 * Install, uninstall, start, stop, and query services without UI
 * Support all service settings (name, description, startup type, priority, working directory, parameters)
 * Manage output redirection and log rotation programmatically
-* Request UAC elevation when required
+* Check for administrator privileges, and stop with an error when a command needs them and they are missing (the CLI never prompts for elevation)
 * Return meaningful exit codes for scripting automation and error handling
 
 **Key Features:**
@@ -7355,7 +7431,7 @@ The Servy CLI provides a text-based interface for advanced users and automation 
 * Pre-stop and post-stop hooks
 * Export/Import service configurations
 * Designed for scripting, CI/CD pipelines, and remote management
-* Admin privilege detection and elevation support
+* Admin privilege detection
 
 **Note:**
 The CLI is designed as a lightweight, script-friendly alternative to the WPF interface, focusing on automation and headless scenarios while sharing core service management logic with the GUI application.
@@ -7608,7 +7684,7 @@ Servy's stability and reliability are ensured through a comprehensive suite of u
 
 ### Continuous Integration and Coverage
 
-Every push to `main` and every pull request against `main` triggers the automated test workflow (`test.yml`) via GitHub Actions across an x64 and ARM64 matrix, alongside a manual `workflow_dispatch` entry point. Pull requests are additionally gated by `build.yml` (compilation) and `security.yml` (vulnerable-package scan). Coverage is uploaded only from pushes to `main` (and from manual runs that opt in), never from pull requests. Code coverage is measured across the solution's production projects - covering core libraries, infrastructure modules, UI components, and service wrappers - while excluding dedicated test suites (`-*.UnitTests;-*.IntegrationTests;-Servy.Testing`).
+A push to `main` or a pull request against `main` triggers the automated test workflow (`test.yml`) via GitHub Actions across an x64 and ARM64 matrix, alongside a manual `workflow_dispatch` entry point. Changes that touch only files on the workflow's `paths-ignore` list, such as Markdown files or the installer script, do not start it. Pull requests are additionally gated by `build.yml` (compilation) and `security.yml` (vulnerable-package scan). Coverage is uploaded only from pushes to `main` (and from manual runs that opt in), never from pull requests. Code coverage is measured across the solution's production projects - covering core libraries, infrastructure modules, UI components, and service wrappers - while excluding dedicated test suites (`-*.UnitTests;-*.IntegrationTests;-Servy.Testing`).
 
 The workflow integrates with Codecov and Coveralls to provide a historical view of test health and coverage trends based on the primary x64 execution matrix node as the codebase evolves. This CI/CD pipeline ensures that merged changes are continuously validated against the project's quality baseline, maintaining the stability and reliability expected of the platform.
 
@@ -7855,7 +7931,7 @@ These issues typically happen when Windows blocks something.
 
 Possible causes & fixes:
 
-* **Servy not running as Administrator:** Some operations (installing a service, binding ports <1024, writing to protected locations) require elevation.
+* **Servy not running as Administrator:** Some operations (installing a service, reserving an HTTP.sys URL, writing to protected locations) require elevation.
 * **Logs or working directory located in a protected folder:**
   *Real case:* Writing logs to `C:\Program Files\MyApp\logs` caused access issues.
   Fix: Use a writable path like `C:\ServyData\logs` or adjust permissions.
@@ -8214,6 +8290,8 @@ Yes, you can run a service under LocalSystem, domain accounts, AD, gMSA, or any 
 
 If a service is already installed, you can update its configuration through Servy Manager. Open the service's configuration, make your changes, and click **Install** to apply them. Finally, restart the service to ensure all changes take effect.
 
+To change single settings from the command line, use [`servy-cli update`](https://github.com/aelassas/servy/wiki/Servy-CLI#update-command) or [`Update-ServyService`](https://github.com/aelassas/servy/wiki/Servy-PowerShell-Module#update-a-service) (v11.3 or later).
+
 ### Can I use Servy in automated deployments (CI/CD)?
 
 Absolutely. Servy provides a CLI and a PowerShell module, making it easy to script service installation and configuration as part of automated workflows.
@@ -8285,13 +8363,7 @@ No. Servy acts as a service wrapper, where the registered Windows service execut
 
 Because the Service Control Manager entry is modified in place rather than recreated, the service name remains unchanged. Windows derives the Service SID directly from the service name, so any permissions granted to `NT SERVICE\YourService` on files, folders, or system resources remain completely stable across updates.
 
-The Service SID will only change if you:
-
-* Delete and reinstall (uninstall then install) the service
-* Recreate the service under a different name
-* Explicitly change the service name
-
-In these cases, Windows generates a new SID, and permissions assigned to the old SID will not carry over.
+The Service SID changes only when the service name changes. If you install the service under a different name, permissions granted to the old name do not carry over. If you uninstall the service and install it again under the same name, it gets the same SID, so permissions granted to `NT SERVICE\YourService` on files and folders apply again.
 
 ## Logging & Monitoring
 
@@ -8308,7 +8380,7 @@ Yes. The **Console** tab of Servy Manager streams a service's `stdout` and `stde
 **Cause:**
 Servy hardens its vault, `%ProgramData%\Servy` (which holds `db\`, `security\` and `logs\`), so that only `NT AUTHORITY\SYSTEM` and `BUILTIN\Administrators` have access to it. A service account gets nothing on the vault root, `db\`, `security\` or `logs\`: it can only read Servy's binaries and settings files and write in its own service log folder, `logs\services\<ServiceName>\` (see [Executable Permission Hardening](https://github.com/aelassas/servy/wiki/Security#executable-permission-hardening)).
 
-Because Windows UAC runs desktop apps with a split token, unelevated processes - such as Windows Explorer or a normal VS Code window - do not have the `BUILTIN\Administrators` group enabled. When you open `%ProgramData%\Servy` in Windows Explorer and click **Continue**, Explorer changes the NTFS permissions by adding an explicit `Allow` entry for your personal user account. Every time the Servy Desktop App (`Servy.exe`) or Servy Manager (`Servy.Manager.exe`) starts, and every time an elevated Servy CLI runs `install`, `start`, `restart` or `import`, Servy secures the vault again: it removes every explicit entry for a principal other than `Administrators` and `Local System` from the vault and everything in it, then grants each service account its access again. That removes the entry Explorer added, and an unelevated editor loses access to the log files.
+Because Windows UAC runs desktop apps with a split token, unelevated processes - such as Windows Explorer or a normal VS Code window - do not have the `BUILTIN\Administrators` group enabled. When you open `%ProgramData%\Servy` in Windows Explorer and click **Continue**, Explorer changes the NTFS permissions by adding an explicit `Allow` entry for your personal user account. Every time the Servy Desktop App (`Servy.exe`) or Servy Manager (`Servy.Manager.exe`) starts, and every time an elevated Servy CLI runs `install`, `update`, `start`, `restart` or `import`, Servy secures the vault again: it removes every explicit entry for a principal other than `Administrators` and `Local System` from the vault and everything in it, then grants each service account its access again. That removes the entry Explorer added, and an unelevated editor loses access to the log files.
 
 **How to view or live-tail logs reliably:**
 
@@ -8512,7 +8584,9 @@ Yes. The portable `servy-cli.exe` is a single self-contained executable and requ
 
 ### What happens if I uninstall Servy?
 
-Services installed with Servy remain registered in Windows and working until you explicitly uninstall them. You can remove them safely through Servy Manager or the CLI. The service continues to function because it is a standard SCM-registered service, not dependent on the Servy UI or CLI.
+Services installed with Servy stay registered in Windows and keep working. They do not need the Servy apps or the CLI, but they do need the `Servy` host service and the files in `%ProgramData%\Servy`. The uninstaller keeps both while at least one Servy service remains, so do not remove them by hand.
+
+If you no longer need the services, uninstall them with Servy Manager or the CLI **before** you uninstall Servy. If Servy is already uninstalled, install it again to remove them. When no Servy service remains, the uninstaller also removes the `Servy` host service and the executables and DLLs in `%ProgramData%\Servy`. The database, keys, logs and settings files in that folder are kept.
 
 ## Advanced & Specific Scenarios
 
