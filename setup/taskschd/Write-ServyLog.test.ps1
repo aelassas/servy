@@ -276,6 +276,23 @@ try {
 
     Write-Host "PASS: Log lines are '[yyyy-MM-dd HH:mm:ss.fffZ] message' in UTC, UTF-8 without BOM, and culture-invariant." -ForegroundColor Green
 
+    # --- NON-ASCII TEXT ---
+    # Arrange: characters that neither ASCII nor Latin-1 can hold, written as code points so this script stays ASCII
+    $Utf8Log = Join-Path $ScriptDir "test_prune_utf8.log"
+    $utf8Message = "UTF8-PROBE caf$([char]0x00E9) $([char]0x65E5)$([char]0x672C)"
+
+    # Act
+    Write-ServyLog -FilePath $Utf8Log -Message $utf8Message
+
+    # Assert: a decoder that refuses invalid UTF-8 reads the same text back
+    $strictUtf8 = New-Object System.Text.UTF8Encoding($false, $true)
+    try { $utf8Line = $strictUtf8.GetString([System.IO.File]::ReadAllBytes($Utf8Log)).TrimEnd("`r", "`n") }
+    catch { $utf8Line = "<not valid UTF-8>" }
+    if (-not $utf8Line.EndsWith("] $utf8Message", [System.StringComparison]::Ordinal)) {
+        Write-Host "FAIL: A non-ASCII message should be written as UTF-8, got '$utf8Line'." -ForegroundColor Red
+        exit 1
+    }
+
     # --- DEFAULT LIMITS ---
     # Arrange: a log of exactly the 10 MB default, beside 11 older segments, one more than the default keeps
     $DefaultLog = Join-Path $ScriptDir "test_prune_default.log"
