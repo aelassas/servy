@@ -608,6 +608,86 @@ finally {
 
 Write-Host ""
 
+# --- 10. Install-ServyService Sensitive Value Forwarding (#8809) ---
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host " Running Install-ServyService Sensitive Value Tests" -ForegroundColor Cyan
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host ""
+
+$servyModule = Get-Module Servy
+$installTestExe = [System.IO.Path]::GetTempFileName()
+
+# Arrange
+# Every sensitive parameter with the environment variable that carries it to servy-cli, and a value of its own
+$sensitiveCases = @(
+    @{ Name = 'Params';               EnvVar = 'SERVY_PROCESS_PARAMETERS';               Value = 'secret-params' },
+    @{ Name = 'EnvVars';              EnvVar = 'SERVY_ENVIRONMENT_VARIABLES';            Value = 'A=secret-env' },
+    @{ Name = 'FailureProgramParams'; EnvVar = 'SERVY_FAILURE_PROGRAM_PARAMETERS';       Value = 'secret-failure' },
+    @{ Name = 'PreLaunchParams';      EnvVar = 'SERVY_PRE_LAUNCH_PARAMETERS';            Value = 'secret-prelaunch' },
+    @{ Name = 'PreLaunchEnv';         EnvVar = 'SERVY_PRE_LAUNCH_ENVIRONMENT_VARIABLES'; Value = 'A=secret-prelaunchenv' },
+    @{ Name = 'PostLaunchParams';     EnvVar = 'SERVY_POST_LAUNCH_PARAMETERS';           Value = 'secret-postlaunch' },
+    @{ Name = 'PreStopParams';        EnvVar = 'SERVY_PRE_STOP_PARAMETERS';              Value = 'secret-prestop' },
+    @{ Name = 'PostStopParams';       EnvVar = 'SERVY_POST_STOP_PARAMETERS';             Value = 'secret-poststop' },
+    @{ Name = 'HeartbeatUrl';         EnvVar = 'SERVY_HEARTBEAT_URL';                    Value = 'https://example.com/secret-url' },
+    @{ Name = 'Password';             EnvVar = 'SERVY_PASSWORD';                         Value = 'secret-password' }
+)
+
+try {
+    # The stub copies the environment table, because Install-ServyService clears it when the call returns.
+    & $servyModule {
+        function script:Assert-Administrator { }
+        function script:Invoke-ServyCli {
+            param([string]$Command, [array]$Arguments, [switch]$Quiet, [string]$ErrorContext, [hashtable]$EnvironmentVariables)
+            $global:ServyTestInstallArgs = @($Arguments)
+            $global:ServyTestInstallEnv = $EnvironmentVariables.Clone()
+        }
+    }
+
+    # Arrange
+    $global:ServyTestInstallArgs = @()
+    $global:ServyTestInstallEnv = @{}
+    $sensitiveParams = @{ Name = 'ServySensitiveTest'; Path = $installTestExe }
+    foreach ($case in $sensitiveCases) { $sensitiveParams[$case.Name] = $case.Value }
+    $sensitiveParams['Password'] = ConvertTo-SecureString 'secret-password' -AsPlainText -Force
+
+    # Act
+    Install-ServyService @sensitiveParams
+
+    # Assert
+    foreach ($case in $sensitiveCases) {
+        Assert-InstallForwarding -Condition ($global:ServyTestInstallEnv[$case.EnvVar] -ceq $case.Value) `
+            -Description "-$($case.Name) is passed in $($case.EnvVar)" -ActualArgs $global:ServyTestInstallArgs
+    }
+    Assert-InstallForwarding -Condition ($global:ServyTestInstallArgs.Count -gt 0 -and @($global:ServyTestInstallArgs | Where-Object { $_ -match 'secret-' }).Count -eq 0) `
+        -Description "No sensitive value is on the servy-cli command line" -ActualArgs $global:ServyTestInstallArgs
+
+    # Arrange
+    $global:ServyTestInstallEnv = @{}
+    foreach ($case in $sensitiveCases) { [Environment]::SetEnvironmentVariable($case.EnvVar, "session-$($case.Name)", 'Process') }
+
+    # Act
+    Install-ServyService @sensitiveParams
+
+    # Assert
+    foreach ($case in $sensitiveCases) {
+        Assert-InstallForwarding -Condition ($global:ServyTestInstallEnv[$case.EnvVar] -ceq $case.Value) `
+            -Description "-$($case.Name) wins over $($case.EnvVar) in the session" -ActualArgs $global:ServyTestInstallArgs
+    }
+}
+catch {
+    $script:TotalTests++
+    $script:FailedTests++
+    Write-Host "  [FAIL] Install-ServyService sensitive value tests threw an exception: $_" -ForegroundColor Red
+}
+finally {
+    foreach ($case in $sensitiveCases) { [Environment]::SetEnvironmentVariable($case.EnvVar, $null, 'Process') }
+    Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
+    Remove-Variable -Name ServyTestInstallArgs, ServyTestInstallEnv -Scope Global -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $installTestExe) { Remove-Item -LiteralPath $installTestExe -Force -ErrorAction SilentlyContinue }
+}
+
+Write-Host ""
+
 # ----------------------------------------------------------------
 # Summary Output
 # ----------------------------------------------------------------
