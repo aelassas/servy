@@ -49,6 +49,17 @@ namespace Servy.UI.UnitTests.Helpers
             return values;
         }
 
+        /// <summary>
+        /// Sends a message to the window procedure of a window and waits for the result.
+        /// </summary>
+        /// <param name="hWnd">The handle of the window.</param>
+        /// <param name="msg">The window message.</param>
+        /// <param name="wParam">The first message parameter.</param>
+        /// <param name="lParam">The second message parameter.</param>
+        /// <returns>The result of the window procedure.</returns>
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
         [Fact]
         public void WriteMinMaxInfo_MinimumSizeAndNoMaxWidth_WritesMaximizedBoundsAndMinimumTrackSizeOnly()
         {
@@ -270,6 +281,43 @@ namespace Servy.UI.UnitTests.Helpers
                 finally
                 {
                     window.Close();
+                }
+            });
+        }
+
+        [Fact]
+        public void Attach_WindowReceivesGetMinMaxInfo_FitsTheWindowUntilTheHookIsDisposed()
+        {
+            Servy.Testing.Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                var window = new Window { ShowInTaskbar = false, ShowActivated = false };
+                window.Show();
+                var hwnd = new WindowInteropHelper(window).Handle;
+                Assert.True(MaximizedWindowHook.TryGetMonitorRects(hwnd, out var monitor, out var workArea));
+                var attached = AllocateMinMaxInfo();
+                var detached = AllocateMinMaxInfo();
+                var hook = MaximizedWindowHook.Attach(window)!;
+                try
+                {
+                    // Act
+                    SendMessage(hwnd, 0x0024, IntPtr.Zero, attached);
+                    hook.Dispose();
+                    SendMessage(hwnd, 0x0024, IntPtr.Zero, detached);
+
+                    // Assert
+                    // Only ptMaxSize and ptMaxPosition are compared: WPF writes the tracking sizes itself once the hook is gone
+                    Assert.Equal(
+                        new[] { workArea.Width, workArea.Height, workArea.X - monitor.X, workArea.Y - monitor.Y },
+                        ReadMinMaxInfo(attached).Skip(2).Take(4));
+                    Assert.Equal(new[] { 9002, 9003, 9004, 9005 }, ReadMinMaxInfo(detached).Skip(2).Take(4));
+                }
+                finally
+                {
+                    hook.Dispose();
+                    window.Close();
+                    Marshal.FreeHGlobal(attached);
+                    Marshal.FreeHGlobal(detached);
                 }
             });
         }
