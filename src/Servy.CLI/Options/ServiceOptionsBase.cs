@@ -72,7 +72,7 @@ namespace Servy.CLI.Options
         /// Gets or sets a value indicating whether the service preserves its state across system reboots (#8384).
         /// </summary>
         /// <remarks>
-        /// <para>Default is <see cref="AppConfig.DefaultPreserveServiceState"/> (<c>false</c>).</para>
+        /// <para>Default for a new service: <see cref="AppConfig.DefaultPreserveServiceState"/> (<c>false</c>).</para>
         /// <para>
         /// When <c>true</c>, the Windows startup type follows the explicit Start, Restart and Stop actions run through Servy:
         /// a start or restart applies <see cref="PreservedStartupType"/>, and a stop sets Manual once the service has stopped.
@@ -90,7 +90,7 @@ namespace Servy.CLI.Options
         /// <item><description>Automatic - Service starts automatically during system startup.</description></item>
         /// <item><description>AutomaticDelayedStart - Service starts automatically with a short delay after system startup.</description></item>
         /// </list>
-        /// Optional. Defaults to <see cref="AppConfig.DefaultPreservedStartupType"/> (Automatic).
+        /// Optional. Default for a new service: <see cref="AppConfig.DefaultPreservedStartupType"/> (Automatic).
         /// </summary>
         [Option("preservedStartupType", HelpText = "The automatic startup type applied when the service is started or restarted through Servy while --preserveServiceState is enabled. Options: Automatic, AutomaticDelayedStart. Default for a new service: Automatic.")]
         public string? PreservedStartupType { get; set; }
@@ -203,7 +203,7 @@ namespace Servy.CLI.Options
         /// Gets or sets a value indicating whether to use local system time for log rotation.
         /// </summary>
         /// <remarks>
-        /// <para>Default is <see cref="AppConfig.DefaultUseLocalTimeForRotation"/> (<c>false</c>).</para>
+        /// <para>Default for a new service: <see cref="AppConfig.DefaultUseLocalTimeForRotation"/> (<c>false</c>).</para>
         /// <para>When <c>true</c>, rotation occurs at local midnight. When <c>false</c>, rotation occurs at UTC midnight.</para>
         /// </remarks>
         [Option("useLocalTimeForRotation", HelpText = "Use local server time for log rotation instead of UTC. Default for a new service: false.")]
@@ -280,14 +280,14 @@ namespace Servy.CLI.Options
         /// <summary>
         /// Gets or sets the HTTP request timeout in seconds for external heartbeat URL pings.
         /// Value must be between <see cref="AppConfig.MinHeartbeatUrlTimeoutSeconds"/> and <see cref="AppConfig.MaxHeartbeatUrlTimeoutSeconds"/>.
-        /// Default is <see cref="AppConfig.DefaultHeartbeatUrlTimeoutSeconds"/>.
+        /// Default for a new service: <see cref="AppConfig.DefaultHeartbeatUrlTimeoutSeconds"/>.
         /// </summary>
         [Option("heartbeatUrlTimeoutSeconds", HelpText = "Timeout in seconds for external heartbeat URL requests. Must be between 2 and 30 seconds. Default for a new service: 10 seconds. Only used when health monitoring is enabled.")]
         public string? HeartbeatUrlTimeoutSeconds { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether extended flags (/start, /fail) are appended to the heartbeat URL during service startup and failure events.
-        /// Default is <see cref="AppConfig.DefaultEnableHeartbeatUrlFlags"/>.
+        /// Default for a new service: <see cref="AppConfig.DefaultEnableHeartbeatUrlFlags"/>.
         /// </summary>
         [Option("enableHeartbeatUrlFlags", HelpText = "Append /start and /fail to the heartbeat URL on service start and failure. Only used when health monitoring is enabled.")]
         public bool EnableHeartbeatUrlFlags { get; set; }
