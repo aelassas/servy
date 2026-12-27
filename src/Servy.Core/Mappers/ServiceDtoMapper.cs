@@ -1,6 +1,7 @@
 using Servy.Core.Config;
 using Servy.Core.Domain;
 using Servy.Core.DTOs;
+using Servy.Core.Enums;
 using Servy.Core.Helpers;
 using Servy.Core.Services;
 using System;
@@ -38,7 +39,10 @@ namespace Servy.Core.Mappers
                 Parameters = hydratedDto.Parameters,
 
                 // Validate Enum ranges before mapping from DTO using shared parser
-                StartupType = ConfigParser.ParseEnum(hydratedDto.StartupType, AppConfig.DefaultStartupType),
+                // (ParseEnum accepts Unknown (0) because it is a declared member, but it cannot be installed)
+                StartupType = hydratedDto.StartupType == (int)ServiceStartType.Unknown
+                    ? AppConfig.DefaultStartupType
+                    : ConfigParser.ParseEnum(hydratedDto.StartupType, AppConfig.DefaultStartupType),
                 PreserveServiceState = hydratedDto.PreserveServiceState.Value,
                 PreservedStartupType = ServiceDtoHelper.NormalizePreservedStartupType(hydratedDto.PreservedStartupType),
                 Priority = ConfigParser.ParseEnum(hydratedDto.Priority, AppConfig.DefaultProcessPriority),
