@@ -236,6 +236,26 @@ namespace Servy.CLI.UnitTests.Validation
             _rulesMock.Verify(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
         }
 
+        [Fact]
+        public void Validate_InvalidRecoveryAction_ListsTheValidOptions()
+        {
+            // Arrange
+            // RecoveryAction carries no [Flags], so MapEnum lists its names separated by commas.
+            var opts = CreateValidOptions();
+            opts.RecoveryAction = "RestartServce";
+
+            var expectedList = string.Join(", ", Enum.GetNames(typeof(RecoveryAction)));
+            var expectedError = string.Format(Strings.Msg_InvalidEnumValue, "--recoveryAction", "RestartServce", expectedList);
+
+            // Act
+            var result = _validator.Validate(opts);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(expectedError, result.Message);
+            _rulesMock.Verify(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
+        }
+
         [Theory]
         [InlineData("")]
         [InlineData("   ")]
