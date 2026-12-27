@@ -939,6 +939,28 @@ namespace Servy.Service.UnitTests.Helpers
             }
         }
 
+        [Fact]
+        public void RestartService_StartsTheRestarterByItsFullPathWithoutAWindow()
+        {
+            // Arrange
+            ProcessStartInfo started = null;
+
+            using (new PlaceholderRestarter())
+            {
+                _mockProcessHelper
+                    .Setup(h => h.Start(It.IsAny<ProcessStartInfo>()))
+                    .Callback<ProcessStartInfo>(psi => started = psi)
+                    .Returns((Process)null);
+
+                // Act
+                _helper.RestartService("TestService", new Mock<IServyLogger>().Object);
+            }
+
+            // Assert
+            Assert.Equal(AppConfig.GetServyRestarterPath(), started.FileName);
+            Assert.True(started.CreateNoWindow);
+        }
+
         #endregion
 
         #region RestartService Timeout & Kill Branch Tests
@@ -1153,6 +1175,24 @@ namespace Servy.Service.UnitTests.Helpers
                 It.Is<string>(s => s.Contains("no process was started")),
                 null),
                 Times.Once);
+        }
+
+        [Fact]
+        public void RestartComputer_StartsShutdownFromTheSystemDirectory()
+        {
+            // Arrange
+            // A bare "shutdown.exe" would be searched for in the application folder and the current directory first.
+            ProcessStartInfo started = null;
+            _mockProcessHelper
+                .Setup(h => h.Start(It.IsAny<ProcessStartInfo>()))
+                .Callback<ProcessStartInfo>(psi => started = psi)
+                .Returns((Process)null);
+
+            // Act
+            _helper.RestartComputer(new Mock<IServyLogger>().Object);
+
+            // Assert
+            Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "shutdown.exe"), started.FileName);
         }
 
         #endregion
