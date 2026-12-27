@@ -322,7 +322,7 @@ namespace Servy.CLI.Validation
         /// <param name="stored">The stored value, which is kept when the option was not given.</param>
         /// <param name="propertyName">The name of the property being mapped, used for error reporting.</param>
         /// <param name="error">A reference to an error string. If an error already exists, the method returns early. If parsing fails, this reference is updated with a formatted error message.</param>
-        /// <returns> The parsed integer if successful; otherwise, <see langword="null"/>.</returns>
+        /// <returns>The stored value when the option was not given; the parsed integer if successful; otherwise, <see langword="null"/>.</returns>
         private static int? MapInt(string val, int? stored, string propertyName, ref string error)
         {
             if (val == null) return stored;
@@ -343,7 +343,7 @@ namespace Servy.CLI.Validation
         /// <param name="stored">The stored value, which is kept when the option was not given.</param>
         /// <param name="propertyName">The name of the property being mapped, used for error reporting.</param>
         /// <param name="error">A reference to an error string. If an error already exists, the method returns early. If parsing fails, this reference is updated with a formatted error message containing valid options.</param>
-        /// <returns>The integer representation of the enum value if successful; otherwise, <see langword="null"/>.</returns>
+        /// <returns>The stored value when the option was not given; the integer representation of the enum value if successful; otherwise, <see langword="null"/>.</returns>
         /// <remarks>
         /// This method dynamically accounts for standard enumerations as well as bitmask combinations decorated with
         /// <see cref="FlagsAttribute"/>, ensuring unmapped bits are rejected without breaking composite flag parsing.
@@ -386,7 +386,7 @@ namespace Servy.CLI.Validation
         /// <param name="propertyName">The name of the property being mapped, used for error reporting.</param>
         /// <param name="error">A reference to an error string. If an error already exists, the method returns early. If the value is not one of <paramref name="acceptedTypes"/>, this reference is updated with a formatted error message listing them.</param>
         /// <param name="acceptedTypes">The startup types the option accepts, in the order the error message lists them.</param>
-        /// <returns>The integer representation of the startup type if the option accepts it; otherwise, <see langword="null"/>.</returns>
+        /// <returns>The stored value when the option was not given; the integer representation of the startup type if the option accepts it; otherwise, <see langword="null"/>.</returns>
         private static int? MapStartupType(string val, int? stored, string propertyName, ref string error, params ServiceStartType[] acceptedTypes)
         {
             if (val == null) return stored;
