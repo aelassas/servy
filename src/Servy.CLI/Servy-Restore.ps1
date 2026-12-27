@@ -176,6 +176,7 @@ function Get-ServySidecarExpectedHash {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
         [string]$SidecarText
     )
 
