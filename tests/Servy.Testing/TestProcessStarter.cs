@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
@@ -103,6 +104,7 @@ namespace Servy.Testing
                 }
 
                 // Kill the stalled or dead instance before retrying; this also unblocks the reader above.
+                string killFailure = string.Empty;
                 try
                 {
                     if (!process.HasExited)
@@ -113,6 +115,12 @@ namespace Servy.Testing
                 catch (InvalidOperationException)
                 {
                     // The process exited between the check and the kill.
+                }
+                catch (Exception ex) when (ex is AggregateException || ex is Win32Exception)
+                {
+                    // Part of the tree could not be killed, for example because it is already terminating. The caller's
+                    // teardown kills the tree again; a new attempt can still succeed.
+                    killFailure = $", kill failed: {ex.Message}";
                 }
                 process.WaitForExit(5000);
 
@@ -125,7 +133,7 @@ namespace Servy.Testing
                 string reason = completed
                     ? $"exited without the handshake, exit code {ExitCodeOrUnknown(process)}"
                     : $"no handshake in {stopwatch.Elapsed.TotalSeconds:F1} s";
-                outcomes.Add($"attempt {attempt}: {reason}"
+                outcomes.Add($"attempt {attempt}: {reason}{killFailure}"
                     + (errOutput.Length > 0 ? $", stderr: {errOutput}" : string.Empty));
 
                 // An early exit is typically a transient DLL-init failure; wait it out before the next attempt.
