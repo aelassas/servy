@@ -858,6 +858,36 @@ namespace Servy.CLI.UnitTests.Validation
         }
 
         /// <summary>
+        /// Checks that an empty preserved startup type goes back to its default, also while the service state is preserved.
+        /// </summary>
+        /// <param name="storedPreserve">Whether the stored service preserves its state.</param>
+        /// <param name="blank">The given preserved startup type.</param>
+        [Theory]
+        [InlineData(true, "")]
+        [InlineData(true, "   ")]
+        [InlineData(false, "")]
+        public void ValidateUpdate_EmptyPreservedStartupType_GoesBackToItsDefault(bool storedPreserve, string blank)
+        {
+            // Arrange
+            AcceptEveryConfiguration();
+            var existing = new ServiceDto
+            {
+                Name = "Svc",
+                ExecutablePath = "app.exe",
+                PreserveServiceState = storedPreserve,
+                StartupType = (int)ServiceStartType.AutomaticDelayedStart,
+                PreservedStartupType = (int)ServiceStartType.AutomaticDelayedStart
+            };
+
+            // Act
+            var result = _validator.ValidateUpdate(new UpdateServiceOptions { PreservedStartupType = blank }, existing, out var merged);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.Equal((int)AppConfig.DefaultPreservedStartupType, merged.PreservedStartupType);
+        }
+
+        /// <summary>
         /// Checks which account and password the merged configuration has when only one of the two is given, so a new account
         /// never gets the password of the previous one.
         /// </summary>
