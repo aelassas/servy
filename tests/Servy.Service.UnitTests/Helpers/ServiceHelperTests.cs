@@ -317,7 +317,8 @@ namespace Servy.Service.UnitTests.Helpers
         public void LogStartupArguments_EveryOptionSet_LogsEachPublicValueUnderItsOwnLabel()
         {
             // Arrange
-            // Every value differs from its default and from its neighbours, so a swapped or dropped line cannot pass.
+            // Every text and number differs from its default and from its neighbours, so a swapped or dropped line cannot
+            // pass. LogStartupArguments_OneFlagSet_LogsOnlyThatFlagAsTrue covers the flags.
             var options = CreateDistinctOptions();
             string body = null;
             var mockLog = new Mock<IServyLogger>();
@@ -345,6 +346,58 @@ namespace Servy.Service.UnitTests.Helpers
             };
             var lines = body.Split('\n');
             Assert.All(expected, line => Assert.Contains(line, lines));
+        }
+
+        [Theory]
+        [InlineData(nameof(StartOptions.EnableConsoleUI), "enableConsoleUI")]
+        [InlineData(nameof(StartOptions.PreserveServiceState), "preserveServiceState")]
+        [InlineData(nameof(StartOptions.EnableSizeRotation), "enableSizeRotation")]
+        [InlineData(nameof(StartOptions.EnableDateRotation), "enableDateRotation")]
+        [InlineData(nameof(StartOptions.UseLocalTimeForRotation), "useLocalTimeForRotation")]
+        [InlineData(nameof(StartOptions.EnableDebugLogs), "enableDebugLogs")]
+        [InlineData(nameof(StartOptions.EnableHealthMonitoring), "enableHealthMonitoring")]
+        [InlineData(nameof(StartOptions.RecoveryOnCleanExit), "recoveryOnCleanExit")]
+        [InlineData(nameof(StartOptions.EnableHeartbeatUrlFlags), "enableHeartbeatUrlFlags")]
+        [InlineData(nameof(StartOptions.AllowOverriddenRuntimeVars), "allowOverriddenRuntimeVars")]
+        [InlineData(nameof(StartOptions.PreLaunchIgnoreFailure), "preLaunchIgnoreFailure")]
+        [InlineData(nameof(StartOptions.PreStopLogAsError), "preStopLogAsError")]
+        public void LogStartupArguments_OneFlagSet_LogsOnlyThatFlagAsTrue(string property, string label)
+        {
+            // Arrange
+            // Start from every flag off, so the one line that reads True must belong to the flag under test.
+            var options = CreateDistinctOptions();
+            foreach (var flag in typeof(StartOptions).GetProperties().Where(p => p.PropertyType == typeof(bool)))
+            {
+                flag.SetValue(options, flag.Name == property);
+            }
+            string body = null;
+            var mockLog = new Mock<IServyLogger>();
+            mockLog
+                .Setup(l => l.Report(LogLevel.Info, It.IsAny<string>(), It.IsAny<string>()))
+                .Callback<LogLevel, string, string>((level, title, b) => body = b);
+
+            // Act
+            // The debug flag also writes the sensitive report through the static Logger, which LogCapture redirects.
+            LogCapture.Run(() => _helper.LogStartupArguments(options, mockLog.Object));
+
+            // Assert
+            var trueLines = body.Split('\n').Where(line => line.EndsWith(": True", StringComparison.Ordinal));
+            Assert.Equal(new[] { $"- {label}: True" }, trueLines);
+        }
+
+        [Fact]
+        public void LogStartupArguments_DateRotationType_LogsTheConfiguredType()
+        {
+            // Arrange
+            var options = CreateDistinctOptions();
+            options.DateRotationType = DateRotationType.Weekly; // not the default
+            var mockLog = new Mock<IServyLogger>();
+
+            // Act
+            _helper.LogStartupArguments(options, mockLog.Object);
+
+            // Assert
+            mockLog.Verify(l => l.Report(LogLevel.Info, It.IsAny<string>(), It.Is<string>(b => b.Contains("- dateRotationType: Weekly\n"))), Times.Once);
         }
 
         [Fact]
