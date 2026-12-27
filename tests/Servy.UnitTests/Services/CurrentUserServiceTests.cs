@@ -115,6 +115,22 @@ namespace Servy.UnitTests.Services
             Assert.Equal(expected, result);
         }
 
+        [Theory]
+        [InlineData(@"CONTOSO\jdoe", true)]
+        [InlineData(@"CONTOSO\other", false)]
+        public void IsCurrentUser_AccountTranslatesWhileTheCurrentUserSidIsUnknown_ComparesTheNames(string userAccount, bool expected)
+        {
+            // Arrange: the account has a SID, but the SID of the current user cannot be read
+            var service = new FakeCurrentUserService("WS01", @"CONTOSO\jdoe");
+            service.Sids[userAccount] = "S-1-5-21-9-9-9-1104";
+
+            // Act
+            var result = service.IsCurrentUser(userAccount);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
         [Fact]
         public void IsCurrentUser_BareNameWithoutSids_IsNotExpandedToTheMachineName()
         {
