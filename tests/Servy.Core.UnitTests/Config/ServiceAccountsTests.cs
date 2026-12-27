@@ -322,6 +322,9 @@ namespace Servy.Core.UnitTests.Config
         [InlineData(@"NT SERVICE\MyService", true)]
         [InlineData(@"nt service\MyService", true)]
         [InlineData(@"  NT SERVICE\MyService  ", true)]
+        // The trim comes before the LocalSystem and bare-prefix checks
+        [InlineData("  LocalSystem  ", false)]
+        [InlineData(@"  NT SERVICE\  ", false)]
         [InlineData(@"NT AUTHORITY\LocalService", true)]
         [InlineData(@"NT AUTHORITY\NetworkService", true)]
         [InlineData("LocalService", true)]
