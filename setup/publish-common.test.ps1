@@ -478,7 +478,9 @@ try {
     $validError = $null
 
     # Act
-    try { Assert-ServyVersion -Version "11.3" } catch { $validError = $_ }
+    foreach ($valid in @("9.9", "11.3", "11.10")) {
+        try { Assert-ServyVersion -Version $valid } catch { $validError = $_ }
+    }
     foreach ($candidate in $rejectedVersions) {
         $rejection = $null
         try { Assert-ServyVersion -Version $candidate } catch { $rejection = $_ }
@@ -487,7 +489,7 @@ try {
 
     # Assert
     if ($null -ne $validError -or $wronglyAccepted.Count -ne 0) {
-        Write-Host "FAIL: Assert-ServyVersion refused '11.3' ('$validError') or did not refuse by name: $($wronglyAccepted -join ', ')." -ForegroundColor Red
+        Write-Host "FAIL: Assert-ServyVersion refused a valid version ('$validError') or did not refuse by name: $($wronglyAccepted -join ', ')." -ForegroundColor Red
         exit 1
     }
     Write-Host "  [OK] Assert-ServyVersion accepts Major.Minor only and names the refused value." -ForegroundColor Gray
