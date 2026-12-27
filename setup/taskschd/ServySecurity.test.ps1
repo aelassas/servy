@@ -180,6 +180,17 @@ $testCases = @(
     @{ Name = "Quoted value before a closing bracket"; Input = '[PASSWORD="my secret"] started'; Expected = '[PASSWORD=********] started' },
     @{ Name = "Quoted value before a semicolon"; Input = 'Server=db;Password="my secret";Encrypt=true'; Expected = 'Server=db;Password=********;Encrypt=true' },
 
+    # --- Single quotes, a space before the separator, and the characters that end a URL host ---
+    # Arrange (the loop below is the Act and the Assert)
+    @{ Name = "Space before the separator"; Input = "PASSWORD = -abc123"; Expected = "PASSWORD = ********" },
+    @{ Name = "Single-quoted key"; Input = "{'password':'hunter2','user':'bob'}"; Expected = "{'password':********,'user':'bob'}" },
+    @{ Name = "Single-quoted second key whose value looks like a flag"; Input = "{'pin': 1234, 'token': '-abc'}"; Expected = "{'pin': ********" },
+    @{ Name = "Second key, a space, and a double-quoted value that looks like a flag"; Input = "PASSWORD=it's, token `"-abc`""; Expected = "PASSWORD=********" },
+    @{ Name = "Second key, a space, and a single-quoted value that looks like a flag"; Input = "PASSWORD=it's, token '-abc'"; Expected = "PASSWORD=********" },
+    @{ Name = "Single-quoted flag after the value"; Input = "myapp.exe --password abc '--name=x y'"; Expected = "myapp.exe --password ******** '--name=x y'" },
+    @{ Name = "At sign in a query directly after the host stays"; Input = "--url https://host?mail=bob:x@example.com"; Expected = "--url https://host?mail=bob:x@example.com" },
+    @{ Name = "At sign in a fragment directly after the host stays"; Input = "--url https://host#a:b@c"; Expected = "--url https://host#a:b@c" },
+
     @{ Name = "False Positive Boundary Exemption"; Input = "PASSWORDLESS login attempt"; Expected = "PASSWORDLESS login attempt" }
 )
 
