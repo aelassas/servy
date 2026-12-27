@@ -300,6 +300,43 @@ try {
         exit 1
     }
 
+    # --- ROTATION NAME COLLISION LIMIT ---
+    # Arrange: a log over its limit, with a rotated segment already present for every second the write can pick.
+    # The Start-Sleep stand-in skips the 100 ms pauses, counts them, and stops a loop that never gives up.
+    $CollideLog = Join-Path $ScriptDir "test_prune_collide.log"
+    [System.IO.File]::WriteAllText($CollideLog, "COLLIDE-ACTIVE")
+    $collideStart = Get-Date
+    foreach ($n in 0..60) {
+        $segment = "test_prune_collide_{0}.log" -f $collideStart.AddSeconds($n).ToString('yyyyMMdd_HHmmss', $inv)
+        [System.IO.File]::WriteAllText((Join-Path $ScriptDir $segment), "COLLIDE-SEGMENT")
+    }
+    $script:CollidePauses = 0
+    function Start-Sleep {
+        param([int]$Milliseconds)
+        $script:CollidePauses++
+        if ($script:CollidePauses -gt 200) { throw "a rotated name was retried more than 200 times" }
+    }
+
+    # Act: one write that needs a rotation but finds no free name
+    try {
+        $collideWarnings = @()
+        Write-ServyLog -FilePath $CollideLog -Message "COLLIDE-PROBE" -MaxSizeBytes 1 -MaxBackupFiles 0 -WarningVariable +collideWarnings -WarningAction SilentlyContinue
+    }
+    finally {
+        Remove-Item -LiteralPath Function:\Start-Sleep
+    }
+
+    # Assert: the search ended after 100 pauses with one failure warning, and no existing file was changed
+    $collideText = @($collideWarnings | ForEach-Object { "$_" })
+    $collideActive = [System.IO.File]::ReadAllText($CollideLog)
+    $collideChanged = @(Get-ChildItem -LiteralPath $ScriptDir -Filter "test_prune_collide_*.log" |
+        Where-Object { [System.IO.File]::ReadAllText($_.FullName) -ne "COLLIDE-SEGMENT" })
+    if ($script:CollidePauses -ne 100 -or $collideText.Count -ne 1 -or $collideText[0] -notmatch '^Servy Critical Logging Failure: ' -or $collideActive -ne "COLLIDE-ACTIVE" -or $collideChanged.Count -ne 0) {
+        Write-Host "FAIL: A rotation without a free name should give up after 100 pauses and change no file; got $($script:CollidePauses) pause(s), warnings [$($collideText -join '; ')], active log '$collideActive' and $($collideChanged.Count) changed segment(s)." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "PASS: A rotation that finds no free name gives up after 100 pauses and overwrites no segment." -ForegroundColor Green
+
     # --- PHASE 4: LOG DIRECTORY VERIFICATION ---
     Write-Host "`nTesting a missing log directory with wildcard characters in its name..." -ForegroundColor Cyan
 
