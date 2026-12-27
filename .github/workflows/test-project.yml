@@ -27,7 +27,7 @@ permissions:
 jobs:
   test-single-project:
     name: Test Project (x64)
-    runs-on: windows-2022
+    runs-on: windows-latest
     timeout-minutes: 30
 
     steps:
