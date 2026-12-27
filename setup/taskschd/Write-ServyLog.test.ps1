@@ -166,6 +166,12 @@ try {
     Set-Content -LiteralPath $SiblingPath -Value "sibling live log" -Encoding UTF8
     (Get-Item -LiteralPath $SiblingPath).LastWriteTime = (Get-Date).AddDays(-1)
 
+    # Arrange: a rotated segment of that sibling log. Its name ends in a valid stamp, so only the part between the
+    # log's own name and the stamp shows that it belongs to another log.
+    $SiblingSegment = Join-Path $ScriptDir "test_prune_sibling_20200101_000000.log"
+    Set-Content -LiteralPath $SiblingSegment -Value "sibling rotated segment" -Encoding UTF8
+    (Get-Item -LiteralPath $SiblingSegment).LastWriteTime = (Get-Date).AddDays(-1)
+
     $PruneWrites   = 8
     $PruneBackups  = 3
     # Act: eight writes; every write after the first forces a rotation, then a prune down to $PruneBackups backups
@@ -185,6 +191,13 @@ try {
         exit 1
     }
     Remove-Item -LiteralPath $SiblingPath -Force
+
+    # Assert: a rotated segment of the sibling log is not one of this log's backups either
+    if (-not (Test-Path -LiteralPath $SiblingSegment)) {
+        Write-Host "FAIL: Retention pruning deleted 'test_prune_sibling_20200101_000000.log', a rotated segment of another log." -ForegroundColor Red
+        exit 1
+    }
+    Remove-Item -LiteralPath $SiblingSegment -Force
 
     # The rotated filename embeds yyyyMMdd_HHmmss, so lexical order is chronological order.
     $backups = Get-ChildItem -LiteralPath $ScriptDir -Filter "test_prune_*.log" | Sort-Object Name
