@@ -411,15 +411,15 @@ namespace Servy.UI.UnitTests.Validation
             // Arrange
             var dto = new ServiceDto { Name = "Strict", ExecutablePath = @"C:\app.exe" };
             _validationRulesMock
-                .Setup(r => r.Validate(dto, null, null, true))
+                .Setup(r => r.Validate(dto, "wrapper.exe", "pwd", true))
                 .Returns(new ValidationResult());
 
             // Act
-            var result = await _validator.ValidateAsync(dto, null, null, importMode: true, skipPathExistenceChecks: false, cancellationToken: CancellationToken.None);
+            var result = await _validator.ValidateAsync(dto, "wrapper.exe", "pwd", importMode: true, skipPathExistenceChecks: false, cancellationToken: CancellationToken.None);
 
             // Assert
             Assert.True(result);
-            _validationRulesMock.Verify(r => r.Validate(dto, null, null, true), Times.Once);
+            _validationRulesMock.Verify(r => r.Validate(dto, "wrapper.exe", "pwd", true), Times.Once);
             _validationRulesMock.Verify(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never);
         }
 
