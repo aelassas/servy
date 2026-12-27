@@ -116,6 +116,28 @@ Install-ServyService @installParams
 # Remove-Item Env:SERVY_PASSWORD
 
 # ----------------------------------------------------------------
+# Update the service in place: only the given parameters are changed.
+# Restart the service for process and runtime changes to take effect.
+# ----------------------------------------------------------------
+Update-ServyService -Name "DummyService" -Description "Updated description" -StopTimeout 30 -Quiet
+
+# ----------------------------------------------------------------
+# Turn a setting off, and clear an optional text parameter
+# ----------------------------------------------------------------
+Update-ServyService -Name "DummyService" -EnableDebugLogs:$false -PostStopParams "" -Quiet
+
+# ----------------------------------------------------------------
+# Move the service to another account (splatting)
+# ----------------------------------------------------------------
+# $updateParams = @{
+#     Quiet    = $true
+#     Name     = "DummyService"
+#     User     = ".\ServiceUser"
+#     Password = (Read-Host "Password" -AsSecureString)
+# }
+# Update-ServyService @updateParams
+
+# ----------------------------------------------------------------
 # Show the full configuration of one service (human-readable).
 # Encrypted fields are masked by default.
 # ----------------------------------------------------------------

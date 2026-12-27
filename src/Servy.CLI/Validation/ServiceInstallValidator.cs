@@ -2,6 +2,7 @@ using CommandLine;
 using Servy.CLI.Models;
 using Servy.CLI.Options;
 using Servy.CLI.Resources;
+using Servy.Core.Config;
 using Servy.Core.DTOs;
 using Servy.Core.Enums;
 using Servy.Core.Helpers;
@@ -14,7 +15,7 @@ using System.Linq;
 namespace Servy.CLI.Validation
 {
     /// <summary>
-    /// Validates the installation options for a new service in the CLI environment.
+    /// Validates the options of the <c>install</c> and <c>update</c> commands in the CLI environment.
     /// This class bridges CLI-specific options with the shared core validation logic.
     /// </summary>
     public class ServiceInstallValidator : IServiceInstallValidator
@@ -45,23 +46,83 @@ namespace Servy.CLI.Validation
 
             // Map raw CLI strings to a ServiceDto first; any int/enum parse failure
             // short-circuits to CommandResult.Fail before the core validation runs.
-            if (!TryMapToDto(opts, out var dto, out var mappingError))
+            if (!TryMapToDto(opts, opts.ServiceName, opts.ProcessPath, new ServiceDto(), out var dto, out var mappingError))
             {
                 Logger.Error($"Service install option mapping failed: {mappingError}");
                 return CommandResult.Fail(mappingError);
             }
 
+            return ValidateDto(dto, opts.ServiceName, "install");
+        }
+
+        /// <summary>
+        /// Merges the given <see cref="UpdateServiceOptions"/> into the stored configuration and validates the result with the
+        /// same rules as <see cref="Validate(InstallServiceOptions)"/>.
+        /// </summary>
+        /// <param name="opts">The command-line options provided for the update command.</param>
+        /// <param name="existing">The stored, decrypted configuration of the service. It is not modified.</param>
+        /// <param name="merged">When this method returns, contains the merged configuration if it is valid; otherwise, <see langword="null"/>.</param>
+        /// <returns>
+        /// A <see cref="CommandResult"/> indicating whether validation passed or detailing the first encountered issue.
+        /// </returns>
+        public CommandResult ValidateUpdate(UpdateServiceOptions opts, ServiceDto existing, out ServiceDto merged)
+        {
+            if (opts == null) throw new ArgumentNullException(nameof(opts));
+            if (existing == null) throw new ArgumentNullException(nameof(existing));
+
+            merged = null;
+
+            // A row written by an older version has nulls for the settings it did not know, so they are filled in before the
+            // merge: a boolean that is null in the row would otherwise count as turned off.
+            var stored = ServiceDtoHelper.Clone(existing);
+            ServiceDtoHelper.HydrateDefaults(stored);
+
+            // The stored name is kept: a name that differs only in casing would make the service manager
+            // uninstall the service and install it again under the new casing.
+            if (!TryMapToDto(opts, stored.Name, opts.ProcessPath, stored, out var dto, out var mappingError))
+            {
+                Logger.Error($"Service update option mapping failed: {mappingError}");
+                return CommandResult.Fail(mappingError);
+            }
+
+            // A numeric or enumerated option given as an empty string is null here and goes back to its default
+            ServiceDtoHelper.HydrateDefaults(dto);
+
+            if (dto.RunAsLocalSystem == true && !string.IsNullOrEmpty(dto.Password))
+            {
+                var passwordError = string.Format(Strings.Msg_UpdatePasswordWithoutUser, stored.Name);
+                Logger.Warn($"Service update validation failed for '{stored.Name}': {passwordError}");
+                return CommandResult.Fail(passwordError);
+            }
+
+            var result = ValidateDto(dto, stored.Name, "update");
+            if (result.IsSuccess) merged = dto;
+
+            return result;
+        }
+
+        /// <summary>
+        /// Executes the centralized validation rules on a mapped configuration.
+        /// </summary>
+        /// <param name="dto">The configuration to validate.</param>
+        /// <param name="serviceName">The service name, used in the messages.</param>
+        /// <param name="commandName">The command that is running ("install" or "update"), used in the log.</param>
+        /// <returns>
+        /// A <see cref="CommandResult"/> indicating whether validation passed or detailing the first encountered issue.
+        /// </returns>
+        private CommandResult ValidateDto(ServiceDto dto, string serviceName, string commandName)
+        {
             var result = _serviceValidationRules.Validate(dto);
 
             if (!result.IsValid)
             {
                 // CLI reports the first (blocking) error; ValidationResult only contains errors.
                 var firstIssue = result.Errors.First();
-                Logger.Warn($"Service install validation failed for '{opts.ServiceName}': {firstIssue}");
+                Logger.Warn($"Service {commandName} validation failed for '{serviceName}': {firstIssue}");
                 return CommandResult.Fail(firstIssue);
             }
 
-            var successMsg = string.Format(Core.Resources.Strings.Msg_ValidationPassed, opts.ServiceName);
+            var successMsg = string.Format(Core.Resources.Strings.Msg_ValidationPassed, serviceName);
             Logger.Info(successMsg);
 
             return CommandResult.Ok(successMsg);
@@ -69,37 +130,56 @@ namespace Servy.CLI.Validation
 
         /// <summary>
         /// Attempts to map raw CLI string options into a structured <see cref="ServiceDto"/>.
-        /// This method handles initial type conversion (parsing integers and enums).
+        /// This method handles initial type conversion (parsing integers and enums). An option that was not given
+        /// (<see langword="null"/>) takes the value of <paramref name="existing"/>.
         /// </summary>
         /// <param name="opts">The source CLI options.</param>
+        /// <param name="serviceName">The name of the service.</param>
+        /// <param name="processPath">The value of the <c>--path</c> option.</param>
+        /// <param name="existing">The configuration the options are applied to: the stored one for an update, an empty one for an install. It is not modified.</param>
         /// <param name="dto">When this method returns, contains the mapped <see cref="ServiceDto"/> if parsing succeeded; otherwise, <see langword="null"/>.</param>
         /// <param name="error">When this method returns, contains an error message if parsing failed; otherwise, <see langword="null"/>.</param>
         /// <returns><see langword="true"/> if all options were successfully parsed and mapped; otherwise, <see langword="false"/>.</returns>
-        private bool TryMapToDto(InstallServiceOptions opts, out ServiceDto dto, out string error)
+        private bool TryMapToDto(ServiceOptionsBase opts, string serviceName, string processPath, ServiceDto existing, out ServiceDto dto, out string error)
         {
             dto = null;
             string internalError = null;
 
             // By passing 'internalError' by ref to a static method,
             // the analyzer MUST assume it could be modified.
-            var startupType = MapStartupType(opts.ServiceStartType, nameof(opts.ServiceStartType), ref internalError,
+            var startupType = MapStartupType(opts.ServiceStartType, existing.StartupType, nameof(opts.ServiceStartType), ref internalError,
                 ServiceStartType.Automatic, ServiceStartType.AutomaticDelayedStart, ServiceStartType.Manual, ServiceStartType.Disabled);
-            var preservedStartupType = MapStartupType(opts.PreservedStartupType, nameof(opts.PreservedStartupType), ref internalError,
+            var preservedStartupType = MapStartupType(opts.PreservedStartupType, existing.PreservedStartupType, nameof(opts.PreservedStartupType), ref internalError,
                 ServiceStartType.Automatic, ServiceStartType.AutomaticDelayedStart);
-            var priority = MapEnum<ProcessPriority>(opts.ProcessPriority, nameof(opts.ProcessPriority), ref internalError);
-            var rotationSize = MapInt(opts.RotationSize, nameof(opts.RotationSize), ref internalError);
-            var dateRotationType = MapEnum<DateRotationType>(opts.DateRotationType, nameof(opts.DateRotationType), ref internalError);
-            var maxRotations = MapInt(opts.MaxRotations, nameof(opts.MaxRotations), ref internalError);
-            var heartbeatInterval = MapInt(opts.HeartbeatInterval, nameof(opts.HeartbeatInterval), ref internalError);
-            var maxFailedChecks = MapInt(opts.MaxFailedChecks, nameof(opts.MaxFailedChecks), ref internalError);
-            var recoveryAction = MapEnum<RecoveryAction>(opts.RecoveryAction, nameof(opts.RecoveryAction), ref internalError);
-            var maxRestartAttempts = MapInt(opts.MaxRestartAttempts, nameof(opts.MaxRestartAttempts), ref internalError);
-            var heartbeatUrlTimeout = MapInt(opts.HeartbeatUrlTimeoutSeconds, nameof(opts.HeartbeatUrlTimeoutSeconds), ref internalError);
-            var preLaunchTimeout = MapInt(opts.PreLaunchTimeout, nameof(opts.PreLaunchTimeout), ref internalError);
-            var preLaunchRetryAttempts = MapInt(opts.PreLaunchRetryAttempts, nameof(opts.PreLaunchRetryAttempts), ref internalError);
-            var startTimeout = MapInt(opts.StartTimeout, nameof(opts.StartTimeout), ref internalError);
-            var stopTimeout = MapInt(opts.StopTimeout, nameof(opts.StopTimeout), ref internalError);
-            var preStopTimeout = MapInt(opts.PreStopTimeout, nameof(opts.PreStopTimeout), ref internalError);
+            var priority = MapEnum<ProcessPriority>(opts.ProcessPriority, existing.Priority, nameof(opts.ProcessPriority), ref internalError);
+            var rotationSize = MapInt(opts.RotationSize, existing.RotationSize, nameof(opts.RotationSize), ref internalError);
+            var dateRotationType = MapEnum<DateRotationType>(opts.DateRotationType, existing.DateRotationType, nameof(opts.DateRotationType), ref internalError);
+            var maxRotations = MapInt(opts.MaxRotations, existing.MaxRotations, nameof(opts.MaxRotations), ref internalError);
+            var heartbeatInterval = MapInt(opts.HeartbeatInterval, existing.HeartbeatInterval, nameof(opts.HeartbeatInterval), ref internalError);
+            var maxFailedChecks = MapInt(opts.MaxFailedChecks, existing.MaxFailedChecks, nameof(opts.MaxFailedChecks), ref internalError);
+            var recoveryAction = MapEnum<RecoveryAction>(opts.RecoveryAction, existing.RecoveryAction, nameof(opts.RecoveryAction), ref internalError);
+            var maxRestartAttempts = MapInt(opts.MaxRestartAttempts, existing.MaxRestartAttempts, nameof(opts.MaxRestartAttempts), ref internalError);
+            var heartbeatUrlTimeout = MapInt(opts.HeartbeatUrlTimeoutSeconds, existing.HeartbeatUrlTimeoutSeconds, nameof(opts.HeartbeatUrlTimeoutSeconds), ref internalError);
+            var preLaunchTimeout = MapInt(opts.PreLaunchTimeout, existing.PreLaunchTimeoutSeconds, nameof(opts.PreLaunchTimeout), ref internalError);
+            var preLaunchRetryAttempts = MapInt(opts.PreLaunchRetryAttempts, existing.PreLaunchRetryAttempts, nameof(opts.PreLaunchRetryAttempts), ref internalError);
+            var startTimeout = MapInt(opts.StartTimeout, existing.StartTimeout, nameof(opts.StartTimeout), ref internalError);
+            var stopTimeout = MapInt(opts.StopTimeout, existing.StopTimeout, nameof(opts.StopTimeout), ref internalError);
+            var preStopTimeout = MapInt(opts.PreStopTimeout, existing.PreStopTimeoutSeconds, nameof(opts.PreStopTimeout), ref internalError);
+
+            // Only the update command can turn a setting off
+            var update = opts as UpdateServiceOptions;
+            var preserveServiceState = MapFlag(opts.PreserveServiceState, nameof(opts.PreserveServiceState), update?.DisablePreserveServiceState == true, nameof(UpdateServiceOptions.DisablePreserveServiceState), existing.PreserveServiceState, ref internalError);
+            var enableConsoleUI = MapFlag(opts.EnableConsoleUI, nameof(opts.EnableConsoleUI), update?.DisableConsoleUI == true, nameof(UpdateServiceOptions.DisableConsoleUI), existing.EnableConsoleUI, ref internalError);
+            var enableSizeRotation = MapFlag(opts.EnableSizeRotation || opts.EnableRotation, opts.EnableRotation && !opts.EnableSizeRotation ? nameof(opts.EnableRotation) : nameof(opts.EnableSizeRotation), update?.DisableSizeRotation == true, nameof(UpdateServiceOptions.DisableSizeRotation), existing.EnableSizeRotation, ref internalError);
+            var enableDateRotation = MapFlag(opts.EnableDateRotation, nameof(opts.EnableDateRotation), update?.DisableDateRotation == true, nameof(UpdateServiceOptions.DisableDateRotation), existing.EnableDateRotation, ref internalError);
+            var useLocalTimeForRotation = MapFlag(opts.UseLocalTimeForRotation, nameof(opts.UseLocalTimeForRotation), update?.DisableUseLocalTimeForRotation == true, nameof(UpdateServiceOptions.DisableUseLocalTimeForRotation), existing.UseLocalTimeForRotation, ref internalError);
+            var enableHealthMonitoring = MapFlag(opts.EnableHealthMonitoring, nameof(opts.EnableHealthMonitoring), update?.DisableHealth == true, nameof(UpdateServiceOptions.DisableHealth), existing.EnableHealthMonitoring, ref internalError);
+            var recoveryOnCleanExit = MapFlag(opts.RecoveryOnCleanExit, nameof(opts.RecoveryOnCleanExit), update?.DisableRecoveryOnCleanExit == true, nameof(UpdateServiceOptions.DisableRecoveryOnCleanExit), existing.RecoveryOnCleanExit, ref internalError);
+            var enableHeartbeatUrlFlags = MapFlag(opts.EnableHeartbeatUrlFlags, nameof(opts.EnableHeartbeatUrlFlags), update?.DisableHeartbeatUrlFlags == true, nameof(UpdateServiceOptions.DisableHeartbeatUrlFlags), existing.EnableHeartbeatUrlFlags, ref internalError);
+            var allowOverriddenRuntimeVars = MapFlag(opts.AllowOverriddenRuntimeVars, nameof(opts.AllowOverriddenRuntimeVars), update?.DisableAllowOverriddenRuntimeVars == true, nameof(UpdateServiceOptions.DisableAllowOverriddenRuntimeVars), existing.AllowOverriddenRuntimeVars, ref internalError);
+            var preLaunchIgnoreFailure = MapFlag(opts.PreLaunchIgnoreFailure, nameof(opts.PreLaunchIgnoreFailure), update?.DisablePreLaunchIgnoreFailure == true, nameof(UpdateServiceOptions.DisablePreLaunchIgnoreFailure), existing.PreLaunchIgnoreFailure, ref internalError);
+            var enableDebugLogs = MapFlag(opts.EnableDebugLogs, nameof(opts.EnableDebugLogs), update?.DisableDebug == true, nameof(UpdateServiceOptions.DisableDebug), existing.EnableDebugLogs, ref internalError);
+            var preStopLogAsError = MapFlag(opts.PreStopLogAsError, nameof(opts.PreStopLogAsError), update?.DisablePreStopLogAsError == true, nameof(UpdateServiceOptions.DisablePreStopLogAsError), existing.PreStopLogAsError, ref internalError);
 
             // The analyzer now sees this as reachable code.
             if (internalError != null)
@@ -108,69 +188,83 @@ namespace Servy.CLI.Validation
                 return false;
             }
 
+            // Without --user the stored account is kept. A new account never inherits the password of the previous one.
+            var account = existing.UserAccount;
+            var runAsLocalSystem = existing.RunAsLocalSystem ?? AppConfig.DefaultRunAsLocalSystem;
+            var password = opts.Password ?? existing.Password;
+            if (opts.User != null)
+            {
+                runAsLocalSystem = string.IsNullOrWhiteSpace(opts.User);
+                account = runAsLocalSystem ? null : opts.User.Trim();
+                if (existing.RunAsLocalSystem != false || !string.Equals(account, existing.UserAccount?.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    password = opts.Password;
+                }
+            }
+
             dto = new ServiceDto
             {
-                Name = opts.ServiceName ?? string.Empty,
-                DisplayName = opts.ServiceDisplayName ?? string.Empty,
-                Description = opts.ServiceDescription,
-                ExecutablePath = opts.ProcessPath ?? string.Empty,
-                StartupDirectory = opts.StartupDirectory,
-                Parameters = opts.ProcessParameters,
+                Name = serviceName ?? string.Empty,
+                DisplayName = opts.ServiceDisplayName ?? existing.DisplayName ?? string.Empty,
+                Description = opts.ServiceDescription ?? existing.Description,
+                ExecutablePath = processPath ?? existing.ExecutablePath,
+                StartupDirectory = opts.StartupDirectory ?? existing.StartupDirectory,
+                Parameters = opts.ProcessParameters ?? existing.Parameters,
                 StartupType = startupType,
-                PreserveServiceState = opts.PreserveServiceState,
+                PreserveServiceState = preserveServiceState,
                 PreservedStartupType = preservedStartupType,
                 Priority = priority,
-                CpuAffinity = opts.CpuAffinity,
-                StdoutPath = opts.StdoutPath,
-                StderrPath = opts.StderrPath,
-                EnableConsoleUI = opts.EnableConsoleUI,
-                EnableSizeRotation = opts.EnableSizeRotation || opts.EnableRotation,
+                CpuAffinity = opts.CpuAffinity ?? existing.CpuAffinity,
+                StdoutPath = opts.StdoutPath ?? existing.StdoutPath,
+                StderrPath = opts.StderrPath ?? existing.StderrPath,
+                EnableConsoleUI = enableConsoleUI,
+                EnableSizeRotation = enableSizeRotation,
                 RotationSize = rotationSize,
-                EnableDateRotation = opts.EnableDateRotation,
+                EnableDateRotation = enableDateRotation,
                 DateRotationType = dateRotationType,
                 MaxRotations = maxRotations,
-                UseLocalTimeForRotation = opts.UseLocalTimeForRotation,
-                EnableHealthMonitoring = opts.EnableHealthMonitoring,
+                UseLocalTimeForRotation = useLocalTimeForRotation,
+                EnableHealthMonitoring = enableHealthMonitoring,
                 HeartbeatInterval = heartbeatInterval,
                 MaxFailedChecks = maxFailedChecks,
                 RecoveryAction = recoveryAction,
-                RecoveryOnCleanExit = opts.RecoveryOnCleanExit,
+                RecoveryOnCleanExit = recoveryOnCleanExit,
                 MaxRestartAttempts = maxRestartAttempts,
-                HeartbeatUrl = opts.HeartbeatUrl,
+                HeartbeatUrl = opts.HeartbeatUrl ?? existing.HeartbeatUrl,
                 HeartbeatUrlTimeoutSeconds = heartbeatUrlTimeout,
-                EnableHeartbeatUrlFlags = opts.EnableHeartbeatUrlFlags,
-                FailureProgramPath = opts.FailureProgramPath,
-                FailureProgramStartupDirectory = opts.FailureProgramStartupDir,
-                FailureProgramParameters = opts.FailureProgramParameters,
-                EnvironmentVariables = opts.EnvironmentVariables,
-                AllowOverriddenRuntimeVars = opts.AllowOverriddenRuntimeVars,
-                ServiceDependencies = opts.ServiceDependencies,
-                UserAccount = opts.User?.Trim(),
-                Password = opts.Password,
-                RunAsLocalSystem = string.IsNullOrWhiteSpace(opts.User),
-                PreLaunchExecutablePath = opts.PreLaunchPath,
-                PreLaunchStartupDirectory = opts.PreLaunchStartupDir,
-                PreLaunchParameters = opts.PreLaunchParameters,
-                PreLaunchEnvironmentVariables = opts.PreLaunchEnvironmentVariables,
-                PreLaunchStdoutPath = opts.PreLaunchStdoutPath,
-                PreLaunchStderrPath = opts.PreLaunchStderrPath,
+                EnableHeartbeatUrlFlags = enableHeartbeatUrlFlags,
+                FailureProgramPath = opts.FailureProgramPath ?? existing.FailureProgramPath,
+                FailureProgramStartupDirectory = opts.FailureProgramStartupDir ?? existing.FailureProgramStartupDirectory,
+                FailureProgramParameters = opts.FailureProgramParameters ?? existing.FailureProgramParameters,
+                EnvironmentVariables = opts.EnvironmentVariables ?? existing.EnvironmentVariables,
+                AllowOverriddenRuntimeVars = allowOverriddenRuntimeVars,
+                ServiceDependencies = opts.ServiceDependencies ?? existing.ServiceDependencies,
+                UserAccount = account,
+                Password = password,
+                RunAsLocalSystem = runAsLocalSystem,
+                PreLaunchExecutablePath = opts.PreLaunchPath ?? existing.PreLaunchExecutablePath,
+                PreLaunchStartupDirectory = opts.PreLaunchStartupDir ?? existing.PreLaunchStartupDirectory,
+                PreLaunchParameters = opts.PreLaunchParameters ?? existing.PreLaunchParameters,
+                PreLaunchEnvironmentVariables = opts.PreLaunchEnvironmentVariables ?? existing.PreLaunchEnvironmentVariables,
+                PreLaunchStdoutPath = opts.PreLaunchStdoutPath ?? existing.PreLaunchStdoutPath,
+                PreLaunchStderrPath = opts.PreLaunchStderrPath ?? existing.PreLaunchStderrPath,
                 PreLaunchTimeoutSeconds = preLaunchTimeout,
                 PreLaunchRetryAttempts = preLaunchRetryAttempts,
-                PreLaunchIgnoreFailure = opts.PreLaunchIgnoreFailure,
-                PostLaunchExecutablePath = opts.PostLaunchPath,
-                PostLaunchStartupDirectory = opts.PostLaunchStartupDir,
-                PostLaunchParameters = opts.PostLaunchParameters,
-                EnableDebugLogs = opts.EnableDebugLogs,
+                PreLaunchIgnoreFailure = preLaunchIgnoreFailure,
+                PostLaunchExecutablePath = opts.PostLaunchPath ?? existing.PostLaunchExecutablePath,
+                PostLaunchStartupDirectory = opts.PostLaunchStartupDir ?? existing.PostLaunchStartupDirectory,
+                PostLaunchParameters = opts.PostLaunchParameters ?? existing.PostLaunchParameters,
+                EnableDebugLogs = enableDebugLogs,
                 StartTimeout = startTimeout,
                 StopTimeout = stopTimeout,
-                PreStopExecutablePath = opts.PreStopPath,
-                PreStopStartupDirectory = opts.PreStopStartupDir,
-                PreStopParameters = opts.PreStopParameters,
+                PreStopExecutablePath = opts.PreStopPath ?? existing.PreStopExecutablePath,
+                PreStopStartupDirectory = opts.PreStopStartupDir ?? existing.PreStopStartupDirectory,
+                PreStopParameters = opts.PreStopParameters ?? existing.PreStopParameters,
                 PreStopTimeoutSeconds = preStopTimeout,
-                PreStopLogAsError = opts.PreStopLogAsError,
-                PostStopExecutablePath = opts.PostStopPath,
-                PostStopStartupDirectory = opts.PostStopStartupDir,
-                PostStopParameters = opts.PostStopParameters
+                PreStopLogAsError = preStopLogAsError,
+                PostStopExecutablePath = opts.PostStopPath ?? existing.PostStopExecutablePath,
+                PostStopStartupDirectory = opts.PostStopStartupDir ?? existing.PostStopStartupDirectory,
+                PostStopParameters = opts.PostStopParameters ?? existing.PostStopParameters
             };
 
             error = null;
@@ -178,14 +272,36 @@ namespace Servy.CLI.Validation
         }
 
         /// <summary>
+        /// Resolves a boolean setting from the switch that turns it on, the switch that turns it off and its stored value.
+        /// </summary>
+        /// <param name="enable">Whether the switch that turns the setting on was given.</param>
+        /// <param name="enableName">The name of the property that turns the setting on, used for error reporting.</param>
+        /// <param name="disable">Whether the switch that turns the setting off was given.</param>
+        /// <param name="disableName">The name of the property that turns the setting off, used for error reporting.</param>
+        /// <param name="stored">The stored value, which is kept when neither switch was given.</param>
+        /// <param name="error">A reference to an error string. If an error already exists, it is kept. If both switches were given, this reference is updated with a formatted error message.</param>
+        /// <returns>The value of the setting.</returns>
+        private static bool MapFlag(bool enable, string enableName, bool disable, string disableName, bool? stored, ref string error)
+        {
+            if (enable && disable && error == null)
+            {
+                error = string.Format(Strings.Msg_UpdateConflictingFlags, GetOptionName(enableName), GetOptionName(disableName));
+            }
+
+            return enable || (stored == true && !disable);
+        }
+
+        /// <summary>
         /// Attempts to parse a string value into a nullable integer.
         /// </summary>
-        /// <param name="val">The string value to parse.</param>
+        /// <param name="val">The string value to parse, or <see langword="null"/> when the option was not given.</param>
+        /// <param name="stored">The stored value, which is kept when the option was not given.</param>
         /// <param name="propertyName">The name of the property being mapped, used for error reporting.</param>
         /// <param name="error">A reference to an error string. If an error already exists, the method returns early. If parsing fails, this reference is updated with a formatted error message.</param>
         /// <returns> The parsed integer if successful; otherwise, <see langword="null"/>.</returns>
-        private static int? MapInt(string val, string propertyName, ref string error)
+        private static int? MapInt(string val, int? stored, string propertyName, ref string error)
         {
+            if (val == null) return stored;
             if (error != null || string.IsNullOrWhiteSpace(val)) return null;
 
             int result;
@@ -199,7 +315,8 @@ namespace Servy.CLI.Validation
         /// Attempts to parse a string value into an enumeration of type <typeparamref name="T"/>.
         /// </summary>
         /// <typeparam name="T">The enumeration type. Must be a valid <see cref="Enum"/> value type.</typeparam>
-        /// <param name="val">The string value to parse.</param>
+        /// <param name="val">The string value to parse, or <see langword="null"/> when the option was not given.</param>
+        /// <param name="stored">The stored value, which is kept when the option was not given.</param>
         /// <param name="propertyName">The name of the property being mapped, used for error reporting.</param>
         /// <param name="error">A reference to an error string. If an error already exists, the method returns early. If parsing fails, this reference is updated with a formatted error message containing valid options.</param>
         /// <returns>The integer representation of the enum value if successful; otherwise, <see langword="null"/>.</returns>
@@ -207,8 +324,9 @@ namespace Servy.CLI.Validation
         /// This method dynamically accounts for standard enumerations as well as bitmask combinations decorated with
         /// <see cref="FlagsAttribute"/>, ensuring unmapped bits are rejected without breaking composite flag parsing.
         /// </remarks>
-        private static int? MapEnum<T>(string val, string propertyName, ref string error) where T : struct, Enum
+        private static int? MapEnum<T>(string val, int? stored, string propertyName, ref string error) where T : struct, Enum
         {
+            if (val == null) return stored;
             if (error != null || string.IsNullOrWhiteSpace(val)) return null;
 
             var enumType = typeof(T);
@@ -239,19 +357,21 @@ namespace Servy.CLI.Validation
         /// Attempts to parse the value of a startup type option that accepts only some of the <see cref="ServiceStartType"/> members:
         /// <c>--startupType</c> refuses <see cref="ServiceStartType.Unknown"/> (#8816), and <c>--preservedStartupType</c> takes only the two automatic startup types (#8384).
         /// </summary>
-        /// <param name="val">The string value to parse.</param>
+        /// <param name="val">The string value to parse, or <see langword="null"/> when the option was not given.</param>
+        /// <param name="stored">The stored value, which is kept when the option was not given.</param>
         /// <param name="propertyName">The name of the property being mapped, used for error reporting.</param>
         /// <param name="error">A reference to an error string. If an error already exists, the method returns early. If the value is not one of <paramref name="acceptedTypes"/>, this reference is updated with a formatted error message listing them.</param>
         /// <param name="acceptedTypes">The startup types the option accepts, in the order the error message lists them.</param>
         /// <returns>The integer representation of the startup type if the option accepts it; otherwise, <see langword="null"/>.</returns>
-        private static int? MapStartupType(string val, string propertyName, ref string error, params ServiceStartType[] acceptedTypes)
+        private static int? MapStartupType(string val, int? stored, string propertyName, ref string error, params ServiceStartType[] acceptedTypes)
         {
+            if (val == null) return stored;
             if (error != null || string.IsNullOrWhiteSpace(val)) return null;
 
             // MapEnum does the parsing (names in any case, defined values only); a member the option does not accept is then
             // refused, and the message lists only the values this option accepts.
             string parseError = null;
-            var startupType = MapEnum<ServiceStartType>(val, propertyName, ref parseError);
+            var startupType = MapEnum<ServiceStartType>(val, null, propertyName, ref parseError);
 
             if (startupType.HasValue && Array.IndexOf(acceptedTypes, (ServiceStartType)startupType.Value) >= 0)
             {
@@ -266,11 +386,11 @@ namespace Servy.CLI.Validation
         /// <summary>
         /// Retrieves the CLI option name associated with a property using reflection on <see cref="OptionAttribute"/>.
         /// </summary>
-        /// <param name="propertyName">The name of the property in <see cref="InstallServiceOptions"/>.</param>
+        /// <param name="propertyName">The name of the property in <see cref="UpdateServiceOptions"/>, which has every option of <see cref="InstallServiceOptions"/>.</param>
         /// <returns>The CLI flag name (e.g., "--name") or the property name if no attribute is found.</returns>
         private static string GetOptionName(string propertyName)
         {
-            var prop = typeof(InstallServiceOptions).GetProperty(propertyName);
+            var prop = typeof(UpdateServiceOptions).GetProperty(propertyName);
             if (prop == null) return propertyName;
 
             var attr = Attribute.GetCustomAttribute(prop, typeof(OptionAttribute)) as OptionAttribute;

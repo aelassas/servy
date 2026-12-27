@@ -134,6 +134,7 @@
     <Compile Include="Helpers\ResultExtensionsTests.cs" />
     <Compile Include="Models\CommandResultTests.cs" />
     <Compile Include="Options\SensitiveOptionsTests.cs" />
+    <Compile Include="Options\UpdateServiceOptionsTests.cs" />
     <Compile Include="ProgramTests.cs" />
     <Compile Include="Runtime\DeferredSecureDataTests.cs" />
     <Compile Include="Runtime\FakeCliRuntime.cs" />
@@ -145,6 +146,13 @@
     <Compile Include="Commands\StartServiceCommandTests.cs" />
     <Compile Include="Commands\StopServiceCommandTests.cs" />
     <Compile Include="Commands\UninstallServiceCommandTests.cs" />
+    <Compile Include="Commands\UpdateServiceCommandTests.cs" />
+    <Compile Include="..\Servy.Core.UnitTests\Services\FakeServiceHandles.cs">
+      <Link>Shared\FakeServiceHandles.cs</Link>
+    </Compile>
+    <Compile Include="..\Servy.Core.UnitTests\Services\ServiceManagerInstallArrange.cs">
+      <Link>Shared\ServiceManagerInstallArrange.cs</Link>
+    </Compile>
     <Compile Include="Validation\ServiceInstallValidatorTests.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -159,6 +167,10 @@
     <ProjectReference Include="..\..\src\Servy.Core\Servy.Core.csproj">
       <Project>{4d92fa0d-47bb-4658-91cd-774a25adeb87}</Project>
       <Name>Servy.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\Servy.Infrastructure\Servy.Infrastructure.csproj">
+      <Project>{2ed3b3e9-1132-4aa4-a487-85848abccc1a}</Project>
+      <Name>Servy.Infrastructure</Name>
     </ProjectReference>
     <ProjectReference Include="..\Servy.Testing\Servy.Testing.csproj">
       <Project>{4bc9a435-c352-4953-82b8-b419b13e8f56}</Project>

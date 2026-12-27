@@ -183,6 +183,7 @@ namespace Servy.CLI
                     var installValidator = new ServiceInstallValidator(serviceValidationRules);
 
                     var installCommand = new InstallServiceCommand(serviceManager, installValidator);
+                    var updateCommand = new UpdateServiceCommand(serviceRepository, serviceManager, installValidator);
                     var startCommand = new StartServiceCommand(serviceManager);
                     var stopCommand = new StopServiceCommand(serviceManager);
                     var restartCommand = new RestartServiceCommand(serviceManager);
@@ -241,6 +242,7 @@ namespace Servy.CLI
 
                     var exitCode = await parser.ParseArguments<
                         Options.InstallServiceOptions,
+                        UpdateServiceOptions,
                         UninstallServiceOptions,
                         StartServiceOptions,
                         StopServiceOptions,
@@ -252,6 +254,7 @@ namespace Servy.CLI
                         >(args)
                         .MapResult(
                             async (Options.InstallServiceOptions opts) => await ExecuteWithRuntimeAsync(() => installCommand.ExecuteAsync(opts, cts.Token), "install", opts.Quiet, requireDatabase: true, requireBinaries: true),
+                            async (UpdateServiceOptions opts) => await ExecuteWithRuntimeAsync(() => updateCommand.ExecuteAsync(opts, cts.Token), "update", opts.Quiet, requireDatabase: true, requireBinaries: true),
                             async (UninstallServiceOptions opts) => await ExecuteWithRuntimeAsync(() => uninstallCommand.ExecuteAsync(opts, cts.Token), "uninstall", opts.Quiet, requireDatabase: true, requireBinaries: false),
                             async (StartServiceOptions opts) => await ExecuteWithRuntimeAsync(() => startCommand.ExecuteAsync(opts, cts.Token), "start", opts.Quiet, requireDatabase: true, requireBinaries: true),
                             async (StopServiceOptions opts) => await ExecuteWithRuntimeAsync(() => stopCommand.ExecuteAsync(opts, cts.Token), "stop", opts.Quiet, requireDatabase: true, requireBinaries: false),

@@ -172,10 +172,15 @@ function Add-Arg {
             The name of the argument or option (e.g., "--startupDir" or "--enableHealth").
 
         .PARAMETER value
-            The value associated with the argument. Only added if not null or empty and -Flag is not specified.
+            The value associated with the argument. Only added if not null or empty and -Flag is not specified,
+            unless -AllowEmpty is used.
 
         .PARAMETER Flag
             Switch indicating that this argument is a standalone flag without a value.
+
+        .PARAMETER AllowEmpty
+            Switch indicating that a blank value is passed on as an explicit empty string (key ""), which clears the
+            stored value. Without it, a blank value adds no argument.
 
         .OUTPUTS
             Returns the updated array of arguments including the new argument.
@@ -191,7 +196,8 @@ function Add-Arg {
         [array] $list,  # Existing array of arguments
         [string] $key,  # Argument key
         [string] $value,# Argument value
-        [switch] $Flag  # Indicates a flag without a value
+        [switch] $Flag, # Indicates a flag without a value
+        [switch] $AllowEmpty # Passes a blank value on as ""
     )
 
     $key = $key.Trim()
@@ -217,6 +223,11 @@ function Add-Arg {
         $escapedValue = $escapedValue -replace '(\\+)$', '$1$1'
 
         $list += "$($key)=`"$escapedValue`""
+    }
+
+    # The CLI parser rejects key="" but reads key "" as an empty string
+    elseif ($AllowEmpty) {
+        $list += "$($key) `"`""
     }
 
     return $list
@@ -249,6 +260,159 @@ function Resolve-SecureParameter {
             $TargetEnv[$EnvVarName] = $envValue
         }
     }
+}
+
+function Get-ServyOptionArgs {
+    <#
+        .SYNOPSIS
+            Builds the servy-cli arguments of the value parameters Install-ServyService and Update-ServyService share.
+
+        .DESCRIPTION
+            Adds one argument for each value parameter that was given. Switches and sensitive parameters are not
+            included: the calling function handles its switches, and sensitive values are passed in environment
+            variables (see Get-ServySecureEnvironment).
+
+        .PARAMETER BoundParams
+            The $PSBoundParameters of the calling function.
+
+        .PARAMETER AllowEmpty
+            Passes a parameter that was given as an empty string on as "", so that it clears the stored value.
+
+        .OUTPUTS
+            The arguments, one string each.
+    #>
+    param(
+        [System.Collections.IDictionary] $BoundParams,
+        [switch] $AllowEmpty
+    )
+
+    $argsList = @()
+
+    # Explicit Parameter Mapping: CLI Flag => PowerShell Parameter Name
+    # NOTE: Non-password sensitive parameters have been removed from the mapping and are
+    # handled exclusively via environment variables to ensure memory safety and avoid CLI argument leaks.
+    $paramMapping = @{
+        "--name"                       = "Name"
+        "--displayName"                = "DisplayName"
+        "--path"                       = "Path"
+        "--description"                = "Description"
+        "--startupDir"                 = "StartupDir"
+        "--startupType"                = "StartupType"
+        "--preservedStartupType"       = "PreservedStartupType"
+        "--priority"                   = "Priority"
+        "--cpuAffinity"                = "CpuAffinity"
+        "--stdout"                     = "Stdout"
+        "--stderr"                     = "Stderr"
+        "--startTimeout"               = "StartTimeout"
+        "--stopTimeout"                = "StopTimeout"
+        "--rotationSize"               = "RotationSize"
+        "--dateRotationType"           = "DateRotationType"
+        "--maxRotations"               = "MaxRotations"
+        "--heartbeatInterval"          = "HeartbeatInterval"
+        "--maxFailedChecks"            = "MaxFailedChecks"
+        "--recoveryAction"             = "RecoveryAction"
+        "--maxRestartAttempts"         = "MaxRestartAttempts"
+        "--heartbeatUrlTimeoutSeconds" = "HeartbeatUrlTimeoutSeconds"
+        "--failureProgramPath"         = "FailureProgramPath"
+        "--failureProgramStartupDir"   = "FailureProgramStartupDir"
+        "--deps"                       = "Deps"
+        "--user"                       = "User"
+        "--preLaunchPath"              = "PreLaunchPath"
+        "--preLaunchStartupDir"        = "PreLaunchStartupDir"
+        "--preLaunchStdout"            = "PreLaunchStdout"
+        "--preLaunchStderr"            = "PreLaunchStderr"
+        "--preLaunchTimeout"           = "PreLaunchTimeout"
+        "--preLaunchRetryAttempts"     = "PreLaunchRetryAttempts"
+        "--postLaunchPath"             = "PostLaunchPath"
+        "--postLaunchStartupDir"       = "PostLaunchStartupDir"
+        "--preStopPath"                = "PreStopPath"
+        "--preStopStartupDir"          = "PreStopStartupDir"
+        "--preStopTimeout"             = "PreStopTimeout"
+        "--postStopPath"               = "PostStopPath"
+        "--postStopStartupDir"         = "PostStopStartupDir"
+    }
+
+    # Iterate through mapping to build arguments
+    foreach ($entry in $paramMapping.GetEnumerator()) {
+        $cliFlag   = $entry.Key
+        $paramName = $entry.Value
+
+        # Use $BoundParams to ensure we only pass what the user explicitly provided
+        if ($BoundParams.ContainsKey($paramName)) {
+            $val = $BoundParams[$paramName]
+
+            $argsList = Add-Arg $argsList $cliFlag $val -AllowEmpty:$AllowEmpty
+        }
+    }
+
+    return $argsList
+}
+
+function Get-ServySecureEnvironment {
+    <#
+        .SYNOPSIS
+            Collects the sensitive parameters of Install-ServyService and Update-ServyService as environment variables.
+
+        .PARAMETER BoundParams
+            The $PSBoundParameters of the calling function.
+
+        .OUTPUTS
+            System.Collections.Hashtable - The environment variables to set for servy-cli.
+    #>
+    param(
+        [System.Collections.IDictionary] $BoundParams
+    )
+
+    $secureEnv = @{}
+
+    # Safely inject the plain text string sensitive parameters into the environment array using the shared helper.
+    # This guarantees that explicit parameters are used if provided, but if omitted, pre-existing environment
+    # variables are not ignored.
+    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'Params' -EnvVarName $script:ServyProcessParametersEnvVar -BoundParams $BoundParams
+    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'EnvVars' -EnvVarName $script:ServyEnvironmentVariablesEnvVar -BoundParams $BoundParams
+    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'FailureProgramParams' -EnvVarName $script:ServyFailureProgramParametersEnvVar -BoundParams $BoundParams
+    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'PreLaunchParams' -EnvVarName $script:ServyPreLaunchParametersEnvVar -BoundParams $BoundParams
+    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'PreLaunchEnv' -EnvVarName $script:ServyPreLaunchEnvironmentVariablesEnvVar -BoundParams $BoundParams
+    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'PostLaunchParams' -EnvVarName $script:ServyPostLaunchParametersEnvVar -BoundParams $BoundParams
+    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'PreStopParams' -EnvVarName $script:ServyPreStopParametersEnvVar -BoundParams $BoundParams
+    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'PostStopParams' -EnvVarName $script:ServyPostStopParametersEnvVar -BoundParams $BoundParams
+    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'HeartbeatUrl' -EnvVarName $script:ServyHeartbeatUrlEnvVar -BoundParams $BoundParams
+
+    # Passwords require specific unmanaged memory extraction directly from the SecureString struct.
+    # If a CLI parameter wasn't provided, it cleanly falls back to extracting the active environment variable.
+    $plainPassword = $null
+    if ($BoundParams.ContainsKey('Password') -and $null -ne $BoundParams['Password']) {
+        $password = $BoundParams['Password']
+
+        # SecureString -> Unmanaged BSTR
+        $bstr = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($password)
+        try {
+            # Unmanaged BSTR -> Managed String
+            $plainPassword = [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
+
+            if ($null -ne $plainPassword -and $plainPassword.Length -gt 0) {
+                $secureEnv[$script:ServyPasswordEnvVar] = $plainPassword
+            }
+            # If marshalling resulted in an empty string but the SecureString had data,
+            # we treat this as a critical failure.
+            elseif ($password.Length -gt 0) {
+                throw "Password parameter was provided but marshalling produced an empty value; refusing to call CLI without the credential."
+            }
+        }
+        finally {
+            # CRITICAL: Ensure memory is freed even if the throw occurs
+            [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
+        }
+    }
+    else {
+        # Fallback: manually grab the session's env var
+        $envValue = [System.Environment]::GetEnvironmentVariable($script:ServyPasswordEnvVar, 'Process')
+        if (-not [string]::IsNullOrEmpty($envValue)) {
+            $secureEnv[$script:ServyPasswordEnvVar] = $envValue
+        }
+    }
+
+    return $secureEnv
 }
 
 function Format-SecureLogMessage {
@@ -953,7 +1117,7 @@ function Get-ServyHelp {
     [CmdletBinding()]
     param(
         [switch] $Quiet,
-        [ValidateSet("install", "uninstall", "start", "stop", "restart", "status", "show", "export", "import")]
+        [ValidateSet("install", "uninstall", "start", "stop", "restart", "status", "show", "export", "import", "update")]
         [string] $Command
     )
 
@@ -1219,8 +1383,9 @@ function Install-ServyService {
 
        .NOTES
             DEVELOPER NOTE: Parameter Naming Convention
-            New value-bearing parameters must be added to the $paramMapping table (CLI-flag => PS-parameter-name).
-            Switches are handled in the flags block; sensitive values via Resolve-SecureParameter.
+            New value-bearing parameters must be added to the $paramMapping table (CLI-flag => PS-parameter-name)
+            in Get-ServyOptionArgs. Switches are handled in the flags block; sensitive values in
+            Get-ServySecureEnvironment. Add the parameter to Update-ServyService as well.
 
             Example:
             CLI Flag: "--startupDir" -> PS Parameter: "$StartupDir"
@@ -1496,66 +1661,9 @@ function Install-ServyService {
 
     Assert-Administrator
 
-    $argsList = @()
+    $argsList = @(Get-ServyOptionArgs -BoundParams $PSBoundParameters)
 
-    # 1. Explicit Parameter Mapping: CLI Flag => PowerShell Parameter Name
-    # NOTE: Non-password sensitive parameters have been removed from the mapping and are
-    # handled exclusively via environment variables to ensure memory safety and avoid CLI argument leaks.
-    $paramMapping = @{
-        "--name"                       = "Name"
-        "--displayName"                = "DisplayName"
-        "--path"                       = "Path"
-        "--description"                = "Description"
-        "--startupDir"                 = "StartupDir"
-        "--startupType"                = "StartupType"
-        "--preservedStartupType"       = "PreservedStartupType"
-        "--priority"                   = "Priority"
-        "--cpuAffinity"                = "CpuAffinity"
-        "--stdout"                     = "Stdout"
-        "--stderr"                     = "Stderr"
-        "--startTimeout"               = "StartTimeout"
-        "--stopTimeout"                = "StopTimeout"
-        "--rotationSize"               = "RotationSize"
-        "--dateRotationType"           = "DateRotationType"
-        "--maxRotations"               = "MaxRotations"
-        "--heartbeatInterval"          = "HeartbeatInterval"
-        "--maxFailedChecks"            = "MaxFailedChecks"
-        "--recoveryAction"             = "RecoveryAction"
-        "--maxRestartAttempts"         = "MaxRestartAttempts"
-        "--heartbeatUrlTimeoutSeconds" = "HeartbeatUrlTimeoutSeconds"
-        "--failureProgramPath"         = "FailureProgramPath"
-        "--failureProgramStartupDir"   = "FailureProgramStartupDir"
-        "--deps"                       = "Deps"
-        "--user"                       = "User"
-        "--preLaunchPath"              = "PreLaunchPath"
-        "--preLaunchStartupDir"        = "PreLaunchStartupDir"
-        "--preLaunchStdout"            = "PreLaunchStdout"
-        "--preLaunchStderr"            = "PreLaunchStderr"
-        "--preLaunchTimeout"           = "PreLaunchTimeout"
-        "--preLaunchRetryAttempts"     = "PreLaunchRetryAttempts"
-        "--postLaunchPath"             = "PostLaunchPath"
-        "--postLaunchStartupDir"       = "PostLaunchStartupDir"
-        "--preStopPath"                = "PreStopPath"
-        "--preStopStartupDir"          = "PreStopStartupDir"
-        "--preStopTimeout"             = "PreStopTimeout"
-        "--postStopPath"               = "PostStopPath"
-        "--postStopStartupDir"         = "PostStopStartupDir"
-    }
-
-    # 2. Iterate through mapping to build arguments
-    foreach ($entry in $paramMapping.GetEnumerator()) {
-        $cliFlag   = $entry.Key
-        $paramName = $entry.Value
-
-        # Use $PSBoundParameters to ensure we only pass what the user explicitly provided
-        if ($PSBoundParameters.ContainsKey($paramName)) {
-            $val = $PSBoundParameters[$paramName]
-
-            $argsList = Add-Arg $argsList $cliFlag $val
-        }
-    }
-
-    # 3. Handle standalone Flags/Switches separately
+    # 1. Handle standalone Flags/Switches separately
     if ($PreserveServiceState)                    { $argsList = Add-Arg $argsList "--preserveServiceState" -Flag }
     if ($EnableConsoleUI)                         { $argsList = Add-Arg $argsList "--enableConsoleUI" -Flag }
     if ($EnableRotation)                          { Write-Warning "-EnableRotation is deprecated. Use -EnableSizeRotation instead." }
@@ -1570,55 +1678,10 @@ function Install-ServyService {
     if ($EnableDebugLogs)                         { $argsList = Add-Arg $argsList "--debug" -Flag }
     if ($PreStopLogAsError)                       { $argsList = Add-Arg $argsList "--preStopLogAsError" -Flag }
 
-    # 4. Secure Parameter Marshaling (Memory Safety & Env Var Injection)
-    $secureEnv = @{}
+    # 2. Secure Parameter Marshaling (Memory Safety & Env Var Injection)
+    $secureEnv = Get-ServySecureEnvironment -BoundParams $PSBoundParameters
 
-    # Safely inject the plain text string sensitive parameters into the environment array using the shared helper.
-    # This guarantees that explicit parameters are used if provided, but if omitted, pre-existing environment
-    # variables are not ignored.
-    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'Params' -EnvVarName $script:ServyProcessParametersEnvVar -BoundParams $PSBoundParameters
-    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'EnvVars' -EnvVarName $script:ServyEnvironmentVariablesEnvVar -BoundParams $PSBoundParameters
-    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'FailureProgramParams' -EnvVarName $script:ServyFailureProgramParametersEnvVar -BoundParams $PSBoundParameters
-    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'PreLaunchParams' -EnvVarName $script:ServyPreLaunchParametersEnvVar -BoundParams $PSBoundParameters
-    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'PreLaunchEnv' -EnvVarName $script:ServyPreLaunchEnvironmentVariablesEnvVar -BoundParams $PSBoundParameters
-    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'PostLaunchParams' -EnvVarName $script:ServyPostLaunchParametersEnvVar -BoundParams $PSBoundParameters
-    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'PreStopParams' -EnvVarName $script:ServyPreStopParametersEnvVar -BoundParams $PSBoundParameters
-    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'PostStopParams' -EnvVarName $script:ServyPostStopParametersEnvVar -BoundParams $PSBoundParameters
-    Resolve-SecureParameter -TargetEnv $secureEnv -ParamName 'HeartbeatUrl' -EnvVarName $script:ServyHeartbeatUrlEnvVar -BoundParams $PSBoundParameters
-
-    # Passwords require specific unmanaged memory extraction directly from the SecureString struct.
-    # If a CLI parameter wasn't provided, it cleanly falls back to extracting the active environment variable.
-    $plainPassword = $null
-    if ($PSBoundParameters.ContainsKey('Password') -and $null -ne $Password) {
-        # SecureString -> Unmanaged BSTR
-        $bstr = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($Password)
-        try {
-            # Unmanaged BSTR -> Managed String
-            $plainPassword = [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
-
-            if ($null -ne $plainPassword -and $plainPassword.Length -gt 0) {
-                $secureEnv[$script:ServyPasswordEnvVar] = $plainPassword
-            }
-            # If marshalling resulted in an empty string but the SecureString had data,
-            # we treat this as a critical failure.
-            elseif ($Password.Length -gt 0) {
-                throw "Password parameter was provided but marshalling produced an empty value; refusing to call CLI without the credential."
-            }
-        }
-        finally {
-            # CRITICAL: Ensure memory is freed even if the throw occurs
-            [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
-        }
-    }
-    else {
-        # Fallback: manually grab the session's env var
-        $envValue = [System.Environment]::GetEnvironmentVariable($script:ServyPasswordEnvVar, 'Process')
-        if (-not [string]::IsNullOrEmpty($envValue)) {
-            $secureEnv[$script:ServyPasswordEnvVar] = $envValue
-        }
-    }
-
-    # 5. CLI Invocation with deterministic cleanup
+    # 3. CLI Invocation with deterministic cleanup
     try {
         Invoke-ServyCli -Command "install" -Arguments $argsList -Quiet:$Quiet -EnvironmentVariables $secureEnv -ErrorContext "Failed to install service '$Name'"
     }
@@ -1626,9 +1689,582 @@ function Install-ServyService {
         # Best effort: release our references so the GC can reclaim them sooner.
         # NOTE: managed strings are immutable and cannot be deterministically scrubbed;
         # copies of the plain-text password may persist in the heap until collected.
-        $plainPassword = $null
-
         # Clear sensitive environment variables from the hashtable structure
+        foreach ($key in @($secureEnv.Keys)) {
+            $secureEnv[$key] = $null
+        }
+    }
+}
+
+function Update-ServyService {
+    <#
+        .SYNOPSIS
+            Updates the configuration of an existing Windows service using Servy.
+
+        .DESCRIPTION
+            Wraps the Servy CLI `update` command to change an existing service in place. Only the given parameters are
+            changed; every omitted parameter keeps its stored value.
+            Requires Administrator privileges.
+
+            A switch turns a setting on, and the same switch with $false turns it off (e.g., -EnableHealth:$false).
+            An empty string clears an optional text parameter (e.g., -Description "").
+
+            Windows service settings (display name, description, startup type, dependencies, service account and stop
+            timeouts) are applied at once. Restart the service for the other changes to take effect.
+
+        .PARAMETER Quiet
+            Suppress spinner and run in non-interactive mode. Optional.
+
+        .PARAMETER Name
+            The unique name of the service to update. (Required)
+
+        .PARAMETER DisplayName
+            The display name of the service. Optional.
+            The human-readable name shown in the Windows Services console (services.msc).
+            If left empty, the service name will be used instead.
+
+        .PARAMETER Path
+            Path to the executable process to run as the service. Optional.
+
+        .PARAMETER Description
+            Optional descriptive text about the service.
+
+        .PARAMETER StartupDir
+            The startup/working directory for the service process. Optional.
+
+        .PARAMETER Params
+            Additional parameters for the service process. Optional.
+
+        .PARAMETER StartupType
+            Startup type of the service. Options: Automatic, AutomaticDelayedStart, Manual, Disabled. Optional.
+
+        .PARAMETER PreserveServiceState
+            Switch to preserve the service state across system reboots. Optional.
+            When enabled, starting or restarting the service through Servy sets its startup type to the one given by
+            -PreservedStartupType, and stopping it through Servy sets it to Manual, so after a reboot the service runs
+            only if it was running before. -StartupType is not used while it is enabled.
+            Starts and stops from services.msc or sc.exe, crashes and OS shutdowns leave the startup type unchanged.
+
+        .PARAMETER PreservedStartupType
+            The automatic startup type applied when the service is started or restarted through Servy while
+            -PreserveServiceState is enabled. Options: Automatic, AutomaticDelayedStart. Optional. Defaults to Automatic.
+
+        .PARAMETER Priority
+            Process priority. Options: Idle, BelowNormal, Normal, AboveNormal, High, RealTime. Optional.
+
+        .PARAMETER CpuAffinity
+            Logical CPUs the process may run on (e.g., '0-3,8' or '0xFF00'). Optional.
+
+        .PARAMETER EnableConsoleUI
+            Switch to enable the console user interface for the service. When enabled, stdout/stderr redirection is disabled.
+
+        .PARAMETER Stdout
+            File path for capturing standard output logs. Optional.
+
+        .PARAMETER Stderr
+            File path for capturing standard error logs. Optional.
+
+        .PARAMETER StartTimeout
+            Timeout in seconds to wait for the process to start successfully before considering the startup as failed.
+            Must be >= 1 second. Optional.
+            Defaults to 10 seconds.
+
+        .PARAMETER StopTimeout
+            Timeout in seconds to wait for the process to exit.
+            Must be >= 1 second. Optional.
+            Defaults to 5 seconds.
+
+        .PARAMETER EnableRotation
+            Deprecated. Switch to enable size-based log rotation.
+            This switch is kept only for backward compatibility.
+            Use -EnableSizeRotation instead.
+
+        .PARAMETER EnableSizeRotation
+            Switch to enable size-based log rotation. Optional.
+
+        .PARAMETER RotationSize
+            Maximum log file size in Megabytes (MB) before rotation. Must be >= 1 MB. Optional.
+
+        .PARAMETER EnableDateRotation
+            Enable date-based log rotation based on the date interval specified by -DateRotationType. Optional.
+            When both size-based and date-based rotation are enabled, size rotation takes precedence.
+
+        .PARAMETER DateRotationType
+            Date rotation type. Options: Daily, Weekly, Monthly, None. Optional.
+            None disables date-based rotation; use when only size rotation is desired.
+
+        .PARAMETER MaxRotations
+            Maximum rotated log files to keep. 0 for unlimited. Optional.
+
+        .PARAMETER UseLocalTimeForRotation
+            If this switch is present, log rotation will be calculated using the server's local time (e.g., rotating at local midnight).
+            This is often preferred for manual log review and local troubleshooting.
+
+            If this switch is omitted, the default behavior is to use Coordinated Universal Time (UTC).
+            This ensures a consistent, 24-hour rotation cycle that is unaffected by Daylight Saving Time transitions.
+
+        .PARAMETER EnableHealth
+            Switch to enable health monitoring. Optional.
+
+        .PARAMETER HeartbeatInterval
+            Heartbeat interval in seconds for health checks. Must be >= 5. Optional.
+
+        .PARAMETER MaxFailedChecks
+            Maximum number of failed health checks before triggering recovery. Optional.
+
+        .PARAMETER RecoveryAction
+            Recovery action on failure. Options: None, RestartService, RestartProcess, RestartComputer. Optional.
+
+        .PARAMETER RecoveryOnCleanExit
+            Enable running recovery action even if the process exits successfully. Optional, default is false.
+
+        .PARAMETER MaxRestartAttempts
+            Maximum number of restart attempts after failure. Optional. Set to 0 for unlimited restart attempts.
+
+        .PARAMETER HeartbeatUrl
+            Optional absolute URL used to send out-of-band diagnostic heartbeat pings (e.g., dead man's switch platforms like healthchecks.io).
+            Passed to the CLI through the SERVY_HEARTBEAT_URL environment variable, never on the command line.
+
+        .PARAMETER HeartbeatUrlTimeoutSeconds
+            Maximum time in seconds to wait for a response from the heartbeat URL. Optional. Must be between 2 and 30 seconds
+
+        .PARAMETER EnableHeartbeatUrlFlags
+            Switch to enable heartbeat URL flags ('/start', '/fail'). Optional.
+
+        .PARAMETER FailureProgramPath
+            Path to a failure program or script. Optional.
+
+        .PARAMETER FailureProgramStartupDir
+            Startup directory for the failure program. Optional.
+
+        .PARAMETER FailureProgramParams
+            Additional parameters for the failure program. Optional.
+
+        .PARAMETER EnvVars
+            Environment variables for the service process. Format: Name=Value;Name=Value. Optional.
+
+        .PARAMETER AllowOverriddenRuntimeVars
+            Switch to allow the service's environment variables to override protected runtime variables (e.g., JAVA_HOME, JAVA_OPTS, CATALINA_OPTS). Optional.
+
+        .PARAMETER Deps
+            Windows service dependencies (by service name, not display name). Optional.
+
+        .PARAMETER User
+            Service account username (e.g., .\username or DOMAIN\username). Optional.
+            An empty string moves the service to the Local System account. An account that needs a password must be
+            given with -Password: the password of the previous account is not kept.
+
+        .PARAMETER Password
+            Password for the service account. Optional.
+
+        .PARAMETER PreLaunchPath
+            Path to a pre-launch executable or script. Optional.
+
+        .PARAMETER PreLaunchStartupDir
+            Startup directory for the pre-launch executable. Optional.
+
+        .PARAMETER PreLaunchParams
+            Additional parameters for the pre-launch executable. Optional.
+
+        .PARAMETER PreLaunchEnv
+            Environment variables for the pre-launch executable. Optional.
+
+        .PARAMETER PreLaunchStdout
+            File path for capturing pre-launch stdout. Optional.
+
+        .PARAMETER PreLaunchStderr
+            File path for capturing pre-launch stderr. Optional.
+
+        .PARAMETER PreLaunchTimeout
+            Timeout (seconds) for the pre-launch executable. Must be >= 0.
+            Set the timeout to 0 to run the pre-launch hook in fire-and-forget mode. When set to 0,
+            the hook is started and the service is launched immediately without waiting for completion.
+            Use this only for tasks that do not affect the service's ability to start or run correctly.
+            Stdout/Stderr redirection and retries are not available in fire-and-forget mode.
+            Optional.
+
+        .PARAMETER PreLaunchRetryAttempts
+            Number of retry attempts for the pre-launch executable. Optional.
+
+        .PARAMETER PreLaunchIgnoreFailure
+            Switch to ignore pre-launch failure and start service anyway. Optional.
+
+        .PARAMETER PostLaunchPath
+            Path to a post-launch executable or script. Optional.
+
+        .PARAMETER PostLaunchStartupDir
+            Startup directory for the post-launch executable. Optional.
+
+        .PARAMETER PostLaunchParams
+            Additional parameters for the post-launch executable. Optional.
+
+        .PARAMETER EnableDebugLogs
+            Switch to enable debug logs. Optional.
+            When enabled, environment variables and process parameters are recorded in the Servy.Service.log file.
+            Not recommended for production environments, as these logs may contain sensitive information.
+
+        .PARAMETER PreStopPath
+            Path to a pre-stop executable or script. Optional.
+
+        .PARAMETER PreStopStartupDir
+            Startup directory for the pre-stop executable. Optional.
+
+        .PARAMETER PreStopParams
+            Additional parameters for the pre-stop executable. Optional.
+
+        .PARAMETER PreStopTimeout
+            Timeout (seconds) for the pre-stop executable. Must be >= 0. Optional.
+            Set to 0 for fire and forget.
+
+        .PARAMETER PreStopLogAsError
+            Switch to treat pre-stop failures as error. Optional.
+
+        .PARAMETER PostStopPath
+            Path to a post-stop executable or script. Optional.
+
+        .PARAMETER PostStopStartupDir
+            Startup directory for the post-stop executable. Optional.
+
+        .PARAMETER PostStopParams
+            Additional parameters for the post-stop executable. Optional.
+
+        .EXAMPLE
+            Update-ServyService -Name "MyService" -Description "New description" -StopTimeout 30
+            # Changes the description and the stop timeout, and nothing else.
+
+        .EXAMPLE
+            Update-ServyService -Name "MyService" -EnableHealth:$false -Params ""
+            # Turns health monitoring off and removes the process parameters.
+    #>
+    [CmdletBinding()]
+    param(
+        # Execution Settings
+        [switch] $Quiet,
+
+        # Basic Information
+        [Parameter(Mandatory = $true)]
+        [ValidateNotNullOrEmpty()]
+        [ValidateLength(1, 256)]
+        [string] $Name,
+
+        [ValidateLength(0, 256)]
+        [string] $DisplayName,
+
+        [ValidateLength(0, 8192)]
+        [string] $Description,
+
+        # Process Configuration
+        [ValidateNotNullOrEmpty()]
+        [ValidateScript({
+            if (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf) { $true }
+            else { throw "Executable not found: $_" }
+          })]
+        [string] $Path,
+
+        [ValidateScript({
+            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
+            else { throw "Startup directory not found: $_" }
+          })]
+        [string] $StartupDir,
+
+        [ValidateScript({
+            if ($_.Length -le $script:ServySensitiveValueMaxLength) { $true }
+            else { throw "Value exceeds the maximum length of $script:ServySensitiveValueMaxLength characters (to stay within the Windows environment-block limit)." }
+        })]
+        [string] $Params,
+
+        # Service Lifecycle and Priority
+        [ValidateSet("Automatic", "AutomaticDelayedStart", "Manual", "Disabled")]
+        [string] $StartupType,
+
+        [switch] $PreserveServiceState,
+
+        [ValidateSet("Automatic", "AutomaticDelayedStart")]
+        [string] $PreservedStartupType,
+
+        [ValidateSet("Idle", "BelowNormal", "Normal", "AboveNormal", "High", "RealTime")]
+        [string] $Priority,
+
+        [string] $CpuAffinity,
+
+        [switch] $EnableConsoleUI,
+
+        # Logging
+        [ValidateScript({ [string]::IsNullOrEmpty($_) -or (& $script:ParentDirectoryExists) })]
+        [string] $Stdout,
+
+        [ValidateScript({ [string]::IsNullOrEmpty($_) -or (& $script:ParentDirectoryExists) })]
+        [string] $Stderr,
+
+        # Timeouts
+        [ValidateRange(1, 86400)]
+        [int] $StartTimeout,
+
+        [ValidateRange(1, 86400)]
+        [int] $StopTimeout,
+
+        # Log Rotation
+        [switch] $EnableRotation,
+
+        [switch] $EnableSizeRotation,
+
+        [ValidateRange(1, 10240)]
+        [int] $RotationSize,
+
+        [switch] $EnableDateRotation,
+
+        [ValidateSet("Daily", "Weekly", "Monthly", "None")]
+        [string] $DateRotationType,
+
+        [ValidateRange(0, 10000)]
+        [int] $MaxRotations,
+
+        [switch] $UseLocalTimeForRotation,
+
+        # Health Monitoring
+        [switch] $EnableHealth,
+
+        [ValidateRange(5, 86400)]
+        [int] $HeartbeatInterval,
+
+        [ValidateRange(1, 100000)]
+        [int] $MaxFailedChecks,
+
+        # Recovery
+        [ValidateSet("None", "RestartService", "RestartProcess", "RestartComputer")]
+        [string] $RecoveryAction,
+
+        [switch] $RecoveryOnCleanExit,
+
+        [ValidateRange(0, 100000)]
+        [int] $MaxRestartAttempts,
+
+        [string] $HeartbeatUrl,
+
+        [ValidateRange(2, 30)]
+        [int] $HeartbeatUrlTimeoutSeconds,
+
+        [switch] $EnableHeartbeatUrlFlags,
+
+        [ValidateScript({
+            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf)) { $true }
+            else { throw "Failure program executable not found: $_" }
+          })]
+        [string] $FailureProgramPath,
+
+        [ValidateScript({
+            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
+            else { throw "Failure program startup directory not found: $_" }
+          })]
+        [string] $FailureProgramStartupDir,
+
+        [ValidateScript({
+            if ($_.Length -le $script:ServySensitiveValueMaxLength) { $true }
+            else { throw "Value exceeds the maximum length of $script:ServySensitiveValueMaxLength characters (to stay within the Windows environment-block limit)." }
+        })]
+        [string] $FailureProgramParams,
+
+        # Cap the value length to keep the injected environment variable well within the
+        # per-variable Windows environment-block limit (~32,767 chars). NOTE: this value is
+        # passed to the CLI via an environment variable (see Resolve-SecureParameter), not on
+        # the command line, so it does not count against the command-line length budget.
+        [ValidateScript({
+            if ($_.Length -le $script:ServySensitiveValueMaxLength) { $true }
+            else { throw "Value exceeds the maximum length of $script:ServySensitiveValueMaxLength characters (to stay within the Windows environment-block limit)." }
+        })]
+        [ValidateScript({
+            if ([string]::IsNullOrEmpty($_) -or $_ -match $script:EnvVarValidationPattern) { $true }
+            else { throw "Invalid -EnvVars format. Expected KEY=VALUE pairs separated by ';' (for example 'A=1; B=2'). Escape a literal ';', '=', '\' or '`"' inside a value as '\;', '\=', '\\' or '\`"'." }
+        })]
+        [string] $EnvVars,
+
+        [switch] $AllowOverriddenRuntimeVars,
+
+        [ValidatePattern('^[a-zA-Z0-9_.\s;$+-]*$')]
+        [string] $Deps,
+
+        # Identity
+        [string] $User,
+
+        [ValidateNotNullOrEmpty()]
+        [System.Security.SecureString]$Password,
+
+        # Pre-launch
+        [ValidateScript({
+            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf)) { $true }
+            else { throw "Pre-launch executable not found: $_" }
+          })]
+        [string] $PreLaunchPath,
+
+        [ValidateScript({
+            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
+            else { throw "Pre-launch startup directory not found: $_" }
+          })]
+        [string] $PreLaunchStartupDir,
+
+        [ValidateScript({
+            if ($_.Length -le $script:ServySensitiveValueMaxLength) { $true }
+            else { throw "Value exceeds the maximum length of $script:ServySensitiveValueMaxLength characters (to stay within the Windows environment-block limit)." }
+        })]
+        [string] $PreLaunchParams,
+
+        [ValidateScript({
+            if ($_.Length -le $script:ServySensitiveValueMaxLength) { $true }
+            else { throw "Value exceeds the maximum length of $script:ServySensitiveValueMaxLength characters (to stay within the Windows environment-block limit)." }
+        })]
+        [ValidateScript({
+            if ([string]::IsNullOrEmpty($_) -or $_ -match $script:EnvVarValidationPattern) { $true }
+            else { throw "Invalid -PreLaunchEnv format. Expected KEY=VALUE pairs separated by ';' (for example 'A=1; B=2'). Escape a literal ';', '=', '\' or '`"' inside a value as '\;', '\=', '\\' or '\`"'." }
+        })]
+        [string] $PreLaunchEnv,
+
+        [ValidateScript({ [string]::IsNullOrEmpty($_) -or (& $script:ParentDirectoryExists) })]
+        [string] $PreLaunchStdout,
+
+        [ValidateScript({ [string]::IsNullOrEmpty($_) -or (& $script:ParentDirectoryExists) })]
+        [string] $PreLaunchStderr,
+
+        [ValidateRange(0, 86400)]
+        [int] $PreLaunchTimeout,
+
+        [ValidateRange(0, 100000)]
+        [int] $PreLaunchRetryAttempts,
+
+        [switch] $PreLaunchIgnoreFailure,
+
+        # Post-launch
+        [ValidateScript({
+            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf)) { $true }
+            else { throw "Post-launch executable not found: $_" }
+          })]
+        [string] $PostLaunchPath,
+
+        [ValidateScript({
+            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
+            else { throw "Post-launch startup directory not found: $_" }
+          })]
+        [string] $PostLaunchStartupDir,
+
+        [ValidateScript({
+            if ($_.Length -le $script:ServySensitiveValueMaxLength) { $true }
+            else { throw "Value exceeds the maximum length of $script:ServySensitiveValueMaxLength characters (to stay within the Windows environment-block limit)." }
+        })]
+        [string] $PostLaunchParams,
+
+        # Debug Logs
+        [switch] $EnableDebugLogs,
+
+        # Pre-stop
+        [ValidateScript({
+            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf)) { $true }
+            else { throw "Pre-stop executable not found: $_" }
+          })]
+        [string] $PreStopPath,
+
+        [ValidateScript({
+            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
+            else { throw "Pre-stop startup directory not found: $_" }
+          })]
+        [string] $PreStopStartupDir,
+
+        [ValidateScript({
+            if ($_.Length -le $script:ServySensitiveValueMaxLength) { $true }
+            else { throw "Value exceeds the maximum length of $script:ServySensitiveValueMaxLength characters (to stay within the Windows environment-block limit)." }
+        })]
+        [string] $PreStopParams,
+
+        [ValidateRange(0, 86400)]
+        [int] $PreStopTimeout,
+
+        [switch] $PreStopLogAsError,
+
+        # Post-stop
+        [ValidateScript({
+            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf)) { $true }
+            else { throw "Post-stop executable not found: $_" }
+          })]
+        [string] $PostStopPath,
+
+        [ValidateScript({
+            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
+            else { throw "Post-stop startup directory not found: $_" }
+          })]
+        [string] $PostStopStartupDir,
+
+        [ValidateScript({
+            if ($_.Length -le $script:ServySensitiveValueMaxLength) { $true }
+            else { throw "Value exceeds the maximum length of $script:ServySensitiveValueMaxLength characters (to stay within the Windows environment-block limit)." }
+        })]
+        [string] $PostStopParams
+    )
+
+    Assert-Administrator
+
+    $argsList = @(Get-ServyOptionArgs -BoundParams $PSBoundParameters -AllowEmpty)
+
+    # 1. Switches: PowerShell Parameter Name => CLI Flag that turns the setting on, CLI Flag that turns it off
+    $switchMapping = @{
+        "PreserveServiceState"       = @("--preserveServiceState", "--disablePreserveServiceState")
+        "EnableConsoleUI"            = @("--enableConsoleUI", "--disableConsoleUI")
+        "EnableSizeRotation"         = @("--enableSizeRotation", "--disableSizeRotation")
+        "EnableDateRotation"         = @("--enableDateRotation", "--disableDateRotation")
+        "UseLocalTimeForRotation"    = @("--useLocalTimeForRotation", "--disableUseLocalTimeForRotation")
+        "EnableHealth"               = @("--enableHealth", "--disableHealth")
+        "RecoveryOnCleanExit"        = @("--recoveryOnCleanExit", "--disableRecoveryOnCleanExit")
+        "EnableHeartbeatUrlFlags"    = @("--enableHeartbeatUrlFlags", "--disableHeartbeatUrlFlags")
+        "PreLaunchIgnoreFailure"     = @("--preLaunchIgnoreFailure", "--disablePreLaunchIgnoreFailure")
+        "AllowOverriddenRuntimeVars" = @("--allowOverriddenRuntimeVars", "--disableAllowOverriddenRuntimeVars")
+        "EnableDebugLogs"            = @("--debug", "--disableDebug")
+        "PreStopLogAsError"          = @("--preStopLogAsError", "--disablePreStopLogAsError")
+    }
+
+    $switchValues = @{}
+    foreach ($paramName in $switchMapping.Keys) {
+        if ($PSBoundParameters.ContainsKey($paramName)) { $switchValues[$paramName] = [bool]$PSBoundParameters[$paramName] }
+    }
+    if ($PSBoundParameters.ContainsKey('EnableRotation')) {
+        Write-Warning "-EnableRotation is deprecated. Use -EnableSizeRotation instead."
+        if (-not $switchValues.ContainsKey('EnableSizeRotation')) { $switchValues['EnableSizeRotation'] = [bool]$EnableRotation }
+    }
+
+    foreach ($paramName in $switchValues.Keys) {
+        if ($switchValues[$paramName]) { $flag = $switchMapping[$paramName][0] } else { $flag = $switchMapping[$paramName][1] }
+        $argsList = Add-Arg $argsList $flag -Flag
+    }
+
+    # 2. Secure Parameter Marshaling (Memory Safety & Env Var Injection)
+    $secureEnv = Get-ServySecureEnvironment -BoundParams $PSBoundParameters
+
+    # A blank environment variable is ignored by the CLI, so clearing a sensitive value needs the option itself.
+    # An empty string is not a secret, so it may be on the command line.
+    $sensitiveMapping = @{
+        "Params"               = "--params"
+        "EnvVars"              = "--envVars"
+        "FailureProgramParams" = "--failureProgramParams"
+        "PreLaunchParams"      = "--preLaunchParams"
+        "PreLaunchEnv"         = "--preLaunchEnv"
+        "PostLaunchParams"     = "--postLaunchParams"
+        "PreStopParams"        = "--preStopParams"
+        "PostStopParams"       = "--postStopParams"
+        "HeartbeatUrl"         = "--heartbeatUrl"
+    }
+    foreach ($paramName in $sensitiveMapping.Keys) {
+        if ($PSBoundParameters.ContainsKey($paramName) -and ([string]$PSBoundParameters[$paramName]).Trim() -eq "") {
+            $argsList = Add-Arg $argsList $sensitiveMapping[$paramName] "" -AllowEmpty
+        }
+    }
+    if ($PSBoundParameters.ContainsKey('Password') -and $Password.Length -eq 0) {
+        # The empty variable hides one set in this session, which would win over the option
+        $secureEnv[$script:ServyPasswordEnvVar] = ""
+        $argsList = Add-Arg $argsList "--password" "" -AllowEmpty
+    }
+
+    # 3. CLI Invocation with deterministic cleanup
+    try {
+        Invoke-ServyCli -Command "update" -Arguments $argsList -Quiet:$Quiet -EnvironmentVariables $secureEnv -ErrorContext "Failed to update service '$Name'"
+    }
+    finally {
+        # Best effort: release our references so the GC can reclaim them sooner (see Install-ServyService).
         foreach ($key in @($secureEnv.Keys)) {
             $secureEnv[$key] = $null
         }
@@ -2048,6 +2684,7 @@ $publicFunctions = @(
     'Get-ServyVersion',
     'Get-ServyHelp',
     'Install-ServyService',
+    'Update-ServyService',
     'Uninstall-ServyService',
     'Start-ServyService',
     'Stop-ServyService',

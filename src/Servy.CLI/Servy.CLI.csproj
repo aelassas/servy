@@ -113,6 +113,7 @@
     <Compile Include="Commands\StartServiceCommand.cs" />
     <Compile Include="Commands\StopServiceCommand.cs" />
     <Compile Include="Commands\UninstallServiceCommand.cs" />
+    <Compile Include="Commands\UpdateServiceCommand.cs" />
     <Compile Include="Enums\ConfigFileType.cs" />
     <Compile Include="Helpers\ConsoleHelper.cs" />
     <Compile Include="Helpers\Helper.cs" />
@@ -131,6 +132,8 @@
     <Compile Include="Options\StartServiceOptions.cs" />
     <Compile Include="Options\StopServiceOptions.cs" />
     <Compile Include="Options\UninstallServiceOptions.cs" />
+    <Compile Include="Options\ServiceOptionsBase.cs" />
+    <Compile Include="Options\UpdateServiceOptions.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Runtime\CliRuntime.cs" />

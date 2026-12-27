@@ -2,6 +2,7 @@ using Moq;
 using Servy.CLI.Options;
 using Servy.CLI.Resources;
 using Servy.CLI.Validation;
+using Servy.Core.Config;
 using Servy.Core.DTOs;
 using Servy.Core.Enums;
 using Servy.Core.Validation;
@@ -722,10 +723,10 @@ namespace Servy.CLI.UnitTests.Validation
             Assert.NotNull(method);
             var closed = method.MakeGenericMethod(typeof(TestOnlyFlagsEnum));
 
-            // args[2] is the 'ref string error' parameter; Invoke writes it back into the array.
-            var args = new object[3];
+            // args[3] is the 'ref string error' parameter; Invoke writes it back into the array.
+            var args = new object[4];
             args[0] = "A, B";
-            args[1] = "SomeProp";
+            args[2] = "SomeProp";
 
             // Act
             var result = closed.Invoke(null, args);
@@ -734,7 +735,7 @@ namespace Servy.CLI.UnitTests.Validation
             // A (1) | B (2): every bit maps to a declared name, so ToString() stays textual and
             // differs from the underlying "3" - the branch returns the combined value.
             Assert.Equal(3, Assert.IsType<int>(result));
-            Assert.Null(args[2]);
+            Assert.Null(args[3]);
         }
 
         [Fact]
@@ -745,9 +746,9 @@ namespace Servy.CLI.UnitTests.Validation
             Assert.NotNull(method);
             var closed = method.MakeGenericMethod(typeof(TestOnlyFlagsEnum));
 
-            var args = new object[3];
+            var args = new object[4];
             args[0] = "A, 8"; // bit 8 is neither A nor B
-            args[1] = "SomeProp";
+            args[2] = "SomeProp";
 
             // Act
             var result = closed.Invoke(null, args);
@@ -756,7 +757,7 @@ namespace Servy.CLI.UnitTests.Validation
             // ToString() falls back to the raw "9", which equals the underlying value, so the
             // unmapped bit is rejected and the options list is pipe-joined for a [Flags] enum.
             Assert.Null(result);
-            Assert.Contains("A | B", (string)args[2]);
+            Assert.Contains("A | B", (string)args[3]);
         }
 
         /// <summary>
@@ -770,6 +771,157 @@ namespace Servy.CLI.UnitTests.Validation
             None = 0,
             A = 1,
             B = 2
+        }
+
+        #endregion
+
+        #region Update Merge
+
+        /// <summary>
+        /// Checks that the options and the stored record of an update are both required.
+        /// </summary>
+        [Fact]
+        public void ValidateUpdate_NullArguments_ThrowsArgumentNullException()
+        {
+            // Arrange
+            var options = new UpdateServiceOptions();
+            var existing = new ServiceDto();
+
+            // Act
+            Action withoutOptions = () => _validator.ValidateUpdate(null, existing, out _);
+            Action withoutExisting = () => _validator.ValidateUpdate(options, null, out _);
+
+            // Assert
+            Assert.Throws<ArgumentNullException>("opts", withoutOptions);
+            Assert.Throws<ArgumentNullException>("existing", withoutExisting);
+        }
+
+        /// <summary>
+        /// Checks that turning a setting on and off in one command is refused with the names of both switches.
+        /// </summary>
+        /// <param name="enableProperty">The property of the switch that turns the setting on.</param>
+        /// <param name="disableProperty">The property of the switch that turns it off.</param>
+        /// <param name="enableSwitch">The switch that turns the setting on.</param>
+        /// <param name="disableSwitch">The switch that turns it off.</param>
+        [Theory]
+        [InlineData(nameof(UpdateServiceOptions.PreserveServiceState), nameof(UpdateServiceOptions.DisablePreserveServiceState), "--preserveServiceState", "--disablePreserveServiceState")]
+        [InlineData(nameof(UpdateServiceOptions.EnableConsoleUI), nameof(UpdateServiceOptions.DisableConsoleUI), "--enableConsoleUI", "--disableConsoleUI")]
+        [InlineData(nameof(UpdateServiceOptions.EnableRotation), nameof(UpdateServiceOptions.DisableSizeRotation), "--enableRotation", "--disableSizeRotation")]
+        [InlineData(nameof(UpdateServiceOptions.EnableSizeRotation), nameof(UpdateServiceOptions.DisableSizeRotation), "--enableSizeRotation", "--disableSizeRotation")]
+        [InlineData(nameof(UpdateServiceOptions.EnableDateRotation), nameof(UpdateServiceOptions.DisableDateRotation), "--enableDateRotation", "--disableDateRotation")]
+        [InlineData(nameof(UpdateServiceOptions.UseLocalTimeForRotation), nameof(UpdateServiceOptions.DisableUseLocalTimeForRotation), "--useLocalTimeForRotation", "--disableUseLocalTimeForRotation")]
+        [InlineData(nameof(UpdateServiceOptions.EnableDebugLogs), nameof(UpdateServiceOptions.DisableDebug), "--debug", "--disableDebug")]
+        [InlineData(nameof(UpdateServiceOptions.EnableHealthMonitoring), nameof(UpdateServiceOptions.DisableHealth), "--enableHealth", "--disableHealth")]
+        [InlineData(nameof(UpdateServiceOptions.RecoveryOnCleanExit), nameof(UpdateServiceOptions.DisableRecoveryOnCleanExit), "--recoveryOnCleanExit", "--disableRecoveryOnCleanExit")]
+        [InlineData(nameof(UpdateServiceOptions.EnableHeartbeatUrlFlags), nameof(UpdateServiceOptions.DisableHeartbeatUrlFlags), "--enableHeartbeatUrlFlags", "--disableHeartbeatUrlFlags")]
+        [InlineData(nameof(UpdateServiceOptions.AllowOverriddenRuntimeVars), nameof(UpdateServiceOptions.DisableAllowOverriddenRuntimeVars), "--allowOverriddenRuntimeVars", "--disableAllowOverriddenRuntimeVars")]
+        [InlineData(nameof(UpdateServiceOptions.PreLaunchIgnoreFailure), nameof(UpdateServiceOptions.DisablePreLaunchIgnoreFailure), "--preLaunchIgnoreFailure", "--disablePreLaunchIgnoreFailure")]
+        [InlineData(nameof(UpdateServiceOptions.PreStopLogAsError), nameof(UpdateServiceOptions.DisablePreStopLogAsError), "--preStopLogAsError", "--disablePreStopLogAsError")]
+        public void ValidateUpdate_BothSwitchesOfASetting_AreRefused(string enableProperty, string disableProperty, string enableSwitch, string disableSwitch)
+        {
+            // Arrange
+            var options = new UpdateServiceOptions();
+            typeof(UpdateServiceOptions).GetProperty(enableProperty).SetValue(options, true);
+            typeof(UpdateServiceOptions).GetProperty(disableProperty).SetValue(options, true);
+
+            // Act
+            var result = _validator.ValidateUpdate(options, new ServiceDto { Name = "Svc" }, out var merged);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(string.Format(Strings.Msg_UpdateConflictingFlags, enableSwitch, disableSwitch), result.Message);
+            Assert.Null(merged);
+        }
+
+        /// <summary>
+        /// Checks that an empty numeric or enumerated option goes back to its default, and that the stored record itself is
+        /// not modified by the merge.
+        /// </summary>
+        [Fact]
+        public void ValidateUpdate_EmptyNumberAndEnum_GoBackToTheirDefaults()
+        {
+            // Arrange
+            AcceptEveryConfiguration();
+            var existing = new ServiceDto { Name = "Svc", ExecutablePath = "app.exe", StopTimeout = 99, StartTimeout = 98, Priority = (int)ProcessPriority.High };
+            var options = new UpdateServiceOptions { StopTimeout = "", ProcessPriority = "" };
+
+            // Act
+            var result = _validator.ValidateUpdate(options, existing, out var merged);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.Equal(AppConfig.DefaultStopTimeout, merged.StopTimeout);
+            Assert.Equal((int)AppConfig.DefaultProcessPriority, merged.Priority);
+            Assert.Equal(98, merged.StartTimeout);
+            Assert.Equal(99, existing.StopTimeout);
+            Assert.Null(existing.EnableHealthMonitoring);
+        }
+
+        /// <summary>
+        /// Checks which account and password the merged configuration has when only one of the two is given, so a new account
+        /// never gets the password of the previous one.
+        /// </summary>
+        /// <param name="storedUser">The stored account, or <see langword="null"/> for Local System.</param>
+        /// <param name="user">The given account, or <see langword="null"/> when it is not given.</param>
+        /// <param name="password">The given password, or <see langword="null"/> when it is not given.</param>
+        /// <param name="expectedUser">The account of the merged configuration.</param>
+        /// <param name="expectedPassword">The password of the merged configuration.</param>
+        [Theory]
+        [InlineData(@".\old", null, null, @".\old", "stored")]
+        [InlineData(@".\old", null, "new", @".\old", "new")]
+        [InlineData(@".\old", @" .\OLD ", null, @".\OLD", "stored")]
+        [InlineData(@".\old", @".\new", null, @".\new", null)]
+        [InlineData(@".\old", @".\new", "new", @".\new", "new")]
+        [InlineData(@".\old", "", null, null, null)]
+        [InlineData(null, @".\new", null, @".\new", null)]
+        [InlineData(null, @".\new", "new", @".\new", "new")]
+        public void ValidateUpdate_AccountOptions_PairTheAccountWithItsOwnPassword(string storedUser, string user, string password, string expectedUser, string expectedPassword)
+        {
+            // Arrange
+            AcceptEveryConfiguration();
+            var existing = new ServiceDto { Name = "Svc", ExecutablePath = "app.exe", RunAsLocalSystem = storedUser == null, UserAccount = storedUser, Password = storedUser == null ? null : "stored" };
+            var options = new UpdateServiceOptions { User = user, Password = password };
+
+            // Act
+            var result = _validator.ValidateUpdate(options, existing, out var merged);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.Equal(expectedUser, merged.UserAccount);
+            Assert.Equal(expectedPassword, merged.Password);
+            Assert.Equal(expectedUser == null, merged.RunAsLocalSystem);
+        }
+
+        /// <summary>
+        /// Checks that a password for a service that runs, or will run, under Local System is refused instead of being ignored.
+        /// </summary>
+        /// <param name="storedUser">The stored account, or <see langword="null"/> for Local System.</param>
+        /// <param name="user">The given account, or <see langword="null"/> when it is not given.</param>
+        [Theory]
+        [InlineData(null, null)]
+        [InlineData(@".\old", "")]
+        public void ValidateUpdate_PasswordForLocalSystem_IsRefused(string storedUser, string user)
+        {
+            // Arrange
+            AcceptEveryConfiguration();
+            var existing = new ServiceDto { Name = "Svc", ExecutablePath = "app.exe", RunAsLocalSystem = storedUser == null, UserAccount = storedUser };
+            var options = new UpdateServiceOptions { User = user, Password = "new" };
+
+            // Act
+            var result = _validator.ValidateUpdate(options, existing, out var merged);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(string.Format(Strings.Msg_UpdatePasswordWithoutUser, "Svc"), result.Message);
+            Assert.Null(merged);
+        }
+
+        /// <summary>
+        /// Makes the validation rules accept every configuration.
+        /// </summary>
+        private void AcceptEveryConfiguration()
+        {
+            _rulesMock.Setup(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>())).Returns(new ValidationResult());
         }
 
         #endregion
