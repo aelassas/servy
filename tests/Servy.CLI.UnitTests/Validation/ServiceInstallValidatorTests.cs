@@ -54,12 +54,11 @@ namespace Servy.CLI.UnitTests.Validation
         {
             // Arrange
             var opts = CreateValidOptions();
-            opts.ServiceStartType = "CorruptEnumValue"; // Triggers MapEnum error branch
+            opts.ServiceStartType = "CorruptEnumValue"; // Not a ServiceStartType name
 
-            // The full message: option flag, offending value, and the valid-values list MapEnum builds.
-            // ServiceStartType carries no [Flags], so the list is comma-separated.
-            var expectedList = string.Join(", ", Enum.GetNames(typeof(ServiceStartType)));
-            var expectedError = string.Format(Strings.Msg_InvalidEnumValue, "--startupType", "CorruptEnumValue", expectedList);
+            // The full message: option flag, offending value, and the four values the option accepts, in the order of its
+            // help text. Unknown is a ServiceStartType member but not a valid option, so it is not listed (#8816).
+            var expectedError = string.Format(Strings.Msg_InvalidEnumValue, "--startupType", "CorruptEnumValue", "Automatic, AutomaticDelayedStart, Manual, Disabled");
 
             // Act
             var result = _validator.Validate(opts);
@@ -68,6 +67,56 @@ namespace Servy.CLI.UnitTests.Validation
             Assert.False(result.IsSuccess);
             Assert.Equal(expectedError, result.Message);
             _rulesMock.Verify(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
+        }
+
+        [Theory]
+        [InlineData("Unknown")]
+        [InlineData("unknown")]
+        [InlineData("0")]
+        public void Validate_StartupTypeUnknown_ReturnsEarlyMappingFailureResult(string startupType)
+        {
+            // Arrange
+            // Unknown is a defined ServiceStartType member ("0" is its value), so a plain enum parse would accept it and the
+            // install would fail later in the Service Control Manager call (#8816).
+            var opts = CreateValidOptions();
+            opts.ServiceStartType = startupType;
+
+            var expectedError = string.Format(Strings.Msg_InvalidEnumValue, "--startupType", startupType, "Automatic, AutomaticDelayedStart, Manual, Disabled");
+
+            _rulesMock.Setup(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>())).Returns(new ValidationResult { });
+
+            // Act
+            var result = _validator.Validate(opts);
+
+            // Assert
+            Assert.False(result.IsSuccess);
+            Assert.Equal(expectedError, result.Message);
+            _rulesMock.Verify(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
+        }
+
+        [Theory]
+        [InlineData("AutomaticDelayedStart", ServiceStartType.AutomaticDelayedStart)]
+        [InlineData("Disabled", ServiceStartType.Disabled)]
+        public void Validate_StartupTypeAccepted_IsMappedOntoTheDto(string startupType, ServiceStartType expected)
+        {
+            // Arrange
+            // The accepted values are an explicit list (#8816), so a value missing from it would be refused. Automatic and
+            // Manual are covered by the other tests of this class.
+            var opts = CreateValidOptions();
+            opts.ServiceStartType = startupType;
+
+            _rulesMock.Setup(r => r.Validate(It.IsAny<ServiceDto>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>())).Returns(new ValidationResult { });
+
+            // Act
+            var result = _validator.Validate(opts);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            _rulesMock.Verify(r => r.Validate(It.Is<ServiceDto>(dto => dto.StartupType == (int)expected),
+                null,    // wrapperExePath - the CLI supplies none, so no ValidatePath check is added
+                null,    // confirmPassword - the CLI deliberately opts out of the confirm-password check
+                false),  // importMode - must stay false or credential validation is skipped
+                Times.Once);
         }
 
         [Theory]
@@ -139,8 +188,8 @@ namespace Servy.CLI.UnitTests.Validation
         {
             // Arrange
             var opts = CreateValidOptions();
-            opts.ServiceStartType = "CorruptValue1"; // First MapEnum call
-            opts.RecoveryAction = "CorruptValue2";   // Last MapEnum call
+            opts.ServiceStartType = "CorruptValue1"; // First enum mapping call
+            opts.RecoveryAction = "CorruptValue2";   // Last enum mapping call
 
             // Act
             var result = _validator.Validate(opts);
@@ -155,10 +204,10 @@ namespace Servy.CLI.UnitTests.Validation
         public void Validate_InvalidStartupTypeAndInvalidPreservedStartupType_ReportsOnlyTheFirst()
         {
             // Arrange
-            // MapPreservedStartupType parses with its own local error, so its "error != null" guard is the only thing that
+            // MapStartupType parses with its own local error, so its "error != null" guard is the only thing that
             // keeps the earlier --startupType error (#8384).
             var opts = CreateValidOptions();
-            opts.ServiceStartType = "CorruptValue1"; // First MapEnum call
+            opts.ServiceStartType = "CorruptValue1"; // First MapStartupType call
             opts.PreserveServiceState = true;
             opts.PreservedStartupType = "Manual";    // Would fail on its own: not an automatic type
 
