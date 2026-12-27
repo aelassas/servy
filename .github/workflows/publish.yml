@@ -29,6 +29,7 @@ jobs:
       ISCC: 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
       MAX_RETRIES: 5 # Maximum retry attempts for resilient network down-stream downloads
       SIGNPATH_COOLDOWN_SECONDS: 10 # Delay in seconds before submitting signing requests to allow GitHub artifact propagation
+      VSTEST_TESTHOST_SHUTDOWN_TIMEOUT: 60000 # Milliseconds vstest waits for the test host to exit, same value as in test.yml
 
       # Binary Version & Checksum Pins
       INNO_SETUP_VERSION: "6.6.1"
@@ -248,7 +249,10 @@ jobs:
 
           foreach ($dll in $testDlls) {
               Write-Host "`nRunning tests in $($dll.FullName)..."
-              & $vsTest $dll.FullName /Framework:".NETFramework,Version=v4.8" /TestCaseFilter:"TestCategory!=Stress" /logger:trx
+
+              # DisableAppDomain: with an AppDomain per test assembly, the test host often did not exit after the last test of a
+              # project that creates the shared WPF Application, and the job ran into its time limit (#8734). It has to come last.
+              & $vsTest $dll.FullName /Framework:".NETFramework,Version=v4.8" /TestCaseFilter:"TestCategory!=Stress" /logger:trx "--" "RunConfiguration.DisableAppDomain=true"
 
               if ($LASTEXITCODE -ne 0) {
                   throw "Unit tests failed in $($dll.FullName)"

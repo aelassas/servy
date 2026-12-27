@@ -89,6 +89,10 @@ if (-not $RawTestProjects) {
 
 Write-Host "Discovered $($RawTestProjects.Count) test project(s)." -ForegroundColor Cyan
 
+# Without an AppDomain, the coverage results are written while the test host exits. By default vstest gives the host too
+# little time for that, so wait up to 60000 milliseconds, the same value as in test.yml (#8734).
+$env:VSTEST_TESTHOST_SHUTDOWN_TIMEOUT = "60000"
+
 # Run tests and collect coverage for each project via dotnet-coverage + vstest.console.exe
 foreach ($ProjFile in $RawTestProjects) {
     $Proj = $ProjFile.FullName
@@ -144,6 +148,10 @@ foreach ($ProjFile in $RawTestProjects) {
     if (-not $IncludeStress) {
         $coverageCollectArgs += "/TestCaseFilter:Category!=Stress"
     }
+
+    # DisableAppDomain: with an AppDomain per test assembly, the test host often did not exit after the last test of a
+    # project that creates the shared WPF Application (#8734). It has to come last.
+    $coverageCollectArgs += @("--", "RunConfiguration.DisableAppDomain=true")
 
     # Execute dotnet-coverage cleanly using array splatting
     & dotnet-coverage @coverageCollectArgs
