@@ -187,6 +187,7 @@ try {
 
     $payloadName = "ServySecurity.ps1"
     [System.IO.File]::WriteAllText((Join-Path $filterSource $payloadName), "payload")
+    [System.IO.File]::WriteAllText((Join-Path (Join-Path $filterSource "SubFolder") "nested.xml"), "nested payload")
 
     $excludedSamples = @()
     foreach ($pattern in $script:TaskSchdExcludedPatterns) {
@@ -201,6 +202,10 @@ try {
     $copied = @(Get-ChildItem -LiteralPath $filterDest -Recurse -File | Select-Object -ExpandProperty Name)
 
     # Assert
+    if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $filterDest "SubFolder") "nested.xml"))) {
+        Write-Host "FAIL: the copy filter did not keep the subfolder of 'nested.xml'." -ForegroundColor Red
+        exit 1
+    }
     if ($copied -notcontains $payloadName) {
         Write-Host "FAIL: the copy filter dropped the payload file '$payloadName'." -ForegroundColor Red
         exit 1
