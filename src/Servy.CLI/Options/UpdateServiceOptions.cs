@@ -9,8 +9,8 @@ namespace Servy.CLI.Options
     /// </summary>
     /// <remarks>
     /// A text option given as an empty or whitespace-only string clears the stored value, and a numeric or enumerated one goes back to its
-    /// default. The boolean options are the switches of <c>install</c>, which turn a setting on, and a <c>--disable*</c>
-    /// switch for each of them, which turns it off.
+    /// default. <c>--path</c> cannot be cleared, and spaces do not clear <c>--password</c>. The boolean options are the switches of
+    /// <c>install</c>, which turn a setting on, and a <c>--disable*</c> switch for each of them, which turns it off.
     /// </remarks>
     [Verb("update", HelpText = "Update the configuration of an existing Windows service. Omitted options keep their current value.")]
     public class UpdateServiceOptions : ServiceOptionsBase
