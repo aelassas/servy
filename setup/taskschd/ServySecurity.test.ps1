@@ -270,6 +270,23 @@ foreach ($k in $engineStrictKeys) {
     $testCases += @{ Name = "Strict keyword prefixed: $k"; Input = "XX$k=hunter2"; Expected = "XX$k=hunter2" }
 }
 
+# --- The default timeout: every production caller relies on it, every case above passes its own ---
+# Arrange
+$appConfigPath = Join-Path $PSScriptRoot "..\..\src\Servy.Core\Config\AppConfig.cs"
+$timeoutMatch = [regex]::Match((Get-Content -LiteralPath $appConfigPath -Raw), 'const int InputRegexTimeoutMs = (?<ms>[0-9_]+);')
+if (-not $timeoutMatch.Success) { throw "Could not read InputRegexTimeoutMs from AppConfig.cs." }
+$expectedTimeout = [int]$timeoutMatch.Groups['ms'].Value.Replace('_', '')
+
+# Act
+$timeoutParameter = (Get-Command Protect-SensitiveString).ScriptBlock.Ast.Body.ParamBlock.Parameters |
+    Where-Object { $_.Name.VariablePath.UserPath -eq 'TimeoutMs' }
+$actualTimeout = $timeoutParameter.DefaultValue.SafeGetValue()
+
+# Assert
+if ($actualTimeout -ne $expectedTimeout) {
+    throw "Protect-SensitiveString waits $actualTimeout ms by default, but AppConfig.InputRegexTimeoutMs is $expectedTimeout."
+}
+
 $passedCount = 0
 $failedCount = 0
 
