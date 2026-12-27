@@ -70,6 +70,24 @@ function Test-ResolveWithCmdletContext {
 $path3 = Test-ResolveWithCmdletContext -Path "Servy_Dump.zip"
 Assert-Equal "Relative path resolves via PSCmdletContext" $path3 $expectedRelativePath
 
+# A relative path follows the PowerShell location, not the process working directory (#6198)
+# Arrange
+Push-Location -Path ([System.IO.Path]::GetTempPath())
+try {
+    $expectedMovedPath = Join-Path (Get-Location).ProviderPath "Servy_Dump.zip"
+
+    # Act
+    $movedFallback = Resolve-ServyRestoreDumpPath -DumpArchivePath "Servy_Dump.zip"
+    $movedCmdlet   = Test-ResolveWithCmdletContext -Path "Servy_Dump.zip"
+}
+finally {
+    Pop-Location
+}
+
+# Assert
+Assert-Equal "Relative path follows Set-Location without PSCmdlet" $movedFallback $expectedMovedPath
+Assert-Equal "Relative path follows Set-Location via PSCmdletContext" $movedCmdlet $expectedMovedPath
+
 # --- 2. Sidecar Expected Hash Extraction Tests ---
 Write-Host "`n2. Testing Get-ServySidecarExpectedHash..." -ForegroundColor Yellow
 
