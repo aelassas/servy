@@ -118,6 +118,40 @@ namespace Servy.UI.UnitTests.Helpers
             }
         }
 
+        [Fact]
+        public void WriteMinMaxInfo_SecondaryMonitorWithTaskbarAtLeft_WritesPositionRelativeToThatMonitor()
+        {
+            // Arrange
+            // A 2560x1440 monitor left of and below the primary one, with bars of 48 and 40 pixels at its left and top edge.
+            // Both scales differ, so each minimum size shows which one it was multiplied with
+            var lParam = AllocateMinMaxInfo();
+            try
+            {
+                // Act
+                var written = (bool)TestReflection.InvokeNonPublicStatic(
+                    typeof(MaximizedWindowHook),
+                    "WriteMinMaxInfo",
+                    lParam,
+                    new Int32Rect(-2560, 200, 2560, 1440),
+                    new Int32Rect(-2512, 240, 2512, 1400),
+                    1000.0,
+                    500.0,
+                    double.PositiveInfinity,
+                    1.25,
+                    1.5);
+
+                // Assert
+                Assert.True(written);
+                Assert.Equal(
+                    new[] { 9000, 9001, 2512, 1400, 48, 40, 1250, 750, 9008, 9009 },
+                    ReadMinMaxInfo(lParam));
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(lParam);
+            }
+        }
+
         [Theory]
         [InlineData(double.NaN)]
         [InlineData(0)]
