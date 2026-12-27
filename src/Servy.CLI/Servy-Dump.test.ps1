@@ -110,6 +110,25 @@ finally {
     }
 }
 
+# Test existing archive file (#8818)
+# An existing archive is a file destination, so -Overwrite replaces it instead of writing into a folder of that name
+$tempExistingFile = [System.IO.Path]::Combine([System.IO.Path]::GetTempPath(), "ServyDumpTestFile_" + [System.IO.Path]::GetRandomFileName() + ".zip")
+try {
+    # Arrange
+    [System.IO.File]::WriteAllText($tempExistingFile, "existing dump")
+
+    # Act
+    $resExistingFile = Resolve-ServyDumpDestinationPath -DestinationArchivePath $tempExistingFile
+
+    # Assert
+    Assert-Equal "Existing archive file is kept as the destination" $resExistingFile $tempExistingFile
+}
+finally {
+    if (Test-Path -LiteralPath $tempExistingFile) {
+        Remove-Item -LiteralPath $tempExistingFile -Force -ErrorAction SilentlyContinue
+    }
+}
+
 # Test drive-root destination guard (#6311 regression check)
 $resDriveRootSlash = Resolve-ServyDumpDestinationPath -DestinationArchivePath "C:\"
 Assert-Equal "Drive root C:\ resolves to C:\Servy_Dump.zip" $resDriveRootSlash "C:\Servy_Dump.zip"
