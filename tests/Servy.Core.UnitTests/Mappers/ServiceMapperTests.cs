@@ -267,6 +267,25 @@ namespace Servy.Core.UnitTests.Mappers
             Assert.Equal(AppConfig.DefaultRecoveryAction, service.RecoveryAction);
         }
 
+        /// <summary>
+        /// Verifies that a stored startup type of <see cref="ServiceStartType.Unknown"/> (0) falls back to the configured
+        /// default (#8819): the value is a declared enum member, so the range check lets it through, but the Service
+        /// Control Manager cannot install a service with it.
+        /// </summary>
+        [Fact]
+        public void ToDomain_UnknownStartupType_FallsBackToTheConfiguredDefault()
+        {
+            // Arrange
+            var dto = CreateFullyPopulatedDto();
+            dto.StartupType = (int)ServiceStartType.Unknown;
+
+            // Act
+            var service = ServiceDtoMapper.ToDomain(_serviceManagerMock.Object, dto);
+
+            // Assert
+            Assert.Equal(AppConfig.DefaultStartupType, service.StartupType);
+        }
+
         [Fact]
         public void ToDomain_DoesNotMutateInputDto()
         {
