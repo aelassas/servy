@@ -488,7 +488,6 @@ namespace Servy.Service.UnitTests.Helpers
             };
 
             var mockLog = new Mock<IServyLogger>();
-            mockLog.Setup(l => l.CreateScoped(It.IsAny<string>())).Returns(mockLog.Object);
 
             // Act
             var result = _helper.ValidateAndLog(options, mockLog.Object);
@@ -505,7 +504,6 @@ namespace Servy.Service.UnitTests.Helpers
             var options = new StartOptions { ServiceName = "TestService", ExecutablePath = " " };
             var mockLog = new Mock<IServyLogger>();
 
-            mockLog.Setup(l => l.CreateScoped(It.IsAny<string>())).Returns(mockLog.Object);
 
             // Act
             var result = _helper.ValidateAndLog(options, mockLog.Object);
@@ -522,7 +520,6 @@ namespace Servy.Service.UnitTests.Helpers
             var options = new StartOptions { ServiceName = "", ExecutablePath = "C:\\test.exe" };
             var mockLog = new Mock<IServyLogger>();
 
-            mockLog.Setup(l => l.CreateScoped(It.IsAny<string>())).Returns(mockLog.Object);
 
             // Act
             var result = _helper.ValidateAndLog(options, mockLog.Object);
@@ -543,7 +540,6 @@ namespace Servy.Service.UnitTests.Helpers
             };
 
             var mockLog = new Mock<IServyLogger>();
-            mockLog.Setup(l => l.CreateScoped(It.IsAny<string>())).Returns(mockLog.Object);
 
             _mockProcessHelper.Setup(ph => ph.ValidatePath(options.ExecutablePath, It.IsAny<bool>())).Returns(false);
 
