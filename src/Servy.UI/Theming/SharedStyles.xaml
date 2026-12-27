@@ -72,6 +72,7 @@
               Background="Transparent"
               BorderBrush="Transparent"
               BorderThickness="1"
+              CornerRadius="2"
               Padding="{TemplateBinding Padding}">
         <ContentPresenter ContentSource="Header"
                           RecognizesAccessKey="True"
@@ -87,6 +88,7 @@
         <Border Background="{DynamicResource MenuBarBackgroundBrush}"
                 BorderBrush="{DynamicResource TabItemBorderBrush}"
                 BorderThickness="1"
+                CornerRadius="2"
                 Padding="1,1,1,2"
                 UseLayoutRounding="True"
                 SnapsToDevicePixels="True">
@@ -133,6 +135,7 @@
             Background="Transparent"
             BorderBrush="Transparent"
             BorderThickness="1"
+            CornerRadius="2"
             Padding="{TemplateBinding Padding}"
             SnapsToDevicePixels="True">
       <ContentPresenter ContentSource="Header"
@@ -158,6 +161,7 @@
             Background="Transparent"
             BorderBrush="Transparent"
             BorderThickness="1"
+            CornerRadius="2"
             HorizontalAlignment="Stretch"
             UseLayoutRounding="True"
             SnapsToDevicePixels="True">
@@ -244,6 +248,7 @@
               Background="Transparent"
               BorderBrush="Transparent"
               BorderThickness="1"
+              CornerRadius="2"
               HorizontalAlignment="Stretch"
               UseLayoutRounding="True">
         <Grid>
@@ -285,6 +290,7 @@
         <Border Background="{DynamicResource MenuBarBackgroundBrush}"
                 BorderBrush="{DynamicResource TabItemBorderBrush}"
                 BorderThickness="1"
+                CornerRadius="2"
                 Padding="1,1,1,2"
                 UseLayoutRounding="True"
                 SnapsToDevicePixels="True">
@@ -373,6 +379,7 @@
           <Border Background="{TemplateBinding Background}"
                   BorderBrush="{TemplateBinding BorderBrush}"
                   BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="2"
                   Padding="{TemplateBinding Padding}"
                   UseLayoutRounding="True"
                   SnapsToDevicePixels="True">
