@@ -65,7 +65,7 @@ namespace Servy.CLI.Options
         /// <item><description>Disabled - Service is disabled and cannot be started.</description></item>
         /// </list>
         /// </summary>
-        [Option("startupType", HelpText = "Service startup type. Options: Automatic, AutomaticDelayedStart, Manual, Disabled. Defaults to Automatic.")]
+        [Option("startupType", HelpText = "Service startup type. Options: Automatic, AutomaticDelayedStart, Manual, Disabled. Default for a new service: Automatic.")]
         public string? ServiceStartType { get; set; }
 
         /// <summary>
@@ -79,7 +79,7 @@ namespace Servy.CLI.Options
         /// A new service is installed with the Manual startup type, and <see cref="ServiceStartType"/> is not used.
         /// </para>
         /// </remarks>
-        [Option("preserveServiceState", HelpText = "Preserve the service state across system reboots. When enabled, starting or restarting the service through Servy sets its startup type to the one given by --preservedStartupType, and stopping it through Servy sets it to Manual, so after a reboot the service runs only if it was running before. A new service is installed with the Manual startup type, and --startupType is not used. Starts and stops from services.msc or sc.exe, crashes and OS shutdowns leave the startup type unchanged. Default is false.")]
+        [Option("preserveServiceState", HelpText = "Preserve the service state across system reboots. When enabled, starting or restarting the service through Servy sets its startup type to the one given by --preservedStartupType, and stopping it through Servy sets it to Manual, so after a reboot the service runs only if it was running before. A new service is installed with the Manual startup type, and --startupType is not used. Starts and stops from services.msc or sc.exe, crashes and OS shutdowns leave the startup type unchanged. Default for a new service: false.")]
         public bool PreserveServiceState { get; set; }
 
         /// <summary>
@@ -92,7 +92,7 @@ namespace Servy.CLI.Options
         /// </list>
         /// Optional. Defaults to <see cref="AppConfig.DefaultPreservedStartupType"/> (Automatic).
         /// </summary>
-        [Option("preservedStartupType", HelpText = "The automatic startup type applied when the service is started or restarted through Servy while --preserveServiceState is enabled. Options: Automatic, AutomaticDelayedStart. Defaults to Automatic.")]
+        [Option("preservedStartupType", HelpText = "The automatic startup type applied when the service is started or restarted through Servy while --preserveServiceState is enabled. Options: Automatic, AutomaticDelayedStart. Default for a new service: Automatic.")]
         public string? PreservedStartupType { get; set; }
 
         /// <summary>
@@ -107,7 +107,7 @@ namespace Servy.CLI.Options
         /// <item><description>RealTime</description></item>
         /// </list>
         /// </summary>
-        [Option("priority", HelpText = "Process priority level. Options: Idle, BelowNormal, Normal, AboveNormal, High, RealTime. Defaults to Normal.")]
+        [Option("priority", HelpText = "Process priority level. Options: Idle, BelowNormal, Normal, AboveNormal, High, RealTime. Default for a new service: Normal.")]
         public string? ProcessPriority { get; set; }
 
         /// <summary>
@@ -119,17 +119,17 @@ namespace Servy.CLI.Options
         /// <summary>
         /// Gets or sets timeout in seconds to wait for the process to start successfully before considering the startup as failed.
         /// Must be between <see cref="AppConfig.MinStartTimeout"/> and <see cref="AppConfig.MaxStartTimeout"/> seconds.
-        /// Optional. Defaults to 10 seconds.
+        /// Optional. Default for a new service: 10 seconds.
         /// </summary>
-        [Option("startTimeout", HelpText = "Timeout in seconds to wait for the process to start successfully before considering the startup as failed. Must be between 1 and 86400 seconds. Defaults to 10 seconds.")]
+        [Option("startTimeout", HelpText = "Timeout in seconds to wait for the process to start successfully before considering the startup as failed. Must be between 1 and 86400 seconds. Default for a new service: 10 seconds.")]
         public string? StartTimeout { get; set; }
 
         /// <summary>
         /// Gets or sets timeout in seconds to wait for the process to exit.
         /// Must be between <see cref="AppConfig.MinStopTimeout"/> and <see cref="AppConfig.MaxStopTimeout"/> seconds.
-        /// Optional. Defaults to 5 seconds.
+        /// Optional. Default for a new service: 5 seconds.
         /// </summary>
-        [Option("stopTimeout", HelpText = "Timeout in seconds to wait for the process to exit. Must be between 1 and 86400 seconds. Defaults to 5 seconds.")]
+        [Option("stopTimeout", HelpText = "Timeout in seconds to wait for the process to exit. Must be between 1 and 86400 seconds. Default for a new service: 5 seconds.")]
         public string? StopTimeout { get; set; }
 
         /// <summary>
@@ -206,7 +206,7 @@ namespace Servy.CLI.Options
         /// <para>Default is <see cref="AppConfig.DefaultUseLocalTimeForRotation"/> (<c>false</c>).</para>
         /// <para>When <c>true</c>, rotation occurs at local midnight. When <c>false</c>, rotation occurs at UTC midnight.</para>
         /// </remarks>
-        [Option("useLocalTimeForRotation", HelpText = "Use local server time for log rotation instead of UTC. Default is false.")]
+        [Option("useLocalTimeForRotation", HelpText = "Use local server time for log rotation instead of UTC. Default for a new service: false.")]
         public bool UseLocalTimeForRotation { get; set; }
 
         /// <summary>
@@ -253,7 +253,7 @@ namespace Servy.CLI.Options
         /// <summary>
         /// Gets or sets a value indicating whether to run recovery action even if the process exits successfully.
         /// </summary>
-        [Option("recoveryOnCleanExit", HelpText = "Enable running recovery action even if the process exits successfully. Default is false. Only used when health monitoring is enabled.")]
+        [Option("recoveryOnCleanExit", HelpText = "Enable running recovery action even if the process exits successfully. Default for a new service: false. Only used when health monitoring is enabled.")]
         public bool RecoveryOnCleanExit { get; set; }
 
         /// <summary>
@@ -282,7 +282,7 @@ namespace Servy.CLI.Options
         /// Value must be between <see cref="AppConfig.MinHeartbeatUrlTimeoutSeconds"/> and <see cref="AppConfig.MaxHeartbeatUrlTimeoutSeconds"/>.
         /// Default is <see cref="AppConfig.DefaultHeartbeatUrlTimeoutSeconds"/>.
         /// </summary>
-        [Option("heartbeatUrlTimeoutSeconds", HelpText = "Timeout in seconds for external heartbeat URL requests. Must be between 2 and 30 seconds. Defaults to 10 seconds. Only used when health monitoring is enabled.")]
+        [Option("heartbeatUrlTimeoutSeconds", HelpText = "Timeout in seconds for external heartbeat URL requests. Must be between 2 and 30 seconds. Default for a new service: 10 seconds. Only used when health monitoring is enabled.")]
         public string? HeartbeatUrlTimeoutSeconds { get; set; }
 
         /// <summary>
@@ -353,7 +353,7 @@ namespace Servy.CLI.Options
             "user",
             HelpText = "The service account username (e.g., .\\username, DOMAIN\\username, DOMAIN\\gMSA$, or a built-in identity such as NT AUTHORITY\\LocalService, NT AUTHORITY\\NetworkService, NT SERVICE\\MyService or IIS APPPOOL\\MyPool). " +
                        "Leave the --password option or " + AppConfig.PasswordEnvVarName + " environment variable empty for built-in, virtual and gMSA accounts. " +
-                       "If this option is not set, the service runs under Local System."
+                       "If this option is not set, a new service runs under Local System and an updated service keeps its account."
         )]
         public string? User { get; set; }
 

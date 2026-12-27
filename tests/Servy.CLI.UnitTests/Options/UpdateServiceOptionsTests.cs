@@ -115,6 +115,45 @@ namespace Servy.CLI.UnitTests.Options
         }
 
         /// <summary>
+        /// Checks that no option of <c>update</c> states a default of <c>install</c> as its own. An omitted option keeps its
+        /// stored value on <c>update</c>, so a shared help text has to say that the default is the one of a new service.
+        /// </summary>
+        [Fact]
+        public void HelpText_StatesADefault_NamesItAsTheDefaultOfANewService()
+        {
+            // Arrange
+            const string newServiceDefault = "Default for a new service: ";
+            var options = OptionsOf(typeof(UpdateServiceOptions)).Values;
+
+            // Act
+            // Case-sensitive: the lowercase "defaults to the service working directory" is true for both commands
+            var withDefault = options.Where(o => o.HelpText.Contains("Default")).ToArray();
+            var misleading = withDefault
+                .Where(o => o.HelpText.Replace(newServiceDefault, string.Empty).Contains("Default"))
+                .Select(o => o.LongName);
+
+            // Assert
+            Assert.NotEmpty(withDefault);
+            Assert.Empty(misleading);
+        }
+
+        /// <summary>
+        /// Checks that the help text of <c>--user</c> says what an omitted account means for a new and for an updated service.
+        /// </summary>
+        [Fact]
+        public void HelpText_User_SaysThatAnUpdatedServiceKeepsItsAccount()
+        {
+            // Arrange
+            var options = OptionsOf(typeof(UpdateServiceOptions));
+
+            // Act
+            var helpText = options["user"].HelpText;
+
+            // Assert
+            Assert.Contains("If this option is not set, a new service runs under Local System and an updated service keeps its account.", helpText);
+        }
+
+        /// <summary>
         /// Parses an <c>update</c> command line with the settings the CLI uses.
         /// </summary>
         /// <param name="args">The arguments, the verb included.</param>
