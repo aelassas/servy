@@ -495,6 +495,24 @@ namespace Servy.Service.UnitTests.Helpers
                 It.IsAny<Exception>()), Times.Once);
         }
 
+        [Fact]
+        public void EnsureValidStartupDirectory_MissingDirectory_NamesItInTheWarning()
+        {
+            // Arrange
+            string missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+            string fallback = Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar);
+            var options = new StartOptions { StartupDirectory = missing, ExecutablePath = Path.Combine(fallback, "app.exe") };
+            var mockLog = new Mock<IServyLogger>();
+
+            // Act
+            _helper.EnsureValidStartupDirectory(options, mockLog.Object);
+
+            // Assert
+            mockLog.Verify(l => l.Warn(
+                $"Working directory '{missing}' is invalid or inaccessible. Falling back to '{fallback}'.",
+                It.IsAny<Exception>()), Times.Once);
+        }
+
         #endregion
 
         #region ICommandLineProvider & Options Parsing Tests
