@@ -1317,6 +1317,131 @@ namespace Servy.Manager.UnitTests.ViewModels
             }, createApp: true);
         }
 
+        /// <summary>
+        /// When the startup type of a service could not be read, the refresh tick shows
+        /// <see cref="ServiceStartType.Unknown"/> on the row and leaves the stored startup type alone (#8820).
+        /// </summary>
+        [Fact]
+        public async Task RefreshAllServicesAsync_StartupTypeUnread_ShowsUnknownAndStoresNothing()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange: the description matches, only the startup type differs (SCM read failed, Servy.db Automatic)
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_processKillerMock.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var service = new Service
+                    {
+                        Name = "UnreadStartupService",
+                        Status = ServiceStatus.Stopped,
+                        Pid = null
+                    };
+
+                    var collection = TestReflection.GetField<BulkObservableCollection<ServiceRowViewModel>>(vm, "_services");
+                    collection.Add(new ServiceRowViewModel(service, _serviceCommandsMock.Object, _cursorServiceMock.Object));
+
+                    _serviceManagerMock
+                        .Setup(m => m.GetAllServices(It.IsAny<CancellationToken>()))
+                        .Returns(new List<ServiceInfo>
+                        {
+                            new ServiceInfo
+                            {
+                                Name = "UnreadStartupService",
+                                Status = ServiceStatus.Stopped,
+                                Description = "same",
+                                StartupType = ServiceStartType.Unknown,
+                            }
+                        });
+
+                    _serviceRepositoryMock
+                        .Setup(r => r.GetAllAsync(It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                        .ReturnsAsync(new List<ServiceDto>
+                        {
+                            new ServiceDto
+                            {
+                                Name = "UnreadStartupService",
+                                Description = "same",
+                                StartupType = (int)ServiceStartType.Automatic,
+                            }
+                        });
+
+                    // Act
+                    var task = TestReflection.InvokeNonPublic(vm, "RefreshAllServicesAsync", CancellationToken.None) as Task;
+                    Assert.NotNull(task);
+                    await task;
+
+                    // Assert
+                    _serviceRepositoryMock.Verify(r => r.UpdateDescriptionAndStartupTypeAsync(
+                        It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()), Times.Never);
+                    Assert.Equal(ServiceStartType.Unknown, service.StartupType);
+                }
+            }, createApp: true);
+        }
+
+        /// <summary>
+        /// When the description drifts while the startup type could not be read, the refresh tick writes the new
+        /// description back with the stored startup type, never <see cref="ServiceStartType.Unknown"/> (#8820).
+        /// </summary>
+        [Fact]
+        public async Task RefreshAllServicesAsync_StartupTypeUnreadAndDescriptionDrift_KeepsStoredStartupType()
+        {
+            // Arrange, Act & Assert
+            await Helper.RunOnSTA(async () =>
+            {
+                // Arrange: both the description and the startup type differ (SCM read failed, Servy.db Automatic)
+                using (new AmbientAppServicesScope(sc => sc.AddSingleton(_processKillerMock.Object)))
+                using (var vm = CreateViewModel())
+                {
+                    var service = new Service
+                    {
+                        Name = "UnreadStartupService",
+                        Status = ServiceStatus.Stopped,
+                        Pid = null
+                    };
+
+                    var collection = TestReflection.GetField<BulkObservableCollection<ServiceRowViewModel>>(vm, "_services");
+                    collection.Add(new ServiceRowViewModel(service, _serviceCommandsMock.Object, _cursorServiceMock.Object));
+
+                    _serviceManagerMock
+                        .Setup(m => m.GetAllServices(It.IsAny<CancellationToken>()))
+                        .Returns(new List<ServiceInfo>
+                        {
+                            new ServiceInfo
+                            {
+                                Name = "UnreadStartupService",
+                                Status = ServiceStatus.Stopped,
+                                Description = "from the SCM",
+                                StartupType = ServiceStartType.Unknown,
+                            }
+                        });
+
+                    _serviceRepositoryMock
+                        .Setup(r => r.GetAllAsync(It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                        .ReturnsAsync(new List<ServiceDto>
+                        {
+                            new ServiceDto
+                            {
+                                Name = "UnreadStartupService",
+                                Description = "stale",
+                                StartupType = (int)ServiceStartType.Automatic,
+                            }
+                        });
+
+                    // Act
+                    var task = TestReflection.InvokeNonPublic(vm, "RefreshAllServicesAsync", CancellationToken.None) as Task;
+                    Assert.NotNull(task);
+                    await task;
+
+                    // Assert
+                    _serviceRepositoryMock.Verify(r => r.UpdateDescriptionAndStartupTypeAsync(
+                        "UnreadStartupService", "from the SCM", (int)ServiceStartType.Automatic, It.IsAny<CancellationToken>()), Times.Once);
+                    _serviceRepositoryMock.Verify(r => r.UpdateDescriptionAndStartupTypeAsync(
+                        It.IsAny<string>(), It.IsAny<string>(), (int)ServiceStartType.Unknown, It.IsAny<CancellationToken>()), Times.Never);
+                }
+            }, createApp: true);
+        }
+
         [Fact]
         public async Task RefreshAllServicesAsync_StoredDescriptionCarriesDecryptionFailureMarker_WritesNothing()
         {

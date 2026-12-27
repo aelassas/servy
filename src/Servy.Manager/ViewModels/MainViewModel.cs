@@ -1173,7 +1173,8 @@ namespace Servy.Manager.ViewModels
         /// <paramref name="serviceDto"/> in place and returns that same instance as the DTO to write back, unless the
         /// native details could not be read (<see cref="ServiceInfo.DetailsUnavailable"/>), in which case nothing is written back.
         /// The stored startup type of a service with <see cref="ServiceDto.PreserveServiceState"/> on is never synced from the
-        /// service control manager: it keeps the configured automatic variant (#8384).
+        /// service control manager: it keeps the configured automatic variant (#8384). A startup type that could not be read
+        /// (<see cref="ServiceStartType.Unknown"/>) is shown on the row but never stored either (#8820).
         /// </summary>
         private (ServiceUpdateInfo? UpdateInfo, ServiceDto? UpdatedDto) GetServiceUpdateInfo(
             Service service,
@@ -1268,17 +1269,20 @@ namespace Servy.Manager.ViewModels
                     // from the SCM (#8384)
                     bool preservesState = serviceDto.PreserveServiceState == true;
 
+                    // Unknown means the startup type could not be read, so it is not the SCM's value (#8820)
+                    bool syncStartupType = !preservesState && currentStartupType.HasValue && currentStartupType.Value != ServiceStartType.Unknown;
+
                     bool descDrifted = !string.Equals(dbDesc, currDesc, StringComparison.Ordinal);
-                    bool startupDrifted = !preservesState && currentStartupType.HasValue && serviceDto.StartupType != (int)currentStartupType.Value;
+                    bool startupDrifted = syncStartupType && serviceDto.StartupType != (int)currentStartupType!.Value;
 
                     // A placeholder description and an unrefined start type are not the SCM's values:
                     // show them on the row, but never store them.
                     if (!scmDetailsUnavailable && (descDrifted || startupDrifted))
                     {
                         serviceDto.Description = currentDescription;
-                        if (!preservesState && currentStartupType.HasValue)
+                        if (syncStartupType)
                         {
-                            serviceDto.StartupType = (int)currentStartupType.Value;
+                            serviceDto.StartupType = (int)currentStartupType!.Value;
                         }
 
                         // Note: We are deliberately NOT modifying serviceDto.Pid here,
