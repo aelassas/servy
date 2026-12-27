@@ -238,7 +238,7 @@ namespace Servy.CLI.UnitTests
             });
 
             // Assert
-            // This test, the RunAsync tests of the status verb and the RunAsync_BootstrapComplete* tests
+            // This test, the RunAsync tests of the status verb and the RunAsync tests whose bootstrap completes
             // reach the single PrintAndReturnAsync line the nine MapResult verb
             // lambdas return through. Main_QuietFlagProvided_AltersExecutionToQuietPath, the
             // Main_DatabaseBoundVerb_BootstrapsDatabaseBeforeReachingItsHandler theory and the RunAsync tests
@@ -290,9 +290,8 @@ namespace Servy.CLI.UnitTests
         {
             // Arrange
             // A recognized verb passes the unknown-command guard, so the missing required -n is reported by
-            // CommandLineParser as a MissingRequiredOptionError. That is neither help nor version, which is
-            // the one arm of the MapResult error lambda the suite never exercised: the empty-args and --help
-            // tests both take its IsHelp() branch.
+            // CommandLineParser as a MissingRequiredOptionError. That is neither help nor version, so it takes the
+            // Error arm of the MapResult error lambda; the empty-args, --help and version tests take its Success arm.
             string[] args = { "status" };
 
             // Act
