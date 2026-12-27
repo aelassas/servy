@@ -37,26 +37,54 @@ namespace Servy.Service.Helpers
         /// <remarks>
         /// Uses WMI (<c>Win32_Process</c>) to enumerate child processes by <c>ParentProcessId</c>.
         /// Children are killed first, followed by the parent process, to avoid leaving orphaned processes.
+        /// <c>ParentProcessId</c> is a number that Windows reuses, so a process that started before its supposed
+        /// parent (beyond <see cref="AppConfig.PidReuseToleranceSeconds"/>) is an unrelated process and is skipped.
+        /// A child whose start time cannot be read is skipped too.
         /// Any exceptions (e.g., process already exited) are caught and ignored.
         /// </remarks>
         public static void KillProcessTree(Process process)
+        {
+            KillProcessTree(process, QueryChildPids, p => p.StartTime);
+        }
+
+        /// <summary>
+        /// Recursively kills the specified process and all of its child processes, using the given
+        /// child enumerator and start time reader.
+        /// </summary>
+        /// <param name="process">The root process to terminate.</param>
+        /// <param name="getChildPids">Returns the PIDs whose recorded parent is the given PID.</param>
+        /// <param name="getStartTime">Returns the start time of a process; may throw when it cannot be read.</param>
+        /// <remarks>
+        /// This is a seam over the WMI query and <see cref="Process.StartTime"/>, so that tests can offer
+        /// a recycled parent PID and an unreadable start time. <see cref="KillProcessTree(Process)"/> forwards
+        /// to it with the real ones.
+        /// </remarks>
+        internal static void KillProcessTree(Process process, Func<int, IEnumerable<int>> getChildPids, Func<Process, DateTime> getStartTime)
         {
             try
             {
                 if (process == null || process.HasExited)
                     return;
 
-                using (var searcher = new System.Management.ManagementObjectSearcher(
-                           $"Select * From Win32_Process Where ParentProcessId={process.Id}"))
+                // Without the parent's start time no child can be verified: kill only the process itself.
+                var parentStart = TryGetStartTimeUtc(process, getStartTime);
+                if (parentStart != null)
                 {
-                    foreach (var obj in searcher.Get())
+                    foreach (var childPid in getChildPids(process.Id))
                     {
-                        var childPid = Convert.ToInt32(obj["ProcessId"]);
                         try
                         {
                             using (var childProc = Process.GetProcessById(childPid))
                             {
-                                KillProcessTree(childProc); // recursively kill children
+                                var childStart = TryGetStartTimeUtc(childProc, getStartTime);
+                                if (childStart == null)
+                                    continue;
+
+                                // Older than its parent: the parent PID was recycled, this is not our child.
+                                if (childStart < parentStart.Value.AddSeconds(-AppConfig.PidReuseToleranceSeconds))
+                                    continue;
+
+                                KillProcessTree(childProc, getChildPids, getStartTime); // recursively kill children
                             }
                         }
                         catch
@@ -73,6 +101,41 @@ namespace Servy.Service.Helpers
             catch
             {
                 // ignore errors (access denied, already exited, etc.)
+            }
+        }
+
+        /// <summary>
+        /// Enumerates the PIDs of the processes whose recorded parent is the given PID, using WMI.
+        /// </summary>
+        /// <param name="parentPid">The parent PID to look up.</param>
+        /// <returns>The PIDs of the candidate children.</returns>
+        private static IEnumerable<int> QueryChildPids(int parentPid)
+        {
+            using (var searcher = new System.Management.ManagementObjectSearcher(
+                       $"Select * From Win32_Process Where ParentProcessId={parentPid}"))
+            {
+                foreach (var obj in searcher.Get())
+                {
+                    yield return Convert.ToInt32(obj["ProcessId"]);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Reads the start time of a process without throwing.
+        /// </summary>
+        /// <param name="process">The process to inspect.</param>
+        /// <param name="getStartTime">Returns the start time of a process; may throw when it cannot be read.</param>
+        /// <returns>The start time in UTC, or <c>null</c> when it cannot be read (process exited, access denied).</returns>
+        private static DateTime? TryGetStartTimeUtc(Process process, Func<Process, DateTime> getStartTime)
+        {
+            try
+            {
+                return getStartTime(process).ToUniversalTime();
+            }
+            catch
+            {
+                return null;
             }
         }
 

@@ -1,12 +1,17 @@
 using Moq;
+using Servy.Core.Config;
 using Servy.Core.EnvironmentVariables;
 using Servy.Core.Logging;
 using Servy.Core.RegexWrapper;
 using Servy.Service.Helpers;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using Xunit;
 
 namespace Servy.Service.UnitTests.Helpers
@@ -406,6 +411,216 @@ namespace Servy.Service.UnitTests.Helpers
             {
                 // Restore original
                 ProcessHelper.EnvVarRegex = original;
+            }
+        }
+
+        /// <summary>
+        /// Verifies that a process which started before its supposed parent survives the tree kill: its real
+        /// parent is gone and the root only reuses that PID (#8734).
+        /// </summary>
+        [Fact]
+        public void KillProcessTree_CandidateOlderThanParent_IsNotKilled()
+        {
+            Process older = null;
+            Process root = null;
+
+            try
+            {
+                // Arrange - real start times, further apart than the tolerance
+                older = StartIdleProcess();
+                Thread.Sleep(TimeSpan.FromSeconds(AppConfig.PidReuseToleranceSeconds + 2));
+                root = StartIdleProcess();
+
+                // Act
+                ProcessHelper.KillProcessTree(root, ChildrenOf(root, older), p => p.StartTime);
+
+                // Assert
+                Assert.True(root.HasExited, "the root process survived");
+                Assert.False(older.HasExited, "a process older than the root was killed as its child");
+            }
+            finally
+            {
+                KillOwned(root);
+                KillOwned(older);
+            }
+        }
+
+        /// <summary>
+        /// Verifies that a process which started after its parent is killed with it.
+        /// </summary>
+        [Fact]
+        public void KillProcessTree_ChildYoungerThanParent_IsKilled()
+        {
+            Process root = null;
+            Process child = null;
+
+            try
+            {
+                // Arrange
+                root = StartIdleProcess();
+                child = StartIdleProcess();
+
+                // Act
+                ProcessHelper.KillProcessTree(root, ChildrenOf(root, child), p => p.StartTime);
+
+                // Assert
+                Assert.True(root.HasExited, "the root process survived");
+                Assert.True(child.HasExited, "the child process survived");
+            }
+            finally
+            {
+                KillOwned(root);
+                KillOwned(child);
+            }
+        }
+
+        /// <summary>
+        /// Verifies that a child whose start time lies before its parent's, but within
+        /// <see cref="AppConfig.PidReuseToleranceSeconds"/>, still counts as a child and is killed.
+        /// </summary>
+        [Fact]
+        public void KillProcessTree_ChildOlderWithinTolerance_IsKilled()
+        {
+            Process root = null;
+            Process child = null;
+
+            try
+            {
+                // Arrange
+                root = StartIdleProcess();
+                child = StartIdleProcess();
+                int childPid = child.Id;
+                var rootStart = root.StartTime;
+
+                // Act
+                ProcessHelper.KillProcessTree(root, ChildrenOf(root, child),
+                    p => p.Id == childPid ? rootStart.AddSeconds(-AppConfig.PidReuseToleranceSeconds) : rootStart);
+
+                // Assert
+                Assert.True(root.HasExited, "the root process survived");
+                Assert.True(child.HasExited, "a child within the tolerance survived");
+            }
+            finally
+            {
+                KillOwned(root);
+                KillOwned(child);
+            }
+        }
+
+        /// <summary>
+        /// Verifies that a child whose start time cannot be read is skipped, without an exception and without
+        /// keeping the root alive.
+        /// </summary>
+        [Fact]
+        public void KillProcessTree_ChildStartTimeUnreadable_SkipsChildAndKillsRoot()
+        {
+            Process root = null;
+            Process child = null;
+
+            try
+            {
+                // Arrange
+                root = StartIdleProcess();
+                child = StartIdleProcess();
+                int childPid = child.Id;
+
+                // Act
+                ProcessHelper.KillProcessTree(root, ChildrenOf(root, child),
+                    p => p.Id == childPid ? throw new Win32Exception(5) : p.StartTime);
+
+                // Assert
+                Assert.True(root.HasExited, "the root process survived");
+                Assert.False(child.HasExited, "a child with an unreadable start time was killed");
+            }
+            finally
+            {
+                KillOwned(root);
+                KillOwned(child);
+            }
+        }
+
+        /// <summary>
+        /// Verifies that a root whose own start time cannot be read is still killed, while its children, which
+        /// cannot be verified against it, are skipped.
+        /// </summary>
+        [Fact]
+        public void KillProcessTree_RootStartTimeUnreadable_SkipsChildrenAndKillsRoot()
+        {
+            Process root = null;
+            Process child = null;
+
+            try
+            {
+                // Arrange
+                root = StartIdleProcess();
+                child = StartIdleProcess();
+                int rootPid = root.Id;
+
+                // Act
+                ProcessHelper.KillProcessTree(root, ChildrenOf(root, child),
+                    p => p.Id == rootPid ? throw new Win32Exception(5) : p.StartTime);
+
+                // Assert
+                Assert.True(root.HasExited, "the root process survived");
+                Assert.False(child.HasExited, "a child was killed although its parent's start time is unknown");
+            }
+            finally
+            {
+                KillOwned(root);
+                KillOwned(child);
+            }
+        }
+
+        /// <summary>
+        /// Starts a process that has no children and idles for about a minute, unless it is killed first.
+        /// </summary>
+        /// <returns>The started process, owned by the calling test.</returns>
+        private static Process StartIdleProcess()
+        {
+            return Process.Start(new ProcessStartInfo
+            {
+                FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "ping.exe"),
+                Arguments = "-n 60 127.0.0.1",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            });
+        }
+
+        /// <summary>
+        /// Builds a child enumerator that offers one process as the only child of the given root.
+        /// </summary>
+        /// <param name="root">The process that gets a child.</param>
+        /// <param name="child">The process offered as that child.</param>
+        /// <returns>The enumerator; it returns no children for any other PID.</returns>
+        private static Func<int, IEnumerable<int>> ChildrenOf(Process root, Process child)
+        {
+            int rootPid = root.Id;
+            int childPid = child.Id;
+            return pid => pid == rootPid ? new[] { childPid } : new int[0];
+        }
+
+        /// <summary>
+        /// Kills and disposes a process this test started, through its own handle only.
+        /// </summary>
+        /// <param name="process">The process to clean up, or <c>null</c> when it was never started.</param>
+        private static void KillOwned(Process process)
+        {
+            if (process == null) return;
+
+            try
+            {
+                if (!process.HasExited)
+                {
+                    process.Kill();
+                }
+            }
+            catch (Exception ex) when (ex is InvalidOperationException || ex is Win32Exception)
+            {
+                // The process exited between the check and the kill.
+            }
+            finally
+            {
+                process.Dispose();
             }
         }
     }
