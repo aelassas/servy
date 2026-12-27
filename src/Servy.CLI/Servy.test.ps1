@@ -758,6 +758,94 @@ foreach ($case in $maskingCases) {
 
 Write-Host ""
 
+# --- 13. Install-ServyService Option Forwarding (#8812) ---
+Write-Host "======================================================" -ForegroundColor Cyan
+Write-Host " Running Install-ServyService Option Forwarding Tests" -ForegroundColor Cyan
+Write-Host "======================================================" -ForegroundColor Cyan
+Write-Host ""
+
+$servyModule = Get-Module Servy
+$optionTestExe = [System.IO.Path]::GetTempFileName()
+$optionTestDir = Split-Path -Parent $optionTestExe
+
+# Every value parameter that is passed on the command line, with a value of its own where the validation allows one
+$optionValues = @{
+    Name = 'ServyOptionTest'; DisplayName = 'Display text'; Path = $optionTestExe; Description = 'Description text'
+    StartupDir = $optionTestDir; StartupType = 'Manual'; PreservedStartupType = 'AutomaticDelayedStart'
+    Priority = 'High'; CpuAffinity = '0-3'; Stdout = 'out.log'; Stderr = 'err.log'; StartTimeout = 11; StopTimeout = 12
+    RotationSize = 13; DateRotationType = 'Weekly'; MaxRotations = 14; HeartbeatInterval = 15; MaxFailedChecks = 16
+    RecoveryAction = 'RestartProcess'; MaxRestartAttempts = 17; HeartbeatUrlTimeoutSeconds = 18
+    FailureProgramPath = $optionTestExe; FailureProgramStartupDir = $optionTestDir; Deps = 'Tcpip;Dnscache'; User = '.\svc'
+    PreLaunchPath = $optionTestExe; PreLaunchStartupDir = $optionTestDir; PreLaunchStdout = 'preout.log'
+    PreLaunchStderr = 'preerr.log'; PreLaunchTimeout = 19; PreLaunchRetryAttempts = 20
+    PostLaunchPath = $optionTestExe; PostLaunchStartupDir = $optionTestDir
+    PreStopPath = $optionTestExe; PreStopStartupDir = $optionTestDir; PreStopTimeout = 21
+    PostStopPath = $optionTestExe; PostStopStartupDir = $optionTestDir
+}
+
+# Every switch with the option it adds
+$optionSwitches = @{
+    PreserveServiceState = '--preserveServiceState'; EnableConsoleUI = '--enableConsoleUI'; EnableRotation = '--enableSizeRotation'
+    EnableSizeRotation = '--enableSizeRotation'; EnableDateRotation = '--enableDateRotation'
+    UseLocalTimeForRotation = '--useLocalTimeForRotation'; EnableHealth = '--enableHealth'
+    RecoveryOnCleanExit = '--recoveryOnCleanExit'; EnableHeartbeatUrlFlags = '--enableHeartbeatUrlFlags'
+    PreLaunchIgnoreFailure = '--preLaunchIgnoreFailure'; AllowOverriddenRuntimeVars = '--allowOverriddenRuntimeVars'
+    EnableDebugLogs = '--debug'; PreStopLogAsError = '--preStopLogAsError'
+}
+
+try {
+    & $servyModule {
+        function script:Assert-Administrator { }
+        function script:Invoke-ServyCli {
+            param([string]$Command, [array]$Arguments, [switch]$Quiet, [string]$ErrorContext, [hashtable]$EnvironmentVariables)
+            $global:ServyTestInstallArgs = @($Arguments)
+        }
+    }
+
+    # Arrange
+    $global:ServyTestInstallArgs = @()
+
+    # Act
+    Install-ServyService @optionValues
+
+    # Assert
+    # The option is the parameter name with a lower-case first letter; the value is quoted by Add-Arg (tested above)
+    foreach ($name in $optionValues.Keys) {
+        $flag = '--' + $name.Substring(0, 1).ToLowerInvariant() + $name.Substring(1)
+        $expectedArg = @(& $servyModule { param($key, $value) Add-Arg @() $key $value } $flag $optionValues[$name])[0]
+        Assert-InstallForwarding -Condition ($global:ServyTestInstallArgs -ccontains $expectedArg) `
+            -Description "-$name is forwarded as $expectedArg" -ActualArgs $global:ServyTestInstallArgs
+    }
+    Assert-InstallForwarding -Condition ($global:ServyTestInstallArgs.Count -eq $optionValues.Count) `
+        -Description "Only the $($optionValues.Count) given options are forwarded" -ActualArgs $global:ServyTestInstallArgs
+
+    foreach ($name in $optionSwitches.Keys) {
+        # Arrange
+        $global:ServyTestInstallArgs = @()
+        $switchParams = @{ Name = 'ServyOptionTest'; Path = $optionTestExe; $name = $true }
+
+        # Act
+        Install-ServyService @switchParams -WarningAction SilentlyContinue
+
+        # Assert
+        $switchArgs = @($global:ServyTestInstallArgs | Where-Object { $_ -notmatch '^--(name|path)=' })
+        Assert-InstallForwarding -Condition ($switchArgs.Count -eq 1 -and $switchArgs[0] -ceq $optionSwitches[$name]) `
+            -Description "-$name adds $($optionSwitches[$name]) and nothing else" -ActualArgs $global:ServyTestInstallArgs
+    }
+}
+catch {
+    $script:TotalTests++
+    $script:FailedTests++
+    Write-Host "  [FAIL] Install-ServyService option tests threw an exception: $_" -ForegroundColor Red
+}
+finally {
+    Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
+    Remove-Variable -Name ServyTestInstallArgs -Scope Global -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $optionTestExe) { Remove-Item -LiteralPath $optionTestExe -Force -ErrorAction SilentlyContinue }
+}
+
+Write-Host ""
+
 # ----------------------------------------------------------------
 # Summary Output
 # ----------------------------------------------------------------
