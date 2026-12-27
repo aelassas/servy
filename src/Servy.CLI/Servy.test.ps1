@@ -2,7 +2,7 @@
 
 <#
 .SYNOPSIS
-    Unit tests for $script:EnvVarValidationPattern, Set-ServyHardenedFileAcl and Install-ServyService argument forwarding in Servy.psm1.
+    Unit tests for Servy.psm1: environment variable validation, file ACL hardening, argument quoting, log masking and the servy-cli calls of its functions.
 
 .DESCRIPTION
     Tests valid and invalid environment variable string formats against
@@ -18,6 +18,12 @@
     CLI that writes UTF-8 when redirected, as servy-cli does (#8415).
     Also tests that Import-ServyServiceConfig forwards -SkipPathValidation to
     servy-cli import as --skipPathValidation, and only when it is given (#8462).
+    Also tests that Install-ServyService passes its sensitive values through SERVY_*
+    environment variables and never on the command line (#8809), and that it forwards
+    every other value parameter and switch as the right servy-cli option (#8812).
+    Also tests the argument quoting of Add-Arg (#8810), the masking of
+    Format-SecureLogMessage (#8811), and the servy-cli command, arguments and elevation
+    check of the other command wrappers (#8813).
     Also tests that Update-ServyService forwards only the given parameters to
     servy-cli update, turns switches off and clears text values (#8824), also
     when they are whitespace only or a SERVY_* variable is set (#8828).
