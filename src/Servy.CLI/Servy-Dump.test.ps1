@@ -77,6 +77,24 @@ Assert-Equal "Resolves relative path via fallback branch against location" $resR
 $resRelativeCmdlet = Test-ResolveWithCmdletContext -Path "MyDump"
 Assert-Equal "Resolves relative path via PSCmdletContext branch against location" $resRelativeCmdlet $expectedRelativePath
 
+# A relative path follows the PowerShell location, not the process working directory (#6198)
+# Arrange
+Push-Location -LiteralPath ([System.IO.Path]::GetTempPath())
+try {
+    $expectedMovedPath = Join-Path (Get-Location).ProviderPath "MyDump.zip"
+
+    # Act
+    $movedFallback = Resolve-ServyDumpDestinationPath -DestinationArchivePath "MyDump"
+    $movedCmdlet   = Test-ResolveWithCmdletContext -Path "MyDump"
+}
+finally {
+    Pop-Location
+}
+
+# Assert
+Assert-Equal "Relative path follows Set-Location without PSCmdlet" $movedFallback $expectedMovedPath
+Assert-Equal "Relative path follows Set-Location via PSCmdletContext" $movedCmdlet $expectedMovedPath
+
 # Test existing directory promotion without trailing slash (#6299 regression check)
 $tempExistingDir = [System.IO.Path]::Combine([System.IO.Path]::GetTempPath(), "ServyDumpTestDir_" + [System.IO.Path]::GetRandomFileName())
 try {
