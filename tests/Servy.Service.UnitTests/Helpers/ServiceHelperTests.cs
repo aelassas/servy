@@ -520,6 +520,22 @@ namespace Servy.Service.UnitTests.Helpers
             Assert.Throws<ArgumentException>(() => _helper.ParseOptions(_mockNamedPipesService.Object, new string[0]));
         }
 
+        [Fact]
+        public void ParseOptions_WithAServiceName_ReadsThatServiceFromTheHost()
+        {
+            // Arrange
+            _mockNamedPipesService
+                .Setup(p => p.GetByName("MyService", It.IsAny<CancellationToken>()))
+                .Returns(new Servy.Core.DTOs.ServiceDto { Name = "MyService", CpuAffinity = "0-3" });
+
+            // Act
+            var options = _helper.ParseOptions(_mockNamedPipesService.Object, new[] { "Servy.Service.exe", "MyService" });
+
+            // Assert
+            Assert.Equal("MyService", options.ServiceName);
+            Assert.Equal("0-3", options.CpuAffinity);
+        }
+
         #endregion
 
         #region ValidateAndLog Tests
