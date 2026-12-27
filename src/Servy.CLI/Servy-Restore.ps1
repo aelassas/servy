@@ -365,7 +365,7 @@ try {
         exit 4
     }
 
-    if (-not (Test-Path -Path $resolvedArchivePath)) {
+    if (-not (Test-Path -Path $resolvedArchivePath -PathType Leaf)) {
         Write-Host "Specified dump archive file does not exist: '$resolvedArchivePath'." -ForegroundColor Red
         exit 3
     }
