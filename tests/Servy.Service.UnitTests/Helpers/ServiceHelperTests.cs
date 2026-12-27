@@ -704,6 +704,28 @@ namespace Servy.Service.UnitTests.Helpers
         }
 
         [Fact]
+        public void RestartProcess_ProcessActive_StopsAndSweepsTheOldProcessBeforeTheNewOneStarts()
+        {
+            // Arrange
+            var calls = new List<string>();
+            var mockProcess = new Mock<IProcessWrapper>();
+            mockProcess.Setup(p => p.HasExited).Returns(false);
+            mockProcess.Setup(p => p.Stop(It.IsAny<int>())).Callback(() => calls.Add("stop"));
+            mockProcess.Setup(p => p.StopDescendants(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<int>())).Callback(() => calls.Add("sweep"));
+            StartProcessCallback startAction = (exe, args, dir, env, allowOverriddenRuntimeVars, ct) =>
+            {
+                calls.Add("start");
+                return true;
+            };
+
+            // Act
+            _helper.RestartProcess(mockProcess.Object, startAction, "exe", "args", "dir", new List<EnvironmentVariable>(), false, new Mock<IServyLogger>().Object, 1000, CancellationToken.None);
+
+            // Assert
+            Assert.Equal(new[] { "stop", "sweep", "start" }, calls);
+        }
+
+        [Fact]
         public void RestartProcess_ProcessInfoAccessThrows_CatchesErrorAndContinuesStopSequence()
         {
             // Arrange
