@@ -313,6 +313,62 @@ namespace Servy.Service.UnitTests.Helpers
             Assert.DoesNotContain("s3cr3t", textLogOutput);
         }
 
+        [Fact]
+        public void LogStartupArguments_EveryOptionSet_LogsEachPublicValueUnderItsOwnLabel()
+        {
+            // Arrange
+            // Every value differs from its default and from its neighbours, so a swapped or dropped line cannot pass.
+            var options = CreateDistinctOptions();
+            string body = null;
+            var mockLog = new Mock<IServyLogger>();
+            mockLog
+                .Setup(l => l.Report(LogLevel.Info, It.IsAny<string>(), It.IsAny<string>()))
+                .Callback<LogLevel, string, string>((level, title, b) => body = b);
+
+            // Act
+            _helper.LogStartupArguments(options, mockLog.Object);
+
+            // Assert
+            var expected = new[]
+            {
+                "- serviceName: Svc", "- realExePath: exe-main", "- startupDirectory: dir-main", "- priority: High", "- cpuAffinity: 0-3",
+                "- startTimeoutInSeconds: 11", "- stopTimeoutInSeconds: 12",
+                "- stdoutFilePath: out-main", "- stderrFilePath: err-main", "- rotationSizeInBytes: 13", "- maxRotations: 14",
+                "- heartbeatInterval: 15", "- maxFailedChecks: 16", "- recoveryAction: RestartComputer", "- maxRestartAttempts: 17",
+                "- heartbeatUrlTimeoutSeconds: 18", "- failureProgramPath: exe-failure", "- failureProgramStartupDirectory: dir-failure",
+                "- preLaunchExecutablePath: exe-prelaunch", "- preLaunchStartupDirectory: dir-prelaunch",
+                "- preLaunchStdoutPath: out-prelaunch", "- preLaunchStderrPath: err-prelaunch",
+                "- preLaunchTimeout: 19", "- preLaunchRetryAttempts: 20",
+                "- postLaunchExecutablePath: exe-postlaunch", "- postLaunchStartupDirectory: dir-postlaunch",
+                "- preStopExecutablePath: exe-prestop", "- preStopStartupDirectory: dir-prestop", "- preStopTimeout: 21",
+                "- postStopExecutablePath: exe-poststop", "- postStopStartupDirectory: dir-poststop",
+            };
+            var lines = body.Split('\n');
+            Assert.All(expected, line => Assert.Contains(line, lines));
+        }
+
+        [Fact]
+        public void LogStartupArguments_EnableDebugLogsTrue_LogsEachSensitiveValueUnderItsOwnLabel()
+        {
+            // Arrange
+            var options = CreateDistinctOptions();
+            options.EnableDebugLogs = true;
+
+            // Act
+            string log = LogCapture.Run(() => _helper.LogStartupArguments(options, new Mock<IServyLogger>().Object));
+
+            // Assert
+            // Each line of the file starts with a timestamp and the level: "[...] [INFO] | text".
+            var lines = log.Split('\n').Select(line => line.TrimEnd()).ToArray();
+            var expected = new[]
+            {
+                "- realArgs: args-main", "- failureProgramArgs: args-failure", "- environmentVariables: A=1; B=2",
+                "- preLaunchExecutableArgs: args-prelaunch", "- preLaunchEnvironmentVariables: None",
+                "- postLaunchExecutableArgs: args-postlaunch", "- preStopExecutableArgs: args-prestop", "- postStopExecutableArgs: args-poststop",
+            };
+            Assert.All(expected, text => Assert.Contains(lines, line => line.EndsWith("| " + text, StringComparison.Ordinal)));
+        }
+
         #endregion
 
         #region EnsureValidStartupDirectory Tests
@@ -485,6 +541,22 @@ namespace Servy.Service.UnitTests.Helpers
             // Assert
             Assert.False(result);
             mockLog.Verify(l => l.Error(It.Is<string>(s => s.Contains("is invalid")), It.IsAny<Exception>()), Times.Once);
+        }
+
+        [Fact]
+        public void ValidateAndLog_LogsTheStartupArgumentsBeforeAFailedValidation()
+        {
+            // Arrange
+            // An invalid configuration is the case the dump is needed for.
+            var options = new StartOptions { ServiceName = "TestService", ExecutablePath = " " };
+            var mockLog = new Mock<IServyLogger>();
+
+            // Act
+            var result = _helper.ValidateAndLog(options, mockLog.Object);
+
+            // Assert
+            Assert.False(result);
+            mockLog.Verify(l => l.Report(LogLevel.Info, "[Startup Parameters]", It.Is<string>(b => b.Contains("- serviceName: TestService\n"))), Times.Once);
         }
 
         #endregion
@@ -1815,6 +1887,54 @@ namespace Servy.Service.UnitTests.Helpers
                 }
             }
         }
+
+        /// <summary>Creates options in which every text and number is unique, so a line that shows another option is visible.</summary>
+        /// <returns>The options.</returns>
+        private static StartOptions CreateDistinctOptions() => new StartOptions
+        {
+            ServiceName = "Svc",
+            ExecutablePath = "exe-main",
+            ExecutableArgs = "args-main",
+            StartupDirectory = "dir-main",
+            Priority = ProcessPriorityClass.High,
+            CpuAffinity = "0-3",
+            StartTimeoutInSeconds = 11,
+            StopTimeoutInSeconds = 12,
+            StdoutPath = "out-main",
+            StderrPath = "err-main",
+            RotationSizeInBytes = 13,
+            MaxRotations = 14,
+            HeartbeatIntervalInSeconds = 15,
+            MaxFailedChecks = 16,
+            RecoveryAction = RecoveryAction.RestartComputer,
+            MaxRestartAttempts = 17,
+            HeartbeatUrlTimeoutInSeconds = 18,
+            FailureProgramPath = "exe-failure",
+            FailureProgramStartupDirectory = "dir-failure",
+            FailureProgramExecutableArgs = "args-failure",
+            EnvironmentVariables = new List<EnvironmentVariable>
+            {
+                new EnvironmentVariable { Name = "A", Value = "1" },
+                new EnvironmentVariable { Name = "B", Value = "2" },
+            },
+            PreLaunchExecutablePath = "exe-prelaunch",
+            PreLaunchStartupDirectory = "dir-prelaunch",
+            PreLaunchExecutableArgs = "args-prelaunch",
+            PreLaunchStdoutPath = "out-prelaunch",
+            PreLaunchStderrPath = "err-prelaunch",
+            PreLaunchTimeoutInSeconds = 19,
+            PreLaunchRetryAttempts = 20,
+            PostLaunchExecutablePath = "exe-postlaunch",
+            PostLaunchStartupDirectory = "dir-postlaunch",
+            PostLaunchExecutableArgs = "args-postlaunch",
+            PreStopExecutablePath = "exe-prestop",
+            PreStopStartupDirectory = "dir-prestop",
+            PreStopExecutableArgs = "args-prestop",
+            PreStopTimeoutInSeconds = 21,
+            PostStopExecutablePath = "exe-poststop",
+            PostStopStartupDirectory = "dir-poststop",
+            PostStopExecutableArgs = "args-poststop",
+        };
 
         #endregion
     }
