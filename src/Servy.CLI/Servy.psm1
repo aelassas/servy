@@ -1747,7 +1747,7 @@ function Update-ServyService {
 
         .PARAMETER PreservedStartupType
             The automatic startup type applied when the service is started or restarted through Servy while
-            -PreserveServiceState is enabled. Options: Automatic, AutomaticDelayedStart. Optional. Defaults to Automatic.
+            -PreserveServiceState is enabled. Options: Automatic, AutomaticDelayedStart. Optional.
 
         .PARAMETER Priority
             Process priority. Options: Idle, BelowNormal, Normal, AboveNormal, High, RealTime. Optional.
@@ -1767,12 +1767,10 @@ function Update-ServyService {
         .PARAMETER StartTimeout
             Timeout in seconds to wait for the process to start successfully before considering the startup as failed.
             Must be >= 1 second. Optional.
-            Defaults to 10 seconds.
 
         .PARAMETER StopTimeout
             Timeout in seconds to wait for the process to exit.
             Must be >= 1 second. Optional.
-            Defaults to 5 seconds.
 
         .PARAMETER EnableRotation
             Deprecated. Switch to enable size-based log rotation.
@@ -1800,7 +1798,7 @@ function Update-ServyService {
             If this switch is present, log rotation will be calculated using the server's local time (e.g., rotating at local midnight).
             This is often preferred for manual log review and local troubleshooting.
 
-            If this switch is omitted, the default behavior is to use Coordinated Universal Time (UTC).
+            With -UseLocalTimeForRotation:$false, Coordinated Universal Time (UTC) is used.
             This ensures a consistent, 24-hour rotation cycle that is unaffected by Daylight Saving Time transitions.
 
         .PARAMETER EnableHealth
@@ -1816,7 +1814,7 @@ function Update-ServyService {
             Recovery action on failure. Options: None, RestartService, RestartProcess, RestartComputer. Optional.
 
         .PARAMETER RecoveryOnCleanExit
-            Enable running recovery action even if the process exits successfully. Optional, default is false.
+            Enable running recovery action even if the process exits successfully. Optional.
 
         .PARAMETER MaxRestartAttempts
             Maximum number of restart attempts after failure. Optional. Set to 0 for unlimited restart attempts.
