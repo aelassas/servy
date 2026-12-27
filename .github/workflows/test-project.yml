@@ -114,6 +114,9 @@ jobs:
           if (-not $includeStress) {
               $debugArgs += "/TestCaseFilter:Category!=Stress"
           }
+          # DisableAppDomain: with an AppDomain per test assembly, the test host often did not exit after the last test of a
+          # project that creates the shared WPF Application, and the job ran into its time limit (#8734). It has to come last.
+          $debugArgs += @("--", "RunConfiguration.DisableAppDomain=true")
           & $vsTest @debugArgs
 
           if ($LASTEXITCODE -ne 0) {
@@ -142,6 +145,7 @@ jobs:
           if (-not $includeStress) {
               $releaseArgs += "/TestCaseFilter:Category!=Stress"
           }
+          $releaseArgs += @("--", "RunConfiguration.DisableAppDomain=true")
           & $vsTest @releaseArgs
 
           if ($LASTEXITCODE -ne 0) {

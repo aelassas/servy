@@ -54,6 +54,9 @@ jobs:
       # Gate for coverage upload: automatically enabled for push events, never on pull requests,
       # or when manually requested via the upload_coverage input on workflow_dispatch.
       UPLOAD_COVERAGE: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.upload_coverage) }}
+      # With DisableAppDomain, coverlet writes its results while the test host exits. By default vstest gives the host too
+      # little time for that and ends it halfway.
+      VSTEST_TESTHOST_SHUTDOWN_TIMEOUT: 60000
 
     steps:
       - name: Checkout repository
@@ -120,7 +123,9 @@ jobs:
               # Build target arguments for vstest.console.exe with Category!=Stress filter.
               # Blame ends a run without test activity for 5 minutes and names the test that was running. No CollectDump:
               # crash dumps of .NET Framework test hosts need procdump, which the runner does not have.
-              $targetArgs = "`"$dllPath`" /TestCaseFilter:`"Category!=Stress`" /Blame:`"CollectHangDump;TestTimeout=5m;HangDumpType=mini`""
+              # DisableAppDomain: with an AppDomain per test assembly, the test host often did not exit after the last test of a
+              # project that creates the shared WPF Application, and the job ran into its time limit (#8734). It has to come last.
+              $targetArgs = "`"$dllPath`" /TestCaseFilter:`"Category!=Stress`" /Blame:`"CollectHangDump;TestTimeout=5m;HangDumpType=mini`" -- RunConfiguration.DisableAppDomain=true"
 
               # Include the project name in the file so integration tests don't overwrite unit tests
               $outPath = "$subDirName\$projName.coverage.cobertura.xml"
@@ -232,7 +237,9 @@ jobs:
           foreach ($dll in $testDlls) {
               Write-Host "`nRunning tests in $($dll.Name)..." -ForegroundColor Yellow
 
-              $vsTestArgs = @($dll.FullName, "/Framework:.NETFramework,Version=v4.8", "/TestCaseFilter:Category!=Stress", "/logger:trx", "/Blame:CollectHangDump;TestTimeout=5m;HangDumpType=mini")
+              # DisableAppDomain: with an AppDomain per test assembly, the test host often did not exit after the last test of a
+              # project that creates the shared WPF Application, and the job ran into its time limit (#8734). It has to come last.
+              $vsTestArgs = @($dll.FullName, "/Framework:.NETFramework,Version=v4.8", "/TestCaseFilter:Category!=Stress", "/logger:trx", "/Blame:CollectHangDump;TestTimeout=5m;HangDumpType=mini", "--", "RunConfiguration.DisableAppDomain=true")
 
               & $vsTest @vsTestArgs
 
