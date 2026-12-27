@@ -230,6 +230,20 @@ namespace Servy.UI.UnitTests.Commands
 
             // Assert
             Assert.Contains($"AsyncCommand '{commandName}' execution failed.", log);
+            Assert.Contains("Command Failure", log);
+        }
+
+        [Fact]
+        public async Task Execute_InnerTaskFailsOnUnnamedCommand_LogsThePlaceholderName()
+        {
+            // Arrange
+            var command = new AsyncCommand(_ => throw new InvalidOperationException("Command Failure"));
+
+            // Act
+            var log = await LogCapture.RunAsync(async () => { await ExecuteAndWaitAsync(command); });
+
+            // Assert
+            Assert.Contains("AsyncCommand '<unnamed>' execution failed.", log);
         }
 
         [Fact]
