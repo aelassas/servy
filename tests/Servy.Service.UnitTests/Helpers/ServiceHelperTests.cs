@@ -1620,6 +1620,24 @@ namespace Servy.Service.UnitTests.Helpers
             Assert.Equal(expected, result);
         }
 
+        [Theory]
+        [InlineData("PASSWORD = -abc123", "PASSWORD = ********")]
+        [InlineData("{'password':'hunter2','user':'bob'}", "{'password':********,'user':'bob'}")]
+        [InlineData("{'pin': 1234, 'token': '-abc'}", "{'pin': ********")]
+        [InlineData("PASSWORD=it's, token \"-abc\"", "PASSWORD=********")]
+        [InlineData("PASSWORD=it's, token '-abc'", "PASSWORD=********")]
+        [InlineData("myapp.exe --password abc '--name=x y'", "myapp.exe --password ******** '--name=x y'")]
+        [InlineData("--url https://host?mail=bob:x@example.com", "--url https://host?mail=bob:x@example.com")]
+        [InlineData("--url https://host#a:b@c", "--url https://host#a:b@c")]
+        public void MaskRawArguments_SingleQuotesSpacesAndUrlEnds_MaskOnlyTheSecret(string input, string expected)
+        {
+            // Arrange & Act
+            var result = ServiceHelper.MaskRawArguments(input);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
         [Fact]
         public void MaskRawArguments_LongRunOfUrlStarts_DoesNotTimeOut()
         {
