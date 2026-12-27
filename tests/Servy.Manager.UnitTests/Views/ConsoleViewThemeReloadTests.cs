@@ -988,7 +988,8 @@ namespace Servy.Manager.UnitTests.Views
         private static void ReturnToPaused(ConsoleView view, ConsoleViewModel vm, ConsoleService service)
         {
             SelectInList(view, vm, service);
-            Assert.False(vm.IsPaused);
+            // The switch ends the pause of the previous service. The log and the paused state of this one may already be back.
+            Assert.True(!vm.IsPaused || ShowsLogOf(vm, service));
             WaitUntil(view, () => vm.IsPaused && ShowsLogOf(vm, service));
         }
 
