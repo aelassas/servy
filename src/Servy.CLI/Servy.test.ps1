@@ -19,7 +19,8 @@
     Also tests that Import-ServyServiceConfig forwards -SkipPathValidation to
     servy-cli import as --skipPathValidation, and only when it is given (#8462).
     Also tests that Update-ServyService forwards only the given parameters to
-    servy-cli update, turns switches off and clears text values (#8824).
+    servy-cli update, turns switches off and clears text values (#8824), also
+    when they are whitespace only or a SERVY_* variable is set (#8828).
 
 .NOTES
     Compatible with PowerShell 2.0 and later.
@@ -988,19 +989,32 @@ try {
         }
     }
 
+    # A SERVY_* variable of the session would win over the option, so clearing must hide it
+    foreach ($case in $sensitiveCases) { [Environment]::SetEnvironmentVariable($case.EnvVar, "session-$($case.Name)", 'Process') }
     foreach ($name in $clearableParams) {
-        # Arrange
-        $global:ServyTestUpdateArgs = @()
-        $clearParams = @{ Name = 'Svc'; $name = '' }
-        $flag = '--' + $name.Substring(0, 1).ToLowerInvariant() + $name.Substring(1)
+        $envVar = $null
+        foreach ($case in $sensitiveCases) { if ($case.Name -eq $name) { $envVar = $case.EnvVar } }
 
-        # Act
-        Update-ServyService @clearParams
+        foreach ($blank in @('', '   ')) {
+            # Arrange
+            $global:ServyTestUpdateArgs = @()
+            $global:ServyTestUpdateEnv = @{}
+            $clearParams = @{ Name = 'Svc'; $name = $blank }
+            $flag = '--' + $name.Substring(0, 1).ToLowerInvariant() + $name.Substring(1)
 
-        # Assert
-        Assert-InstallForwarding -Condition ($global:ServyTestUpdateArgs.Count -eq 3 -and $global:ServyTestUpdateArgs -ccontains "$flag `"`"" -and $global:ServyTestUpdateArgs -ccontains '--name="Svc"') `
-            -Description "Update-ServyService -$name `"`" passes $flag as an empty string" -ActualArgs $global:ServyTestUpdateArgs
+            # Act
+            Update-ServyService @clearParams
+
+            # Assert
+            Assert-InstallForwarding -Condition ($global:ServyTestUpdateArgs.Count -eq 3 -and $global:ServyTestUpdateArgs -ccontains "$flag `"`"" -and $global:ServyTestUpdateArgs -ccontains '--name="Svc"') `
+                -Description "Update-ServyService -$name `"$blank`" passes $flag as an empty string" -ActualArgs $global:ServyTestUpdateArgs
+            if ($null -ne $envVar) {
+                Assert-InstallForwarding -Condition ($global:ServyTestUpdateEnv.ContainsKey($envVar) -and $global:ServyTestUpdateEnv[$envVar] -ceq '') `
+                    -Description "Update-ServyService -$name `"$blank`" hides $envVar of the session" -ActualArgs @($global:ServyTestUpdateEnv[$envVar])
+            }
+        }
     }
+    foreach ($case in $sensitiveCases) { [Environment]::SetEnvironmentVariable($case.EnvVar, $null, 'Process') }
 
     # Arrange
     $global:ServyTestUpdateArgs = @()

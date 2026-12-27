@@ -508,44 +508,66 @@ namespace Servy.CLI.UnitTests.Commands
         }
 
         /// <summary>
-        /// Checks that an empty string clears an optional text setting and changes nothing else.
+        /// The text options an update can clear, each with its column and once per blank value.
+        /// </summary>
+        /// <returns>The option name, the column name and the blank value.</returns>
+        public static TheoryData<string, string, string> ClearableTextOptions()
+        {
+            var options = new[]
+            {
+                new[] { nameof(UpdateServiceOptions.ServiceDisplayName), nameof(ServiceDto.DisplayName) },
+                new[] { nameof(UpdateServiceOptions.ServiceDescription), nameof(ServiceDto.Description) },
+                new[] { nameof(UpdateServiceOptions.StartupDirectory), nameof(ServiceDto.StartupDirectory) },
+                new[] { nameof(UpdateServiceOptions.ProcessParameters), nameof(ServiceDto.Parameters) },
+                new[] { nameof(UpdateServiceOptions.CpuAffinity), nameof(ServiceDto.CpuAffinity) },
+                new[] { nameof(UpdateServiceOptions.StdoutPath), nameof(ServiceDto.StdoutPath) },
+                new[] { nameof(UpdateServiceOptions.StderrPath), nameof(ServiceDto.StderrPath) },
+                new[] { nameof(UpdateServiceOptions.HeartbeatUrl), nameof(ServiceDto.HeartbeatUrl) },
+                new[] { nameof(UpdateServiceOptions.FailureProgramPath), nameof(ServiceDto.FailureProgramPath) },
+                new[] { nameof(UpdateServiceOptions.FailureProgramStartupDir), nameof(ServiceDto.FailureProgramStartupDirectory) },
+                new[] { nameof(UpdateServiceOptions.FailureProgramParameters), nameof(ServiceDto.FailureProgramParameters) },
+                new[] { nameof(UpdateServiceOptions.EnvironmentVariables), nameof(ServiceDto.EnvironmentVariables) },
+                new[] { nameof(UpdateServiceOptions.ServiceDependencies), nameof(ServiceDto.ServiceDependencies) },
+                new[] { nameof(UpdateServiceOptions.PreLaunchPath), nameof(ServiceDto.PreLaunchExecutablePath) },
+                new[] { nameof(UpdateServiceOptions.PreLaunchStartupDir), nameof(ServiceDto.PreLaunchStartupDirectory) },
+                new[] { nameof(UpdateServiceOptions.PreLaunchParameters), nameof(ServiceDto.PreLaunchParameters) },
+                new[] { nameof(UpdateServiceOptions.PreLaunchEnvironmentVariables), nameof(ServiceDto.PreLaunchEnvironmentVariables) },
+                new[] { nameof(UpdateServiceOptions.PreLaunchStdoutPath), nameof(ServiceDto.PreLaunchStdoutPath) },
+                new[] { nameof(UpdateServiceOptions.PreLaunchStderrPath), nameof(ServiceDto.PreLaunchStderrPath) },
+                new[] { nameof(UpdateServiceOptions.PostLaunchPath), nameof(ServiceDto.PostLaunchExecutablePath) },
+                new[] { nameof(UpdateServiceOptions.PostLaunchStartupDir), nameof(ServiceDto.PostLaunchStartupDirectory) },
+                new[] { nameof(UpdateServiceOptions.PostLaunchParameters), nameof(ServiceDto.PostLaunchParameters) },
+                new[] { nameof(UpdateServiceOptions.PreStopPath), nameof(ServiceDto.PreStopExecutablePath) },
+                new[] { nameof(UpdateServiceOptions.PreStopStartupDir), nameof(ServiceDto.PreStopStartupDirectory) },
+                new[] { nameof(UpdateServiceOptions.PreStopParameters), nameof(ServiceDto.PreStopParameters) },
+                new[] { nameof(UpdateServiceOptions.PostStopPath), nameof(ServiceDto.PostStopExecutablePath) },
+                new[] { nameof(UpdateServiceOptions.PostStopStartupDir), nameof(ServiceDto.PostStopStartupDirectory) },
+                new[] { nameof(UpdateServiceOptions.PostStopParameters), nameof(ServiceDto.PostStopParameters) },
+            };
+
+            var data = new TheoryData<string, string, string>();
+            foreach (var option in options)
+            {
+                data.Add(option[0], option[1], string.Empty);
+                data.Add(option[0], option[1], "   ");
+            }
+
+            return data;
+        }
+
+        /// <summary>
+        /// Checks that an empty or whitespace-only string clears its own setting and nothing else.
         /// </summary>
         /// <param name="optionName">The option to clear.</param>
         /// <param name="columnName">The column that must be blank afterwards.</param>
+        /// <param name="blank">The value of the option.</param>
         [Theory]
-        [InlineData(nameof(UpdateServiceOptions.ServiceDisplayName), nameof(ServiceDto.DisplayName))]
-        [InlineData(nameof(UpdateServiceOptions.ServiceDescription), nameof(ServiceDto.Description))]
-        [InlineData(nameof(UpdateServiceOptions.StartupDirectory), nameof(ServiceDto.StartupDirectory))]
-        [InlineData(nameof(UpdateServiceOptions.ProcessParameters), nameof(ServiceDto.Parameters))]
-        [InlineData(nameof(UpdateServiceOptions.CpuAffinity), nameof(ServiceDto.CpuAffinity))]
-        [InlineData(nameof(UpdateServiceOptions.StdoutPath), nameof(ServiceDto.StdoutPath))]
-        [InlineData(nameof(UpdateServiceOptions.StderrPath), nameof(ServiceDto.StderrPath))]
-        [InlineData(nameof(UpdateServiceOptions.HeartbeatUrl), nameof(ServiceDto.HeartbeatUrl))]
-        [InlineData(nameof(UpdateServiceOptions.FailureProgramPath), nameof(ServiceDto.FailureProgramPath))]
-        [InlineData(nameof(UpdateServiceOptions.FailureProgramStartupDir), nameof(ServiceDto.FailureProgramStartupDirectory))]
-        [InlineData(nameof(UpdateServiceOptions.FailureProgramParameters), nameof(ServiceDto.FailureProgramParameters))]
-        [InlineData(nameof(UpdateServiceOptions.EnvironmentVariables), nameof(ServiceDto.EnvironmentVariables))]
-        [InlineData(nameof(UpdateServiceOptions.ServiceDependencies), nameof(ServiceDto.ServiceDependencies))]
-        [InlineData(nameof(UpdateServiceOptions.PreLaunchPath), nameof(ServiceDto.PreLaunchExecutablePath))]
-        [InlineData(nameof(UpdateServiceOptions.PreLaunchStartupDir), nameof(ServiceDto.PreLaunchStartupDirectory))]
-        [InlineData(nameof(UpdateServiceOptions.PreLaunchParameters), nameof(ServiceDto.PreLaunchParameters))]
-        [InlineData(nameof(UpdateServiceOptions.PreLaunchEnvironmentVariables), nameof(ServiceDto.PreLaunchEnvironmentVariables))]
-        [InlineData(nameof(UpdateServiceOptions.PreLaunchStdoutPath), nameof(ServiceDto.PreLaunchStdoutPath))]
-        [InlineData(nameof(UpdateServiceOptions.PreLaunchStderrPath), nameof(ServiceDto.PreLaunchStderrPath))]
-        [InlineData(nameof(UpdateServiceOptions.PostLaunchPath), nameof(ServiceDto.PostLaunchExecutablePath))]
-        [InlineData(nameof(UpdateServiceOptions.PostLaunchStartupDir), nameof(ServiceDto.PostLaunchStartupDirectory))]
-        [InlineData(nameof(UpdateServiceOptions.PostLaunchParameters), nameof(ServiceDto.PostLaunchParameters))]
-        [InlineData(nameof(UpdateServiceOptions.PreStopPath), nameof(ServiceDto.PreStopExecutablePath))]
-        [InlineData(nameof(UpdateServiceOptions.PreStopStartupDir), nameof(ServiceDto.PreStopStartupDirectory))]
-        [InlineData(nameof(UpdateServiceOptions.PreStopParameters), nameof(ServiceDto.PreStopParameters))]
-        [InlineData(nameof(UpdateServiceOptions.PostStopPath), nameof(ServiceDto.PostStopExecutablePath))]
-        [InlineData(nameof(UpdateServiceOptions.PostStopStartupDir), nameof(ServiceDto.PostStopStartupDirectory))]
-        [InlineData(nameof(UpdateServiceOptions.PostStopParameters), nameof(ServiceDto.PostStopParameters))]
-        public async Task Execute_EmptyString_ClearsOnlyItsOwnSetting(string optionName, string columnName)
+        [MemberData(nameof(ClearableTextOptions))]
+        public async Task Execute_BlankString_ClearsOnlyItsOwnSetting(string optionName, string columnName, string blank)
         {
             // Arrange
             var options = new UpdateServiceOptions { ServiceName = ServiceName };
-            typeof(UpdateServiceOptions).GetProperty(optionName).SetValue(options, string.Empty);
+            typeof(UpdateServiceOptions).GetProperty(optionName).SetValue(options, blank);
 
             // Act
             var result = await _command.ExecuteAsync(options, CancellationToken.None);
@@ -555,6 +577,45 @@ namespace Servy.CLI.UnitTests.Commands
             var written = Assert.Single(_writes);
             Assert.Equal(new[] { columnName }, ChangedProperties(written));
             Assert.True(string.IsNullOrEmpty((string)typeof(ServiceDto).GetProperty(columnName).GetValue(written)));
+        }
+
+        /// <summary>
+        /// Checks that a blank environment variable does not stop an empty option from clearing the setting.
+        /// <c>Update-ServyService</c> relies on this to hide a variable of the session.
+        /// </summary>
+        [Fact]
+        public async Task Execute_BlankEnvironmentVariable_LetsTheEmptyOptionClearTheSetting()
+        {
+            // Arrange
+            Environment.SetEnvironmentVariable(AppConfig.ProcessParametersEnvVarName, "   ");
+            var options = new UpdateServiceOptions { ServiceName = ServiceName, ProcessParameters = string.Empty };
+
+            // Act
+            var result = await _command.ExecuteAsync(options, CancellationToken.None);
+
+            // Assert
+            Assert.True(result.IsSuccess, result.Message);
+            var written = Assert.Single(_writes);
+            Assert.Equal(new[] { nameof(ServiceDto.Parameters) }, ChangedProperties(written));
+            Assert.True(string.IsNullOrEmpty(written.Parameters));
+        }
+
+        /// <summary>
+        /// Checks that a password of spaces is saved as it was given: spaces can be part of a password.
+        /// </summary>
+        [Fact]
+        public async Task Execute_WhitespacePassword_IsNotCleared()
+        {
+            // Arrange
+            var options = new UpdateServiceOptions { ServiceName = ServiceName, Password = "   " };
+
+            // Act
+            var result = await _command.ExecuteAsync(options, CancellationToken.None);
+
+            // Assert
+            Assert.True(result.IsSuccess, result.Message);
+            var written = Assert.Single(_writes);
+            Assert.Equal("   ", written.Password);
         }
 
         /// <summary>
