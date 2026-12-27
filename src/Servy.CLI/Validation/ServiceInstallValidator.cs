@@ -83,7 +83,13 @@ namespace Servy.CLI.Validation
                 return CommandResult.Fail(mappingError);
             }
 
-            // A numeric or enumerated option given as an empty string is null here and goes back to its default
+            // A numeric or enumerated option given as an empty string is null here and goes back to its default. HydrateDefaults
+            // sets that default, except for the preserved type: while the service state is preserved, it takes a missing one from
+            // the startup type, which can be the old preserved type, so that default is set first.
+            if (opts.PreservedStartupType != null && dto!.PreservedStartupType == null)
+            {
+                dto.PreservedStartupType = (int)AppConfig.DefaultPreservedStartupType;
+            }
             ServiceDtoHelper.HydrateDefaults(dto);
 
             // While the service state is preserved, HydrateDefaults replaces the startup type with the preserved one, so the
