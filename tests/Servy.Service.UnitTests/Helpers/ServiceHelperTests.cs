@@ -573,7 +573,6 @@ namespace Servy.Service.UnitTests.Helpers
             var options = new StartOptions { ServiceName = "TestService", ExecutablePath = " " };
             var mockLog = new Mock<IServyLogger>();
 
-
             // Act
             var result = _helper.ValidateAndLog(options, mockLog.Object);
 
@@ -588,7 +587,6 @@ namespace Servy.Service.UnitTests.Helpers
             // Arrange
             var options = new StartOptions { ServiceName = "", ExecutablePath = "C:\\test.exe" };
             var mockLog = new Mock<IServyLogger>();
-
 
             // Act
             var result = _helper.ValidateAndLog(options, mockLog.Object);
@@ -1211,6 +1209,82 @@ namespace Servy.Service.UnitTests.Helpers
                 mockLog.Verify(l => l.Error(It.Is<string>(m => m.Contains("timed out after")), It.IsAny<Exception>()), Times.Once);
                 mockLog.Verify(l => l.Error(It.Is<string>(m => m.Contains("Failed to kill orphaned restarter")), It.IsAny<Exception>()), Times.Once);
                 Assert.True(testableHelper.KillCalled, "Orphaned restarter KillProcess should have been called.");
+            }
+        }
+
+        /// <summary>
+        /// Reads the four restarter seams without overriding them.
+        /// </summary>
+        private sealed class DefaultSeamServiceHelper : ServiceHelper
+        {
+            /// <summary>Creates the helper with the given dependencies.</summary>
+            /// <param name="commandLineProvider">The command line provider.</param>
+            /// <param name="processHelper">The process helper.</param>
+            public DefaultSeamServiceHelper(ICommandLineProvider commandLineProvider, IProcessHelper processHelper)
+                : base(commandLineProvider, processHelper)
+            {
+            }
+
+            /// <summary>Gets the default time to wait for the restarter to exit, in milliseconds.</summary>
+            public int MaxWaitMs => GetRestarterExeMaxWaitMs();
+
+            /// <summary>Gets the default time to wait after the restarter is killed, in milliseconds.</summary>
+            public int KillGracePeriodMs => GetRestarterKillGracePeriodMs();
+
+            /// <summary>Calls the default wait for a process to exit.</summary>
+            /// <param name="process">The process.</param>
+            /// <param name="milliseconds">The longest time to wait, in milliseconds.</param>
+            /// <returns><see langword="true"/> when the process exited in time; otherwise, <see langword="false"/>.</returns>
+            public bool Wait(Process process, int milliseconds) => WaitForProcessExit(process, milliseconds);
+
+            /// <summary>Calls the default kill of a process.</summary>
+            /// <param name="process">The process.</param>
+            public void Kill(Process process) => KillProcess(process);
+        }
+
+        [Fact]
+        public void RestartService_DefaultWaitBudgets_AreTheConfiguredConstants()
+        {
+            // Arrange
+            var helper = new DefaultSeamServiceHelper(_mockCommandLineProvider.Object, _mockProcessHelper.Object);
+
+            // Act
+            int maxWaitMs = helper.MaxWaitMs;
+            int killGracePeriodMs = helper.KillGracePeriodMs;
+
+            // Assert
+            Assert.Equal(AppConfig.RestarterExeMaxWaitMs, maxWaitMs);
+            Assert.Equal(AppConfig.RestarterKillGracePeriodMs, killGracePeriodMs);
+        }
+
+        [Fact]
+        public void RestartService_DefaultWait_ReportsAProcessThatIsStillRunning()
+        {
+            // Arrange
+            var helper = new DefaultSeamServiceHelper(_mockCommandLineProvider.Object, _mockProcessHelper.Object);
+            using (var running = Process.GetCurrentProcess()) // no child process is needed
+            {
+                // Act
+                bool exited = helper.Wait(running, 50);
+
+                // Assert
+                Assert.False(exited);
+            }
+        }
+
+        [Fact]
+        public void RestartService_DefaultKill_CallsKillOnTheProcess()
+        {
+            // Arrange
+            var helper = new DefaultSeamServiceHelper(_mockCommandLineProvider.Object, _mockProcessHelper.Object);
+            using (var unstarted = new Process())
+            {
+                // Act
+                // Process.Kill refuses an instance that was never started, so the exception proves the call without killing anything.
+                var exception = Record.Exception(() => helper.Kill(unstarted));
+
+                // Assert
+                Assert.IsType<InvalidOperationException>(exception);
             }
         }
 
