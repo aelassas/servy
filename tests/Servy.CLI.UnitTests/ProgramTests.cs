@@ -659,6 +659,43 @@ namespace Servy.CLI.UnitTests
             Assert.Contains($"{AppConfig.ServyCliSettingsFileName} sets Security:AESKeyFilePath, which Servy ignores", log);
         }
 
+        [Theory]
+        [InlineData(false, "[FATAL] Vulnerable SQLite version detected: 3.40.0. Minimum required: ")]
+        [InlineData(true, "An unexpected error occurred in the main execution flow.")]
+        public async Task RunAsync_RunFails_WritesTheReasonToTheLogFile(bool sqliteVersionSafe, string expected)
+        {
+            // Arrange
+            string logDirectory = Path.Combine(Path.GetTempPath(), "ServyTestLogs", Guid.NewGuid().ToString("N"));
+            var runtime = new FakeCliRuntime
+            {
+                SqliteVersionSafe = sqliteVersionSafe,
+                SqliteVersion = "3.40.0",
+                EnsureDatabaseThrows = new InvalidOperationException("database step reached"),
+            };
+            string log;
+
+            try
+            {
+                // RunAsync opens its own log file, so LogCapture cannot read it back; the folder set here stays in force.
+                Logger.Shutdown();
+                Logger.Initialize("Servy.CLI.log", logDirectory: logDirectory);
+
+                // Act
+                await ConsoleCapture.RunAsync(async () => await Program.RunAsync(new[] { "show", "--quiet" }, runtime));
+                log = File.ReadAllText(Path.Combine(logDirectory, "Servy.CLI.log"));
+            }
+            finally
+            {
+                Logger.Initialize(null, logDirectory: AppConfig.LogsFolderPath);
+                Logger.Shutdown();
+                if (Directory.Exists(logDirectory)) Directory.Delete(logDirectory, recursive: true);
+            }
+
+            // Assert
+            Assert.Contains(expected, log);
+            Assert.Equal(sqliteVersionSafe, log.Contains("database step reached"));
+        }
+
         [Fact]
         public async Task RunAsync_UpperCaseVerb_IsFoldedToLowerCaseBeforeParsing()
         {
@@ -841,6 +878,20 @@ namespace Servy.CLI.UnitTests
             // Assert
             Assert.Null(ex);
             Assert.True(secondCleanupRan);
+        }
+
+        [Fact]
+        public void TryRun_ActionThrows_LogsWhichCleanupFailedWithTheException()
+        {
+            // Arrange
+            Action failing = () => throw new InvalidOperationException("connection busy");
+
+            // Act
+            string log = LogCapture.Run(() => Program.TryRun(failing, "dbContext"));
+
+            // Assert
+            Assert.Contains("dbContext cleanup failed.", log);
+            Assert.Contains("connection busy", log);
         }
 
         #endregion
