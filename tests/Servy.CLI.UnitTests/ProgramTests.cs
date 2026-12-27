@@ -446,6 +446,28 @@ namespace Servy.CLI.UnitTests
             Assert.Equal(new[] { nameof(ICliRuntime.IsSqliteVersionSafe), nameof(ICliRuntime.EnsureDatabase) }, runtime.Calls);
         }
 
+        [Theory]
+        [InlineData("uninstall", "-n", " ")]
+        [InlineData("stop", "-n", " ")]
+        [InlineData("show", "--name=TestService", "--search=x")]
+        public async Task RunAsync_VerbWithoutBinaries_SkipsTheBinariesStepAndTheConsoleProbe(string verb, string first, string second)
+        {
+            // Arrange
+            // Each command refuses these arguments before its elevation check and before any service or repository call,
+            // so the outcome does not depend on the host. A real console shows that --quiet of this verb is passed on.
+            var runtime = new FakeCliRuntime { RealConsole = true };
+            string[] args = { verb, first, second, "--quiet" };
+            string expected = verb == "show" ? Strings.Msg_Show_NameAndSearchNotAllowed : Servy.Core.Resources.Strings.Msg_ServiceNameRequired;
+
+            // Act
+            var result = await ConsoleCapture.RunAsync(async () => await Program.RunAsync(args, runtime));
+
+            // Assert
+            Assert.Equal((int)CliExitCode.Error, result.Result);
+            Assert.Contains(expected, result.StdErr);
+            Assert.Equal(new[] { nameof(ICliRuntime.IsSqliteVersionSafe), nameof(ICliRuntime.EnsureDatabase) }, runtime.Calls);
+        }
+
         [Fact]
         public async Task RunAsync_BootstrapCompletesBehindTheLoadingAnimation_ReachesTheHandlerAfterBothSteps()
         {
