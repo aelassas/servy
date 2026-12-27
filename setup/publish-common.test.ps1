@@ -1,7 +1,7 @@
 ﻿#requires -Version 5.0
 <#
 .SYNOPSIS
-    Sanity tests for publish-common.ps1's shared retry policy, Task Scheduler exclusion list and target framework moniker.
+    Sanity tests for the functions of publish-common.ps1: installer build, artifact copy and leak check, cleanup, version check and 7-Zip package.
 
 .DESCRIPTION
     Invoke-BuildInstaller in publish-common.ps1 drives ISCC.exe through Invoke-WithRetry,
@@ -11,7 +11,9 @@
     failure message the caller finally sees. They also pin that the Task Scheduler
     exclusion list is declared once and enforced by both of its consumers (including under
     bracketed checkout paths), and that the target framework moniker is supplied by the
-    caller rather than resolved a second time.
+    caller rather than resolved a second time. The remaining blocks cover the other ISCC.exe
+    arguments, the CLI artifacts Copy-CommonArtifacts copies, Remove-ItemSafely,
+    Assert-ServyVersion and New-PortablePackage.
 #>
 
 $ErrorActionPreference = "Stop"
