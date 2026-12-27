@@ -688,6 +688,46 @@ finally {
 
 Write-Host ""
 
+# --- 11. Add-Arg Quoting (#8810) ---
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host " Running Add-Arg Quoting Tests" -ForegroundColor Cyan
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host ""
+
+$servyModule = Get-Module Servy
+
+# Arrange
+# Each value with the argument Add-Arg must build, so that Windows parses the original value back
+$quotingCases = @(
+    @{ Value = 'plain value';      Expected = '--key="plain value"' },
+    @{ Value = 'C:\Apps\My App';   Expected = '--key="C:\Apps\My App"' },
+    @{ Value = 'C:\Apps\My App\';  Expected = '--key="C:\Apps\My App\\"' },
+    @{ Value = 'say "hi" now';     Expected = '--key="say \"hi\" now"' },
+    @{ Value = 'C:\dir\" --quiet'; Expected = '--key="C:\dir\\\" --quiet"' },
+    @{ Value = 'C:\dir\\" --quiet'; Expected = '--key="C:\dir\\\\\" --quiet"' }
+)
+
+foreach ($case in $quotingCases) {
+    # Act
+    $built = @(& $servyModule { param($value) Add-Arg @('first') '--key' $value } $case.Value)
+
+    # Assert
+    Assert-InstallForwarding -Condition ($built.Count -eq 2 -and $built[0] -ceq 'first' -and $built[1] -ceq $case.Expected) `
+        -Description "Add-Arg quotes [$($case.Value)] as [$($case.Expected)]" -ActualArgs $built
+}
+
+# Arrange
+$blankValue = '  '
+
+# Act
+$blank = @(& $servyModule { param($value) Add-Arg @('first') '--key' $value } $blankValue)
+
+# Assert
+Assert-InstallForwarding -Condition ($blank.Count -eq 1 -and $blank[0] -ceq 'first') `
+    -Description "Add-Arg adds no argument for a blank value" -ActualArgs $blank
+
+Write-Host ""
+
 # ----------------------------------------------------------------
 # Summary Output
 # ----------------------------------------------------------------
