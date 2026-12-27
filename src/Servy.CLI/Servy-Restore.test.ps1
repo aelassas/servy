@@ -74,6 +74,9 @@ Assert-Equal "Trims leading whitespace and extracts hash" $hash2 "ABCD1234EF"
 
 Assert-True "Whitespace-only sidecar yields null" ($null -eq (Get-ServySidecarExpectedHash -SidecarText "   `t`n"))
 
+# Arrange, Act & Assert
+Assert-True "Empty sidecar yields null" ($null -eq (Get-ServySidecarExpectedHash -SidecarText ""))
+
 # --- 3. Archive Entry Security & Validation Guard Tests ---
 Write-Host "`n3. Testing Test-ServyDumpArchiveEntry..." -ForegroundColor Yellow
 
