@@ -728,6 +728,36 @@ Assert-InstallForwarding -Condition ($blank.Count -eq 1 -and $blank[0] -ceq 'fir
 
 Write-Host ""
 
+# --- 12. Format-SecureLogMessage Masking (#8811) ---
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host " Running Format-SecureLogMessage Masking Tests" -ForegroundColor Cyan
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host ""
+
+$servyModule = Get-Module Servy
+
+# Arrange
+# Each line of servy-cli output with the text that may be shown to the user
+$maskingCases = @(
+    @{ Text = 'run --password="top secret" --user admin';        Expected = 'run --password="***" --user admin' },
+    @{ Text = 'run --password "a\"tail" --user admin';           Expected = 'run --password "***" --user admin' },
+    @{ Text = "run --envVars='A=1; B=2' --user admin";           Expected = "run --envVars='***' --user admin" },
+    @{ Text = 'run --params one two three --user admin';         Expected = 'run --params "***" --user admin' },
+    @{ Text = 'run --PASSWORD=secret';                           Expected = 'run --PASSWORD="***"' },
+    @{ Text = 'run --user "admin" --name=Svc';                   Expected = 'run --user "admin" --name=Svc' }
+)
+
+foreach ($case in $maskingCases) {
+    # Act
+    $masked = & $servyModule { param($text) Format-SecureLogMessage -Text $text } $case.Text
+
+    # Assert
+    Assert-InstallForwarding -Condition ($masked -ceq $case.Expected) `
+        -Description "Format-SecureLogMessage turns [$($case.Text)] into [$($case.Expected)]" -ActualArgs @($masked)
+}
+
+Write-Host ""
+
 # ----------------------------------------------------------------
 # Summary Output
 # ----------------------------------------------------------------
