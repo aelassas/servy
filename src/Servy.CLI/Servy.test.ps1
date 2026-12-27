@@ -23,6 +23,8 @@
     when they are whitespace only or a SERVY_* variable is set (#8828).
     Also tests that the public functions pass -Quiet and their own error text
     to servy-cli, and Import-ServyServiceConfig its --config and --path (#8825).
+    Also tests that Invoke-ServyCli passes the environment table and --quiet,
+    masks sensitive output, and honors the exit code and the timeout (#8826).
 
 .NOTES
     Compatible with PowerShell 2.0 and later.
@@ -1141,6 +1143,97 @@ finally {
     Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
     Remove-Variable -Name ServyTestCall -Scope Global -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $forwardingTestFile) { Remove-Item -LiteralPath $forwardingTestFile -Force -ErrorAction SilentlyContinue }
+}
+
+Write-Host ""
+
+# --- 17. Invoke-ServyCli Process Handling (#8826) ---
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host " Running Invoke-ServyCli Process Handling Tests" -ForegroundColor Cyan
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host ""
+
+$servyModule = Get-Module Servy
+$originalCliPath = & $servyModule { $script:ServyCliPath }
+$originalCliFound = & $servyModule { $script:ServyCliFound }
+
+try {
+    # Arrange
+    # cmd.exe stands in for servy-cli: it echoes its arguments and a variable, and exits with any code
+    & $servyModule { param($path) $script:ServyCliPath = $path; $script:ServyCliFound = $true } $env:ComSpec
+
+    # Act
+    $quietOutput = @(& $servyModule { Invoke-ServyCli -Command '/c' -Arguments @('echo', 'first') -Quiet -ErrorContext 'Process test' }) -join '|'
+    $plainOutput = @(& $servyModule { Invoke-ServyCli -Command '/c' -Arguments @('echo', 'first') -ErrorContext 'Process test' }) -join '|'
+
+    # Assert
+    Assert-InstallForwarding -Condition ($quietOutput -ceq 'first --quiet') `
+        -Description "Invoke-ServyCli -Quiet adds --quiet after the arguments" -ActualArgs @($quietOutput)
+    Assert-InstallForwarding -Condition ($plainOutput -ceq 'first') `
+        -Description "Without -Quiet, Invoke-ServyCli passes the arguments only" -ActualArgs @($plainOutput)
+
+    # Act
+    $childValue = @(& $servyModule { Invoke-ServyCli -Command '/c' -Arguments @('echo', '%SERVY_TEST_VALUE%') -EnvironmentVariables @{ SERVY_TEST_VALUE = 'from-table' } -ErrorContext 'Process test' }) -join '|'
+
+    # Assert
+    Assert-InstallForwarding -Condition ($childValue -ceq 'from-table') `
+        -Description "Invoke-ServyCli passes the environment table to the process" -ActualArgs @($childValue)
+    Assert-InstallForwarding -Condition ($null -eq [Environment]::GetEnvironmentVariable('SERVY_TEST_VALUE', 'Process')) `
+        -Description "The environment table does not reach the PowerShell session" -ActualArgs @()
+
+    # Act
+    $exitError = $null
+    try { & $servyModule { Invoke-ServyCli -Command '/c' -Arguments @('exit', '3') -ErrorContext 'Process test' } | Out-Null }
+    catch { $exitError = $_.Exception.Message }
+
+    # Assert
+    Assert-InstallForwarding -Condition ($exitError -ceq 'Process test: Servy CLI exited with code 3. Details: Unknown error') `
+        -Description "A non-zero exit code without output on stderr is an error" -ActualArgs @($exitError)
+
+    # Act
+    $maskedOutput = @(& $servyModule { Invoke-ServyCli -Command '/c' -Arguments @('echo', '--password=out-secret') -ErrorContext 'Process test' }) -join '|'
+    $maskedWarning = @(& $servyModule {
+        Invoke-ServyCli -Command '/c' -Arguments @('echo', '--password=warn-secret', '1>&2') -ErrorContext 'Process test' -WarningVariable cliWarnings -WarningAction SilentlyContinue | Out-Null
+        $cliWarnings
+    }) -join '|'
+    $maskedError = $null
+    try { & $servyModule { Invoke-ServyCli -Command '/c' -Arguments @('echo', '--password=error-secret', '1>&2', '&', 'exit', '3') -ErrorContext 'Process test' -WarningAction SilentlyContinue } | Out-Null }
+    catch { $maskedError = $_.Exception.Message }
+
+    # Assert
+    Assert-InstallForwarding -Condition ($maskedOutput -ceq '--password="***"') `
+        -Description "Invoke-ServyCli masks a sensitive value on stdout" -ActualArgs @($maskedOutput)
+    Assert-InstallForwarding -Condition ($maskedWarning -ceq '--password="***"') `
+        -Description "Invoke-ServyCli masks a sensitive value in the stderr warning" -ActualArgs @($maskedWarning)
+    Assert-InstallForwarding -Condition ($maskedError -ceq 'Process test: Servy CLI exited with code 3. Details: --password="***"') `
+        -Description "Invoke-ServyCli masks a sensitive value in the exit code error" -ActualArgs @($maskedError)
+
+    # Arrange
+    Set-ServyConfig -TimeoutSeconds 1
+
+    # Act
+    $timeoutError = $null
+    try { & $servyModule { Invoke-ServyCli -Command '/c' -Arguments @('echo', '--password=out-secret', '&', 'echo', '--password=error-secret', '1>&2', '&', 'ping', '-n', '20', '127.0.0.1') -ErrorContext 'Process test' } | Out-Null }
+    catch { $timeoutError = $_.Exception.Message }
+
+    # Assert
+    Assert-InstallForwarding -Condition ("$timeoutError" -like 'Process test: Operation timed out after 1 seconds*') `
+        -Description "Set-ServyConfig -TimeoutSeconds limits how long Invoke-ServyCli waits" -ActualArgs @($timeoutError)
+    Assert-InstallForwarding -Condition ("$timeoutError" -match 'Stdout: --password="\*\*\*"' -and "$timeoutError" -match 'Stderr: --password="\*\*\*"' -and "$timeoutError" -notmatch '-secret') `
+        -Description "Invoke-ServyCli masks the partial output in the timeout error" -ActualArgs @($timeoutError)
+}
+catch {
+    $script:TotalTests++
+    $script:FailedTests++
+    Write-Host "  [FAIL] Invoke-ServyCli process tests threw an exception: $_" -ForegroundColor Red
+}
+finally {
+    # The reload restores the default timeout; the path is probed again, as in section 8
+    Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
+    $servyModule = Get-Module Servy
+    if ($null -ne $servyModule) {
+        & $servyModule { param($path, $found) $script:ServyCliPath = $path; $script:ServyCliFound = $found } $originalCliPath $originalCliFound
+    }
 }
 
 Write-Host ""
