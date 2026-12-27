@@ -290,5 +290,21 @@ namespace Servy.Core.UnitTests.Config
 
             return JsonConvert.SerializeObject(new { Name = "BlankService", ExecutablePath = ExePath, UserAccount = account, Password = "ignored" });
         }
+
+        [Fact]
+        public void LimitBlankPasswordUseReader_Default_ReadsTheLsaPolicyValue()
+        {
+            // Arrange
+            // Literal key and value name, not the production constants: a wrong name reads as "absent".
+            var expected = Microsoft.Win32.Registry.GetValue(
+                @"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa", "LimitBlankPasswordUse", null) as int?;
+
+            // Act
+            var actual = ServiceAccounts.LimitBlankPasswordUseReader();
+
+            // Assert
+            Assert.NotNull(expected);
+            Assert.Equal(expected, actual);
+        }
     }
 }
