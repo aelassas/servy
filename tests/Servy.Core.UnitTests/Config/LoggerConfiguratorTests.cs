@@ -200,5 +200,27 @@ namespace Servy.Core.UnitTests.Config
             // Assert
             Assert.Equal((int)LogLevel.Error, TestReflection.GetFieldStatic<int>(typeof(Logger), "_currentLogLevel"));
         }
+
+        [Theory]
+        [InlineData(true)]   // Logger.Initialize(fileName, ...) arm
+        [InlineData(false)]  // Logger.Initialize(...) arm
+        public void ConfigureFromAppSettings_NoLoggingKeys_PassesTheInternalLogDefaultsToTheStaticLogger(bool withLogFileName)
+        {
+            // Arrange
+            // Literal values: the internal log rotates by size and keeps 10 files, while the constants of the
+            // service output logs (DefaultEnableSizeRotation, DefaultMaxRotations, DefaultDateRotationType) say otherwise.
+            var config = new NameValueCollection();
+
+            // Act
+            LoggerConfigurator.ConfigureFromAppSettings(config, logFileName: withLogFileName ? _testFileName : null);
+
+            // Assert
+            Assert.True(TestReflection.GetFieldStatic<bool>(typeof(Logger), "_enableSizeRotation"));
+            Assert.Equal(10, TestReflection.GetFieldStatic<int>(typeof(Logger), "_logRotationSizeMB"));
+            Assert.Equal(DateRotationType.None, TestReflection.GetFieldStatic<DateRotationType>(typeof(Logger), "_dateRotationType"));
+            Assert.Equal(10, TestReflection.GetFieldStatic<int>(typeof(Logger), "_maxBackupLogFiles"));
+            Assert.False(TestReflection.GetFieldStatic<bool>(typeof(Logger), "_useLocalTimeForRotation"));
+            Assert.Equal((int)LogLevel.Info, TestReflection.GetFieldStatic<int>(typeof(Logger), "_currentLogLevel"));
+        }
     }
 }
