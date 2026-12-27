@@ -671,20 +671,21 @@ try {
 
         Write-Host "PASS: Without the lock, a sharing violation on the log is retried and the entry is written." -ForegroundColor Green
 
-        # Arrange: a log that another writer keeps open with FileShare.None for the whole write, once without the
-        # lock (an untrusted mutex owner) and once with it (no other mutex). The Start-Sleep stand-in counts the pauses and
-        # stops a retry loop that never gives up.
+        # Arrange: a log that another writer keeps open for the whole write, once without the lock (an untrusted mutex
+        # owner) and once with it (no other mutex). That writer shares the file, so only an exclusive open is refused. The
+        # Start-Sleep stand-in counts the pauses, checks their length and stops a retry loop that never gives up.
         foreach ($heldCase in @(@{ Squatted = $true; Pauses = 4; Warnings = 2 }, @{ Squatted = $false; Pauses = 0; Warnings = 1 })) {
             $HeldLog = Join-Path $ScriptDir "test_prune_held.log"
             $heldKeeper = $null
             if ($heldCase.Squatted) {
                 $heldKeeper = New-Object System.Threading.Mutex($false, "Global\$(Get-LogMutexName -LogPath $HeldLog)")
             }
-            $heldStream = New-Object System.IO.FileStream($HeldLog, [System.IO.FileMode]::OpenOrCreate, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
+            $heldStream = New-Object System.IO.FileStream($HeldLog, [System.IO.FileMode]::OpenOrCreate, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::ReadWrite)
             $script:HeldPauses = 0
             function Start-Sleep {
                 param([int]$Milliseconds)
                 $script:HeldPauses++
+                if ($Milliseconds -ne 15) { throw "a pause of $Milliseconds ms instead of 15 ms" }
                 if ($script:HeldPauses -gt 20) { throw "the open was retried more than 20 times" }
             }
             try {
