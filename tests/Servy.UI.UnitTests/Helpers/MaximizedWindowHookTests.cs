@@ -2,6 +2,7 @@ using Servy.Testing;
 using Servy.UI.Helpers;
 using System;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Interop;
 using Xunit;
@@ -14,6 +15,8 @@ namespace Servy.UI.UnitTests.Helpers
     /// a native buffer of ten 32-bit integers: <c>ptReserved</c>, <c>ptMaxSize</c>, <c>ptMaxPosition</c>,
     /// <c>ptMinTrackSize</c> and <c>ptMaxTrackSize</c>, each an X and a Y.
     /// </summary>
+    // LogCapture re-initializes the process-wide static Logger, so every class that uses it runs in one collection
+    [Collection("StaticLogger")]
     public class MaximizedWindowHookTests
     {
         /// <summary>
@@ -304,6 +307,44 @@ namespace Servy.UI.UnitTests.Helpers
                     Assert.Equal(
                         new[] { 9000, 9001, expected.Value.Width, expected.Value.Height, expected.Value.X, expected.Value.Y, 9006, 9007, 9008, 9009 },
                         ReadMinMaxInfo(lParam));
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(lParam);
+                    hook.Dispose();
+                    window.Close();
+                }
+            });
+        }
+
+        [Fact]
+        public void WindowProc_ApplyingTheBoundsThrows_LogsAWarningAndLeavesHandledAndStructure()
+        {
+            Servy.Testing.Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                // The window belongs to this STA thread, so its properties throw when they are read from another one
+                var window = new Window { ShowInTaskbar = false, ShowActivated = false };
+                window.Show();
+                var hwnd = new WindowInteropHelper(window).Handle;
+                var hook = MaximizedWindowHook.Attach(window);
+                var lParam = AllocateMinMaxInfo();
+                try
+                {
+                    var args = new object[] { hwnd, 0x0024, IntPtr.Zero, lParam, false };
+                    object result = null;
+
+                    // Act
+                    string log = LogCapture.Run(() =>
+                    {
+                        result = Task.Run(() => TestReflection.InvokeNonPublic(hook, "WindowProc", args)).GetAwaiter().GetResult();
+                    });
+
+                    // Assert
+                    Assert.Equal(IntPtr.Zero, (IntPtr)result);
+                    Assert.False((bool)args[4]);
+                    Assert.Equal(new[] { 9000, 9001, 9002, 9003, 9004, 9005, 9006, 9007, 9008, 9009 }, ReadMinMaxInfo(lParam));
+                    Assert.Contains("Failed to fit the maximized window to the work area:", log);
                 }
                 finally
                 {
