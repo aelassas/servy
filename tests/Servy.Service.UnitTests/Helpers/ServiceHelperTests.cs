@@ -886,6 +886,27 @@ namespace Servy.Service.UnitTests.Helpers
             mockLog.Verify(l => l.Error(It.IsAny<string>(), It.IsAny<Exception>()), Times.Never);
         }
 
+        [Fact]
+        public void RestartProcess_NoOldProcess_StartsTheNewOneWithoutAWarning()
+        {
+            // Arrange
+            // The service passes null when it no longer holds a child process.
+            var mockLog = new Mock<IServyLogger>();
+            bool started = false;
+            StartProcessCallback startAction = (exe, args, dir, env, allowOverriddenRuntimeVars, ct) => started = true;
+
+            // Act
+            var exception = Record.Exception(() => _helper.RestartProcess(
+                null, startAction, "exe", "args", "dir", new List<EnvironmentVariable>(), false, mockLog.Object, 1000, TestContext.Current.CancellationToken));
+
+            // Assert
+            Assert.Null(exception);
+            Assert.True(started);
+            mockLog.Verify(l => l.Info("Process restarted.", It.IsAny<Exception>()), Times.Once);
+            mockLog.Verify(l => l.Warn(It.IsAny<string>(), It.IsAny<Exception>()), Times.Never);
+            mockLog.Verify(l => l.Error(It.IsAny<string>(), It.IsAny<Exception>()), Times.Never);
+        }
+
         #endregion
 
         #region RestartService Tests
