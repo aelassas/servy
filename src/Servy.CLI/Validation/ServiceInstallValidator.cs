@@ -166,6 +166,7 @@ namespace Servy.CLI.Validation
 
             // Only the update command can turn a setting off
             var update = opts as UpdateServiceOptions;
+            var blankClears = update != null;
             var preserveServiceState = MapFlag(opts.PreserveServiceState, nameof(opts.PreserveServiceState), update?.DisablePreserveServiceState == true, nameof(UpdateServiceOptions.DisablePreserveServiceState), existing.PreserveServiceState, ref internalError);
             var enableConsoleUI = MapFlag(opts.EnableConsoleUI, nameof(opts.EnableConsoleUI), update?.DisableConsoleUI == true, nameof(UpdateServiceOptions.DisableConsoleUI), existing.EnableConsoleUI, ref internalError);
             var enableSizeRotation = MapFlag(opts.EnableSizeRotation || opts.EnableRotation, opts.EnableRotation && !opts.EnableSizeRotation ? nameof(opts.EnableRotation) : nameof(opts.EnableSizeRotation), update?.DisableSizeRotation == true, nameof(UpdateServiceOptions.DisableSizeRotation), existing.EnableSizeRotation, ref internalError);
@@ -203,18 +204,18 @@ namespace Servy.CLI.Validation
             dto = new ServiceDto
             {
                 Name = serviceName ?? string.Empty,
-                DisplayName = opts.ServiceDisplayName ?? existing.DisplayName ?? string.Empty,
-                Description = opts.ServiceDescription ?? existing.Description,
+                DisplayName = MapText(opts.ServiceDisplayName, existing.DisplayName, blankClears) ?? string.Empty,
+                Description = MapText(opts.ServiceDescription, existing.Description, blankClears),
                 ExecutablePath = processPath ?? existing.ExecutablePath,
-                StartupDirectory = opts.StartupDirectory ?? existing.StartupDirectory,
-                Parameters = opts.ProcessParameters ?? existing.Parameters,
+                StartupDirectory = MapText(opts.StartupDirectory, existing.StartupDirectory, blankClears),
+                Parameters = MapText(opts.ProcessParameters, existing.Parameters, blankClears),
                 StartupType = startupType,
                 PreserveServiceState = preserveServiceState,
                 PreservedStartupType = preservedStartupType,
                 Priority = priority,
-                CpuAffinity = opts.CpuAffinity ?? existing.CpuAffinity,
-                StdoutPath = opts.StdoutPath ?? existing.StdoutPath,
-                StderrPath = opts.StderrPath ?? existing.StderrPath,
+                CpuAffinity = MapText(opts.CpuAffinity, existing.CpuAffinity, blankClears),
+                StdoutPath = MapText(opts.StdoutPath, existing.StdoutPath, blankClears),
+                StderrPath = MapText(opts.StderrPath, existing.StderrPath, blankClears),
                 EnableConsoleUI = enableConsoleUI,
                 EnableSizeRotation = enableSizeRotation,
                 RotationSize = rotationSize,
@@ -228,41 +229,41 @@ namespace Servy.CLI.Validation
                 RecoveryAction = recoveryAction,
                 RecoveryOnCleanExit = recoveryOnCleanExit,
                 MaxRestartAttempts = maxRestartAttempts,
-                HeartbeatUrl = opts.HeartbeatUrl ?? existing.HeartbeatUrl,
+                HeartbeatUrl = MapText(opts.HeartbeatUrl, existing.HeartbeatUrl, blankClears),
                 HeartbeatUrlTimeoutSeconds = heartbeatUrlTimeout,
                 EnableHeartbeatUrlFlags = enableHeartbeatUrlFlags,
-                FailureProgramPath = opts.FailureProgramPath ?? existing.FailureProgramPath,
-                FailureProgramStartupDirectory = opts.FailureProgramStartupDir ?? existing.FailureProgramStartupDirectory,
-                FailureProgramParameters = opts.FailureProgramParameters ?? existing.FailureProgramParameters,
-                EnvironmentVariables = opts.EnvironmentVariables ?? existing.EnvironmentVariables,
+                FailureProgramPath = MapText(opts.FailureProgramPath, existing.FailureProgramPath, blankClears),
+                FailureProgramStartupDirectory = MapText(opts.FailureProgramStartupDir, existing.FailureProgramStartupDirectory, blankClears),
+                FailureProgramParameters = MapText(opts.FailureProgramParameters, existing.FailureProgramParameters, blankClears),
+                EnvironmentVariables = MapText(opts.EnvironmentVariables, existing.EnvironmentVariables, blankClears),
                 AllowOverriddenRuntimeVars = allowOverriddenRuntimeVars,
-                ServiceDependencies = opts.ServiceDependencies ?? existing.ServiceDependencies,
+                ServiceDependencies = MapText(opts.ServiceDependencies, existing.ServiceDependencies, blankClears),
                 UserAccount = account,
                 Password = password,
                 RunAsLocalSystem = runAsLocalSystem,
-                PreLaunchExecutablePath = opts.PreLaunchPath ?? existing.PreLaunchExecutablePath,
-                PreLaunchStartupDirectory = opts.PreLaunchStartupDir ?? existing.PreLaunchStartupDirectory,
-                PreLaunchParameters = opts.PreLaunchParameters ?? existing.PreLaunchParameters,
-                PreLaunchEnvironmentVariables = opts.PreLaunchEnvironmentVariables ?? existing.PreLaunchEnvironmentVariables,
-                PreLaunchStdoutPath = opts.PreLaunchStdoutPath ?? existing.PreLaunchStdoutPath,
-                PreLaunchStderrPath = opts.PreLaunchStderrPath ?? existing.PreLaunchStderrPath,
+                PreLaunchExecutablePath = MapText(opts.PreLaunchPath, existing.PreLaunchExecutablePath, blankClears),
+                PreLaunchStartupDirectory = MapText(opts.PreLaunchStartupDir, existing.PreLaunchStartupDirectory, blankClears),
+                PreLaunchParameters = MapText(opts.PreLaunchParameters, existing.PreLaunchParameters, blankClears),
+                PreLaunchEnvironmentVariables = MapText(opts.PreLaunchEnvironmentVariables, existing.PreLaunchEnvironmentVariables, blankClears),
+                PreLaunchStdoutPath = MapText(opts.PreLaunchStdoutPath, existing.PreLaunchStdoutPath, blankClears),
+                PreLaunchStderrPath = MapText(opts.PreLaunchStderrPath, existing.PreLaunchStderrPath, blankClears),
                 PreLaunchTimeoutSeconds = preLaunchTimeout,
                 PreLaunchRetryAttempts = preLaunchRetryAttempts,
                 PreLaunchIgnoreFailure = preLaunchIgnoreFailure,
-                PostLaunchExecutablePath = opts.PostLaunchPath ?? existing.PostLaunchExecutablePath,
-                PostLaunchStartupDirectory = opts.PostLaunchStartupDir ?? existing.PostLaunchStartupDirectory,
-                PostLaunchParameters = opts.PostLaunchParameters ?? existing.PostLaunchParameters,
+                PostLaunchExecutablePath = MapText(opts.PostLaunchPath, existing.PostLaunchExecutablePath, blankClears),
+                PostLaunchStartupDirectory = MapText(opts.PostLaunchStartupDir, existing.PostLaunchStartupDirectory, blankClears),
+                PostLaunchParameters = MapText(opts.PostLaunchParameters, existing.PostLaunchParameters, blankClears),
                 EnableDebugLogs = enableDebugLogs,
                 StartTimeout = startTimeout,
                 StopTimeout = stopTimeout,
-                PreStopExecutablePath = opts.PreStopPath ?? existing.PreStopExecutablePath,
-                PreStopStartupDirectory = opts.PreStopStartupDir ?? existing.PreStopStartupDirectory,
-                PreStopParameters = opts.PreStopParameters ?? existing.PreStopParameters,
+                PreStopExecutablePath = MapText(opts.PreStopPath, existing.PreStopExecutablePath, blankClears),
+                PreStopStartupDirectory = MapText(opts.PreStopStartupDir, existing.PreStopStartupDirectory, blankClears),
+                PreStopParameters = MapText(opts.PreStopParameters, existing.PreStopParameters, blankClears),
                 PreStopTimeoutSeconds = preStopTimeout,
                 PreStopLogAsError = preStopLogAsError,
-                PostStopExecutablePath = opts.PostStopPath ?? existing.PostStopExecutablePath,
-                PostStopStartupDirectory = opts.PostStopStartupDir ?? existing.PostStopStartupDirectory,
-                PostStopParameters = opts.PostStopParameters ?? existing.PostStopParameters
+                PostStopExecutablePath = MapText(opts.PostStopPath, existing.PostStopExecutablePath, blankClears),
+                PostStopStartupDirectory = MapText(opts.PostStopStartupDir, existing.PostStopStartupDirectory, blankClears),
+                PostStopParameters = MapText(opts.PostStopParameters, existing.PostStopParameters, blankClears)
             };
 
             error = null;
@@ -287,6 +288,20 @@ namespace Servy.CLI.Validation
             }
 
             return enable || (stored == true && !disable);
+        }
+
+        /// <summary>
+        /// Resolves a text setting from its option and its stored value.
+        /// </summary>
+        /// <param name="val">The option value, or <see langword="null"/> when the option was not given.</param>
+        /// <param name="stored">The stored value, which is kept when the option was not given.</param>
+        /// <param name="blankClears">Whether a whitespace-only option clears the setting, as an empty one does. Only the update command does this; the password is not a text setting, because spaces can be part of it.</param>
+        /// <returns>The value of the setting.</returns>
+        private static string? MapText(string? val, string? stored, bool blankClears)
+        {
+            if (val == null) return stored;
+
+            return blankClears && string.IsNullOrWhiteSpace(val) ? string.Empty : val;
         }
 
         /// <summary>

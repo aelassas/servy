@@ -1707,7 +1707,7 @@ function Update-ServyService {
             Requires Administrator privileges.
 
             A switch turns a setting on, and the same switch with $false turns it off (e.g., -EnableHealth:$false).
-            An empty string clears an optional text parameter (e.g., -Description "").
+            An empty or whitespace-only string clears an optional text parameter (e.g., -Description "").
 
             Windows service settings (display name, description, startup type, dependencies, service account and stop
             timeouts) are applied at once. Restart the service for the other changes to take effect.
@@ -1962,7 +1962,7 @@ function Update-ServyService {
         [string] $Path,
 
         [ValidateScript({
-            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
+            if (([string]$_).Trim() -eq "" -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
             else { throw "Startup directory not found: $_" }
           })]
         [string] $StartupDir,
@@ -1990,10 +1990,10 @@ function Update-ServyService {
         [switch] $EnableConsoleUI,
 
         # Logging
-        [ValidateScript({ [string]::IsNullOrEmpty($_) -or (& $script:ParentDirectoryExists) })]
+        [ValidateScript({ ([string]$_).Trim() -eq "" -or (& $script:ParentDirectoryExists) })]
         [string] $Stdout,
 
-        [ValidateScript({ [string]::IsNullOrEmpty($_) -or (& $script:ParentDirectoryExists) })]
+        [ValidateScript({ ([string]$_).Trim() -eq "" -or (& $script:ParentDirectoryExists) })]
         [string] $Stderr,
 
         # Timeouts
@@ -2047,13 +2047,13 @@ function Update-ServyService {
         [switch] $EnableHeartbeatUrlFlags,
 
         [ValidateScript({
-            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf)) { $true }
+            if (([string]$_).Trim() -eq "" -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf)) { $true }
             else { throw "Failure program executable not found: $_" }
           })]
         [string] $FailureProgramPath,
 
         [ValidateScript({
-            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
+            if (([string]$_).Trim() -eq "" -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
             else { throw "Failure program startup directory not found: $_" }
           })]
         [string] $FailureProgramStartupDir,
@@ -2073,7 +2073,7 @@ function Update-ServyService {
             else { throw "Value exceeds the maximum length of $script:ServySensitiveValueMaxLength characters (to stay within the Windows environment-block limit)." }
         })]
         [ValidateScript({
-            if ([string]::IsNullOrEmpty($_) -or $_ -match $script:EnvVarValidationPattern) { $true }
+            if (([string]$_).Trim() -eq "" -or $_ -match $script:EnvVarValidationPattern) { $true }
             else { throw "Invalid -EnvVars format. Expected KEY=VALUE pairs separated by ';' (for example 'A=1; B=2'). Escape a literal ';', '=', '\' or '`"' inside a value as '\;', '\=', '\\' or '\`"'." }
         })]
         [string] $EnvVars,
@@ -2091,13 +2091,13 @@ function Update-ServyService {
 
         # Pre-launch
         [ValidateScript({
-            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf)) { $true }
+            if (([string]$_).Trim() -eq "" -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf)) { $true }
             else { throw "Pre-launch executable not found: $_" }
           })]
         [string] $PreLaunchPath,
 
         [ValidateScript({
-            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
+            if (([string]$_).Trim() -eq "" -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
             else { throw "Pre-launch startup directory not found: $_" }
           })]
         [string] $PreLaunchStartupDir,
@@ -2113,15 +2113,15 @@ function Update-ServyService {
             else { throw "Value exceeds the maximum length of $script:ServySensitiveValueMaxLength characters (to stay within the Windows environment-block limit)." }
         })]
         [ValidateScript({
-            if ([string]::IsNullOrEmpty($_) -or $_ -match $script:EnvVarValidationPattern) { $true }
+            if (([string]$_).Trim() -eq "" -or $_ -match $script:EnvVarValidationPattern) { $true }
             else { throw "Invalid -PreLaunchEnv format. Expected KEY=VALUE pairs separated by ';' (for example 'A=1; B=2'). Escape a literal ';', '=', '\' or '`"' inside a value as '\;', '\=', '\\' or '\`"'." }
         })]
         [string] $PreLaunchEnv,
 
-        [ValidateScript({ [string]::IsNullOrEmpty($_) -or (& $script:ParentDirectoryExists) })]
+        [ValidateScript({ ([string]$_).Trim() -eq "" -or (& $script:ParentDirectoryExists) })]
         [string] $PreLaunchStdout,
 
-        [ValidateScript({ [string]::IsNullOrEmpty($_) -or (& $script:ParentDirectoryExists) })]
+        [ValidateScript({ ([string]$_).Trim() -eq "" -or (& $script:ParentDirectoryExists) })]
         [string] $PreLaunchStderr,
 
         [ValidateRange(0, 86400)]
@@ -2134,13 +2134,13 @@ function Update-ServyService {
 
         # Post-launch
         [ValidateScript({
-            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf)) { $true }
+            if (([string]$_).Trim() -eq "" -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf)) { $true }
             else { throw "Post-launch executable not found: $_" }
           })]
         [string] $PostLaunchPath,
 
         [ValidateScript({
-            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
+            if (([string]$_).Trim() -eq "" -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
             else { throw "Post-launch startup directory not found: $_" }
           })]
         [string] $PostLaunchStartupDir,
@@ -2156,13 +2156,13 @@ function Update-ServyService {
 
         # Pre-stop
         [ValidateScript({
-            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf)) { $true }
+            if (([string]$_).Trim() -eq "" -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf)) { $true }
             else { throw "Pre-stop executable not found: $_" }
           })]
         [string] $PreStopPath,
 
         [ValidateScript({
-            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
+            if (([string]$_).Trim() -eq "" -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
             else { throw "Pre-stop startup directory not found: $_" }
           })]
         [string] $PreStopStartupDir,
@@ -2180,13 +2180,13 @@ function Update-ServyService {
 
         # Post-stop
         [ValidateScript({
-            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf)) { $true }
+            if (([string]$_).Trim() -eq "" -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Leaf)) { $true }
             else { throw "Post-stop executable not found: $_" }
           })]
         [string] $PostStopPath,
 
         [ValidateScript({
-            if ([string]::IsNullOrEmpty($_) -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
+            if (([string]$_).Trim() -eq "" -or (Test-ServyLiteralPath ([Environment]::ExpandEnvironmentVariables($_)) -PathType Container)) { $true }
             else { throw "Post-stop startup directory not found: $_" }
           })]
         [string] $PostStopStartupDir,
@@ -2236,25 +2236,28 @@ function Update-ServyService {
     $secureEnv = Get-ServySecureEnvironment -BoundParams $PSBoundParameters
 
     # A blank environment variable is ignored by the CLI, so clearing a sensitive value needs the option itself.
-    # An empty string is not a secret, so it may be on the command line.
+    # An empty string is not a secret, so it may be on the command line. The empty variable hides one set in this
+    # session, which would win over the option.
+    # PowerShell Parameter Name => CLI option, environment variable
     $sensitiveMapping = @{
-        "Params"               = "--params"
-        "EnvVars"              = "--envVars"
-        "FailureProgramParams" = "--failureProgramParams"
-        "PreLaunchParams"      = "--preLaunchParams"
-        "PreLaunchEnv"         = "--preLaunchEnv"
-        "PostLaunchParams"     = "--postLaunchParams"
-        "PreStopParams"        = "--preStopParams"
-        "PostStopParams"       = "--postStopParams"
-        "HeartbeatUrl"         = "--heartbeatUrl"
+        "Params"               = @("--params", $script:ServyProcessParametersEnvVar)
+        "EnvVars"              = @("--envVars", $script:ServyEnvironmentVariablesEnvVar)
+        "FailureProgramParams" = @("--failureProgramParams", $script:ServyFailureProgramParametersEnvVar)
+        "PreLaunchParams"      = @("--preLaunchParams", $script:ServyPreLaunchParametersEnvVar)
+        "PreLaunchEnv"         = @("--preLaunchEnv", $script:ServyPreLaunchEnvironmentVariablesEnvVar)
+        "PostLaunchParams"     = @("--postLaunchParams", $script:ServyPostLaunchParametersEnvVar)
+        "PreStopParams"        = @("--preStopParams", $script:ServyPreStopParametersEnvVar)
+        "PostStopParams"       = @("--postStopParams", $script:ServyPostStopParametersEnvVar)
+        "HeartbeatUrl"         = @("--heartbeatUrl", $script:ServyHeartbeatUrlEnvVar)
     }
     foreach ($paramName in $sensitiveMapping.Keys) {
         if ($PSBoundParameters.ContainsKey($paramName) -and ([string]$PSBoundParameters[$paramName]).Trim() -eq "") {
-            $argsList = Add-Arg $argsList $sensitiveMapping[$paramName] "" -AllowEmpty
+            $secureEnv[$sensitiveMapping[$paramName][1]] = ""
+            $argsList = Add-Arg $argsList $sensitiveMapping[$paramName][0] "" -AllowEmpty
         }
     }
+    # Spaces can be part of a password, so only an empty one clears it
     if ($PSBoundParameters.ContainsKey('Password') -and $Password.Length -eq 0) {
-        # The empty variable hides one set in this session, which would win over the option
         $secureEnv[$script:ServyPasswordEnvVar] = ""
         $argsList = Add-Arg $argsList "--password" "" -AllowEmpty
     }

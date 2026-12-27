@@ -8,7 +8,7 @@ namespace Servy.CLI.Options
     /// Changes the configuration of an existing service; every option that is omitted keeps its stored value.
     /// </summary>
     /// <remarks>
-    /// A text option given as an empty string clears the stored value, and a numeric or enumerated one goes back to its
+    /// A text option given as an empty or whitespace-only string clears the stored value, and a numeric or enumerated one goes back to its
     /// default. The boolean options are the switches of <c>install</c>, which turn a setting on, and a <c>--disable*</c>
     /// switch for each of them, which turns it off.
     /// </remarks>
