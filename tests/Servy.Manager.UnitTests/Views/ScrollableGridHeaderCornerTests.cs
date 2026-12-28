@@ -386,7 +386,7 @@ namespace Servy.Manager.UnitTests.Views
         }
 
         /// <summary>
-        /// Verifies that the header row is clipped where the corner starts at every horizontal scroll position, while column
+        /// Verifies that the header row is clipped where the corner starts at five sampled scroll positions, while column
         /// headers continue beyond it.
         /// </summary>
         /// <param name="gridName">The name of the grid.</param>
