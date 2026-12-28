@@ -50,6 +50,25 @@ namespace Servy.Manager.UnitTests.Utils
         }
 
         [Fact]
+        public void ClearOnClickOutside_ClickOnANestedElementOutsideTheGrid_ClearsTheSelection()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                var grid = CreateTabWithSelectedRows(out var tabContent, out var label);
+                tabContent.Children.Remove(label);
+                tabContent.Children.Add(new Border { Child = label });
+
+                // Act
+                var cleared = OutsideClickSelection.ClearOnClickOutside(label, tabContent, grid);
+
+                // Assert
+                Assert.True(cleared);
+                Assert.Empty(grid.SelectedItems);
+            });
+        }
+
+        [Fact]
         public void ClearOnClickOutside_ClickOnAnotherTab_KeepsTheSelection()
         {
             Helper.RunOnSTA(() =>
