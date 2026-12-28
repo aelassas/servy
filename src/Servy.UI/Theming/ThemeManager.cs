@@ -15,15 +15,31 @@ namespace Servy.UI.Theming
         /// <summary>The settings key holding the selected theme.</summary>
         public const string ThemeSettingKey = "Theme";
 
+        /// <summary>Pack URI of the light theme resource dictionary.</summary>
         private const string LightDictionarySource = "pack://application:,,,/Servy.UI;component/Theming/ThemeLight.xaml";
+
+        /// <summary>Pack URI of the dark theme resource dictionary.</summary>
         private const string DarkDictionarySource = "pack://application:,,,/Servy.UI;component/Theming/ThemeDark.xaml";
 
+        /// <summary>The application instance currently tracked for system preference changes.</summary>
         private static Application? _application;
+
+        /// <summary>The theme last requested through <see cref="Apply(Application, AppTheme)"/>.</summary>
         private static AppTheme _requestedTheme = AppTheme.System;
+
+        /// <summary>The theme resource dictionary currently inserted into the application's merged dictionaries.</summary>
         private static ResourceDictionary? _activeDictionary;
+
+        /// <summary>Indicates whether <see cref="OnUserPreferenceChanged"/> is currently subscribed to system events.</summary>
         private static bool _systemEventsAttached;
+
+        /// <summary>The application instance to which the active palette was last applied.</summary>
         private static Application? _appliedApplication;
+
+        /// <summary>The resolved light or dark theme of the palette last applied.</summary>
         private static AppTheme? _appliedEffectiveTheme;
+
+        /// <summary>Indicates whether the palette last applied was the high-contrast palette.</summary>
         private static bool _appliedHighContrast;
 
         /// <summary>
@@ -261,6 +277,15 @@ namespace Servy.UI.Theming
             }
         }
 
+        /// <summary>
+        /// Resolves <see cref="AppTheme.System"/> to <see cref="AppTheme.Light"/> or <see cref="AppTheme.Dark"/> using the
+        /// Windows <c>AppsUseLightTheme</c> personalization setting.
+        /// </summary>
+        /// <param name="theme">The requested application theme.</param>
+        /// <returns>
+        /// <paramref name="theme"/> when it is already explicit; otherwise <see cref="AppTheme.Dark"/> when
+        /// <c>AppsUseLightTheme</c> is <c>0</c>, or <see cref="AppTheme.Light"/> in all other cases including read failures.
+        /// </returns>
         private static AppTheme ResolveEffectiveTheme(AppTheme theme)
         {
             if (theme != AppTheme.System)
@@ -284,6 +309,13 @@ namespace Servy.UI.Theming
             return AppTheme.Light;
         }
 
+        /// <summary>
+        /// Builds and installs the matching palette dictionary if the application, effective theme, high-contrast state,
+        /// or high-contrast system colors have changed since the last application.
+        /// </summary>
+        /// <param name="app">The application whose merged dictionaries are updated.</param>
+        /// <param name="effective">The resolved light or dark theme.</param>
+        /// <param name="highContrast"><see langword="true"/> to apply the system-color high-contrast palette; otherwise <see langword="false"/>.</param>
         private static void ApplyPalette(Application app, AppTheme effective, bool highContrast)
         {
             // The high-contrast palette is a snapshot of the system colors, so another contrast theme needs a new one.
@@ -314,6 +346,12 @@ namespace Servy.UI.Theming
             _appliedHighContrastColors = highContrastColors;
         }
 
+        /// <summary>
+        /// Replaces the existing Servy theme dictionary (or the last applied dictionary) with <paramref name="dictionary"/>
+        /// at index 0 of the application's merged dictionaries.
+        /// </summary>
+        /// <param name="app">The application whose merged dictionaries are updated.</param>
+        /// <param name="dictionary">The new theme resource dictionary to insert.</param>
         private static void ReplaceThemeDictionary(Application app, ResourceDictionary dictionary)
         {
             var merged = app.Resources.MergedDictionaries;
@@ -327,6 +365,11 @@ namespace Servy.UI.Theming
             merged.Insert(0, dictionary);
         }
 
+        /// <summary>
+        /// Determines whether a resource dictionary is one of the Servy theme palette dictionaries.
+        /// </summary>
+        /// <param name="dictionary">The resource dictionary to inspect.</param>
+        /// <returns><see langword="true"/> if the dictionary's source URI contains <c>Servy.UI;component/Theming/Theme</c>; otherwise <see langword="false"/>.</returns>
         private static bool IsThemeDictionary(ResourceDictionary dictionary)
         {
             var source = dictionary.Source?.ToString() ?? string.Empty;
@@ -368,6 +411,11 @@ namespace Servy.UI.Theming
             return brush;
         }
 
+        /// <summary>
+        /// Builds the high-contrast resource dictionary from the current <see cref="SystemColors"/> brushes and
+        /// WCAG-checked dependency status colors.
+        /// </summary>
+        /// <returns>A resource dictionary containing every key defined by the light and dark palettes.</returns>
         private static ResourceDictionary CreateHighContrastDictionary()
         {
             // Read from the brush used as PanelBackgroundBrush below, so the status colors always match that background.
@@ -390,7 +438,7 @@ namespace Servy.UI.Theming
                 ["MenuDividerOpacity"] = 1.0,
                 ["RowHoverBrush"] = SystemColors.ControlBrush,
                 ["CheckedRowBackgroundBrush"] = SystemColors.ControlBrush,
-                ["GraphGridBrush"] = Brushes.Transparent,
+                ["GraphGridBrush"] = CreateFrozenGraphGridBrush(SystemColors.ControlDarkBrush),
                 ["MenuGutterBrush"] = Brushes.Transparent,
                 ["PrimaryTextBrush"] = SystemColors.WindowTextBrush,
                 ["SecondaryTextBrush"] = SystemColors.GrayTextBrush,
@@ -434,6 +482,11 @@ namespace Servy.UI.Theming
             return dictionary;
         }
 
+        /// <summary>
+        /// Subscribes once to <see cref="SystemEvents.UserPreferenceChanged"/> and registers an <see cref="Application.Exit"/>
+        /// handler to unsubscribe and reset tracked state.
+        /// </summary>
+        /// <param name="app">The application whose exit event detaches the system event subscription.</param>
         private static void AttachSystemEvents(Application app)
         {
             if (_systemEventsAttached)
@@ -464,6 +517,12 @@ namespace Servy.UI.Theming
             };
         }
 
+        /// <summary>
+        /// Handles Windows user preference changes and reapplies the palette on the application dispatcher when general,
+        /// color, or visual style settings change.
+        /// </summary>
+        /// <param name="sender">The event source.</param>
+        /// <param name="e">The preference change event arguments containing the affected category.</param>
         private static void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
         {
             if (e.Category != UserPreferenceCategory.General &&
@@ -485,6 +544,31 @@ namespace Servy.UI.Theming
                 var effective = highContrast ? AppTheme.Light : ResolveEffectiveTheme(_requestedTheme);
                 ApplyPalette(app, effective, highContrast);
             });
+        }
+
+        /// <summary>
+        /// Creates a frozen tiled 40×20 grid <see cref="DrawingBrush"/> for performance graphs in the high-contrast palette.
+        /// </summary>
+        /// <param name="penBrush">The brush used to draw the horizontal and vertical grid lines.</param>
+        /// <returns>The frozen tiled grid brush.</returns>
+        private static DrawingBrush CreateFrozenGraphGridBrush(Brush penBrush)
+        {
+            var geometry = new GeometryGroup();
+            geometry.Children.Add(new LineGeometry(new Point(0, 20), new Point(40, 20)));
+            geometry.Children.Add(new LineGeometry(new Point(40, 0), new Point(40, 20)));
+
+            var pen = new Pen(penBrush, 1);
+            var drawing = new GeometryDrawing(brush: null, pen: pen, geometry: geometry);
+
+            var brush = new DrawingBrush(drawing)
+            {
+                TileMode = TileMode.Tile,
+                Viewport = new Rect(0, 0, 40, 20),
+                ViewportUnits = BrushMappingMode.Absolute,
+                Stretch = Stretch.None
+            };
+            brush.Freeze();
+            return brush;
         }
     }
 }

@@ -150,6 +150,32 @@ namespace Servy.UI.UnitTests.Theming
         }
 
         /// <summary>
+        /// Verifies that the high-contrast palette draws the performance graph grid as a frozen tiled
+        /// <see cref="System.Windows.Media.DrawingBrush"/> using <see cref="SystemColors.ControlDarkBrush"/>.
+        /// </summary>
+        [Fact]
+        public void HighContrastDictionary_GraphGridBrush_IsAFrozenDrawingBrushUsingControlDark()
+        {
+            // Arrange
+            var expectedColor = Helper.RunOnSTA(() => SystemColors.ControlDarkColor);
+
+            // Act
+            var actual = Helper.RunOnSTA(() =>
+            {
+                var dictionary = (ResourceDictionary)TestReflection.InvokeNonPublicStatic(typeof(ThemeManager), "CreateHighContrastDictionary")!;
+                var brush = Assert.IsType<System.Windows.Media.DrawingBrush>(dictionary["GraphGridBrush"]);
+                var drawing = Assert.IsType<System.Windows.Media.GeometryDrawing>(brush.Drawing);
+                var penBrush = Assert.IsType<System.Windows.Media.SolidColorBrush>(drawing.Pen.Brush);
+                return (brush.IsFrozen, brush.TileMode, penBrush.Color);
+            });
+
+            // Assert
+            Assert.True(actual.IsFrozen);
+            Assert.Equal(System.Windows.Media.TileMode.Tile, actual.TileMode);
+            Assert.Equal(expectedColor, actual.Color);
+        }
+
+        /// <summary>
         /// Verifies that the light palette defines the menu bar, tab header and progress bar surfaces of issue #8506,
         /// which the two other tests then require in the dark and high-contrast palettes too.
         /// </summary>
