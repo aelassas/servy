@@ -1332,6 +1332,21 @@ $maxLength = & $servyModule { $script:ServySensitiveValueMaxLength }
 $longestValue = 'A=' + ('x' * ($maxLength - 2))
 $limitedParams = @('Params', 'EnvVars', 'FailureProgramParams', 'PreLaunchParams', 'PreLaunchEnv', 'PostLaunchParams', 'PreStopParams', 'PostStopParams')
 
+# The numeric parameters with the range both functions must enforce; kept here so a change to a [ValidateRange] attribute fails a check
+$numericRanges = [ordered]@{
+    StartTimeout               = 1, 86400
+    StopTimeout                = 1, 86400
+    RotationSize               = 1, 10240
+    MaxRotations               = 0, 10000
+    HeartbeatInterval          = 5, 86400
+    MaxFailedChecks            = 1, 100000
+    MaxRestartAttempts         = 0, 100000
+    HeartbeatUrlTimeoutSeconds = 2, 30
+    PreLaunchTimeout           = 0, 86400
+    PreLaunchRetryAttempts     = 0, 100000
+    PreStopTimeout             = 0, 86400
+}
+
 try {
     & $servyModule {
         function script:Assert-Administrator { }
@@ -1372,6 +1387,31 @@ try {
             # Assert
             Assert-InstallForwarding -Condition ($callsForLongest -eq 1 -and $global:ServyTestCliCalls -eq 1 -and "$checkError".Contains("exceeds the maximum length of $maxLength characters")) `
                 -Description "$function accepts $maxLength characters in -$name and refuses one more" -ActualArgs @($checkError)
+        }
+        foreach ($rangeName in $numericRanges.Keys) {
+            $low, $high = $numericRanges[$rangeName]
+            foreach ($rangeValue in @(($low - 1), $low, $high, ($high + 1))) {
+                # Arrange
+                $global:ServyTestCliCalls = 0
+                $rangeParams = @{ Name = 'Svc'; Path = $checkTestExe; $rangeName = $rangeValue }
+                $isInRange = ($rangeValue -eq $low -or $rangeValue -eq $high)
+
+                # Act
+                $rangeFailure = $null
+                try { & $function @rangeParams }
+                catch [System.Management.Automation.ParameterBindingException] { $rangeFailure = $_.Exception }
+
+                # Assert
+                if ($isInRange) {
+                    $rangeOk = ($null -eq $rangeFailure -and $global:ServyTestCliCalls -eq 1)
+                    $rangeDescription = "$function accepts -$rangeName $rangeValue, the end of its range [$low, $high]"
+                }
+                else {
+                    $rangeOk = ($null -ne $rangeFailure -and $rangeFailure.ParameterName -eq $rangeName -and $global:ServyTestCliCalls -eq 0)
+                    $rangeDescription = "$function refuses -$rangeName $rangeValue, just outside its range [$low, $high], before servy-cli runs"
+                }
+                Assert-InstallForwarding -Condition $rangeOk -Description $rangeDescription -ActualArgs @($rangeValue, "$rangeFailure")
+            }
         }
     }
 
