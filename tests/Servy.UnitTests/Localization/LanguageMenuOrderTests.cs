@@ -1,6 +1,7 @@
 using Servy.Core.Config;
 using Servy.UI.Localization;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 namespace Servy.UnitTests.Localization
 {
@@ -48,7 +49,7 @@ namespace Servy.UnitTests.Localization
                 AppLanguage.Korean,
             };
             var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy", "Views", "MainWindow.xaml");
-            var xaml = File.ReadAllText(path);
+            var xaml = ReadXamlWithoutComments(path);
 
             // Act
             var actual = CommandParameterPattern.Matches(xaml)
@@ -72,7 +73,7 @@ namespace Servy.UnitTests.Localization
         {
             // Arrange
             var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy", "Views", "MainWindow.xaml");
-            var xaml = File.ReadAllText(path);
+            var xaml = ReadXamlWithoutComments(path);
 
             // Act
             var items = LanguageMenuItemPattern.Matches(xaml).Cast<Match>().ToList();
@@ -91,6 +92,16 @@ namespace Servy.UnitTests.Localization
                 Assert.Contains($"AutomationProperties.AutomationId=\"Language{name}MenuItem\"", attrs);
                 Assert.Contains($"AutomationProperties.HelpText=\"{{x:Static resx:Strings.Automation_Language{name}MenuItem_HelpText}}\"", attrs);
             }
+        }
+
+        /// <summary>
+        /// Reads a XAML file as text without its XML comments, so that commented-out markup does not count as live.
+        /// </summary>
+        private static string ReadXamlWithoutComments(string path)
+        {
+            var document = XDocument.Load(path);
+            document.DescendantNodes().OfType<XComment>().Remove();
+            return document.ToString(SaveOptions.DisableFormatting);
         }
     }
 }
