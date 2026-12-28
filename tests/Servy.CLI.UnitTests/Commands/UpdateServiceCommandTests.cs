@@ -726,6 +726,8 @@ namespace Servy.CLI.UnitTests.Commands
             Assert.Equal(StoredPassword, config.Password);
             Assert.Equal(new[] { "New description" }, _descriptions);
             Assert.Equal(new[] { false }, _delayedStarts);
+            _api.Verify(x => x.ChangeServiceConfig2(It.IsAny<SafeServiceHandle>(), (uint)SERVICE_CONFIG_DESCRIPTION, ref It.Ref<SERVICE_DESCRIPTION>.IsAny), Times.Once);
+            _api.Verify(x => x.ChangeServiceConfig2(It.IsAny<SafeServiceHandle>(), (uint)SERVICE_CONFIG_DELAYED_AUTO_START_INFO, ref It.Ref<SERVICE_DELAYED_AUTO_START_INFO>.IsAny), Times.Once);
         }
 
         /// <summary>
