@@ -1165,6 +1165,26 @@ try {
     $expectedPathArg = @(& $servyModule { param($value) Add-Arg @() '--path' $value } $forwardingTestFile)[0]
     Assert-InstallForwarding -Condition ($global:ServyTestCall[2] -ceq "--config=`"json`" $expectedPathArg") `
         -Description "Import-ServyServiceConfig passes --config and --path and nothing else" -ActualArgs $global:ServyTestCall
+
+    # Arrange
+    $global:ServyTestCall = @()
+
+    # Act
+    Export-ServyServiceConfig -Name 'Svc' -ConfigFileType 'xml' -Path 'svc.xml'
+
+    # Assert
+    Assert-InstallForwarding -Condition ($global:ServyTestCall[2] -ceq '--name="Svc" --config="xml" --path="svc.xml"') `
+        -Description "Export-ServyServiceConfig forwards -ConfigFileType 'xml' as --config=xml" -ActualArgs $global:ServyTestCall
+
+    # Arrange
+    $global:ServyTestCall = @()
+
+    # Act
+    Import-ServyServiceConfig -ConfigFileType 'xml' -Path $forwardingTestFile
+
+    # Assert
+    Assert-InstallForwarding -Condition ($global:ServyTestCall[2] -ceq "--config=`"xml`" $expectedPathArg") `
+        -Description "Import-ServyServiceConfig forwards -ConfigFileType 'xml' as --config=xml" -ActualArgs $global:ServyTestCall
 }
 catch {
     $script:TotalTests++
