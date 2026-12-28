@@ -460,11 +460,14 @@ namespace Servy.Manager.UnitTests.Views
                 Assert.True(scrollViewer.ScrollableWidth > scrollBar.Width);
                 Assert.True(GetBounds(GetColumnHeaders(grid).Last(), root).Right > scrollBar.Right);
 
+                var offsets = new List<double>();
+
                 // Act
                 var corners = new[] { 0, 0.25, 0.5, 0.75, 1 }.Select(position =>
                 {
                     scrollViewer.ScrollToHorizontalOffset(scrollViewer.ScrollableWidth * position);
                     UpdateLayout(root);
+                    offsets.Add(scrollViewer.HorizontalOffset);
                     var pixels = Render(root);
                     return Enumerable.Range((int)headerRow.Top, (int)headerRow.Height)
                         .SelectMany(y => GetRow(pixels, y, (int)scrollBar.Left, (int)scrollBar.Right))
@@ -472,6 +475,14 @@ namespace Servy.Manager.UnitTests.Views
                 }).ToArray();
 
                 // Assert
+                Assert.Equal(5, offsets.Count);
+                Assert.Equal(0d, offsets[0]);
+                for (var i = 1; i < offsets.Count; i++)
+                {
+                    Assert.True(offsets[i] > offsets[i - 1], $"No scroll progress at sample {i}");
+                }
+
+                Assert.InRange(Math.Abs(scrollViewer.ScrollableWidth - offsets[4]), 0d, 1d);
                 Assert.All(corners, corner => Assert.Equal(corners[0], corner));
                 Assert.Equal(scrollBar.Left, headerRow.Right, 3);
             });
