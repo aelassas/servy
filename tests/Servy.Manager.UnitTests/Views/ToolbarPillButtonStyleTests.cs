@@ -47,5 +47,39 @@ namespace Servy.Manager.UnitTests.Views
             // Assert
             Assert.Equal(new[] { "border.Opacity=" + DisabledOpacity }, setters);
         }
+
+        /// <summary>
+        /// Verifies that <c>ToolbarPillButtonStyle</c> sets the hover brush while the mouse is over the pill and the pressed
+        /// brush while it is pressed, with the pressed trigger last so that it wins when both apply (issue #8861).
+        /// </summary>
+        [Fact]
+        public void ToolbarPillButtonStyle_PressedBrushOverridesTheHoverBrush()
+        {
+            // Arrange
+            var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.Manager", "App.xaml");
+            var style = XDocument.Load(path)
+                .Descendants(Presentation + "Style")
+                .Single(e => e.Attribute(Xaml + "Key")?.Value == "ToolbarPillButtonStyle");
+            var triggers = style.Descendants(Presentation + "ControlTemplate.Triggers")
+                .Single()
+                .Elements(Presentation + "Trigger");
+
+            // Act
+            var states = triggers
+                .Where(trigger => trigger.Attribute("Property")?.Value == "IsMouseOver" || trigger.Attribute("Property")?.Value == "IsPressed")
+                .SelectMany(trigger => trigger.Elements(Presentation + "Setter").Select(setter =>
+                    $"{trigger.Attribute("Property")?.Value}={trigger.Attribute("Value")?.Value} " +
+                    $"{setter.Attribute("TargetName")?.Value}.{setter.Attribute("Property")?.Value}={setter.Attribute("Value")?.Value}"))
+                .ToArray();
+
+            // Assert
+            Assert.Equal(
+                new[]
+                {
+                    "IsMouseOver=True border.Background={DynamicResource ToolbarPillHoverBrush}",
+                    "IsPressed=True border.Background={DynamicResource ToolbarPillPressedBrush}",
+                },
+                states);
+        }
     }
 }
