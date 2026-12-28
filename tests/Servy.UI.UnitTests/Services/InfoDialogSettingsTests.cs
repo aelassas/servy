@@ -1,4 +1,5 @@
 using Moq;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Servy.Testing;
 using Servy.UI.Resources;
@@ -300,6 +301,8 @@ namespace Servy.UI.UnitTests.Services
             // Arrange
             const string content = "{ this is not json";
             File.WriteAllText(_configPath, content);
+            var reason = Assert.Throws<JsonReaderException>(() => JObject.Parse(content)).Message;
+            var expected = string.Format(Strings.Msg_ShowInfoDialogsSaveFailed, reason);
             string? shown = null;
             _messageBox.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), Caption)).ReturnsAsync(true);
             _messageBox.Setup(m => m.ShowErrorAsync(It.IsAny<string>(), Caption))
@@ -313,8 +316,7 @@ namespace Servy.UI.UnitTests.Services
             Assert.True(selected);
             Assert.Equal(content, File.ReadAllText(_configPath));
             Assert.False(File.Exists(_managerPath));
-            Assert.NotNull(shown);
-            Assert.StartsWith(Strings.Msg_ShowInfoDialogsSaveFailed.Replace("{0}", string.Empty), shown);
+            Assert.Equal(expected, shown);
             Assert.Equal(0, _restarts);
             _messageBox.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), Caption), Times.Once);
         }
