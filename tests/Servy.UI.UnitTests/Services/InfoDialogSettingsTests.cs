@@ -4,6 +4,7 @@ using Servy.UI.Resources;
 using Servy.UI.Services;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -306,6 +307,10 @@ namespace Servy.UI.UnitTests.Services
         {
             // Arrange
             File.WriteAllText(_configPath, InvalidConfig);
+            var map = new ExeConfigurationFileMap { ExeConfigFilename = _configPath };
+            var reason = Assert.Throws<ConfigurationErrorsException>(
+                () => ConfigurationManager.OpenMappedExeConfiguration(map, ConfigurationUserLevel.None).AppSettings.Settings.Count).Message;
+            var expected = string.Format(Strings.Msg_ShowInfoDialogsSaveFailed, reason);
             string shown = null;
             _messageBox.Setup(m => m.ShowConfirmAsync(It.IsAny<string>(), Caption)).ReturnsAsync(true);
             _messageBox.Setup(m => m.ShowErrorAsync(It.IsAny<string>(), Caption))
@@ -319,8 +324,7 @@ namespace Servy.UI.UnitTests.Services
             Assert.True(selected);
             Assert.Equal(InvalidConfig, File.ReadAllText(_configPath));
             Assert.False(File.Exists(_managerPath));
-            Assert.NotNull(shown);
-            Assert.StartsWith(Strings.Msg_ShowInfoDialogsSaveFailed.Replace("{0}", string.Empty), shown);
+            Assert.Equal(expected, shown);
             Assert.Equal(0, _restarts);
             _messageBox.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), Caption), Times.Once);
         }
