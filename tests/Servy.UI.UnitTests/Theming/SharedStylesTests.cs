@@ -26,7 +26,8 @@ namespace Servy.UI.UnitTests.Theming
     /// (issue #8593), and that no focusable panel of the Servy Manager views is a Tab stop without a focus visual
     /// (issue #8600), and that every <c>StaticResource</c> key used by a XAML file is defined (issue #8612), and that the idle,
     /// hovered and focused borders of the console filter box take their colors from the palette (issue #8613), and that
-    /// its focused border is as thin as the idle one (issue #8626).
+    /// its focused border is as thin as the idle one (issue #8626), and that the arrow of a nested menu header takes the
+    /// text color of the item in every state (issue #8836).
     /// </summary>
     public class SharedStylesTests
     {
@@ -525,6 +526,34 @@ namespace Servy.UI.UnitTests.Theming
 
             // Assert
             Assert.Equal("{DynamicResource MenuGutterBrush}", gutter.Attribute("Fill")?.Value);
+        }
+
+        /// <summary>
+        /// Verifies that the arrow of a nested menu header is drawn in the foreground of the item, and that the idle,
+        /// highlighted and disabled states set that foreground on the item itself, so the arrow always has the color of
+        /// the text beside it (issue #8836).
+        /// </summary>
+        [Fact]
+        public void SubmenuHeaderTemplate_Arrow_FollowsTheItemForegroundInEveryState()
+        {
+            // Arrange
+            var idleForeground = SharedImplicitStyle("MenuItem").Elements(Presentation + "Setter")
+                .Single(setter => setter.Attribute("Property")?.Value == "Foreground")
+                .Attribute("Value")?.Value;
+            var template = LoadXaml("src", "Servy.UI", "Theming", "SharedStyles.xaml")
+                .Descendants(Presentation + "ControlTemplate")
+                .Single(element => element.Attribute(Xaml + "Key")?.Value == "SubmenuHeaderMenuItemTemplate");
+
+            // Act
+            var arrow = template.Descendants(Presentation + "Path").Single();
+            var highlightedSetters = TriggerSetters(template, "IsHighlighted", "True");
+            var disabledSetters = TriggerSetters(template, "IsEnabled", "False");
+
+            // Assert
+            Assert.Equal("{TemplateBinding Foreground}", arrow.Attribute("Stroke")?.Value);
+            Assert.Equal("{DynamicResource PrimaryTextBrush}", idleForeground);
+            Assert.Equal("{DynamicResource TabItemHoverForegroundBrush}", highlightedSetters.GetValueOrDefault(".Foreground"));
+            Assert.Equal("{DynamicResource SecondaryTextBrush}", disabledSetters.GetValueOrDefault(".Foreground"));
         }
 
         /// <summary>

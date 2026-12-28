@@ -275,7 +275,7 @@
 
           <Path Grid.Column="2"
                 Data="M 0,0 L 4,3.5 L 0,7"
-                Stroke="{DynamicResource PrimaryTextBrush}"
+                Stroke="{TemplateBinding Foreground}"
                 StrokeThickness="1.25"
                 VerticalAlignment="Center"
                 Margin="4,4,6,4" />
