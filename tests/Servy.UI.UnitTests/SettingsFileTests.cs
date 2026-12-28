@@ -140,6 +140,22 @@ namespace Servy.UI.UnitTests
         }
 
         [Fact]
+        public void SetBooleanValue_False_ReplacesAStoredTrueStringWithJsonFalse()
+        {
+            // Arrange: the string spelling of the opposite value
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+            File.WriteAllText(configPath, "{\"IsDisplayNameColumnMigrated\": \"true\"}");
+
+            // Act
+            SettingsFile.SetBooleanValue(configPath, "IsDisplayNameColumnMigrated", false);
+
+            // Assert
+            var json = JObject.Parse(File.ReadAllText(configPath));
+            Assert.Equal(JTokenType.Boolean, json["IsDisplayNameColumnMigrated"]!.Type);
+            Assert.False(json.Value<bool>("IsDisplayNameColumnMigrated"));
+        }
+
+        [Fact]
         public void ConvertBooleanStrings_TrueAndFalseStrings_RewritesThemAsJsonBooleansAndLeavesEveryOtherValue()
         {
             // Arrange: two listed keys stored as strings (one in another case and with whitespace), a listed key that is
