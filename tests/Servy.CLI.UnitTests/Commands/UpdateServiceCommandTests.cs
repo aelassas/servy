@@ -41,21 +41,6 @@ namespace Servy.CLI.UnitTests.Commands
         private const string StoredAccount = @".\svc-old";
         private const string StoredPassword = "stored-password";
 
-        /// <summary>The SERVY_* variables the command reads; they are unset for each test.</summary>
-        private static readonly string[] SecureEnvVarNames =
-        {
-            AppConfig.PasswordEnvVarName,
-            AppConfig.ProcessParametersEnvVarName,
-            AppConfig.EnvironmentVariablesEnvVarName,
-            AppConfig.FailureProgramParametersEnvVarName,
-            AppConfig.PreLaunchParametersEnvVarName,
-            AppConfig.PreLaunchEnvironmentVariablesEnvVarName,
-            AppConfig.PostLaunchParametersEnvVarName,
-            AppConfig.PreStopParametersEnvVarName,
-            AppConfig.PostStopParametersEnvVarName,
-            AppConfig.HeartbeatUrlEnvVarName,
-        };
-
         /// <summary>The columns the running service writes, which an update must never change.</summary>
         private static readonly string[] RuntimeStateProperties =
         {
@@ -86,7 +71,6 @@ namespace Servy.CLI.UnitTests.Commands
         private readonly Mock<IDapperExecutor> _dapper = new Mock<IDapperExecutor>();
         private readonly Mock<ISecureData> _secureData = new Mock<ISecureData>();
         private readonly Mock<IServiceValidationRules> _rules = new Mock<IServiceValidationRules>();
-        private readonly Dictionary<string, string> _savedEnvVars = new Dictionary<string, string>();
         private readonly List<ServiceDto> _writes = new List<ServiceDto>();
         private readonly List<ScmConfig> _scmConfigs = new List<ScmConfig>();
         private readonly List<string> _descriptions = new List<string>();
@@ -98,6 +82,7 @@ namespace Servy.CLI.UnitTests.Commands
         private readonly string _wrapperExePath;
         private readonly string _backupPath;
         private readonly bool _previousBypassElevationCheck;
+        private readonly SecureEnvVarScope _envScope;
         private ServiceDto _stored = CreateStoredService();
 
         /// <summary>
@@ -167,11 +152,7 @@ namespace Servy.CLI.UnitTests.Commands
             _previousBypassElevationCheck = BaseCommand.BypassElevationCheck;
             BaseCommand.BypassElevationCheck = true;
 
-            foreach (var name in SecureEnvVarNames)
-            {
-                _savedEnvVars[name] = Environment.GetEnvironmentVariable(name);
-                Environment.SetEnvironmentVariable(name, null);
-            }
+            _envScope = new SecureEnvVarScope();
         }
 
         #region Constructor
@@ -980,10 +961,7 @@ namespace Servy.CLI.UnitTests.Commands
                 // A failed cleanup must not hide the result of the test
             }
 
-            foreach (var saved in _savedEnvVars)
-            {
-                Environment.SetEnvironmentVariable(saved.Key, saved.Value);
-            }
+            _envScope.Dispose();
 
             BaseCommand.BypassElevationCheck = _previousBypassElevationCheck;
         }

@@ -450,10 +450,13 @@ namespace Servy.CLI.UnitTests
             var ivPath = Path.Combine(directory, "aes_iv.dat");
             var serviceName = $"ServyUpdate_{Guid.NewGuid():N}";
             CoreSettingsLoader.TestOverride = new CoreSettings(connectionString, keyPath, ivPath);
+            var previousBypassElevationCheck = CLI.Commands.BaseCommand.BypassElevationCheck;
             CLI.Commands.BaseCommand.BypassElevationCheck = true;
 
             try
             {
+                // A SERVY_* variable inherited from the test runner would count as an option of the update
+                using (new SecureEnvVarScope())
                 using (var dbContext = new AppDbContext(connectionString))
                 using (var keyProvider = new ProtectedKeyProvider(keyPath, ivPath))
                 using (var secureData = new SecureData(keyProvider))
@@ -498,7 +501,7 @@ namespace Servy.CLI.UnitTests
             }
             finally
             {
-                CLI.Commands.BaseCommand.BypassElevationCheck = false;
+                CLI.Commands.BaseCommand.BypassElevationCheck = previousBypassElevationCheck;
                 try { Directory.Delete(directory, recursive: true); }
                 catch (IOException) { /* The temp folder is left behind when a file is still open */ }
             }
