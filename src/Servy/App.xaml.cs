@@ -350,17 +350,39 @@ namespace Servy
         /// </param>
         /// <remarks>
         /// The file is not touched when the value did not change, so closing the window without resizing it costs no write.
+        /// <see cref="MainWindowHeight"/> is updated only when the write succeeds, so a height whose write failed is still
+        /// seen as changed and is written again by the next save, even when it is the same height.
         /// </remarks>
         public void SaveMainWindowHeight(string mainWindowHeight)
         {
             var value = mainWindowHeight ?? string.Empty;
-            if (string.Equals(value, MainWindowHeight, StringComparison.Ordinal))
+            if (SaveIfChanged(MainWindowHeight, value, v => PersistAppSetting(MainWindowHeightKey, v)))
             {
-                return;
+                MainWindowHeight = value;
             }
+        }
 
-            MainWindowHeight = value;
-            PersistAppSetting(MainWindowHeightKey, value);
+        /// <summary>
+        /// Writes <paramref name="updated"/> with <paramref name="persist"/> when it differs from <paramref name="current"/>.
+        /// </summary>
+        /// <param name="current">The value currently held.</param>
+        /// <param name="updated">The new value.</param>
+        /// <param name="persist">
+        /// Writes the value it is given and returns <see langword="true"/> when it was saved, or <see langword="false"/>
+        /// when the write failed.
+        /// </param>
+        /// <returns>
+        /// <see langword="true"/> when <paramref name="updated"/> was saved, so the caller now holds it;
+        /// <see langword="false"/> when it equals <paramref name="current"/> (then <paramref name="persist"/> is not
+        /// called) or when the write failed.
+        /// </returns>
+        /// <remarks>
+        /// Seam for unit testing: <see cref="SaveMainWindowHeight(string)"/> passes <see cref="MainWindowHeight"/> and a
+        /// <paramref name="persist"/> that forwards unchanged to <see cref="PersistAppSetting(string, string)"/>.
+        /// </remarks>
+        internal static bool SaveIfChanged(string current, string updated, Func<string, bool> persist)
+        {
+            return !string.Equals(updated, current, StringComparison.Ordinal) && persist(updated);
         }
 
         /// <summary>
@@ -371,7 +393,11 @@ namespace Servy
         /// <remarks>
         /// Failures are logged as warnings and never thrown.
         /// </remarks>
-        private static void PersistAppSetting(string key, string value)
+        /// <returns>
+        /// <see langword="true"/> when the setting was saved; <see langword="false"/> when the save failed and the file
+        /// still holds the previous value.
+        /// </returns>
+        private static bool PersistAppSetting(string key, string value)
         {
             try
             {
@@ -395,10 +421,12 @@ namespace Servy
                 ConfigurationManager.RefreshSection("appSettings");
 
                 Logger.Info($"Saved {key} setting to AppSettings: {(string.IsNullOrWhiteSpace(value) ? "<empty>" : value)}");
+                return true;
             }
             catch (Exception ex)
             {
                 Logger.Warn($"Failed to save {key} setting to AppSettings: {ex.Message}");
+                return false;
             }
         }
 

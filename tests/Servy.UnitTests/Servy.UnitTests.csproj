@@ -127,6 +127,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AppSaveIfChangedTests.cs" />
     <Compile Include="Config\DesignTimeAppConfigTests.cs" />
     <Compile Include="Design\DesignTimePasswordPromptServiceTests.cs" />
     <Compile Include="Design\DesignTimeServiceCommandsTests.cs" />
