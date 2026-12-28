@@ -270,5 +270,32 @@ namespace Servy.Manager.UnitTests.Views
             Assert.Equal("0,0,0,1", separator.Attribute("BorderThickness")?.Value);
             Assert.Equal("#F0F0F0", separator.Attribute("BorderBrush")?.Value);
         }
+
+        /// <summary>
+        /// Verifies that the rows of the services list take the hover brush of the theme under the mouse, and that no
+        /// <c>RowBackground</c> on the grid overrides it (issue #8875).
+        /// </summary>
+        [Fact]
+        public void SidebarRows_UseTheThemeHoverBrushUnderTheMouse()
+        {
+            // Arrange
+            var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory),
+                "src", "Servy.Manager", "Views", "Controls", "ServiceListControl.xaml");
+            var root = XDocument.Load(path).Root;
+            var ns = root.Name.Namespace;
+            var grid = root.Descendants(ns + "DataGrid").Single();
+
+            // Act
+            var rowStyle = grid.Element(ns + "DataGrid.Resources").Elements(ns + "Style")
+                .Single(style => style.Attribute("TargetType")?.Value == "DataGridRow");
+            var hover = rowStyle.Element(ns + "Style.Triggers").Elements(ns + "Trigger")
+                .Single(trigger => trigger.Attribute("Property")?.Value == "IsMouseOver" && trigger.Attribute("Value")?.Value == "True");
+            var background = hover.Elements(ns + "Setter")
+                .Single(setter => setter.Attribute("Property")?.Value == "Background");
+
+            // Assert
+            Assert.Null(grid.Attribute("RowBackground"));
+            Assert.Equal("{StaticResource RowHoverBrush}", background.Attribute("Value")?.Value);
+        }
     }
 }
