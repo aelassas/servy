@@ -191,9 +191,9 @@ namespace Servy.UI.Services
         /// <paramref name="current"/>.
         /// </returns>
         /// <remarks>
-        /// The change restarts the application, like a change of the language, so every running instance
-        /// uses the same value: a restart of Servy Manager closes the Servy Desktop windows it launched, and a window
-        /// that is already open reads the setting only at startup. The confirmation says that input which is not saved
+        /// The change restarts the current application, like a change of the language.
+        /// Restarting Servy Manager closes the Servy Desktop windows it launched. Other running instances
+        /// read the stored setting on their next startup. The confirmation says that input which is not saved
         /// will be lost. Nothing is asked or written when <paramref name="requested"/> equals <paramref name="current"/>.
         /// When the user declines, nothing is stored, nothing is restarted and <paramref name="current"/> is returned.
         /// A failure to store the value for the other application is logged and does not stop the change; a failure
