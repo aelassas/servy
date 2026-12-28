@@ -30,9 +30,9 @@ using static Servy.Core.Native.NativeMethods;
 namespace Servy.CLI.UnitTests.Commands
 {
     /// <summary>
-    /// Covers <see cref="UpdateServiceCommand"/> through the real validator, <see cref="ServiceManager"/> and
-    /// <see cref="ServiceRepository"/>: only the database, the encryption and the Windows service API are faked, so the tests
-    /// read the row that would be written and the Service Control Manager calls that would be made.
+    /// The default fixture uses the real <see cref="UpdateServiceCommand"/>, <see cref="ServiceManager"/> and
+    /// <see cref="ServiceRepository"/> with mocked validation rules and external dependencies. The tests inspect
+    /// the database writes and selected Service Control Manager arguments.
     /// </summary>
     [Collection(ElevationTestCollection.Name)]
     public class UpdateServiceCommandTests : IDisposable
@@ -115,7 +115,7 @@ namespace Servy.CLI.UnitTests.Commands
             _secureData.Setup(x => x.Decrypt(It.IsAny<string>())).Returns((string text) => text);
             _repository = new ServiceRepository(_dapper.Object, _secureData.Object, new Mock<IXmlServiceSerializer>().Object, new Mock<IJsonServiceSerializer>().Object);
 
-            // The Service Control Manager: the service exists, and every setting it is given is recorded
+            // The service exists by default. Record the settings the assertions below inspect.
             ServiceManagerInstallArrange.ScmAvailable(_api, _handles);
             ServiceManagerInstallArrange.ServiceAlreadyExists(_api, _handles, ServiceName);
             _api.Setup(x => x.ChangeServiceConfig(
