@@ -1,6 +1,7 @@
 using Servy.Manager.Utils;
 using Servy.Testing;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace Servy.Manager.UnitTests.Utils
 {
@@ -76,6 +77,26 @@ namespace Servy.Manager.UnitTests.Utils
 
                 // Act
                 var cleared = OutsideClickSelection.ClearOnClickOutside(grid, tabContent, grid);
+
+                // Assert
+                Assert.False(cleared);
+                Assert.Equal(new object[] { "A", "C" }, grid.SelectedItems.Cast<object>());
+            });
+        }
+
+        [Fact]
+        public void ClearOnClickOutside_ClickOnGridChild_KeepsTheSelection()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                var grid = CreateTabWithSelectedRows(out var tabContent, out _);
+                grid.ApplyTemplate();
+                Assert.True(VisualTreeHelper.GetChildrenCount(grid) > 0);
+                var child = VisualTreeHelper.GetChild(grid, 0);
+
+                // Act
+                var cleared = OutsideClickSelection.ClearOnClickOutside(child, tabContent, grid);
 
                 // Assert
                 Assert.False(cleared);
