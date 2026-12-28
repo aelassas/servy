@@ -6,7 +6,8 @@ using AppConfig = Servy.Core.Config.AppConfig;
 namespace Servy.Manager.UnitTests.Config
 {
     /// <summary>
-    /// Tests that the settings file shipped with Servy Manager, <c>appsettings.manager.json</c>, holds the documented defaults.
+    /// Tests that the settings file shipped with Servy Manager, <c>appsettings.manager.json</c>, holds the documented defaults,
+    /// and that the boolean settings of it and of <c>appsettings.desktop.json</c> are shipped as JSON booleans.
     /// </summary>
     public class ShippedSettingsTests
     {
@@ -83,6 +84,32 @@ namespace Servy.Manager.UnitTests.Config
 
             // Assert
             Assert.Equal(AppConfig.DefaultDependenciesMaxCachedServices.ToString(), Assert.Single(values));
+        }
+
+        /// <summary>
+        /// Verifies that a boolean setting of a shipped settings file is a JSON boolean with its default value, not a string
+        /// (issue #8872).
+        /// </summary>
+        /// <param name="project">The folder of the project under <c>src</c>.</param>
+        /// <param name="fileName">The name of the shipped settings file.</param>
+        /// <param name="key">The name of the setting.</param>
+        /// <param name="expected">The default value of the setting.</param>
+        [Theory]
+        [InlineData("Servy", "appsettings.desktop.json", "ShowInfoDialogs", true)]
+        [InlineData("Servy.Manager", "appsettings.manager.json", "ShowInfoDialogs", true)]
+        [InlineData("Servy.Manager", "appsettings.manager.json", "IsDisplayNameColumnMigrated", false)]
+        public void ShippedBoolean_IsAJsonBooleanWithItsDefault(string project, string fileName, string key, bool expected)
+        {
+            // Arrange
+            var file = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", project, fileName);
+
+            // Act
+            var token = JObject.Parse(File.ReadAllText(file))[key];
+
+            // Assert
+            Assert.NotNull(token);
+            Assert.Equal(JTokenType.Boolean, token!.Type);
+            Assert.Equal(expected, token.Value<bool>());
         }
     }
 }
