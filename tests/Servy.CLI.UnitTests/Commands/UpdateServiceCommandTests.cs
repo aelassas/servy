@@ -967,7 +967,7 @@ namespace Servy.CLI.UnitTests.Commands
         }
 
         /// <summary>
-        /// Creates the stored record: every column has a value that differs from its default, and every setting is on.
+        /// Creates a stored service that uses a named account and has the settings tested by the disable switches turned on.
         /// </summary>
         /// <returns>The record.</returns>
         private static ServiceDto CreateStoredService()
