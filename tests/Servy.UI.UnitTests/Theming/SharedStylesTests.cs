@@ -131,25 +131,21 @@ namespace Servy.UI.UnitTests.Theming
 
         /// <summary>
         /// Verifies that the tab header hover uses the dedicated tab hover brushes, not the data grid row hover,
-        /// which equals the tab header background in the dark and high-contrast palettes (issue #8512).
+        /// which equals the tab header background in the dark and high-contrast palettes (issue #8512), and that they
+        /// apply while the pointer is over the header, with the background on <c>HeaderGrid</c> (issue #8855).
         /// </summary>
         [Fact]
         public void SharedStyles_TabItemHover_UsesTheTabItemHoverBrushes()
         {
             // Arrange
-            var tabItemStyle = LoadXaml("src", "Servy.UI", "Theming", "SharedStyles.xaml")
-                .Descendants(Presentation + "Style")
-                .Single(style => style.Attribute("TargetType")?.Value == "TabItem");
+            var tabItemStyle = SharedImplicitStyle("TabItem");
 
             // Act
-            var hoverSetters = tabItemStyle.Descendants(Presentation + "Trigger")
-                .Single(trigger => trigger.Attribute("Property")?.Value == "IsMouseOver")
-                .Elements(Presentation + "Setter")
-                .ToDictionary(setter => setter.Attribute("Property")!.Value, setter => setter.Attribute("Value")?.Value);
+            var hoverSetters = TriggerSetters(tabItemStyle, "IsMouseOver", "True");
 
             // Assert
-            Assert.Equal("{DynamicResource TabItemHoverBackgroundBrush}", hoverSetters["Background"]);
-            Assert.Equal("{DynamicResource TabItemHoverForegroundBrush}", hoverSetters["Foreground"]);
+            Assert.Equal("{DynamicResource TabItemHoverBackgroundBrush}", hoverSetters["HeaderGrid.Background"]);
+            Assert.Equal("{DynamicResource TabItemHoverForegroundBrush}", hoverSetters[".Foreground"]);
         }
 
         /// <summary>
