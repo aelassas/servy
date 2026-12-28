@@ -743,7 +743,7 @@ namespace Servy.CLI.UnitTests.Validation
             var closed = method.MakeGenericMethod(typeof(TestOnlyFlagsEnum));
 
             var args = new object[4];
-            args[0] = "A, 8"; // bit 8 is neither A nor B
+            args[0] = "9"; // A (1) plus bit 8, which is neither A nor B
             args[2] = "SomeProp";
 
             // Act
