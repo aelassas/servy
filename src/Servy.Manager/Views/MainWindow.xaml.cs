@@ -605,7 +605,7 @@ namespace Servy.Manager.Views
         /// <summary>
         /// Handles tasks when the Main tab is selected: stops background monitoring and searches in
         /// every other tab, triggers a service search if none has completed yet, and starts the periodic
-        /// refresh timer.
+        /// refresh timer if the Main tab is still selected when that search returns.
         /// </summary>
         /// <param name="vm">The main <see cref="MainViewModel"/> instance.</param>
         private async Task HandleMainTabSelected(MainViewModel vm)
@@ -613,10 +613,11 @@ namespace Servy.Manager.Views
             // Stop background workers on all other interfaces, bypassing the Main refresh timer
             DeactivateAllExcept(vm, TabScope.Main);
 
-            if (!vm.HasSearched)
-                await vm.SearchCommand.ExecuteAsync(null);
-
-            vm.CreateAndStartTimer();
+            await MainTabActivation.ActivateAsync(
+                vm.HasSearched,
+                () => vm.SearchCommand.ExecuteAsync(null),
+                () => MainTab.IsSelected && ReferenceEquals(DataContext, vm),
+                vm.CreateAndStartTimer);
         }
 
         /// <summary>
