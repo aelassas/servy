@@ -372,17 +372,41 @@ namespace Servy
         /// </param>
         /// <remarks>
         /// The file is not touched when the value did not change, so closing the window without resizing it costs no write.
+        /// <see cref="MainWindowHeight"/> is updated only when the write succeeds, so a height whose write failed is still
+        /// seen as changed and is written again by the next save, even when it is the same height.
         /// </remarks>
         public void SaveMainWindowHeight(string mainWindowHeight)
         {
             var value = mainWindowHeight ?? string.Empty;
-            if (string.Equals(value, MainWindowHeight, StringComparison.Ordinal))
+            var configPath = Path.Combine(AppFoldersHelper.GetAppDirectory(), AppSettingsFileName);
+            if (SaveIfChanged(MainWindowHeight, value, v => PersistSetting(configPath, MainWindowHeightKey, v)))
             {
-                return;
+                MainWindowHeight = value;
             }
+        }
 
-            MainWindowHeight = value;
-            PersistSetting(Path.Combine(AppFoldersHelper.GetAppDirectory(), AppSettingsFileName), MainWindowHeightKey, value);
+        /// <summary>
+        /// Writes <paramref name="updated"/> with <paramref name="persist"/> when it differs from <paramref name="current"/>.
+        /// </summary>
+        /// <param name="current">The value currently held.</param>
+        /// <param name="updated">The new value.</param>
+        /// <param name="persist">
+        /// Writes the value it is given and returns <see langword="true"/> when it was saved, or <see langword="false"/>
+        /// when the write failed.
+        /// </param>
+        /// <returns>
+        /// <see langword="true"/> when <paramref name="updated"/> was saved, so the caller now holds it;
+        /// <see langword="false"/> when it equals <paramref name="current"/> (then <paramref name="persist"/> is not
+        /// called) or when the write failed.
+        /// </returns>
+        /// <remarks>
+        /// Seam for unit testing: <see cref="SaveMainWindowHeight(string)"/> passes <see cref="MainWindowHeight"/> and a
+        /// <paramref name="persist"/> that forwards unchanged to <see cref="PersistSetting(string, string, string)"/> with the
+        /// path of <c>appsettings.desktop.json</c>.
+        /// </remarks>
+        internal static bool SaveIfChanged(string current, string updated, Func<string, bool> persist)
+        {
+            return !string.Equals(updated, current, StringComparison.Ordinal) && persist(updated);
         }
 
         /// <summary>
@@ -399,16 +423,22 @@ namespace Servy
         /// <c>appsettings.desktop.json</c> next to the executable. Every other key of the file is kept. The content is
         /// written as UTF-8 without a byte order mark. Failures are logged as warnings and never thrown.
         /// </remarks>
-        internal static void PersistSetting(string configPath, string key, string value)
+        /// <returns>
+        /// <see langword="true"/> when the setting was saved; <see langword="false"/> when the write failed and the file
+        /// still holds the previous value.
+        /// </returns>
+        internal static bool PersistSetting(string configPath, string key, string value)
         {
             try
             {
                 SettingsFile.SetValues(configPath, new[] { new KeyValuePair<string, string>(key, value) });
                 Logger.Info($"Saved {key} setting to {AppSettingsFileName}: {(string.IsNullOrWhiteSpace(value) ? "<empty>" : value)}");
+                return true;
             }
             catch (Exception ex)
             {
                 Logger.Warn($"Failed to save {key} setting to {AppSettingsFileName}", ex);
+                return false;
             }
         }
 

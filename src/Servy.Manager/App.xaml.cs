@@ -652,11 +652,15 @@ namespace Servy.Manager
         /// <paramref name="settings"/> is empty. The content is written as UTF-8 without a byte order mark.
         /// Failures are logged as warnings and never thrown.
         /// </remarks>
-        internal static void PersistSettings(string configPath, IReadOnlyList<KeyValuePair<string, string>> settings)
+        /// <returns>
+        /// <see langword="true"/> when the settings were saved or there was nothing to save; <see langword="false"/>
+        /// when the write failed and the file still holds the previous values.
+        /// </returns>
+        internal static bool PersistSettings(string configPath, IReadOnlyList<KeyValuePair<string, string>> settings)
         {
             if (settings.Count == 0)
             {
-                return;
+                return true;
             }
 
             try
@@ -666,6 +670,8 @@ namespace Servy.Manager
                 {
                     Logger.Info($"Saved {setting.Key} setting to {AppSettingsFileName}: {(string.IsNullOrWhiteSpace(setting.Value) ? "<empty>" : setting.Value)}");
                 }
+
+                return true;
             }
             catch (Exception ex)
             {
@@ -673,6 +679,8 @@ namespace Servy.Manager
                 {
                     Logger.Warn($"Failed to save {setting.Key} setting to {AppSettingsFileName}", ex);
                 }
+
+                return false;
             }
         }
 
@@ -713,15 +721,19 @@ namespace Servy.Manager
         /// <remarks>
         /// The changed values are written together in one replacement of the file, and the file is not
         /// touched at all when nothing changed, so closing the window without moving anything costs no write.
+        /// The held values are updated only when the write succeeds, so a value whose write failed is still seen
+        /// as changed and is written again by the next save, even when it is the same value.
         /// </remarks>
         public void SaveWindowLayout(string? mainWindowPlacement, string? servicesColumnWidths, string? logsColumnWidths)
         {
-            var changes = GetLayoutChanges(
+            var configPath = Path.Combine(AppFoldersHelper.GetAppDirectory(), AppSettingsFileName);
+            var saved = SaveLayoutChanges(
                 MainWindowPlacement, mainWindowPlacement,
                 ServicesColumnWidths, servicesColumnWidths,
-                LogsColumnWidths, logsColumnWidths);
+                LogsColumnWidths, logsColumnWidths,
+                changes => PersistSettings(configPath, changes));
 
-            foreach (var change in changes)
+            foreach (var change in saved)
             {
                 switch (change.Key)
                 {
@@ -730,8 +742,47 @@ namespace Servy.Manager
                     case LogsColumnWidthsKey: LogsColumnWidths = change.Value; break;
                 }
             }
+        }
 
-            PersistSettings(Path.Combine(AppFoldersHelper.GetAppDirectory(), AppSettingsFileName), changes);
+        /// <summary>
+        /// Selects the window layout settings whose value differs from the one currently held, writes them with
+        /// <paramref name="persist"/>, and returns the settings that were saved.
+        /// </summary>
+        /// <param name="currentPlacement">The current <see cref="MainWindowPlacement"/>.</param>
+        /// <param name="newPlacement">The new placement, or <see langword="null"/> to leave it as it is.</param>
+        /// <param name="currentServicesWidths">The current <see cref="ServicesColumnWidths"/>.</param>
+        /// <param name="newServicesWidths">The new services column widths, or <see langword="null"/> to leave them as they are.</param>
+        /// <param name="currentLogsWidths">The current <see cref="LogsColumnWidths"/>.</param>
+        /// <param name="newLogsWidths">The new logs column widths, or <see langword="null"/> to leave them as they are.</param>
+        /// <param name="persist">
+        /// Writes the changed settings in one batch and returns <see langword="true"/> when they were saved, or
+        /// <see langword="false"/> when the write failed.
+        /// </param>
+        /// <returns>
+        /// The configuration key and new value of each setting that was saved, which the caller takes as the values now
+        /// held; empty when nothing changed (then <paramref name="persist"/> is not called) or when the write failed.
+        /// </returns>
+        /// <remarks>
+        /// Seam for unit testing: <see cref="SaveWindowLayout"/> passes the values it holds and a <paramref name="persist"/>
+        /// that forwards unchanged to <see cref="PersistSettings(string, IReadOnlyList{KeyValuePair{string, string}})"/>.
+        /// </remarks>
+        internal static IReadOnlyList<KeyValuePair<string, string>> SaveLayoutChanges(
+            string currentPlacement, string? newPlacement,
+            string currentServicesWidths, string? newServicesWidths,
+            string currentLogsWidths, string? newLogsWidths,
+            Func<IReadOnlyList<KeyValuePair<string, string>>, bool> persist)
+        {
+            var changes = GetLayoutChanges(
+                currentPlacement, newPlacement,
+                currentServicesWidths, newServicesWidths,
+                currentLogsWidths, newLogsWidths);
+
+            if (changes.Count == 0 || !persist(changes))
+            {
+                return Array.Empty<KeyValuePair<string, string>>();
+            }
+
+            return changes;
         }
 
         /// <summary>

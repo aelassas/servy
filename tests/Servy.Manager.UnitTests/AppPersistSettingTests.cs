@@ -106,9 +106,10 @@ namespace Servy.Manager.UnitTests
             };
 
             // Act
-            var log = LogCapture.Run(() => App.PersistSettings(configPath, settings));
+            var (saved, log) = LogCapture.Run(() => App.PersistSettings(configPath, settings));
 
             // Assert
+            Assert.True(saved);
             var json = JObject.Parse(File.ReadAllText(configPath));
             Assert.Equal("10,20,1200,700,Normal", json.Value<string>("MainWindowPlacement"));
             Assert.Equal("Name=180,Status=90", json.Value<string>("ServicesColumnWidths"));
@@ -178,9 +179,10 @@ namespace Servy.Manager.UnitTests
             };
 
             // Act
-            var log = LogCapture.Run(() => App.PersistSettings(configPath, settings));
+            var (saved, log) = LogCapture.Run(() => App.PersistSettings(configPath, settings));
 
             // Assert
+            Assert.False(saved);
             Assert.Contains("Failed to save MainWindowPlacement setting", log);
             Assert.Contains("Failed to save LogsColumnWidths setting", log);
             Assert.Equal(torn, File.ReadAllText(configPath));
@@ -210,7 +212,7 @@ namespace Servy.Manager.UnitTests
             using (new UiCultureScope("fr-FR"))
             {
                 // Act
-                log = LogCapture.Run(() => App.PersistSettings(configPath, settings));
+                log = LogCapture.Run(() => App.PersistSettings(configPath, settings)).Log;
             }
 
             // Assert
@@ -364,6 +366,48 @@ namespace Servy.Manager.UnitTests
 
             // Assert
             Assert.Empty(changes);
+        }
+
+        [Fact]
+        public void SaveLayoutChanges_WriteFailedThenSamePlacementAfterRecovery_WritesItAgainAndThenNoMore()
+        {
+            // Arrange: placement A on disk and held, and a move to B
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+            const string placementA = "0,0,800,600,Normal";
+            const string placementB = "10,20,1200,700,Normal";
+            File.WriteAllText(configPath, "{\"MainWindowPlacement\": \"" + placementA + "\"}");
+            var held = placementA;
+            var writes = 0;
+            Func<IReadOnlyList<KeyValuePair<string, string>>, bool> persist = changes =>
+            {
+                writes++;
+                return App.PersistSettings(configPath, changes);
+            };
+            IReadOnlyList<KeyValuePair<string, string>> savedWhileLocked;
+
+            // Act: the delayed save while another process holds the file, then the closing save of the same B after
+            // the file is released, then one more identical save
+            using (new FileStream(configPath, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                savedWhileLocked = App.SaveLayoutChanges(held, placementB, string.Empty, null, string.Empty, null, persist);
+            }
+
+            var placementOnDiskAfterFailure = JObject.Parse(File.ReadAllText(configPath)).Value<string>("MainWindowPlacement");
+            var savedAfterRecovery = App.SaveLayoutChanges(held, placementB, string.Empty, null, string.Empty, null, persist);
+            foreach (var change in savedAfterRecovery)
+            {
+                held = change.Value;
+            }
+
+            var savedThird = App.SaveLayoutChanges(held, placementB, string.Empty, null, string.Empty, null, persist);
+
+            // Assert
+            Assert.Empty(savedWhileLocked);
+            Assert.Equal(placementA, placementOnDiskAfterFailure);
+            Assert.Equal(new[] { new KeyValuePair<string, string>("MainWindowPlacement", placementB) }, savedAfterRecovery);
+            Assert.Equal(placementB, JObject.Parse(File.ReadAllText(configPath)).Value<string>("MainWindowPlacement"));
+            Assert.Empty(savedThird);
+            Assert.Equal(2, writes);
         }
     }
 }

@@ -108,6 +108,47 @@ namespace Servy.UnitTests
             Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
         }
 
+        [Fact]
+        public void SaveIfChanged_WriteFailedThenSameHeightAfterRecovery_WritesItAgainAndThenNoMore()
+        {
+            // Arrange: the persisted height, held in memory, and a normal height the user resized the window to
+            var configPath = Path.Combine(_directory, "appsettings.desktop.json");
+            File.WriteAllText(configPath, "{\"MainWindowHeight\": \"700\"}");
+            var held = "700";
+            const string resized = "812.5";
+            var writes = 0;
+            Func<string, bool> persist = value =>
+            {
+                writes++;
+                return (bool)TestReflection.InvokeNonPublicStatic(typeof(App), "PersistSetting", configPath, "MainWindowHeight", value)!;
+            };
+            bool savedWhileLocked;
+
+            // Act: the delayed save while another process holds the file, then the closing save of the same height after
+            // the file is released, then one more identical save
+            using (new FileStream(configPath, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                savedWhileLocked = (bool)TestReflection.InvokeNonPublicStatic(typeof(App), "SaveIfChanged", held, resized, persist)!;
+            }
+
+            var heightOnDiskAfterFailure = JObject.Parse(File.ReadAllText(configPath)).Value<string>("MainWindowHeight");
+            var savedAfterRecovery = (bool)TestReflection.InvokeNonPublicStatic(typeof(App), "SaveIfChanged", held, resized, persist)!;
+            if (savedAfterRecovery)
+            {
+                held = resized;
+            }
+
+            var savedThird = (bool)TestReflection.InvokeNonPublicStatic(typeof(App), "SaveIfChanged", held, resized, persist)!;
+
+            // Assert
+            Assert.False(savedWhileLocked);
+            Assert.Equal("700", heightOnDiskAfterFailure);
+            Assert.True(savedAfterRecovery);
+            Assert.Equal("812.5", JObject.Parse(File.ReadAllText(configPath)).Value<string>("MainWindowHeight"));
+            Assert.False(savedThird);
+            Assert.Equal(2, writes);
+        }
+
         [Theory]
         [InlineData("false", false)]
         [InlineData("true", true)]
