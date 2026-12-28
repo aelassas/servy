@@ -183,7 +183,8 @@ namespace Servy.UI.UnitTests.Theming
         /// Verifies that every trigger declared after a hover trigger, in the same trigger collection, that replaces the
         /// background of the same named element also sets <c>Foreground</c>, so a pressed button or a highlighted selected
         /// combo box item never keeps the <c>TabItemHoverForegroundBrush</c> foreground on another background, which the
-        /// high-contrast palette draws as the highlight text color on the button face color (issue #8538).
+        /// high-contrast palette draws as the highlight text color on the button face color (issue #8538). A later trigger
+        /// that sets the hover background again must set the hover foreground, and any other one <c>PrimaryTextBrush</c>.
         /// </summary>
         [Fact]
         public void SharedStyles_LaterBackgroundTrigger_AlsoReplacesTheHoverForeground()
@@ -220,9 +221,20 @@ namespace Servy.UI.UnitTests.Theming
 
             // Assert
             Assert.NotEmpty(laterTriggers);
-            Assert.All(laterTriggers, trigger => Assert.Contains(
-                trigger.Elements(Presentation + "Setter"),
-                setter => setter.Attribute("Property")?.Value == "Foreground" && setter.Attribute("TargetName") == null));
+            Assert.All(laterTriggers, trigger =>
+            {
+                var setters = trigger.Elements(Presentation + "Setter").ToArray();
+                var keepsHover = setters.Any(setter => setter.Attribute("Property")?.Value == "Background"
+                                                       && setter.Attribute("Value")?.Value == "{DynamicResource TabItemHoverBackgroundBrush}");
+                var expected = keepsHover
+                    ? "{DynamicResource TabItemHoverForegroundBrush}"
+                    : "{DynamicResource PrimaryTextBrush}";
+                Assert.Contains(
+                    setters,
+                    setter => setter.Attribute("Property")?.Value == "Foreground"
+                              && setter.Attribute("TargetName") == null
+                              && setter.Attribute("Value")?.Value == expected);
+            });
         }
 
         /// <summary>
