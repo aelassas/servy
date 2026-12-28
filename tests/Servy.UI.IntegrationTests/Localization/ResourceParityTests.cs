@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -11,7 +12,7 @@ namespace Servy.UI.IntegrationTests.Localization
     /// <summary>
     /// Guards the translated resource files (Simplified Chinese, French, German, Spanish, Japanese, Italian, European
     /// Portuguese, Brazilian Portuguese, Korean and Traditional Chinese) against the mistakes a translation can make: a key the English file does
-    /// not have, an empty value, and a format placeholder that was dropped or added.
+    /// not have, an empty value, and a format placeholder that was dropped, added or escaped so that it prints literally.
     /// It also keeps the language names in one place: the Language menus of Servy and Servy Manager and the
     /// restart confirmation of <c>LanguageSwitcher</c> all read the <c>Language_*</c> entries of Servy.UI.
     /// </summary>
@@ -118,7 +119,8 @@ namespace Servy.UI.IntegrationTests.Localization
 
             // Act
             var mismatches = translated
-                .Where(p => english.ContainsKey(p.Key) && !Placeholders(english[p.Key]).SetEquals(Placeholders(p.Value)))
+                .Where(p => english.TryGetValue(p.Key, out var text)
+                    && (!Placeholders(text).SetEquals(Placeholders(p.Value)) || !RendersEveryArgument(text, p.Value)))
                 .Select(p => p.Key)
                 .OrderBy(k => k, StringComparer.Ordinal)
                 .ToList();
@@ -272,6 +274,37 @@ namespace Servy.UI.IntegrationTests.Localization
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Formats a translation with a distinct marker for each argument of the English text and checks that every
+        /// marker shows up in the result, which an escaped placeholder such as <c>{{0}}</c> does not do.
+        /// </summary>
+        /// <param name="original">The English text, whose placeholders name the arguments to look for.</param>
+        /// <param name="translated">The translated text that is formatted.</param>
+        /// <returns>
+        /// <see langword="true"/> if the English text has no placeholder or every argument is printed;
+        /// <see langword="false"/> if an argument is missing or the translation is not a valid format string.
+        /// </returns>
+        private static bool RendersEveryArgument(string original, string translated)
+        {
+            var indices = Placeholders(original).Select(i => int.Parse(i, CultureInfo.InvariantCulture)).ToList();
+            if (indices.Count == 0)
+            {
+                return true;
+            }
+
+            var arguments = Enumerable.Range(0, indices.Max() + 1).Select(i => $"__ARG_{i}__").ToArray();
+            try
+            {
+                var rendered = string.Format(CultureInfo.InvariantCulture, translated, arguments.Cast<object>().ToArray());
+                return indices.All(i => rendered.Contains(arguments[i]));
+            }
+            catch (FormatException)
+            {
+                // Reported as a mismatch so that the failing test names the key.
+                return false;
+            }
         }
 
         private static HashSet<string> Placeholders(string value)
