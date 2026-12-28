@@ -34,6 +34,8 @@
     Also tests that Install-ServyService and Update-ServyService refuse a missing
     file or folder, a too long sensitive value and a malformed KEY=VALUE text before
     servy-cli runs, and the export and import functions a missing path (#8834).
+    Also tests the checks Invoke-ServyCli makes before it starts servy-cli, and the
+    deprecation warning and precedence of -EnableRotation (#8835).
 
 .NOTES
     Compatible with PowerShell 2.0 and later.
@@ -1352,6 +1354,81 @@ finally {
     Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
     Remove-Variable -Name ServyTestCliCalls -Scope Global -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $checkTestExe) { Remove-Item -LiteralPath $checkTestExe -Force -ErrorAction SilentlyContinue }
+}
+
+Write-Host ""
+
+# --- 19. Invoke-ServyCli Guards and the Deprecated -EnableRotation (#8835) ---
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host " Running Invoke-ServyCli Guard Tests" -ForegroundColor Cyan
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host ""
+
+$servyModule = Get-Module Servy
+$originalCliPath = & $servyModule { $script:ServyCliPath }
+$originalCliFound = & $servyModule { $script:ServyCliFound }
+$guardTestExe = [System.IO.Path]::GetTempFileName()
+$missingCli = Join-Path ([System.IO.Path]::GetTempPath()) ("servy_missing_" + [System.IO.Path]::GetRandomFileName())
+
+# Each call Invoke-ServyCli must refuse, with the text the error must contain
+$guardCases = @(
+    @{ Command = 'start now'; Arguments = @();              Found = $false; Error = "Command must be a single word without spaces: 'start now'" },
+    @{ Command = 'start';     Arguments = @('x' * 32001);   Found = $false; Error = 'Guard test: Command-line arguments exceed Windows maximum length (32007 characters)' },
+    @{ Command = 'start';     Arguments = @('x' * 31994);   Found = $false; Error = 'Guard test: Servy CLI was not found at any of the probed locations' },
+    @{ Command = 'start';     Arguments = @();              Found = $true;  Error = "Guard test: Servy CLI was located at module load time but is no longer present at '$missingCli'" }
+)
+
+try {
+    foreach ($case in $guardCases) {
+        # Arrange
+        & $servyModule { param($path, $found) $script:ServyCliPath = $path; $script:ServyCliFound = $found } $missingCli $case.Found
+
+        # Act
+        $guardError = $null
+        try { & $servyModule { param($command, $arguments) Invoke-ServyCli -Command $command -Arguments $arguments -ErrorContext 'Guard test' } $case.Command $case.Arguments | Out-Null }
+        catch { $guardError = $_.Exception.Message }
+
+        # Assert
+        Assert-InstallForwarding -Condition ("$guardError".StartsWith($case.Error)) `
+            -Description "Invoke-ServyCli stops with [$($case.Error)]" -ActualArgs @($guardError)
+    }
+
+    # Arrange
+    & $servyModule {
+        function script:Assert-Administrator { }
+        function script:Invoke-ServyCli {
+            param([string]$Command, [array]$Arguments, [switch]$Quiet, [string]$ErrorContext, [hashtable]$EnvironmentVariables)
+            $global:ServyTestRotationArgs = @($Arguments | Where-Object { $_ -like '*SizeRotation' })
+        }
+    }
+    $deprecationText = '-EnableRotation is deprecated. Use -EnableSizeRotation instead.'
+
+    # Act
+    Install-ServyService -Name 'Svc' -Path $guardTestExe -EnableRotation -WarningVariable installWarnings -WarningAction SilentlyContinue
+    Install-ServyService -Name 'Svc' -Path $guardTestExe -EnableSizeRotation -WarningVariable plainWarnings -WarningAction SilentlyContinue
+    Update-ServyService -Name 'Svc' -EnableRotation -EnableSizeRotation:$false -WarningVariable updateWarnings -WarningAction SilentlyContinue
+
+    # Assert
+    Assert-InstallForwarding -Condition ("$installWarnings" -ceq $deprecationText -and @($plainWarnings).Count -eq 0) `
+        -Description "Install-ServyService warns about -EnableRotation only" -ActualArgs @("$installWarnings", "$plainWarnings")
+    Assert-InstallForwarding -Condition ("$updateWarnings" -ceq $deprecationText) `
+        -Description "Update-ServyService warns about -EnableRotation" -ActualArgs @("$updateWarnings")
+    Assert-InstallForwarding -Condition (($global:ServyTestRotationArgs -join ' ') -ceq '--disableSizeRotation') `
+        -Description "Update-ServyService lets -EnableSizeRotation win over -EnableRotation" -ActualArgs $global:ServyTestRotationArgs
+}
+catch {
+    $script:TotalTests++
+    $script:FailedTests++
+    Write-Host "  [FAIL] Guard tests threw an exception: $_" -ForegroundColor Red
+}
+finally {
+    Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
+    $servyModule = Get-Module Servy
+    if ($null -ne $servyModule) {
+        & $servyModule { param($path, $found) $script:ServyCliPath = $path; $script:ServyCliFound = $found } $originalCliPath $originalCliFound
+    }
+    Remove-Variable -Name ServyTestRotationArgs -Scope Global -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $guardTestExe) { Remove-Item -LiteralPath $guardTestExe -Force -ErrorAction SilentlyContinue }
 }
 
 Write-Host ""
