@@ -224,13 +224,15 @@ namespace Servy.UI.UnitTests.Theming
         public void Palette_TabItemHoverBackground_DiffersFromTabItemBackground(string fileName)
         {
             // Arrange
-            var tabBackground = PaletteBrushColor(fileName, "TabItemBackgroundBrush");
+            System.Windows.Media.Color Read(string key) =>
+                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(PaletteBrushColor(fileName, key));
+            var tabBackground = Read("TabItemBackgroundBrush");
 
             // Act
-            var hoverBackground = PaletteBrushColor(fileName, "TabItemHoverBackgroundBrush");
+            var hoverBackground = Read("TabItemHoverBackgroundBrush");
 
             // Assert
-            Assert.NotEqual(tabBackground, hoverBackground, StringComparer.OrdinalIgnoreCase);
+            Assert.NotEqual(tabBackground, hoverBackground);
         }
 
         /// <summary>
@@ -453,16 +455,18 @@ namespace Servy.UI.UnitTests.Theming
         public void Palette_ToolbarPillBrushes_AreDistinct(string fileName)
         {
             // Arrange
-            var background = PaletteBrushColor(fileName, "ToolbarPillBackgroundBrush");
+            System.Windows.Media.Color Read(string key) =>
+                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(PaletteBrushColor(fileName, key));
+            var background = Read("ToolbarPillBackgroundBrush");
 
             // Act
-            var hover = PaletteBrushColor(fileName, "ToolbarPillHoverBrush");
-            var pressed = PaletteBrushColor(fileName, "ToolbarPillPressedBrush");
+            var hover = Read("ToolbarPillHoverBrush");
+            var pressed = Read("ToolbarPillPressedBrush");
 
             // Assert
-            Assert.NotEqual(background, hover, StringComparer.OrdinalIgnoreCase);
-            Assert.NotEqual(background, pressed, StringComparer.OrdinalIgnoreCase);
-            Assert.NotEqual(hover, pressed, StringComparer.OrdinalIgnoreCase);
+            Assert.NotEqual(background, hover);
+            Assert.NotEqual(background, pressed);
+            Assert.NotEqual(hover, pressed);
         }
     }
 }
