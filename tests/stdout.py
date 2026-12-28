@@ -4,7 +4,7 @@ import sys
 try:
     while True:
         print("Hello, World!", flush=True)
-        time.sleep(5)  # Wait 5 seconds between prints
+        time.sleep(5)
 except KeyboardInterrupt:
     # This catches Ctrl+C
     print("\nGoodbye! Script terminated.")
