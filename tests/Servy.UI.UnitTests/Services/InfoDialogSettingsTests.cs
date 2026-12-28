@@ -372,6 +372,25 @@ namespace Servy.UI.UnitTests.Services
         }
 
         [Fact]
+        public async Task ShowStateChangeAsync_Enabled_WaitsForTheDialogAndPropagatesItsFailure()
+        {
+            // Arrange: a dialog that stays open until the test releases it
+            var pending = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var error = new InvalidOperationException("dialog failed");
+            _messageBox.Setup(m => m.ShowInfoAsync("Service started", Caption)).Returns(pending.Task);
+
+            // Act
+            var result = InfoDialogSettings.ShowStateChangeAsync(_messageBox.Object, true, "Service started", Caption);
+            var returnedEarly = result.IsCompleted;
+            pending.SetException(error);
+            var thrown = await Record.ExceptionAsync(() => result);
+
+            // Assert
+            Assert.False(returnedEarly);
+            Assert.Same(error, thrown);
+        }
+
+        [Fact]
         public async Task ShowStateChangeAsync_Disabled_ShowsNothing()
         {
             // Arrange & Act
