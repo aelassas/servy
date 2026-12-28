@@ -1,3 +1,4 @@
+using Servy.Core.Config;
 using Servy.Manager.Models;
 using Servy.Manager.Views.Controls;
 using Servy.Testing;
@@ -9,6 +10,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using System.Xml.Linq;
 using Helper = Servy.Testing.Helper;
 
 namespace Servy.Manager.UnitTests.Views
@@ -276,6 +278,30 @@ namespace Servy.Manager.UnitTests.Views
                 Assert.Equal(rows.ActualWidth, GetServiceHeader(control).ActualWidth, 3);
                 Assert.True(ReferenceEquals(app.FindResource(typeof(TextBox)), searchBox.Style), "The search box lost its shared style.");
             });
+        }
+
+        /// <summary>
+        /// Verifies that the rows of the services list draw their separators with the bottom border of the cell template only,
+        /// not with the built-in gridlines of the grid (issue #8858).
+        /// </summary>
+        [Fact]
+        public void SidebarRows_UseOnlyTheBottomBorderForSeparators()
+        {
+            // Arrange
+            var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory),
+                "src", "Servy.Manager", "Views", "Controls", "ServiceListControl.xaml");
+            var root = XDocument.Load(path).Root!;
+            var ns = root.Name.Namespace;
+
+            // Act
+            var grid = root.Descendants(ns + "DataGrid").Single();
+            var separator = grid.Descendants(ns + "DataGridTemplateColumn.CellTemplate")
+                .Single().Element(ns + "DataTemplate")!.Element(ns + "Border")!;
+
+            // Assert
+            Assert.Equal("None", grid.Attribute("GridLinesVisibility")?.Value);
+            Assert.Equal("0,0,0,1", separator.Attribute("BorderThickness")?.Value);
+            Assert.Equal("{DynamicResource SeparatorBrush}", separator.Attribute("BorderBrush")?.Value);
         }
     }
 }
