@@ -31,6 +31,9 @@
     to servy-cli, and Import-ServyServiceConfig its --config and --path (#8825).
     Also tests that Invoke-ServyCli passes the environment table and --quiet,
     masks sensitive output, and honors the exit code and the timeout (#8826).
+    Also tests that Install-ServyService and Update-ServyService refuse a missing
+    file or folder, a too long sensitive value and a malformed KEY=VALUE text before
+    servy-cli runs, and the export and import functions a missing path (#8834).
 
 .NOTES
     Compatible with PowerShell 2.0 and later.
@@ -1240,6 +1243,115 @@ finally {
     if ($null -ne $servyModule) {
         & $servyModule { param($path, $found) $script:ServyCliPath = $path; $script:ServyCliFound = $found } $originalCliPath $originalCliFound
     }
+}
+
+Write-Host ""
+
+# --- 18. Parameter Checks of Install-ServyService and Update-ServyService (#8834) ---
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host " Running Parameter Check Tests" -ForegroundColor Cyan
+Write-Host "====================================================" -ForegroundColor Cyan
+Write-Host ""
+
+$servyModule = Get-Module Servy
+$checkTestExe = [System.IO.Path]::GetTempFileName()
+$missingPath = Join-Path ([System.IO.Path]::GetTempPath()) ("servy_missing_" + [System.IO.Path]::GetRandomFileName())
+$missingParentLog = Join-Path $missingPath 'out.log'
+
+# Each parameter with a value both functions must refuse and the text the error must contain
+$refusedCases = @(
+    @{ Name = 'Path';                     Value = $missingPath;      Error = 'Executable not found: ' },
+    @{ Name = 'StartupDir';               Value = $missingPath;      Error = 'Startup directory not found: ' },
+    @{ Name = 'FailureProgramPath';       Value = $missingPath;      Error = 'Failure program executable not found: ' },
+    @{ Name = 'FailureProgramStartupDir'; Value = $missingPath;      Error = 'Failure program startup directory not found: ' },
+    @{ Name = 'PreLaunchPath';            Value = $missingPath;      Error = 'Pre-launch executable not found: ' },
+    @{ Name = 'PreLaunchStartupDir';      Value = $missingPath;      Error = 'Pre-launch startup directory not found: ' },
+    @{ Name = 'PostLaunchPath';           Value = $missingPath;      Error = 'Post-launch executable not found: ' },
+    @{ Name = 'PostLaunchStartupDir';     Value = $missingPath;      Error = 'Post-launch startup directory not found: ' },
+    @{ Name = 'PreStopPath';              Value = $missingPath;      Error = 'Pre-stop executable not found: ' },
+    @{ Name = 'PreStopStartupDir';        Value = $missingPath;      Error = 'Pre-stop startup directory not found: ' },
+    @{ Name = 'PostStopPath';             Value = $missingPath;      Error = 'Post-stop executable not found: ' },
+    @{ Name = 'PostStopStartupDir';       Value = $missingPath;      Error = 'Post-stop startup directory not found: ' },
+    @{ Name = 'Stdout';                   Value = $missingParentLog; Error = 'Parent directory does not exist: ' },
+    @{ Name = 'Stderr';                   Value = $missingParentLog; Error = 'Parent directory does not exist: ' },
+    @{ Name = 'PreLaunchStdout';          Value = $missingParentLog; Error = 'Parent directory does not exist: ' },
+    @{ Name = 'PreLaunchStderr';          Value = $missingParentLog; Error = 'Parent directory does not exist: ' },
+    @{ Name = 'EnvVars';                  Value = 'NO_EQUALS_SIGN';  Error = 'Invalid -EnvVars format' },
+    @{ Name = 'PreLaunchEnv';             Value = 'NO_EQUALS_SIGN';  Error = 'Invalid -PreLaunchEnv format' }
+)
+
+# The sensitive text parameters with a length limit; a KEY=VALUE text is also valid for the two environment parameters
+$maxLength = & $servyModule { $script:ServySensitiveValueMaxLength }
+$longestValue = 'A=' + ('x' * ($maxLength - 2))
+$limitedParams = @('Params', 'EnvVars', 'FailureProgramParams', 'PreLaunchParams', 'PreLaunchEnv', 'PostLaunchParams', 'PreStopParams', 'PostStopParams')
+
+try {
+    & $servyModule {
+        function script:Assert-Administrator { }
+        function script:Invoke-ServyCli {
+            param([string]$Command, [array]$Arguments, [switch]$Quiet, [string]$ErrorContext, [hashtable]$EnvironmentVariables)
+            $global:ServyTestCliCalls++
+        }
+    }
+
+    foreach ($function in @('Install-ServyService', 'Update-ServyService')) {
+        foreach ($case in $refusedCases) {
+            # Arrange
+            $global:ServyTestCliCalls = 0
+            $checkParams = @{ Name = 'Svc'; Path = $checkTestExe }
+            $checkParams[$case.Name] = $case.Value
+
+            # Act
+            $checkError = $null
+            try { & $function @checkParams } catch { $checkError = $_.Exception.Message }
+
+            # Assert
+            Assert-InstallForwarding -Condition ("$checkError".Contains($case.Error) -and $global:ServyTestCliCalls -eq 0) `
+                -Description "$function refuses -$($case.Name) with [$($case.Error)] before servy-cli runs" -ActualArgs @($checkError)
+        }
+
+        foreach ($name in $limitedParams) {
+            # Arrange
+            $global:ServyTestCliCalls = 0
+            $longestParams = @{ Name = 'Svc'; Path = $checkTestExe; $name = $longestValue }
+            $tooLongParams = @{ Name = 'Svc'; Path = $checkTestExe; $name = ($longestValue + 'x') }
+
+            # Act
+            & $function @longestParams
+            $callsForLongest = $global:ServyTestCliCalls
+            $checkError = $null
+            try { & $function @tooLongParams } catch { $checkError = $_.Exception.Message }
+
+            # Assert
+            Assert-InstallForwarding -Condition ($callsForLongest -eq 1 -and $global:ServyTestCliCalls -eq 1 -and "$checkError".Contains("exceeds the maximum length of $maxLength characters")) `
+                -Description "$function accepts $maxLength characters in -$name and refuses one more" -ActualArgs @($checkError)
+        }
+    }
+
+    # Arrange
+    $global:ServyTestCliCalls = 0
+
+    # Act
+    $exportError = $null
+    try { Export-ServyServiceConfig -Name 'Svc' -ConfigFileType 'xml' -Path (Join-Path $missingPath 'svc.xml') } catch { $exportError = $_.Exception.Message }
+    $importError = $null
+    try { Import-ServyServiceConfig -ConfigFileType 'xml' -Path $missingPath } catch { $importError = $_.Exception.Message }
+
+    # Assert
+    Assert-InstallForwarding -Condition ("$exportError".Contains('Parent directory does not exist: ') -and $global:ServyTestCliCalls -eq 0) `
+        -Description "Export-ServyServiceConfig refuses a file in a missing folder" -ActualArgs @($exportError)
+    Assert-InstallForwarding -Condition ("$importError".Contains('Import configuration file not found: ') -and $global:ServyTestCliCalls -eq 0) `
+        -Description "Import-ServyServiceConfig refuses a missing file" -ActualArgs @($importError)
+}
+catch {
+    $script:TotalTests++
+    $script:FailedTests++
+    Write-Host "  [FAIL] Parameter check tests threw an exception: $_" -ForegroundColor Red
+}
+finally {
+    Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
+    Remove-Variable -Name ServyTestCliCalls -Scope Global -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $checkTestExe) { Remove-Item -LiteralPath $checkTestExe -Force -ErrorAction SilentlyContinue }
 }
 
 Write-Host ""
