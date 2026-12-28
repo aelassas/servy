@@ -304,6 +304,8 @@
                     Background="{DynamicResource PanelBackgroundBrush}"
                     Foreground="{DynamicResource PrimaryTextBrush}"
                     BorderBrush="{DynamicResource ControlBorderBrush}"
+                    HorizontalGridLinesBrush="{DynamicResource SeparatorBrush}"
+                    GridLinesVisibility="Horizontal"
                     VirtualizingStackPanel.IsVirtualizing="True"
                     VirtualizingStackPanel.VirtualizationMode="Recycling"
                     VirtualizingPanel.IsVirtualizingWhenGrouping="True"

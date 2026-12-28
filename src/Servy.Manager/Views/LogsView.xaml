@@ -119,6 +119,8 @@
               Background="{DynamicResource PanelBackgroundBrush}"
               Foreground="{DynamicResource PrimaryTextBrush}"
               BorderBrush="{DynamicResource ControlBorderBrush}"
+              HorizontalGridLinesBrush="{DynamicResource SeparatorBrush}"
+              GridLinesVisibility="Horizontal"
               SelectionMode="Single"
               Margin="0,0,0,10"
               AutoGenerateColumns="False"
@@ -185,6 +187,7 @@
           <Setter Property="ContextMenu" Value="{StaticResource ColumnHeaderContextMenu}" />
         </Style>
       </DataGrid.ColumnHeaderStyle>
+
       <DataGrid.RowStyle>
         <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
           <Setter Property="Height" Value="26" />
