@@ -191,6 +191,40 @@ namespace Servy.UI.UnitTests.Theming
         }
 
         /// <summary>
+        /// Verifies that the light and dark palettes draw the performance graph grid as a tiled <c>DrawingBrush</c> with
+        /// one horizontal and one vertical line, 1 unit thick, in each absolute 40 by 20 tile.
+        /// </summary>
+        /// <param name="fileName">The palette file name.</param>
+        [Theory]
+        [InlineData("ThemeLight.xaml")]
+        [InlineData("ThemeDark.xaml")]
+        public void Palette_GraphGridBrush_TilesOneHorizontalAndOneVerticalLine(string fileName)
+        {
+            // Arrange
+            var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.UI", "Theming", fileName);
+            var root = XDocument.Load(path).Root!;
+            var ns = root.Name.Namespace;
+            var grid = root.Elements(ns + "DrawingBrush")
+                .Single(e => e.Attribute(Xaml + "Key")?.Value == "GraphGridBrush");
+
+            // Act
+            var pen = grid.Descendants(ns + "Pen").Single();
+            var lines = grid.Descendants(ns + "LineGeometry")
+                .Select(line => $"{line.Attribute("StartPoint")?.Value} to {line.Attribute("EndPoint")?.Value}")
+                .OrderBy(line => line, StringComparer.Ordinal)
+                .ToArray();
+
+            // Assert
+            Assert.Equal("0,0,40,20", grid.Attribute("Viewport")?.Value);
+            Assert.Equal("Absolute", grid.Attribute("ViewportUnits")?.Value);
+            Assert.Equal("Tile", grid.Attribute("TileMode")?.Value);
+            Assert.Equal("None", grid.Attribute("Stretch")?.Value);
+            Assert.Equal("{StaticResource GraphGridPenBrush}", pen.Attribute("Brush")?.Value);
+            Assert.Equal("1", pen.Attribute("Thickness")?.Value);
+            Assert.Equal(new[] { "0,20 to 40,20", "40,0 to 40,20" }, lines);
+        }
+
+        /// <summary>
         /// Verifies that the light palette defines the menu bar, tab header and progress bar surfaces of issue #8506,
         /// which the two other tests then require in the dark and high-contrast palettes too.
         /// </summary>
