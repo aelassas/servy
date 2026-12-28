@@ -42,6 +42,38 @@ namespace Servy.Manager.UnitTests.Utils
         }
 
         [Fact]
+        public async Task ActivateAsync_TabStillSelectedAfterTheFirstSearch_StartsTheTimerOnceTheSearchCompletes()
+        {
+            // Arrange - the user stays on the Services tab while the first search is still fetching.
+            var searches = 0;
+            var timerStarts = 0;
+            var pendingSearch = new TaskCompletionSource<bool>();
+            Func<Task> search = () =>
+            {
+                searches++;
+                return pendingSearch.Task;
+            };
+
+            // Act
+            var activation = MainTabActivation.ActivateAsync(
+                hasSearched: false,
+                search,
+                () => true,
+                () => timerStarts++);
+            var startsWhilePending = timerStarts;
+            var completedWhilePending = activation.IsCompleted;
+            pendingSearch.SetResult(true);
+            var started = await activation;
+
+            // Assert
+            Assert.Equal(1, searches);
+            Assert.Equal(0, startsWhilePending);
+            Assert.False(completedWhilePending);
+            Assert.True(started);
+            Assert.Equal(1, timerStarts);
+        }
+
+        [Fact]
         public async Task ActivateAsync_SearchAlreadyCompletedAndTabStillSelected_StartsTheTimerWithoutSearching()
         {
             // Arrange
