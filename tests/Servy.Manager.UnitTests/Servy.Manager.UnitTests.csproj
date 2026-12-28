@@ -165,6 +165,7 @@
     <Compile Include="Utils\LogLineSplitterTests.cs" />
     <Compile Include="Utils\LogTailerLogTests.cs" />
     <Compile Include="Utils\LogTailerTests.cs" />
+    <Compile Include="Utils\OutsideClickSelectionTests.cs" />
     <Compile Include="Utils\UiTaskRunnerTests.cs" />
     <Compile Include="Utils\WindowPlacementTests.cs" />
     <Compile Include="ViewModels\ConsoleViewModelTests.cs" />

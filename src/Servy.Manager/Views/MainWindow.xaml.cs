@@ -709,15 +709,16 @@ namespace Servy.Manager.Views
 
         /// <summary>
         /// Handles mouse clicks on the window and clears the DataGrid selection
-        /// if the click occurred outside the DataGrid.
+        /// if the click occurred on the Services tab, outside the DataGrid.
+        /// A click on another tab, or on a tab header, keeps the selection.
         /// </summary>
         /// <param name="sender">The source of the event (typically the Window).</param>
         /// <param name="e">Mouse button event arguments containing click information.</param>
         private void Window_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.OriginalSource is DependencyObject source && !UI.Helpers.Helper.IsSelfOrDescendantOf(source, ServicesDataGrid))
+            if (MainTab.Content is DependencyObject servicesTabContent)
             {
-                ServicesDataGrid.SelectedItems.Clear();
+                OutsideClickSelection.ClearOnClickOutside(e.OriginalSource as DependencyObject, servicesTabContent, ServicesDataGrid);
             }
         }
 

@@ -152,6 +152,7 @@
     <Compile Include="Utils\LogCheckpoint.cs" />
     <Compile Include="Utils\LogLineSplitter.cs" />
     <Compile Include="Utils\LogTailer.cs" />
+    <Compile Include="Utils\OutsideClickSelection.cs" />
     <Compile Include="Utils\UiTaskRunner.cs" />
     <Compile Include="Utils\WindowPlacement.cs" />
     <Compile Include="Mappers\ServiceMapper.cs" />
