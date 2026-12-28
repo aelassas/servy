@@ -276,6 +276,23 @@ namespace Servy.Manager.UnitTests
             Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
         }
 
+        [Fact]
+        public void PersistSetting_BooleanValueAndFileIsNotValidJson_LogsAWarningDoesNotThrowAndLeavesTheFileAsItIs()
+        {
+            // Arrange
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+            const string torn = "{\"IsDisplayNameColumnMigrated\":";
+            File.WriteAllText(configPath, torn);
+
+            // Act
+            var log = LogCapture.Run(() => App.PersistSetting(configPath, "IsDisplayNameColumnMigrated", false));
+
+            // Assert
+            Assert.Contains("Failed to save IsDisplayNameColumnMigrated setting to appsettings.manager.json", log);
+            Assert.Equal(torn, File.ReadAllText(configPath));
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
+        }
+
         [Theory]
         [InlineData("{\"IsDisplayNameColumnMigrated\": true}", true)]
         [InlineData("{\"IsDisplayNameColumnMigrated\": \"true\"}", true)]
