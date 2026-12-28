@@ -758,6 +758,37 @@ namespace Servy.Manager.UnitTests.Views
         }
 
         /// <summary>
+        /// Verifies that the grid template of Servy Manager, <c>DataGridSelectionColorsStyle</c> in
+        /// <c>src/Servy.Manager/App.xaml</c>, puts the column headers in the second column and the vertical scrollbar in the
+        /// third, below them, the arrangement the filled corner relies on (issue #8874).
+        /// </summary>
+        [Fact]
+        public void ManagerGridTemplate_PlacesTheVerticalScrollBarAfterTheColumnHeaders()
+        {
+            // Arrange
+            var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.Manager", "App.xaml");
+            var root = XDocument.Load(path).Root!;
+            var ns = root.Name.Namespace;
+            var x = root.GetNamespaceOfPrefix("x")!;
+            var style = root.Descendants(ns + "Style")
+                .Single(element => (string?)element.Attribute(x + "Key") == "DataGridSelectionColorsStyle");
+
+            // Act
+            var header = style.Descendants(ns + "DataGridColumnHeadersPresenter")
+                .Single(element => (string?)element.Attribute(x + "Name") == "PART_ColumnHeadersPresenter");
+            var scrollBar = style.Descendants(ns + "ScrollBar")
+                .Single(element => (string?)element.Attribute(x + "Name") == "PART_VerticalScrollBar");
+
+            // Assert
+            Assert.Same(header.Parent, scrollBar.Parent);
+            Assert.Equal("1", (string?)header.Attribute("Grid.Column"));
+            Assert.Null(header.Attribute("Grid.ColumnSpan"));
+            Assert.Null(header.Attribute("Grid.Row"));
+            Assert.Equal("2", (string?)scrollBar.Attribute("Grid.Column"));
+            Assert.Equal("1", (string?)scrollBar.Attribute("Grid.Row"));
+        }
+
+        /// <summary>
         /// Verifies that a row that is not selected, not checked and not under the mouse is drawn in the panel color of the theme
         /// (issue #8638).
         /// </summary>
