@@ -17,7 +17,7 @@
         <RowDefinition Height="*" />
       </Grid.RowDefinitions>
 
-      <DockPanel Margin="6"
+      <DockPanel Margin="0,6"
                  FocusVisualStyle="{StaticResource ToolbarFocusVisualStyle}"
                  Focusable="True">
         <Button MinWidth="92"
