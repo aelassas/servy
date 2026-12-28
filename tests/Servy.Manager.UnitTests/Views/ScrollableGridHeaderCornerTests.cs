@@ -442,7 +442,7 @@ namespace Servy.Manager.UnitTests.Views
         }
 
         /// <summary>
-        /// Verifies that the corner looks the same at every horizontal scroll position, and that the header row ends where the
+        /// Verifies that the corner looks the same at five sampled scroll positions, and that the header row ends where the
         /// corner starts, while column headers continue beyond it.
         /// </summary>
         /// <param name="gridName">The name of the grid.</param>
