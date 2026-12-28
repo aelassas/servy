@@ -63,7 +63,7 @@ namespace Servy.Manager
         private const string LogsColumnWidthsKey = "LogsColumnWidths";
 
         /// <summary>
-        /// The configuration key that holds whether the services table columns were migrated to show the display name.
+        /// The configuration key that holds whether the migration that initially hides the Display Name column has run.
         /// </summary>
         private const string IsDisplayNameColumnMigratedKey = "IsDisplayNameColumnMigrated";
 
