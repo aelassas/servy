@@ -28,9 +28,10 @@ namespace Servy.Manager.UnitTests.Views
     /// looks like the column headers in the light, dark and high-contrast themes, it has no divider of its own, and column
     /// headers that are scrolled out do not show in it. The last column header keeps its right border in the services grid
     /// (issue #8627) and has none in the logs grid. Also tests the background of the rows of both grids: idle, under the mouse,
-    /// selected and checked (issue #8638). Each grid is loaded from the XAML of its view, and laid out and rendered to
-    /// a bitmap without a window, on the thread of the shared test <see cref="Application"/>. The high-contrast case uses the
-    /// high-contrast dictionaries with the system colors of the machine that runs the test.
+    /// selected and checked (issue #8638), and the separators both grids declare between their rows (issue #8844). Each grid
+    /// is loaded from the XAML of its view, and laid out and rendered to a bitmap without a window, on the thread of the shared
+    /// test <see cref="Application"/>. The high-contrast case uses the high-contrast dictionaries with the system colors of the
+    /// machine that runs the test.
     /// </summary>
     [Collection(AmbientTestCollection.Name)]
     public class ScrollableGridHeaderCornerTests
@@ -139,14 +140,11 @@ namespace Servy.Manager.UnitTests.Views
         /// <returns>A panel that holds the grid.</returns>
         private static Grid LoadGrid(string gridName)
         {
-            var file = gridName == ServicesGrid ? "MainWindow.xaml" : "LogsView.xaml";
-            var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.Manager", "Views", file);
-            var xaml = Regex.Replace(File.ReadAllText(path), "\"clr-namespace:([\\w.]+)\"", "\"clr-namespace:$1;assembly=Servy.Manager\"");
+            var xaml = Regex.Replace(File.ReadAllText(GetViewPath(gridName)), "\"clr-namespace:([\\w.]+)\"", "\"clr-namespace:$1;assembly=Servy.Manager\"");
             var view = XDocument.Parse(xaml).Root!;
             XNamespace presentation = view.GetDefaultNamespace();
-            XNamespace language = view.GetNamespaceOfPrefix("x")!;
 
-            var grid = view.Descendants(presentation + "DataGrid").Single(element => element.Attribute(language + "Name")?.Value == gridName);
+            var grid = FindGrid(view, gridName);
             grid.Descendants(presentation + "EventSetter").Remove();
             grid.Descendants().Attributes().Where(attribute =>
                 attribute.Name == "Click"
@@ -162,6 +160,30 @@ namespace Servy.Manager.UnitTests.Views
                 new XElement(presentation + "Grid.Resources", view.Element(presentation + view.Name.LocalName + ".Resources")!.Elements()),
                 grid);
             return (Grid)XamlReader.Parse(root.ToString(SaveOptions.DisableFormatting));
+        }
+
+        /// <summary>
+        /// Gets the path of the XAML file of the view that holds a grid.
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        /// <returns>The path.</returns>
+        private static string GetViewPath(string gridName)
+        {
+            var file = gridName == ServicesGrid ? "MainWindow.xaml" : "LogsView.xaml";
+            return Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.Manager", "Views", file);
+        }
+
+        /// <summary>
+        /// Finds the element of a grid in the XAML of its view.
+        /// </summary>
+        /// <param name="view">The root element of the view.</param>
+        /// <param name="gridName">The name of the grid.</param>
+        /// <returns>The element of the grid.</returns>
+        private static XElement FindGrid(XElement view, string gridName)
+        {
+            XNamespace presentation = view.GetDefaultNamespace();
+            XNamespace language = view.GetNamespaceOfPrefix("x")!;
+            return view.Descendants(presentation + "DataGrid").Single(element => element.Attribute(language + "Name")?.Value == gridName);
         }
 
         /// <summary>
@@ -701,6 +723,27 @@ namespace Servy.Manager.UnitTests.Views
                 Assert.Equal(new[] { last }, whileKept);
                 Assert.Equal(new[] { previous }, afterClearing);
             });
+        }
+
+        /// <summary>
+        /// Verifies that the XAML of both grids enables only the horizontal gridlines and draws them with the separator brush of
+        /// the theme (issue #8844).
+        /// </summary>
+        /// <param name="gridName">The name of the grid.</param>
+        [Theory]
+        [InlineData(ServicesGrid)]
+        [InlineData(LogsGrid)]
+        public void ScrollableGrid_UsesHorizontalThemeSeparators(string gridName)
+        {
+            // Arrange
+            var view = XDocument.Load(GetViewPath(gridName)).Root!;
+
+            // Act
+            var grid = FindGrid(view, gridName);
+
+            // Assert
+            Assert.Equal("Horizontal", grid.Attribute("GridLinesVisibility")?.Value);
+            Assert.Equal("{DynamicResource SeparatorBrush}", grid.Attribute("HorizontalGridLinesBrush")?.Value);
         }
 
         /// <summary>
