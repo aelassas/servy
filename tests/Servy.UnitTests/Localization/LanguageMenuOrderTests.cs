@@ -63,8 +63,8 @@ namespace Servy.UnitTests.Localization
         }
 
         /// <summary>
-        /// Verifies that every Language menu item of the production <c>src/Servy/Views/MainWindow.xaml</c> has one entry per
-        /// <see cref="AppLanguage"/> member and that its <c>Header</c>, <c>IsChecked</c> binding,
+        /// Verifies that the Language menu in <c>src/Servy/Views/MainWindow.xaml</c> has as many items as there are
+        /// <see cref="AppLanguage"/> members and that each item's <c>Header</c>, <c>IsChecked</c> binding,
         /// <c>AutomationProperties.Name</c>, <c>AutomationProperties.AutomationId</c> and <c>AutomationProperties.HelpText</c>
         /// all name the same language as its <c>CommandParameter</c>.
         /// </summary>
