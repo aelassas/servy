@@ -511,6 +511,32 @@ namespace Servy.CLI.UnitTests.Commands
         }
 
         /// <summary>
+        /// Checks that an enable switch turns its own setting on when the stored value is off, and changes nothing else.
+        /// </summary>
+        /// <param name="optionName">The switch to set.</param>
+        /// <param name="columnName">The setting it turns on.</param>
+        [Theory]
+        [InlineData(nameof(UpdateServiceOptions.EnableDebugLogs), nameof(ServiceDto.EnableDebugLogs))]
+        [InlineData(nameof(UpdateServiceOptions.EnableConsoleUI), nameof(ServiceDto.EnableConsoleUI))]
+        public async Task Execute_EnableSwitch_TurnsOnlyItsOwnSettingOn(string optionName, string columnName)
+        {
+            // Arrange
+            var column = typeof(ServiceDto).GetProperty(columnName);
+            column.SetValue(_stored, false);
+            var options = new UpdateServiceOptions { ServiceName = ServiceName };
+            typeof(UpdateServiceOptions).GetProperty(optionName).SetValue(options, true);
+
+            // Act
+            var result = await _command.ExecuteAsync(options, CancellationToken.None);
+
+            // Assert
+            Assert.True(result.IsSuccess, result.Message);
+            var written = Assert.Single(_writes);
+            Assert.Equal(new[] { columnName }, ChangedProperties(written));
+            Assert.Equal(true, column.GetValue(written));
+        }
+
+        /// <summary>
         /// The text options an update can clear, each with its column and once per blank value.
         /// </summary>
         /// <returns>The option name, the column name and the blank value.</returns>
