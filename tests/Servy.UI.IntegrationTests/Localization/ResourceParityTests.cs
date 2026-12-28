@@ -170,7 +170,7 @@ namespace Servy.UI.IntegrationTests.Localization
         public void LanguageMenu_ReadsEveryLanguageNameFromServyUI(string project)
         {
             // Arrange
-            var xaml = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "src", project, "Views", "MainWindow.xaml"));
+            var xaml = ReadXamlWithoutComments(Path.Combine(FindRepositoryRoot(), "src", project, "Views", "MainWindow.xaml"));
             var uiNames = ReadResx(NeutralPath("Servy.UI"));
             var namespaces = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (Match match in XmlnsPattern.Matches(xaml))
@@ -201,7 +201,7 @@ namespace Servy.UI.IntegrationTests.Localization
         public void LanguageMenu_OffersEveryLanguageServyUINames(string project)
         {
             // Arrange
-            var xaml = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "src", project, "Views", "MainWindow.xaml"));
+            var xaml = ReadXamlWithoutComments(Path.Combine(FindRepositoryRoot(), "src", project, "Views", "MainWindow.xaml"));
             var uiNames = ReadResx(NeutralPath("Servy.UI")).Keys
                 .Where(k => k.StartsWith(LanguageNamePrefix, StringComparison.Ordinal))
                 .ToList();
@@ -215,6 +215,16 @@ namespace Servy.UI.IntegrationTests.Localization
             // Assert
             Assert.Equal(12, uiNames.Count);
             Assert.Empty(missing);
+        }
+
+        /// <summary>
+        /// Reads a XAML file as text without its XML comments, so that commented-out markup does not count as live.
+        /// </summary>
+        private static string ReadXamlWithoutComments(string path)
+        {
+            var document = XDocument.Load(path);
+            document.DescendantNodes().OfType<XComment>().Remove();
+            return document.ToString(SaveOptions.DisableFormatting);
         }
 
         private static string NeutralPath(string project)
