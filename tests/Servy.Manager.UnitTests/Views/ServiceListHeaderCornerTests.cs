@@ -1,15 +1,18 @@
+using Servy.Core.Config;
 using Servy.Manager.Models;
 using Servy.Manager.Views.Controls;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
+using System.Xml.Linq;
 using Xunit;
 using Helper = Servy.Testing.Helper;
 
@@ -242,6 +245,30 @@ namespace Servy.Manager.UnitTests.Views
                 Assert.All(fillerWidths, width => Assert.Equal(filler.ActualWidth, width, 3));
                 Assert.Equal(Visibility.Collapsed, header.SeparatorVisibility);
             });
+        }
+
+        /// <summary>
+        /// Verifies that the rows of the services list draw their separators with the bottom border of the cell template only,
+        /// not with the built-in gridlines of the grid (issue #8858).
+        /// </summary>
+        [Fact]
+        public void SidebarRows_UseOnlyTheBottomBorderForSeparators()
+        {
+            // Arrange
+            var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory),
+                "src", "Servy.Manager", "Views", "Controls", "ServiceListControl.xaml");
+            var root = XDocument.Load(path).Root;
+            var ns = root.Name.Namespace;
+
+            // Act
+            var grid = root.Descendants(ns + "DataGrid").Single();
+            var separator = grid.Descendants(ns + "DataGridTemplateColumn.CellTemplate")
+                .Single().Element(ns + "DataTemplate").Element(ns + "Border");
+
+            // Assert
+            Assert.Equal("None", grid.Attribute("GridLinesVisibility")?.Value);
+            Assert.Equal("0,0,0,1", separator.Attribute("BorderThickness")?.Value);
+            Assert.Equal("#F0F0F0", separator.Attribute("BorderBrush")?.Value);
         }
     }
 }
