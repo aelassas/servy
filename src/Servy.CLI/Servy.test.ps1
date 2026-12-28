@@ -1075,13 +1075,16 @@ try {
     Assert-InstallForwarding -Condition (($global:ServyTestUpdateArgs -join ' ') -ceq 'update --name="Svc"') `
         -Description "Update-ServyService puts no sensitive value on the servy-cli command line" -ActualArgs $global:ServyTestUpdateArgs
 
+    # Arrange
+    $manifestPath = Join-Path (Split-Path -Parent $scriptPath) 'Servy.psd1'
+
     # Act
     $exported = @((Get-Module Servy).ExportedFunctions.Keys)
-    $manifestText = [System.IO.File]::ReadAllText((Join-Path (Split-Path -Parent $scriptPath) 'Servy.psd1'))
+    $fromManifest = Import-Module -Name $manifestPath -Force -PassThru -ErrorAction Stop
 
     # Assert
-    Assert-InstallForwarding -Condition ($exported -ccontains 'Update-ServyService' -and $manifestText.Contains("'Update-ServyService'")) `
-        -Description "Update-ServyService is exported by the module and its manifest" -ActualArgs $exported
+    Assert-InstallForwarding -Condition ($exported -ccontains 'Update-ServyService' -and @($fromManifest.ExportedFunctions.Keys) -ccontains 'Update-ServyService') `
+        -Description "Update-ServyService is exported by the module and its manifest" -ActualArgs @($fromManifest.ExportedFunctions.Keys)
 }
 catch {
     $script:TotalTests++
