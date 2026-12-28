@@ -836,9 +836,11 @@ namespace Servy.UI.UnitTests.Theming
         {
             // Arrange
             var root = AppConfig.FindRepoRoot(AppContext.BaseDirectory);
-            var definition = new Regex("x:Key=\"([A-Za-z0-9_]+)\"");
             var use = new Regex("\\{StaticResource ([A-Za-z0-9_]+)\\}");
-            string[] KeysOf(string text) => definition.Matches(text).Select(match => match.Groups[1].Value).ToArray();
+            string[] KeysOf(string text) => XDocument.Parse(text).Descendants().Attributes(Xaml + "Key")
+                .Select(attribute => attribute.Value).ToArray();
+            IEnumerable<string> UsesOf(string text) => XDocument.Parse(text).Descendants().Attributes()
+                .SelectMany(attribute => use.Matches(attribute.Value).Select(match => match.Groups[1].Value));
             var appXaml = Path.Combine(root, "src", project, "App.xaml");
             var sharedKeys = Directory.GetFiles(Path.Combine(root, "src", "Servy.UI", "Theming"), "*.xaml")
                 .Concat(File.Exists(appXaml) ? new[] { appXaml } : Array.Empty<string>())
@@ -851,7 +853,7 @@ namespace Servy.UI.UnitTests.Theming
 
             // Act
             var used = files
-                .SelectMany(path => use.Matches(File.ReadAllText(path)).Select(match => (path, key: match.Groups[1].Value)))
+                .SelectMany(path => UsesOf(File.ReadAllText(path)).Select(key => (path, key)))
                 .ToArray();
             var undefined = used
                 .Where(item => !sharedKeys.Contains(item.key) && !KeysOf(File.ReadAllText(item.path)).Contains(item.key))
