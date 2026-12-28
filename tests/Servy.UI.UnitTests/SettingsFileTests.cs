@@ -198,6 +198,22 @@ namespace Servy.UI.UnitTests
         }
 
         [Fact]
+        public void ConvertBooleanStrings_InvalidArguments_ThrowBeforeMissingFileCheck()
+        {
+            // Arrange: a settings file that does not exist
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+
+            // Act
+            var badPath = Record.Exception(() => SettingsFile.ConvertBooleanStrings("  ", new[] { "ShowInfoDialogs" }));
+            var badKeys = Record.Exception(() => SettingsFile.ConvertBooleanStrings(configPath, null!));
+
+            // Assert
+            Assert.Equal("configPath", Assert.IsType<ArgumentException>(badPath).ParamName);
+            Assert.Equal("keys", Assert.IsType<ArgumentNullException>(badKeys).ParamName);
+            Assert.Empty(Directory.GetFiles(_directory));
+        }
+
+        [Fact]
         public void ConvertBooleanStrings_UnrelatedIsoTimestampString_KeepsItExactlyAsWritten()
         {
             // Arrange: a key the conversion does not list, holding a timestamp with an offset and milliseconds, which date
