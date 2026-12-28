@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json.Linq;
 using Servy.Manager.Config;
 using AppConfig = Servy.Core.Config.AppConfig;
@@ -9,6 +10,27 @@ namespace Servy.Manager.UnitTests.Config
     /// </summary>
     public class ShippedSettingsTests
     {
+        /// <summary>
+        /// Verifies that the shipped settings file loads with the JSON configuration provider the application uses, which
+        /// rejects a duplicate key that <see cref="JObject"/> silently collapses (issue #8859).
+        /// </summary>
+        [Fact]
+        public void ShippedManagerSettings_LoadWithTheApplicationProvider()
+        {
+            // Arrange
+            var file = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.Manager", "appsettings.manager.json");
+
+            // Act
+            var configuration = new ConfigurationBuilder()
+                .AddJsonFile(file, optional: false, reloadOnChange: false)
+                .Build();
+            using var lifetime = configuration as IDisposable;
+
+            // Assert
+            Assert.Equal(AppConfig.DefaultConsoleMaxPausedServices.ToString(),
+                configuration[nameof(IAppConfiguration.ConsoleMaxPausedServices)]);
+        }
+
         /// <summary>
         /// Verifies that the cap on paused console states is shipped with its default value (issue #8634).
         /// </summary>
