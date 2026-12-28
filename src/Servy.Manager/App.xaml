@@ -12,7 +12,7 @@
 
       <!-- Shared pill-style button used in view toolbars -->
       <Style x:Key="ToolbarPillButtonStyle" TargetType="Button">
-        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ToolbarPillBackgroundBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource OnAccentTextBrush}" />
         <Setter Property="Margin" Value="0,0,0,6" />
         <Setter Property="Padding" Value="6,1" />
@@ -32,10 +32,10 @@
               </Border>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                  <Setter TargetName="border" Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+                  <Setter TargetName="border" Property="Background" Value="{DynamicResource ToolbarPillHoverBrush}" />
                 </Trigger>
                 <Trigger Property="IsPressed" Value="True">
-                  <Setter TargetName="border" Property="Background" Value="{DynamicResource AccentPressedBrush}" />
+                  <Setter TargetName="border" Property="Background" Value="{DynamicResource ToolbarPillPressedBrush}" />
                 </Trigger>
                 <Trigger Property="IsEnabled" Value="False">
                   <Setter TargetName="border" Property="Opacity" Value="0.55" />

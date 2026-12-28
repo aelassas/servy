@@ -95,4 +95,9 @@
   <SolidColorBrush x:Key="ConsoleErrorTextBrush" Color="#FFFFFF" />
   <SolidColorBrush x:Key="ConsoleSelectionBackgroundBrush" Color="#264F78" />
   <SolidColorBrush x:Key="ConsoleHoverBackgroundBrush" Color="#1E1E1E" />
+
+  <!-- Toolbar pill buttons (Refresh, Expand All, Collapse All, Resume) -->
+  <SolidColorBrush x:Key="ToolbarPillBackgroundBrush" Color="#166883" />
+  <SolidColorBrush x:Key="ToolbarPillHoverBrush" Color="#1B7F9F" />
+  <SolidColorBrush x:Key="ToolbarPillPressedBrush" Color="#146078" />
 </ResourceDictionary>

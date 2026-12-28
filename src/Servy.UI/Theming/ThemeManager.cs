@@ -477,6 +477,9 @@ namespace Servy.UI.Theming
                 ["ConsoleSelectionBackgroundBrush"] = SystemColors.HighlightBrush,
                 ["ConsoleHoverBackgroundBrush"] = SystemColors.ControlBrush,
                 ["SplitterBrush"] = SystemColors.ControlDarkBrush,
+                ["ToolbarPillBackgroundBrush"] = SystemColors.HighlightBrush,
+                ["ToolbarPillHoverBrush"] = SystemColors.HotTrackBrush,
+                ["ToolbarPillPressedBrush"] = SystemColors.HighlightBrush,
             };
 
             return dictionary;

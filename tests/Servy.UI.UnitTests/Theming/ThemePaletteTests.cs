@@ -442,5 +442,27 @@ namespace Servy.UI.UnitTests.Theming
             // Assert
             Assert.Equal(new[] { running, stopped, cycle, unavailable }, colors);
         }
+
+        /// <summary>
+        /// Verifies that the toolbar pill button idle, hover and pressed brushes are distinct in the light and dark palettes.
+        /// </summary>
+        /// <param name="fileName">The palette file name.</param>
+        [Theory]
+        [InlineData("ThemeLight.xaml")]
+        [InlineData("ThemeDark.xaml")]
+        public void Palette_ToolbarPillBrushes_AreDistinct(string fileName)
+        {
+            // Arrange
+            var background = PaletteBrushColor(fileName, "ToolbarPillBackgroundBrush");
+
+            // Act
+            var hover = PaletteBrushColor(fileName, "ToolbarPillHoverBrush");
+            var pressed = PaletteBrushColor(fileName, "ToolbarPillPressedBrush");
+
+            // Assert
+            Assert.NotEqual(background, hover, StringComparer.OrdinalIgnoreCase);
+            Assert.NotEqual(background, pressed, StringComparer.OrdinalIgnoreCase);
+            Assert.NotEqual(hover, pressed, StringComparer.OrdinalIgnoreCase);
+        }
     }
 }
