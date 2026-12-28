@@ -48,6 +48,7 @@ namespace Servy.UnitTests
 
             // Assert
             var json = JObject.Parse(File.ReadAllText(configPath));
+            Assert.Equal(JTokenType.String, json["MainWindowHeight"]!.Type);
             Assert.Equal("812.5", json.Value<string>("MainWindowHeight"));
             Assert.Equal("fr", json.Value<string>("Language"));
             Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
@@ -66,6 +67,7 @@ namespace Servy.UnitTests
             // Assert
             var json = JObject.Parse(File.ReadAllText(configPath));
             var height = Assert.Single(json.Properties(), p => string.Equals(p.Name, "MainWindowHeight", StringComparison.OrdinalIgnoreCase));
+            Assert.Equal(JTokenType.String, height.Value.Type);
             Assert.Equal("700", height.Value.Value<string>());
             Assert.Equal("fr", json.Value<string>("Language"));
             Assert.Equal(2, json.Properties().Count());
@@ -86,6 +88,7 @@ namespace Servy.UnitTests
             Assert.NotEmpty(bytes);
             Assert.NotEqual(0xEF, bytes[0]);
             var json = JObject.Parse(Encoding.UTF8.GetString(bytes));
+            Assert.Equal(JTokenType.String, json["MainWindowHeight"]!.Type);
             Assert.Equal("812.5", json.Value<string>("MainWindowHeight"));
             Assert.Single(json.Properties());
             Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
