@@ -29,7 +29,6 @@ export function writeEnvDump(filePath) {
   // Clear the file first (overwrite with empty string)
   fs.writeFileSync(filePath, '', "utf8")
 
-  // Append the current timestamp
   fs.appendFileSync(filePath, (new Date()).toISOString() + '\n', "utf8")
 
   const [, , ...args] = process.argv
@@ -41,7 +40,6 @@ export function writeEnvDump(filePath) {
   for (const [key, val] of Object.entries(process.env)) {
     if (!baselineEnvKeys.has(key)) {
       const line = `${key}=${val}\n`
-      // Append each line to the file
       fs.appendFileSync(filePath, line, "utf8")
     }
   }
@@ -59,7 +57,6 @@ export function registerShutdownHandlers(filePath) {
       const msg = `Received ${signal} - shutting down gracefully...\n`
       process.stdout.write(msg)
       fs.appendFileSync(filePath, msg, "utf8")
-      // Perform cleanup here (e.g., close DB connections, stop servers, etc.)
       process.exit(0)
     })
   }
