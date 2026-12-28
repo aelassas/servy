@@ -151,13 +151,20 @@ namespace Servy.UI.UnitTests.Theming
 
         /// <summary>
         /// Verifies that the high-contrast palette draws the performance graph grid as a frozen tiled
-        /// <see cref="System.Windows.Media.DrawingBrush"/> using <see cref="SystemColors.ControlDarkBrush"/>.
+        /// <see cref="System.Windows.Media.DrawingBrush"/> using <see cref="SystemColors.ControlDarkBrush"/>, with one
+        /// horizontal and one vertical line in each absolute 40 by 20 tile (issue #8847).
         /// </summary>
         [Fact]
         public void HighContrastDictionary_GraphGridBrush_IsAFrozenDrawingBrushUsingControlDark()
         {
             // Arrange
             var expectedColor = Helper.RunOnSTA(() => SystemColors.ControlDarkColor);
+            var expectedTile = new Rect(0, 0, 40, 20);
+            var expectedLines = new[]
+            {
+                (Start: new Point(0, 20), End: new Point(40, 20)),
+                (Start: new Point(40, 0), End: new Point(40, 20))
+            };
 
             // Act
             var actual = Helper.RunOnSTA(() =>
@@ -166,13 +173,21 @@ namespace Servy.UI.UnitTests.Theming
                 var brush = Assert.IsType<System.Windows.Media.DrawingBrush>(dictionary["GraphGridBrush"]);
                 var drawing = Assert.IsType<System.Windows.Media.GeometryDrawing>(brush.Drawing);
                 var penBrush = Assert.IsType<System.Windows.Media.SolidColorBrush>(drawing.Pen.Brush);
-                return (brush.IsFrozen, brush.TileMode, penBrush.Color);
+                var geometry = Assert.IsType<System.Windows.Media.GeometryGroup>(drawing.Geometry);
+                var lines = geometry.Children.OfType<System.Windows.Media.LineGeometry>()
+                    .Select(line => (Start: line.StartPoint, End: line.EndPoint))
+                    .ToArray();
+                return (brush.IsFrozen, brush.TileMode, penBrush.Color, brush.Viewport, brush.ViewportUnits, brush.Stretch, Lines: lines);
             });
 
             // Assert
             Assert.True(actual.IsFrozen);
             Assert.Equal(System.Windows.Media.TileMode.Tile, actual.TileMode);
             Assert.Equal(expectedColor, actual.Color);
+            Assert.Equal(expectedTile, actual.Viewport);
+            Assert.Equal(System.Windows.Media.BrushMappingMode.Absolute, actual.ViewportUnits);
+            Assert.Equal(System.Windows.Media.Stretch.None, actual.Stretch);
+            Assert.Equal(expectedLines, actual.Lines);
         }
 
         /// <summary>
