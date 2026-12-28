@@ -688,8 +688,7 @@ namespace Servy.CLI.UnitTests.Validation
             var result = _validator.Validate(opts);
 
             // Assert
-            // Verifies the reflection helper checks 'typeof(InstallServiceOptions).GetProperty(propertyName)'
-            // and appends option flags properly if present.
+            // GetOptionName looks up shared options on UpdateServiceOptions even for an install.
             Assert.Contains("--startupType", result.Message);
         }
 
