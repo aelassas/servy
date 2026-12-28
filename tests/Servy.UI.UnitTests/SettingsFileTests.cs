@@ -1,3 +1,4 @@
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace Servy.UI.UnitTests
@@ -194,6 +195,58 @@ namespace Servy.UI.UnitTests
             // Assert
             Assert.Empty(converted);
             Assert.False(File.Exists(configPath));
+        }
+
+        [Fact]
+        public void ConvertBooleanStrings_UnrelatedIsoTimestampString_KeepsItExactlyAsWritten()
+        {
+            // Arrange: a key the conversion does not list, holding a timestamp with an offset and milliseconds, which date
+            // parsing would rewrite as another spelling of the same instant
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+            File.WriteAllText(configPath, "{\"ShowInfoDialogs\":\"false\",\"ImportedAt\":\"2026-03-01T10:20:30.000+05:30\"}");
+
+            // Act
+            var converted = SettingsFile.ConvertBooleanStrings(configPath, new[] { "ShowInfoDialogs" });
+
+            // Assert: the raw file text, so no date conversion happens in the assertion either
+            Assert.Equal(new[] { "ShowInfoDialogs" }, converted);
+            var text = File.ReadAllText(configPath);
+            Assert.Contains("\"ImportedAt\": \"2026-03-01T10:20:30.000+05:30\"", text);
+            Assert.Contains("\"ShowInfoDialogs\": false", text);
+        }
+
+        [Fact]
+        public void SetValues_UnrelatedIsoTimestampString_KeepsItExactlyAsWritten()
+        {
+            // Arrange: a key the write does not set, holding a timestamp with an offset and milliseconds, which date
+            // parsing would rewrite as another spelling of the same instant
+            var configPath = Path.Combine(_directory, "appsettings.desktop.json");
+            File.WriteAllText(configPath, "{\"Theme\":\"light\",\"ImportedAt\":\"2026-03-01T10:20:30.000+05:30\"}");
+
+            // Act
+            SettingsFile.SetValues(configPath, new[] { new KeyValuePair<string, string>("Theme", "dark") });
+
+            // Assert: the raw file text, so no date conversion happens in the assertion either
+            var text = File.ReadAllText(configPath);
+            Assert.Contains("\"ImportedAt\": \"2026-03-01T10:20:30.000+05:30\"", text);
+            Assert.Contains("\"Theme\": \"dark\"", text);
+        }
+
+        [Fact]
+        public void SetValues_ContentAfterTheJsonObject_ThrowsJsonReaderExceptionAndLeavesTheFileUntouched()
+        {
+            // Arrange: a second value after the settings object, which is not a comment
+            var configPath = Path.Combine(_directory, "appsettings.desktop.json");
+            const string content = "{\"Theme\":\"light\"} {\"Theme\":\"dark\"}";
+            File.WriteAllText(configPath, content);
+
+            // Act
+            var ex = Record.Exception(() => SettingsFile.SetValues(configPath, new[] { new KeyValuePair<string, string>("Language", "fr") }));
+
+            // Assert
+            Assert.IsType<JsonReaderException>(ex);
+            Assert.Equal(content, File.ReadAllText(configPath));
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
         }
     }
 }

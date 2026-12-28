@@ -1,3 +1,4 @@
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Servy.Core.Helpers;
 using Servy.UI.Localization;
@@ -99,7 +100,7 @@ namespace Servy.UI
                 return converted;
             }
 
-            var root = JObject.Parse(File.ReadAllText(configPath));
+            var root = Read(configPath);
             foreach (var key in keys)
             {
                 var property = root.Property(key, StringComparison.OrdinalIgnoreCase);
@@ -140,7 +141,7 @@ namespace Servy.UI
 
             if (settings == null) throw new ArgumentNullException(nameof(settings));
 
-            var root = File.Exists(configPath) ? JObject.Parse(File.ReadAllText(configPath)) : new JObject();
+            var root = File.Exists(configPath) ? Read(configPath) : new JObject();
 
             foreach (var setting in settings)
             {
@@ -157,6 +158,36 @@ namespace Servy.UI
             }
 
             Write(configPath, root);
+        }
+
+        /// <summary>
+        /// Reads a settings document with date parsing turned off, so a string that looks like a date (an ISO 8601
+        /// timestamp, for example) is kept exactly as written, offset and precision included, when the document is
+        /// written back.
+        /// </summary>
+        /// <param name="configPath">The full path of the settings file.</param>
+        /// <returns>The settings document.</returns>
+        /// <remarks>
+        /// The shared reader of <see cref="ConvertBooleanStrings"/> and <see cref="SetTokens"/>. As
+        /// <see cref="JObject.Parse(string)"/> does, it rejects any content after the JSON object other than comments.
+        /// </remarks>
+        /// <exception cref="JsonException">Thrown when the file is not a valid JSON object.</exception>
+        /// <exception cref="IOException">Thrown when the file cannot be read.</exception>
+        /// <exception cref="UnauthorizedAccessException">Thrown when the file cannot be read.</exception>
+        private static JObject Read(string configPath)
+        {
+            using var reader = new JsonTextReader(new StringReader(File.ReadAllText(configPath)))
+            {
+                DateParseHandling = DateParseHandling.None,
+            };
+
+            var root = JObject.Load(reader);
+            while (reader.Read())
+            {
+                // Any content after the object other than a comment throws in the reader
+            }
+
+            return root;
         }
 
         /// <summary>
