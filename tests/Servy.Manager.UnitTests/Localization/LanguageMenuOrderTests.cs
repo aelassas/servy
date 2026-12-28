@@ -68,7 +68,8 @@ namespace Servy.Manager.UnitTests.Localization
 
         /// <summary>
         /// Verifies that the Language menu in <c>src/Servy.Manager/Views/MainWindow.xaml</c> has as many items as there are
-        /// <see cref="AppLanguage"/> members and that each item's <c>Header</c>, <c>IsChecked</c> binding,
+        /// <see cref="AppLanguage"/> members, that each item binds its <c>Command</c> to <c>SetLanguageCommand</c>,
+        /// and that each item's <c>Header</c>, <c>IsChecked</c> binding,
         /// <c>AutomationProperties.Name</c>, <c>AutomationProperties.AutomationId</c> and <c>AutomationProperties.HelpText</c>
         /// all name the same language as its <c>CommandParameter</c>.
         /// </summary>
@@ -90,6 +91,7 @@ namespace Servy.Manager.UnitTests.Localization
                 var attrs = item.Groups["attrs"].Value;
                 var selected = name == nameof(AppLanguage.System) ? "IsSystemLanguageSelected" : $"Is{name}Selected";
 
+                Assert.Contains("Command=\"{Binding SetLanguageCommand}\"", attrs);
                 Assert.Contains($"Header=\"{{x:Static uires:Strings.Language_{name}}}\"", attrs);
                 Assert.Contains($"IsChecked=\"{{Binding {selected}, Mode=OneWay}}\"", attrs);
                 Assert.Contains($"AutomationProperties.Name=\"{{x:Static uires:Strings.Language_{name}}}\"", attrs);
