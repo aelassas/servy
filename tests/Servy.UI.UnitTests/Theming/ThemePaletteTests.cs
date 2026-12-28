@@ -329,8 +329,12 @@ namespace Servy.UI.UnitTests.Theming
                 Blend(brush.R, box.R), Blend(brush.G, box.G), Blend(brush.B, box.B));
             var idle = OverBox(idleBrush);
             var previousIdle = OverBox(previousIdleBrush);
+            var alphas = new[] { toolbar, box, idleBrush, hover, focus, previousIdleBrush, previousHover, previousFocus }
+                .Select(color => color.A)
+                .ToArray();
 
-            // Assert
+            // Assert: the luminance and blend calculations above read RGB only, so every input must be opaque
+            Assert.All(alphas, alpha => Assert.Equal(byte.MaxValue, alpha));
             Assert.True(RelativeLuminance(idle) < RelativeLuminance(previousIdle));
             Assert.True(RelativeLuminance(hover) < RelativeLuminance(previousHover));
             Assert.True(RelativeLuminance(focus) < RelativeLuminance(previousFocus));
