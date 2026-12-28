@@ -1,12 +1,15 @@
 using Newtonsoft.Json.Linq;
 using Servy.Testing;
+using Servy.UI.Services;
 using System.Text;
 
 namespace Servy.UnitTests
 {
     /// <summary>
     /// Tests for <c>App.PersistSetting(string, string, string)</c>, the internal seam that writes a setting such as
-    /// the persisted <c>MainWindowHeight</c> into the Desktop App's JSON configuration file through <c>Helper.WriteFileAtomic</c>.
+    /// the persisted <c>MainWindowHeight</c> into the Desktop App's JSON configuration file through <c>Helper.WriteFileAtomic</c>,
+    /// and for <c>App.ConvertBooleanSettings(string)</c>, which converts the <c>ShowInfoDialogs</c> string earlier
+    /// versions wrote to a JSON boolean at startup.
     /// </summary>
     [Collection(LogCaptureCollection.Name)]
     public class AppPersistSettingTests : IDisposable
@@ -101,6 +104,66 @@ namespace Servy.UnitTests
 
             // Assert
             Assert.Contains("Failed to save MainWindowHeight setting", log);
+            Assert.Equal(torn, File.ReadAllText(configPath));
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
+        }
+
+        [Theory]
+        [InlineData("false", false)]
+        [InlineData("true", true)]
+        public void ConvertBooleanSettings_ShowInfoDialogsStoredAsAString_RewritesItAsAJsonBooleanWithTheSameValue(string stored, bool expected)
+        {
+            // Arrange: a file written by an earlier version
+            var configPath = Path.Combine(_directory, "appsettings.desktop.json");
+            File.WriteAllText(configPath, "{\"Language\": \"fr\", \"ShowInfoDialogs\": \"" + stored + "\", \"MainWindowHeight\": \"\"}");
+            var before = InfoDialogSettings.Read(configPath);
+
+            // Act
+            var log = LogCapture.Run(() => { TestReflection.InvokeNonPublicStatic(typeof(App), "ConvertBooleanSettings", configPath); });
+
+            // Assert
+            var json = JObject.Parse(File.ReadAllText(configPath));
+            Assert.Equal(JTokenType.Boolean, json["ShowInfoDialogs"]!.Type);
+            Assert.Equal(expected, json.Value<bool>("ShowInfoDialogs"));
+            Assert.Equal(expected, before);
+            Assert.Equal(expected, InfoDialogSettings.Read(configPath));
+            Assert.Equal("fr", json.Value<string>("Language"));
+            Assert.Equal(string.Empty, json.Value<string>("MainWindowHeight"));
+            Assert.Equal(3, json.Properties().Count());
+            Assert.Contains("Saved ShowInfoDialogs setting to appsettings.desktop.json as a JSON boolean", log);
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
+        }
+
+        [Fact]
+        public void ConvertBooleanSettings_ShowInfoDialogsAlreadyAJsonBoolean_LeavesTheFileUntouched()
+        {
+            // Arrange: compact formatting, which any rewrite would replace with the indented layout
+            var configPath = Path.Combine(_directory, "appsettings.desktop.json");
+            const string content = "{\"Language\":\"fr\",\"ShowInfoDialogs\":false}";
+            File.WriteAllText(configPath, content);
+
+            // Act
+            var log = LogCapture.Run(() => { TestReflection.InvokeNonPublicStatic(typeof(App), "ConvertBooleanSettings", configPath); });
+
+            // Assert
+            Assert.Equal(content, File.ReadAllText(configPath));
+            Assert.DoesNotContain("as a JSON boolean", log);
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
+        }
+
+        [Fact]
+        public void ConvertBooleanSettings_FileIsNotValidJson_LogsAWarningDoesNotThrowAndLeavesTheFileAsItIs()
+        {
+            // Arrange
+            var configPath = Path.Combine(_directory, "appsettings.desktop.json");
+            const string torn = "{\"Language\": \"fr\", \"ShowInfoDia";
+            File.WriteAllText(configPath, torn);
+
+            // Act
+            var log = LogCapture.Run(() => { TestReflection.InvokeNonPublicStatic(typeof(App), "ConvertBooleanSettings", configPath); });
+
+            // Assert
+            Assert.Contains("Failed to save the boolean settings of appsettings.desktop.json as JSON booleans", log);
             Assert.Equal(torn, File.ReadAllText(configPath));
             Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
         }

@@ -151,16 +151,39 @@ namespace Servy.UI.UnitTests.Services
             // Act
             var failures = InfoDialogSettings.WriteToAll(_configPath, false);
 
-            // Assert
+            // Assert: stored as a JSON boolean, like the other boolean settings, not as the string "false"
             Assert.Empty(failures);
             var desktop = JObject.Parse(File.ReadAllText(_configPath));
             var manager = JObject.Parse(File.ReadAllText(_managerPath));
-            Assert.Equal("false", desktop.Value<string>("ShowInfoDialogs"));
+            Assert.Equal(JTokenType.Boolean, desktop["ShowInfoDialogs"]!.Type);
+            Assert.False(desktop.Value<bool>("ShowInfoDialogs"));
             Assert.Equal("INFO", desktop.Value<string>("LogLevel"));
-            Assert.Equal("false", manager.Value<string>("ShowInfoDialogs"));
+            Assert.Equal(JTokenType.Boolean, manager["ShowInfoDialogs"]!.Type);
+            Assert.False(manager.Value<bool>("ShowInfoDialogs"));
             Assert.Equal(7, manager.Value<int>("RefreshIntervalInSeconds"));
             Assert.False(InfoDialogSettings.Read(_configPath));
             Assert.False(InfoDialogSettings.Read(_managerPath));
+        }
+
+        [Fact]
+        public void WriteToAll_ValueStoredAsAString_ReplacesItWithAJsonBooleanInBothFiles()
+        {
+            // Arrange: the string spelling earlier versions wrote
+            File.WriteAllText(_configPath, "{\"ShowInfoDialogs\": \"false\"}");
+            File.WriteAllText(_managerPath, "{\"ShowInfoDialogs\": \"false\"}");
+
+            // Act
+            var failures = InfoDialogSettings.WriteToAll(_configPath, true);
+
+            // Assert
+            Assert.Empty(failures);
+            foreach (var path in new[] { _configPath, _managerPath })
+            {
+                var json = JObject.Parse(File.ReadAllText(path));
+                Assert.Equal(JTokenType.Boolean, json["ShowInfoDialogs"]!.Type);
+                Assert.True(json.Value<bool>("ShowInfoDialogs"));
+                Assert.Single(json.Properties());
+            }
         }
 
         [Fact]

@@ -51,10 +51,13 @@ namespace Servy.UI.Services
         }
 
         /// <summary>
-        /// Serializes a <c>ShowInfoDialogs</c> value for the settings file.
+        /// Formats a <c>ShowInfoDialogs</c> value as text, for the log.
         /// </summary>
         /// <param name="enabled">Whether the dialogs are shown.</param>
         /// <returns><c>true</c> or <c>false</c>.</returns>
+        /// <remarks>
+        /// The settings file stores the value as a JSON boolean (see <see cref="WriteToAll"/>), not as this text.
+        /// </remarks>
         public static string Serialize(bool enabled)
         {
             return enabled ? "true" : "false";
@@ -98,8 +101,9 @@ namespace Servy.UI.Services
         }
 
         /// <summary>
-        /// Stores the <c>ShowInfoDialogs</c> setting in the running application's settings file and in the settings
-        /// file of the other application in the same directory, so both applications use the same value.
+        /// Stores the <c>ShowInfoDialogs</c> setting, as a JSON boolean (<c>true</c> / <c>false</c>), in the running
+        /// application's settings file and in the settings file of the other application in the same directory, so
+        /// both applications use the same value.
         /// </summary>
         /// <param name="configPath">The full path of the settings file of the running application.</param>
         /// <param name="enabled">Whether the dialogs are shown.</param>
@@ -113,7 +117,7 @@ namespace Servy.UI.Services
         /// <exception cref="UnauthorizedAccessException">Thrown when the running application's file cannot be read or replaced.</exception>
         public static IReadOnlyList<string> WriteToAll(string configPath, bool enabled)
         {
-            return SettingsFile.SetValueInAll(configPath, SettingKey, Serialize(enabled));
+            return SettingsFile.SetBooleanValueInAll(configPath, SettingKey, enabled);
         }
 
         /// <summary>

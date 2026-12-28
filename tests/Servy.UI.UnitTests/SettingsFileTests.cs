@@ -4,7 +4,8 @@ namespace Servy.UI.UnitTests
 {
     /// <summary>
     /// Tests for <see cref="SettingsFile"/>, the one copy of the case-insensitive JSON settings write shared by
-    /// <c>StartupCulture</c>, <c>ThemeManager</c> and the <c>PersistSetting</c> methods of both applications.
+    /// <c>StartupCulture</c>, <c>ThemeManager</c>, <c>InfoDialogSettings</c> and the <c>PersistSetting</c> methods of
+    /// both applications, including its conversion of boolean settings stored as strings.
     /// </summary>
     public class SettingsFileTests : IDisposable
     {
@@ -115,6 +116,84 @@ namespace Servy.UI.UnitTests
             // Assert
             Assert.True(File.Exists(configPath));
             Assert.Empty(JObject.Parse(File.ReadAllText(configPath)).Properties());
+        }
+
+        [Fact]
+        public void SetBooleanValue_KeyStoredAsAString_ReplacesItWithAJsonBooleanAndKeepsTheOthers()
+        {
+            // Arrange: the string spelling earlier versions wrote
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+            File.WriteAllText(configPath, "{\"isDisplayNameColumnMigrated\": \"false\", \"LogLevel\": \"DEBUG\"}");
+
+            // Act
+            SettingsFile.SetBooleanValue(configPath, "IsDisplayNameColumnMigrated", true);
+
+            // Assert
+            var json = JObject.Parse(File.ReadAllText(configPath));
+            var migrated = Assert.Single(json.Properties(), p => string.Equals(p.Name, "IsDisplayNameColumnMigrated", StringComparison.OrdinalIgnoreCase));
+            Assert.Equal(JTokenType.Boolean, migrated.Value.Type);
+            Assert.True(migrated.Value.Value<bool>());
+            Assert.Equal("DEBUG", json.Value<string>("LogLevel"));
+            Assert.Equal(2, json.Properties().Count());
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
+        }
+
+        [Fact]
+        public void ConvertBooleanStrings_TrueAndFalseStrings_RewritesThemAsJsonBooleansAndLeavesEveryOtherValue()
+        {
+            // Arrange: two listed keys stored as strings (one in another case and with whitespace), a listed key that is
+            // not a boolean, and an unlisted key that holds a boolean string
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+            File.WriteAllText(configPath,
+                "{\"ShowInfoDialogs\": \"false\", \"isDisplayNameColumnMigrated\": \" TRUE \", \"Theme\": \"dark\", \"Language\": \"true\"}");
+
+            // Act
+            var converted = SettingsFile.ConvertBooleanStrings(configPath, new[] { "ShowInfoDialogs", "IsDisplayNameColumnMigrated", "Theme" });
+
+            // Assert
+            Assert.Equal(new[] { "ShowInfoDialogs", "isDisplayNameColumnMigrated" }, converted);
+            var json = JObject.Parse(File.ReadAllText(configPath));
+            Assert.Equal(JTokenType.Boolean, json["ShowInfoDialogs"]!.Type);
+            Assert.False(json.Value<bool>("ShowInfoDialogs"));
+            Assert.Equal(JTokenType.Boolean, json["isDisplayNameColumnMigrated"]!.Type);
+            Assert.True(json.Value<bool>("isDisplayNameColumnMigrated"));
+            Assert.Equal(JTokenType.String, json["Theme"]!.Type);
+            Assert.Equal("dark", json.Value<string>("Theme"));
+            Assert.Equal(JTokenType.String, json["Language"]!.Type);
+            Assert.Equal("true", json.Value<string>("Language"));
+            Assert.Equal(4, json.Properties().Count());
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
+        }
+
+        [Fact]
+        public void ConvertBooleanStrings_ValuesAlreadyJsonBooleansOrMissing_DoesNotRewriteTheFile()
+        {
+            // Arrange: compact formatting, which any rewrite would replace with the indented layout
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+            const string content = "{\"ShowInfoDialogs\":false,\"LogLevel\":\"INFO\"}";
+            File.WriteAllText(configPath, content);
+
+            // Act
+            var converted = SettingsFile.ConvertBooleanStrings(configPath, new[] { "ShowInfoDialogs", "IsDisplayNameColumnMigrated" });
+
+            // Assert
+            Assert.Empty(converted);
+            Assert.Equal(content, File.ReadAllText(configPath));
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
+        }
+
+        [Fact]
+        public void ConvertBooleanStrings_MissingFile_ConvertsNothingAndCreatesNoFile()
+        {
+            // Arrange
+            var configPath = Path.Combine(_directory, "appsettings.desktop.json");
+
+            // Act
+            var converted = SettingsFile.ConvertBooleanStrings(configPath, new[] { "ShowInfoDialogs" });
+
+            // Assert
+            Assert.Empty(converted);
+            Assert.False(File.Exists(configPath));
         }
     }
 }

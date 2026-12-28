@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Servy.Core.Data;
 using Servy.Core.Helpers;
@@ -60,6 +61,17 @@ namespace Servy.Manager
         /// The configuration key that holds the persisted column widths of the logs table.
         /// </summary>
         private const string LogsColumnWidthsKey = "LogsColumnWidths";
+
+        /// <summary>
+        /// The configuration key that holds whether the services table columns were migrated to show the display name.
+        /// </summary>
+        private const string IsDisplayNameColumnMigratedKey = "IsDisplayNameColumnMigrated";
+
+        /// <summary>
+        /// The boolean keys of <c>appsettings.manager.json</c> that earlier versions stored as the strings
+        /// <c>"true"</c> / <c>"false"</c>, converted to JSON booleans at startup by <see cref="ConvertBooleanSettings"/>.
+        /// </summary>
+        private static readonly string[] BooleanSettingKeys = { InfoDialogSettings.SettingKey, IsDisplayNameColumnMigratedKey };
 
         #endregion
 
@@ -429,7 +441,7 @@ namespace Servy.Manager
 
                     ServicesHiddenColumns = config["ServicesHiddenColumns"] ?? string.Empty;
                     LogsHiddenColumns = config["LogsHiddenColumns"] ?? string.Empty;
-                    IsDisplayNameColumnMigrated = ConfigParser.ParseBool(config["IsDisplayNameColumnMigrated"], false, "IsDisplayNameColumnMigrated");
+                    IsDisplayNameColumnMigrated = ReadIsDisplayNameColumnMigrated(config);
 
                     MainWindowPlacement = config[MainWindowPlacementKey] ?? string.Empty;
                     ServicesColumnWidths = config[ServicesColumnWidthsKey] ?? string.Empty;
@@ -470,6 +482,9 @@ namespace Servy.Manager
 
             ThemeManager.LogUnknownValue(_unknownThemeValue);
             ThemeManager.Apply(this, _theme);
+
+            // Re-save boolean settings that earlier versions stored as "true" / "false" strings as JSON booleans
+            ConvertBooleanSettings(Path.Combine(AppFoldersHelper.GetAppDirectory(), AppSettingsFileName));
 
             base.OnStartup(e);
 
@@ -520,6 +535,45 @@ namespace Servy.Manager
         #region Settings Persistence
 
         /// <summary>
+        /// Reads the <c>IsDisplayNameColumnMigrated</c> setting from the loaded configuration.
+        /// </summary>
+        /// <param name="config">The configuration loaded from <c>appsettings.manager.json</c>.</param>
+        /// <returns>
+        /// The stored value, written as a JSON boolean or, as earlier versions wrote it, as the string <c>"true"</c> or
+        /// <c>"false"</c>; <see langword="false"/> when the key is missing or holds an unsupported value.
+        /// </returns>
+        internal static bool ReadIsDisplayNameColumnMigrated(IConfiguration config)
+        {
+            return ConfigParser.ParseBool(config[IsDisplayNameColumnMigratedKey], false, IsDisplayNameColumnMigratedKey);
+        }
+
+        /// <summary>
+        /// Converts the boolean settings of the JSON configuration file at <paramref name="configPath"/> that earlier
+        /// versions stored as the strings <c>"true"</c> / <c>"false"</c> (<c>ShowInfoDialogs</c> and
+        /// <c>IsDisplayNameColumnMigrated</c>) to JSON booleans, keeping their values.
+        /// </summary>
+        /// <param name="configPath">The full path of the JSON configuration file to convert.</param>
+        /// <remarks>
+        /// Called once at startup. The file is rewritten, in one atomic replacement, only when at least one key is
+        /// still stored as a string; a file whose values are already JSON booleans, or a missing file, is not touched.
+        /// Each converted key is logged. Failures are logged as warnings and never thrown.
+        /// </remarks>
+        internal static void ConvertBooleanSettings(string configPath)
+        {
+            try
+            {
+                foreach (var key in SettingsFile.ConvertBooleanStrings(configPath, BooleanSettingKeys))
+                {
+                    Logger.Info($"Saved {key} setting to {AppSettingsFileName} as a JSON boolean");
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Failed to save the boolean settings of {AppSettingsFileName} as JSON booleans", ex);
+            }
+        }
+
+        /// <summary>
         /// Writes a key-value setting into <c>appsettings.manager.json</c>, creating the file if needed.
         /// </summary>
         /// <param name="key">The JSON property name to set.</param>
@@ -547,6 +601,42 @@ namespace Servy.Manager
         internal static void PersistSetting(string configPath, string key, string value)
         {
             PersistSettings(configPath, new[] { new KeyValuePair<string, string>(key, value) });
+        }
+
+        /// <summary>
+        /// Writes a boolean setting into <c>appsettings.manager.json</c> as a JSON boolean, creating the file if needed.
+        /// </summary>
+        /// <param name="key">The JSON property name to set.</param>
+        /// <param name="value">The boolean value to store.</param>
+        private static void PersistSetting(string key, bool value)
+        {
+            PersistSetting(Path.Combine(AppFoldersHelper.GetAppDirectory(), AppSettingsFileName), key, value);
+        }
+
+        /// <summary>
+        /// Writes a boolean setting into the JSON configuration file at <paramref name="configPath"/> as a JSON
+        /// boolean (<c>true</c> / <c>false</c>), not as a string, creating the file if needed.
+        /// </summary>
+        /// <param name="configPath">The full path of the JSON configuration file to update.</param>
+        /// <param name="key">The JSON property name to set.</param>
+        /// <param name="value">The boolean value to store.</param>
+        /// <remarks>
+        /// Seam for unit testing: <see cref="PersistSetting(string, bool)"/> forwards to this overload unchanged with
+        /// the path of <c>appsettings.manager.json</c> next to the executable. The file is replaced atomically and
+        /// written as UTF-8 without a byte order mark, like <see cref="PersistSetting(string, string, string)"/>.
+        /// Failures are logged as warnings and never thrown.
+        /// </remarks>
+        internal static void PersistSetting(string configPath, string key, bool value)
+        {
+            try
+            {
+                SettingsFile.SetBooleanValue(configPath, key, value);
+                Logger.Info($"Saved {key} setting to {AppSettingsFileName}: {(value ? "true" : "false")}");
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Failed to save {key} setting to {AppSettingsFileName}", ex);
+            }
         }
 
         /// <summary>
@@ -610,7 +700,7 @@ namespace Servy.Manager
         public void SaveIsDisplayNameColumnMigrated(bool isMigrated)
         {
             IsDisplayNameColumnMigrated = isMigrated;
-            PersistSetting("IsDisplayNameColumnMigrated", isMigrated.ToString().ToLowerInvariant());
+            PersistSetting(IsDisplayNameColumnMigratedKey, isMigrated);
         }
 
         /// <summary>

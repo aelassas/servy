@@ -52,6 +52,12 @@ namespace Servy
         /// </summary>
         private const string MainWindowHeightKey = "MainWindowHeight";
 
+        /// <summary>
+        /// The boolean keys of <c>appsettings.desktop.json</c> that earlier versions stored as the strings
+        /// <c>"true"</c> / <c>"false"</c>, converted to JSON booleans at startup by <see cref="ConvertBooleanSettings"/>.
+        /// </summary>
+        private static readonly string[] BooleanSettingKeys = { InfoDialogSettings.SettingKey };
+
         #endregion
 
         #region Static Properties
@@ -307,6 +313,9 @@ namespace Servy
             ThemeManager.LogUnknownValue(_unknownThemeValue);
             ThemeManager.Apply(this, _theme);
 
+            // Re-save boolean settings that earlier versions stored as "true" / "false" strings as JSON booleans
+            ConvertBooleanSettings(Path.Combine(AppFoldersHelper.GetAppDirectory(), AppSettingsFileName));
+
             base.OnStartup(e);
 
             // 2. SAFE START: Start the monitor now that _bootstrapper is guaranteed to be initialized
@@ -400,6 +409,32 @@ namespace Servy
             catch (Exception ex)
             {
                 Logger.Warn($"Failed to save {key} setting to {AppSettingsFileName}", ex);
+            }
+        }
+
+        /// <summary>
+        /// Converts the boolean settings of the JSON configuration file at <paramref name="configPath"/> that earlier
+        /// versions stored as the strings <c>"true"</c> / <c>"false"</c> (<c>ShowInfoDialogs</c>) to JSON booleans,
+        /// keeping their values.
+        /// </summary>
+        /// <param name="configPath">The full path of the JSON configuration file to convert.</param>
+        /// <remarks>
+        /// Called once at startup. The file is rewritten, in one atomic replacement, only when a key is still stored as
+        /// a string; a file whose values are already JSON booleans, or a missing file, is not touched. Each converted
+        /// key is logged. Failures are logged as warnings and never thrown.
+        /// </remarks>
+        internal static void ConvertBooleanSettings(string configPath)
+        {
+            try
+            {
+                foreach (var key in SettingsFile.ConvertBooleanStrings(configPath, BooleanSettingKeys))
+                {
+                    Logger.Info($"Saved {key} setting to {AppSettingsFileName} as a JSON boolean");
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Failed to save the boolean settings of {AppSettingsFileName} as JSON booleans", ex);
             }
         }
 

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json.Linq;
 using Servy.Testing;
 using System.Globalization;
@@ -9,7 +10,10 @@ namespace Servy.Manager.UnitTests
     /// Tests for <see cref="App.PersistSetting(string, string, string)"/>, the path-taking overload that writes a
     /// setting into the Manager's JSON configuration file through <c>Helper.WriteFileAtomic</c>, for its batch
     /// counterpart <see cref="App.PersistSettings(string, IReadOnlyList{KeyValuePair{string, string}})"/>, and for
-    /// <see cref="App.GetLayoutChanges"/>, which picks the window-layout settings <see cref="App.SaveWindowLayout"/> writes in that batch.
+    /// <see cref="App.GetLayoutChanges"/>, which picks the window-layout settings <see cref="App.SaveWindowLayout"/> writes in that batch,
+    /// and for the boolean settings: <see cref="App.PersistSetting(string, string, bool)"/>, which writes a JSON boolean,
+    /// <see cref="App.ReadIsDisplayNameColumnMigrated"/>, which also reads the strings earlier versions wrote, and
+    /// <see cref="App.ConvertBooleanSettings"/>, the startup conversion of those strings to JSON booleans.
     /// </summary>
     [Collection(AmbientTestCollection.Name)]
     public class AppPersistSettingTests : IDisposable
@@ -248,6 +252,105 @@ namespace Servy.Manager.UnitTests
 
             // Assert
             Assert.Equal(new[] { new KeyValuePair<string, string>("LogsColumnWidths", string.Empty) }, changes);
+        }
+
+        [Fact]
+        public void PersistSetting_BooleanValue_WritesAJsonBooleanReplacingAStoredString()
+        {
+            // Arrange: the string spelling earlier versions wrote
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+            File.WriteAllText(configPath, "{\"RefreshIntervalInSeconds\": 7, \"IsDisplayNameColumnMigrated\": \"false\"}");
+
+            // Act
+            var log = LogCapture.Run(() => App.PersistSetting(configPath, "IsDisplayNameColumnMigrated", true));
+
+            // Assert
+            var json = JObject.Parse(File.ReadAllText(configPath));
+            Assert.Equal(JTokenType.Boolean, json["IsDisplayNameColumnMigrated"]!.Type);
+            Assert.True(json.Value<bool>("IsDisplayNameColumnMigrated"));
+            Assert.Equal(7, json.Value<int>("RefreshIntervalInSeconds"));
+            Assert.Equal(2, json.Properties().Count());
+            Assert.Contains("Saved IsDisplayNameColumnMigrated setting to appsettings.manager.json: true", log);
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
+        }
+
+        [Theory]
+        [InlineData("{\"IsDisplayNameColumnMigrated\": true}", true)]
+        [InlineData("{\"IsDisplayNameColumnMigrated\": \"true\"}", true)]
+        [InlineData("{\"IsDisplayNameColumnMigrated\": false}", false)]
+        [InlineData("{\"IsDisplayNameColumnMigrated\": \"false\"}", false)]
+        [InlineData("{\"LogLevel\": \"INFO\"}", false)]
+        public void ReadIsDisplayNameColumnMigrated_JsonBooleanOrString_ReadsTheStoredValue(string content, bool expected)
+        {
+            // Arrange: loaded the way the bootstrapper loads appsettings.manager.json
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+            File.WriteAllText(configPath, content);
+            var config = new ConfigurationBuilder().AddJsonFile(configPath, optional: true, reloadOnChange: false).Build();
+
+            // Act
+            var migrated = App.ReadIsDisplayNameColumnMigrated(config);
+
+            // Assert
+            Assert.Equal(expected, migrated);
+        }
+
+        [Fact]
+        public void ConvertBooleanSettings_ValuesStoredAsStrings_RewritesBothAsJsonBooleansAndLogsEach()
+        {
+            // Arrange: a file written by an earlier version
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+            File.WriteAllText(configPath,
+                "{\"EnableEventLog\": true, \"IsDisplayNameColumnMigrated\": \"true\", \"Theme\": \"dark\", \"ShowInfoDialogs\": \"false\"}");
+
+            // Act
+            var log = LogCapture.Run(() => App.ConvertBooleanSettings(configPath));
+
+            // Assert
+            var json = JObject.Parse(File.ReadAllText(configPath));
+            Assert.Equal(JTokenType.Boolean, json["ShowInfoDialogs"]!.Type);
+            Assert.False(json.Value<bool>("ShowInfoDialogs"));
+            Assert.Equal(JTokenType.Boolean, json["IsDisplayNameColumnMigrated"]!.Type);
+            Assert.True(json.Value<bool>("IsDisplayNameColumnMigrated"));
+            Assert.True(json.Value<bool>("EnableEventLog"));
+            Assert.Equal("dark", json.Value<string>("Theme"));
+            Assert.Equal(4, json.Properties().Count());
+            Assert.Contains("Saved ShowInfoDialogs setting to appsettings.manager.json as a JSON boolean", log);
+            Assert.Contains("Saved IsDisplayNameColumnMigrated setting to appsettings.manager.json as a JSON boolean", log);
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
+        }
+
+        [Fact]
+        public void ConvertBooleanSettings_ValuesAlreadyJsonBooleans_LeavesTheFileUntouched()
+        {
+            // Arrange: compact formatting, which any rewrite would replace with the indented layout
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+            const string content = "{\"IsDisplayNameColumnMigrated\":true,\"ShowInfoDialogs\":false}";
+            File.WriteAllText(configPath, content);
+
+            // Act
+            var log = LogCapture.Run(() => App.ConvertBooleanSettings(configPath));
+
+            // Assert
+            Assert.Equal(content, File.ReadAllText(configPath));
+            Assert.DoesNotContain("as a JSON boolean", log);
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
+        }
+
+        [Fact]
+        public void ConvertBooleanSettings_FileIsNotValidJson_LogsAWarningDoesNotThrowAndLeavesTheFileAsItIs()
+        {
+            // Arrange
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+            const string torn = "{\"ShowInfoDialogs\": \"false\", \"IsDisplayNameCol";
+            File.WriteAllText(configPath, torn);
+
+            // Act
+            var log = LogCapture.Run(() => App.ConvertBooleanSettings(configPath));
+
+            // Assert
+            Assert.Contains("Failed to save the boolean settings of appsettings.manager.json as JSON booleans", log);
+            Assert.Equal(torn, File.ReadAllText(configPath));
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
         }
 
         [Fact]
