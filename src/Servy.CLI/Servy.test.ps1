@@ -352,12 +352,14 @@ try {
         function script:Assert-Administrator { }
         function script:Invoke-ServyCli {
             param([string]$Command, [array]$Arguments, [switch]$Quiet, [string]$ErrorContext, [hashtable]$EnvironmentVariables)
+            $global:ServyTestInstallCommand = $Command
             $global:ServyTestInstallArgs = @($Arguments)
         }
     }
 
     # Arrange
     $global:ServyTestInstallArgs = @()
+    $global:ServyTestInstallCommand = $null
 
     # Act
     Install-ServyService -Name "ServyPreserveTest" -Path $installTestExe -PreserveServiceState
@@ -365,6 +367,8 @@ try {
     # Assert
     Assert-InstallForwarding -Condition ($global:ServyTestInstallArgs -contains '--preserveServiceState') `
         -Description "-PreserveServiceState forwards --preserveServiceState as a bare flag" -ActualArgs $global:ServyTestInstallArgs
+    Assert-InstallForwarding -Condition ($global:ServyTestInstallCommand -ceq 'install') `
+        -Description "Install-ServyService runs the install command" -ActualArgs @($global:ServyTestInstallCommand)
 
     # Arrange
     $global:ServyTestInstallArgs = @()
@@ -411,7 +415,7 @@ catch {
 finally {
     # Reload the module so the stubs do not outlive this section.
     Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
-    Remove-Variable -Name ServyTestInstallArgs -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable -Name ServyTestInstallArgs, ServyTestInstallCommand -Scope Global -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $installTestExe) { Remove-Item -LiteralPath $installTestExe -Force -ErrorAction SilentlyContinue }
 }
 
