@@ -846,7 +846,9 @@ namespace Servy.CLI.UnitTests.Commands
             // Assert
             Assert.True(result.IsSuccess, result.Message);
             Assert.Equal(string.Format(Strings.Msg_UpdateNotInstalledSuccess, ServiceName), result.Message);
-            Assert.Equal(new[] { nameof(ServiceDto.Description) }, ChangedProperties(Assert.Single(_writes)));
+            var written = Assert.Single(_writes);
+            Assert.Equal(new[] { nameof(ServiceDto.Description) }, ChangedProperties(written));
+            Assert.Equal("New", written.Description);
             _api.Verify(x => x.OpenSCManager(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<uint>()), Times.Never);
             Assert.Empty(_scmConfigs);
         }
