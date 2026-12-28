@@ -90,6 +90,7 @@ namespace Servy.CLI.UnitTests.Commands
         private readonly UpdateServiceCommand _command;
         private readonly string _wrapperExePath;
         private readonly string? _backupPath;
+        private readonly bool _previousBypassElevationCheck;
         private ServiceDto? _stored = CreateStoredService();
 
         /// <summary>
@@ -97,14 +98,6 @@ namespace Servy.CLI.UnitTests.Commands
         /// </summary>
         public UpdateServiceCommandTests()
         {
-            BaseCommand.BypassElevationCheck = true;
-
-            foreach (var name in SecureEnvVarNames)
-            {
-                _savedEnvVars[name] = Environment.GetEnvironmentVariable(name);
-                Environment.SetEnvironmentVariable(name, null);
-            }
-
             // The database: reads return a copy of the stored row, and every write is recorded
             _dapper.Setup(x => x.QuerySingleOrDefaultAsync<ServiceDto?>(It.IsAny<string>(), It.IsAny<object>(), null, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => _stored == null ? null : ServiceDtoHelper.Clone(_stored));
@@ -162,6 +155,16 @@ namespace Servy.CLI.UnitTests.Commands
             }
 
             File.WriteAllText(_wrapperExePath, "dummy content");
+
+            // Process-wide state changes last: if the setup above throws, Dispose never runs to undo them
+            _previousBypassElevationCheck = BaseCommand.BypassElevationCheck;
+            BaseCommand.BypassElevationCheck = true;
+
+            foreach (var name in SecureEnvVarNames)
+            {
+                _savedEnvVars[name] = Environment.GetEnvironmentVariable(name);
+                Environment.SetEnvironmentVariable(name, null);
+            }
         }
 
         #region Constructor
@@ -949,7 +952,7 @@ namespace Servy.CLI.UnitTests.Commands
                 Environment.SetEnvironmentVariable(saved.Key, saved.Value);
             }
 
-            BaseCommand.BypassElevationCheck = false;
+            BaseCommand.BypassElevationCheck = _previousBypassElevationCheck;
         }
 
         /// <summary>
