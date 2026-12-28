@@ -94,8 +94,8 @@ namespace Servy.CLI.UnitTests
             // Assert
             // Match against the actual verbs listed in the auto-generated help index screen
             Assert.Equal((int)CliExitCode.Success, result.Result);
-            Assert.Contains("install", result.StdOut);
-            Assert.Contains("uninstall", result.StdOut);
+            Assert.Matches(@"(?m)^[ \t]*install\b", result.StdOut);
+            Assert.Matches(@"(?m)^[ \t]*uninstall\b", result.StdOut);
         }
 
         [Fact]
@@ -113,8 +113,8 @@ namespace Servy.CLI.UnitTests
             // Assert
             // Match against the actual verbs listed in the auto-generated help index screen
             Assert.Equal((int)CliExitCode.Success, result.Result);
-            Assert.Contains("install", result.StdOut);
-            Assert.Contains("uninstall", result.StdOut);
+            Assert.Matches(@"(?m)^[ \t]*install\b", result.StdOut);
+            Assert.Matches(@"(?m)^[ \t]*uninstall\b", result.StdOut);
         }
 
         [Fact]
