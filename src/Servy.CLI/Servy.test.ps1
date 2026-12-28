@@ -654,6 +654,10 @@ $sensitiveCases = @(
     @{ Name = 'Password';             EnvVar = 'SERVY_PASSWORD';                         Value = 'secret-password' }
 )
 
+# The values of the caller's session, restored in the finally block (an absent variable stays null)
+$savedEnv = @{}
+foreach ($case in $sensitiveCases) { $savedEnv[$case.EnvVar] = [Environment]::GetEnvironmentVariable($case.EnvVar, 'Process') }
+
 try {
     # The stub copies the environment table, because Install-ServyService clears it when the call returns.
     & $servyModule {
@@ -702,7 +706,10 @@ catch {
     Write-Host "  [FAIL] Install-ServyService sensitive value tests threw an exception: $_" -ForegroundColor Red
 }
 finally {
-    foreach ($case in $sensitiveCases) { [Environment]::SetEnvironmentVariable($case.EnvVar, $null, 'Process') }
+    foreach ($case in $sensitiveCases) {
+        if ($null -eq $savedEnv[$case.EnvVar]) { Remove-Item -LiteralPath "Env:$($case.EnvVar)" -ErrorAction SilentlyContinue }
+        else { [Environment]::SetEnvironmentVariable($case.EnvVar, $savedEnv[$case.EnvVar], 'Process') }
+    }
     Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
     Remove-Variable -Name ServyTestInstallArgs, ServyTestInstallEnv -Scope Global -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $installTestExe) { Remove-Item -LiteralPath $installTestExe -Force -ErrorAction SilentlyContinue }
@@ -966,6 +973,10 @@ $clearableParams = @(
     'PostStopParams', 'HeartbeatUrl'
 )
 
+# The values of the caller's session, restored in the finally block (an absent variable stays null)
+$savedEnv = @{}
+foreach ($case in $sensitiveCases) { $savedEnv[$case.EnvVar] = [Environment]::GetEnvironmentVariable($case.EnvVar, 'Process') }
+
 try {
     & $servyModule {
         function script:Assert-Administrator { }
@@ -1078,7 +1089,10 @@ catch {
     Write-Host "  [FAIL] Update-ServyService forwarding tests threw an exception: $_" -ForegroundColor Red
 }
 finally {
-    foreach ($case in $sensitiveCases) { [Environment]::SetEnvironmentVariable($case.EnvVar, $null, 'Process') }
+    foreach ($case in $sensitiveCases) {
+        if ($null -eq $savedEnv[$case.EnvVar]) { Remove-Item -LiteralPath "Env:$($case.EnvVar)" -ErrorAction SilentlyContinue }
+        else { [Environment]::SetEnvironmentVariable($case.EnvVar, $savedEnv[$case.EnvVar], 'Process') }
+    }
     Import-Module $scriptPath -Force -ErrorAction SilentlyContinue
     Remove-Variable -Name ServyTestUpdateArgs, ServyTestUpdateEnv -Scope Global -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $optionTestExe) { Remove-Item -LiteralPath $optionTestExe -Force -ErrorAction SilentlyContinue }
@@ -1187,13 +1201,17 @@ try {
     Assert-InstallForwarding -Condition ($plainOutput -ceq 'first') `
         -Description "Without -Quiet, Invoke-ServyCli passes the arguments only" -ActualArgs @($plainOutput)
 
+    # Arrange
+    $sessionValue = [Environment]::GetEnvironmentVariable('SERVY_TEST_VALUE', 'Process')
+
     # Act
     $childValue = @(& $servyModule { Invoke-ServyCli -Command '/c' -Arguments @('echo', '%SERVY_TEST_VALUE%') -EnvironmentVariables @{ SERVY_TEST_VALUE = 'from-table' } -ErrorContext 'Process test' }) -join '|'
 
     # Assert
     Assert-InstallForwarding -Condition ($childValue -ceq 'from-table') `
         -Description "Invoke-ServyCli passes the environment table to the process" -ActualArgs @($childValue)
-    Assert-InstallForwarding -Condition ($null -eq [Environment]::GetEnvironmentVariable('SERVY_TEST_VALUE', 'Process')) `
+    $sessionValueAfter = [Environment]::GetEnvironmentVariable('SERVY_TEST_VALUE', 'Process')
+    Assert-InstallForwarding -Condition (($null -eq $sessionValue) -eq ($null -eq $sessionValueAfter) -and [string]::Equals($sessionValue, $sessionValueAfter, [System.StringComparison]::Ordinal)) `
         -Description "The environment table does not reach the PowerShell session" -ActualArgs @()
 
     # Act
