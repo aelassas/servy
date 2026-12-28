@@ -47,6 +47,7 @@
               Background="{DynamicResource GraphBackgroundBrush}"
               BorderBrush="{DynamicResource GraphBorderBrush}"
               BorderThickness="1"
+              CornerRadius="2"
               Margin="0,0,0,5"
               SnapsToDevicePixels="True">
         <controls:AutomationGrid ClipToBounds="True"
@@ -94,6 +95,7 @@
               Background="{DynamicResource GraphBackgroundBrush}"
               BorderBrush="{DynamicResource GraphBorderBrush}"
               BorderThickness="1"
+              CornerRadius="2"
               Margin="0,5,0,1"
               SnapsToDevicePixels="True">
         <controls:AutomationGrid ClipToBounds="True"

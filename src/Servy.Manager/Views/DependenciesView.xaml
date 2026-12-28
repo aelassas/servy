@@ -128,7 +128,9 @@
         <Border Grid.Row="0"
                 BorderBrush="{DynamicResource ControlBorderBrush}"
                 BorderThickness="1"
-                Background="{DynamicResource PanelBackgroundBrush}">
+                CornerRadius="2"
+                Background="{DynamicResource PanelBackgroundBrush}"
+                SnapsToDevicePixels="True">
           <TreeView ItemsSource="{Binding DependencyTree}"
                     Foreground="{DynamicResource PrimaryTextBrush}"
                     BorderThickness="0"
