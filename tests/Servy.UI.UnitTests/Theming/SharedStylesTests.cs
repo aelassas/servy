@@ -364,6 +364,35 @@ namespace Servy.UI.UnitTests.Theming
         }
 
         /// <summary>
+        /// Verifies that a focused, editable text box keeps its full outline opacity while hovered: the focus trigger is
+        /// declared after the hover trigger in the same collection, so it wins.
+        /// </summary>
+        [Fact]
+        public void TextBoxStyle_HoveredAndFocused_FocusOpacityWinsOverHover()
+        {
+            // Arrange
+            var style = SharedImplicitStyle("TextBox");
+            var opacity = style.Descendants(Presentation + "MultiTrigger")
+                .Elements(Presentation + "Setter")
+                .Where(setter => setter.Attribute("TargetName")?.Value == "RootBorder"
+                                 && setter.Attribute("Property")?.Value == "Opacity")
+                .ToList();
+            XElement For(string state) => opacity.Single(setter =>
+                ConditionsOf(setter).GetValueOrDefault(state) == "True" &&
+                ConditionsOf(setter).GetValueOrDefault("IsReadOnly") == "False");
+
+            // Act
+            var hover = For("IsMouseOver");
+            var focus = For("IsKeyboardFocused");
+
+            // Assert
+            Assert.Same(hover.Parent!.Parent, focus.Parent!.Parent);
+            Assert.True(opacity.IndexOf(hover) < opacity.IndexOf(focus));
+            Assert.Equal("{DynamicResource ControlBorderHoverOpacity}", hover.Attribute("Value")?.Value);
+            Assert.Equal("1", focus.Attribute("Value")?.Value);
+        }
+
+        /// <summary>
         /// Verifies that the runtime variables check box shows its label as a text block, so the underscores in
         /// <c>JAVA_HOME</c> and <c>JAVA_OPTS</c> are not consumed as an access key now that the shared check box
         /// template recognizes access keys.
