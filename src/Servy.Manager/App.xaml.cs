@@ -599,12 +599,47 @@ namespace Servy.Manager
         }
 
         /// <summary>
-        /// Updates the migration state for services grid columns and persists it to the configuration file.
+        /// Saves the services hidden columns string together with the completed Display Name column migration, in one
+        /// save of AppSettings in the application configuration file.
         /// </summary>
-        public void SaveIsDisplayNameColumnMigrated(bool isMigrated)
+        /// <param name="servicesHiddenColumns">The services hidden columns string, which includes the Display Name column.</param>
+        /// <remarks>
+        /// <see cref="IsDisplayNameColumnMigrated"/> is set only when the save succeeds, so a failed save leaves the
+        /// migration pending and it is applied again on the next start, instead of a migrated flag being saved next to
+        /// a hidden columns string that does not hide the column.
+        /// </remarks>
+        public void SaveDisplayNameColumnMigration(string servicesHiddenColumns)
         {
-            IsDisplayNameColumnMigrated = isMigrated;
-            PersistAppSetting("IsDisplayNameColumnMigrated", isMigrated.ToString().ToLowerInvariant());
+            ServicesHiddenColumns = servicesHiddenColumns ?? string.Empty;
+            if (PersistDisplayNameColumnMigration(ServicesHiddenColumns, PersistAppSettings))
+            {
+                IsDisplayNameColumnMigrated = true;
+            }
+        }
+
+        /// <summary>
+        /// Writes the services hidden columns string and <c>IsDisplayNameColumnMigrated</c> = <c>true</c> with
+        /// <paramref name="persist"/> in a single batch, so either both are saved or neither is.
+        /// </summary>
+        /// <param name="servicesHiddenColumns">The services hidden columns string to store.</param>
+        /// <param name="persist">
+        /// Writes the settings in one batch and returns <see langword="true"/> when they were saved, or
+        /// <see langword="false"/> when the write failed.
+        /// </param>
+        /// <returns>The result of <paramref name="persist"/>.</returns>
+        /// <remarks>
+        /// Seam for unit testing: <see cref="SaveDisplayNameColumnMigration"/> passes a <paramref name="persist"/> that
+        /// forwards unchanged to <c>PersistAppSettings</c>.
+        /// </remarks>
+        internal static bool PersistDisplayNameColumnMigration(
+            string servicesHiddenColumns,
+            Func<IReadOnlyList<KeyValuePair<string, string>>, bool> persist)
+        {
+            return persist(new[]
+            {
+                new KeyValuePair<string, string>("ServicesHiddenColumns", servicesHiddenColumns),
+                new KeyValuePair<string, string>("IsDisplayNameColumnMigrated", "true"),
+            });
         }
 
         /// <summary>

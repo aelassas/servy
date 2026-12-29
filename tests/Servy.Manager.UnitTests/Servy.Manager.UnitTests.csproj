@@ -137,6 +137,7 @@
   <ItemGroup>
     <Compile Include="AmbientAppServicesScope.cs" />
     <Compile Include="AmbientTestCollection.cs" />
+    <Compile Include="AppDisplayNameColumnMigrationTests.cs" />
     <Compile Include="AppWindowLayoutTests.cs" />
     <Compile Include="Config\DesignTimeAppConfigTests.cs" />
     <Compile Include="Config\ShippedSettingsTests.cs" />

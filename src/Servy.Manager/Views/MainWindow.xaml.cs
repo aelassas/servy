@@ -397,15 +397,11 @@ namespace Servy.Manager.Views
                 }
             }
 
-            // 3. Persist the complete grid state and set migration flag only after all column visibilities have been applied
-            if (needsMigration)
+            // 3. Persist the complete grid state and the migration flag in one write, only after all column visibilities have been applied,
+            // so a failed write cannot save one without the other
+            if (needsMigration && Application.Current is App app)
             {
-                SaveColumnVisibilities();
-
-                if (Application.Current is App app)
-                {
-                    app.SaveIsDisplayNameColumnMigrated(true);
-                }
+                app.SaveDisplayNameColumnMigration(GetHiddenColumnsCsv());
             }
         }
 
@@ -765,17 +761,24 @@ namespace Servy.Manager.Views
         /// </summary>
         private void SaveColumnVisibilities()
         {
+            if (Application.Current is App app)
+            {
+                app.SaveServicesHiddenColumns(GetHiddenColumnsCsv());
+            }
+        }
+
+        /// <summary>
+        /// Gets the identifiers of the collapsed columns as a comma-separated string.
+        /// </summary>
+        /// <returns>The comma-separated identifiers of the collapsed columns of the services table.</returns>
+        private string GetHiddenColumnsCsv()
+        {
             var hiddenColumns = ServicesDataGrid.Columns
                 .Where(c => c.Visibility == Visibility.Collapsed)
                 .Select(c => ColumnIds.For(c))
                 .Where(id => !string.IsNullOrEmpty(id));
 
-            string csv = string.Join(",", hiddenColumns);
-
-            if (Application.Current is App app)
-            {
-                app.SaveServicesHiddenColumns(csv);
-            }
+            return string.Join(",", hiddenColumns);
         }
 
         /// <summary>
