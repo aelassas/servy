@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-27T17:09:04Z
+> Generated on: 2026-12-29T09:18:13Z
 
 ---
 
@@ -2437,6 +2437,9 @@ Determines how often a new log file is created. Available from Servy v7.8+.
     set `UseLocalTimeForRotation: true` to use local time.
 * `None`: **(Default)** Files only rotate when they hit the size limit.
 
+> [!NOTE]
+> Servy hardens `%ProgramData%\Servy` (including `logs\`) to `NT AUTHORITY\SYSTEM` and `BUILTIN\Administrators` and re-applies those permissions whenever `Servy.exe` or `Servy.Manager.exe` starts (and when an elevated `servy-cli` runs `install`, `update`, `start`, `restart` or `import`). If an unelevated editor shows "not authorized" / "Access is denied" for `%ProgramData%\Servy\logs`, see the FAQ: [Why does my editor show "not authorized" / "Access is denied" for `%ProgramData%\Servy\logs` after opening Servy or Servy Manager?](https://github.com/aelassas/servy/wiki/FAQ#why-does-my-editor-show-not-authorized--access-is-denied-for-programdataservylogs-after-opening-servy-or-servy-manager)
+
 ## Settings Reference
 
 The settings below apply to the Windows service wrapper, the Servy host service, the restarter, the desktop app, the manager app, and the CLI. Use them when you need to fine-tune logging, refresh behavior, or operational limits for a specific component.
@@ -2778,6 +2781,9 @@ Servy's own log files are under `%ProgramData%\Servy\logs\`:
 - `logs\services\<ServiceName>\` (v10.2+) - one folder per service, holding `Servy.Service.log` (the service wrapper) and `Servy.Restarter.log`. Only that service's account, `SYSTEM` and `Administrators` can reach it. A service name that holds a character a folder name cannot hold is percent-encoded (`My:Service` logs to `logs\services\My%3AService\`); see [Security](https://github.com/aelassas/servy/wiki/Security) for the full rules.
 
 Before v10.2, every service wrote to a single shared `logs\Servy.Service.log`. An upgrade leaves that file where it is, untouched; no service writes to it any more, and it can be deleted once it is no longer needed.
+
+> [!NOTE]
+> Servy hardens `%ProgramData%\Servy` (including `logs\`) to `NT AUTHORITY\SYSTEM` and `BUILTIN\Administrators` and re-applies those permissions whenever `Servy.exe` or `Servy.Manager.exe` starts (and when an elevated `servy-cli` runs `install`, `update`, `start`, `restart` or `import`). If an unelevated editor shows "not authorized" / "Access is denied" for `%ProgramData%\Servy\logs`, see the FAQ: [Why does my editor show "not authorized" / "Access is denied" for `%ProgramData%\Servy\logs` after opening Servy or Servy Manager?](https://github.com/aelassas/servy/wiki/FAQ#why-does-my-editor-show-not-authorized--access-is-denied-for-programdataservylogs-after-opening-servy-or-servy-manager)
 
 See [Advanced Configuration](https://github.com/aelassas/servy/wiki/Advanced-Configuration).
 
