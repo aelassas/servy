@@ -46,6 +46,35 @@ namespace Servy.UI
         }
 
         /// <summary>
+        /// Sets string keys and boolean keys in a JSON settings file, replacing a differently cased spelling of a key,
+        /// and writes the result in one atomic replacement, so either every key is saved or none is.
+        /// </summary>
+        /// <param name="configPath">The full path of the settings file; it is created when missing.</param>
+        /// <param name="settings">The property names to set, each with the string value to store, in the order they are set.</param>
+        /// <param name="booleanSettings">The property names to set as JSON booleans (<c>true</c> / <c>false</c>), set after <paramref name="settings"/>.</param>
+        /// <remarks>
+        /// Written exactly as <see cref="SetValues(string, IReadOnlyList{KeyValuePair{string, string}})"/> writes its
+        /// keys, in a single replacement of the file, so a string key and a boolean key that must agree never diverge.
+        /// </remarks>
+        /// <exception cref="ArgumentException">Thrown when <paramref name="configPath"/> is null or blank.</exception>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="settings"/> or <paramref name="booleanSettings"/> is <see langword="null"/>.</exception>
+        /// <exception cref="Newtonsoft.Json.JsonException">Thrown when the existing file is not valid JSON; it is left untouched.</exception>
+        /// <exception cref="IOException">Thrown when the file cannot be read or replaced.</exception>
+        /// <exception cref="UnauthorizedAccessException">Thrown when the file cannot be read or replaced.</exception>
+        internal static void SetValues(
+            string configPath,
+            IReadOnlyList<KeyValuePair<string, string>> settings,
+            IReadOnlyList<KeyValuePair<string, bool>> booleanSettings)
+        {
+            if (settings == null) throw new ArgumentNullException(nameof(settings));
+            if (booleanSettings == null) throw new ArgumentNullException(nameof(booleanSettings));
+
+            SetTokens(configPath, settings.Select(s => new KeyValuePair<string, JToken>(s.Key, s.Value))
+                .Concat(booleanSettings.Select(s => new KeyValuePair<string, JToken>(s.Key, new JValue(s.Value))))
+                .ToList());
+        }
+
+        /// <summary>
         /// Sets a boolean key in a JSON settings file as a JSON boolean (<c>true</c> / <c>false</c>), replacing a
         /// differently cased spelling of the key, and writes the result in one atomic replacement.
         /// </summary>
@@ -53,7 +82,7 @@ namespace Servy.UI
         /// <param name="key">The property name to set.</param>
         /// <param name="value">The boolean value to store.</param>
         /// <remarks>
-        /// Written exactly as <see cref="SetValues"/> writes a string key; a value stored as the string
+        /// Written exactly as <see cref="SetValues(string, IReadOnlyList{KeyValuePair{string, string}})"/> writes a string key; a value stored as the string
         /// <c>"true"</c> or <c>"false"</c> is replaced by the JSON boolean.
         /// </remarks>
         /// <exception cref="ArgumentException">Thrown when <paramref name="configPath"/> is null or blank.</exception>
@@ -78,7 +107,7 @@ namespace Servy.UI
         /// </returns>
         /// <remarks>
         /// A key that is missing, already a JSON boolean, or holds any other value is left as it is. The file is
-        /// written as <see cref="SetValues"/> writes it.
+        /// written as <see cref="SetValues(string, IReadOnlyList{KeyValuePair{string, string}})"/> writes it.
         /// </remarks>
         /// <exception cref="ArgumentException">Thrown when <paramref name="configPath"/> is null or blank.</exception>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="keys"/> is <see langword="null"/>.</exception>
@@ -217,7 +246,7 @@ namespace Servy.UI
         /// </returns>
         /// <remarks>
         /// The file of the running application is written first and its failure is thrown, exactly as
-        /// <see cref="SetValues"/> throws it: nothing else is written then.
+        /// <see cref="SetValues(string, IReadOnlyList{KeyValuePair{string, string}})"/> throws it: nothing else is written then.
         /// </remarks>
         /// <exception cref="ArgumentException">Thrown when <paramref name="configPath"/> is null or blank.</exception>
         /// <exception cref="Newtonsoft.Json.JsonException">Thrown when the running application's file is not valid JSON; it is left untouched.</exception>

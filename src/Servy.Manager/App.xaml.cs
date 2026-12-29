@@ -703,12 +703,57 @@ namespace Servy.Manager
         }
 
         /// <summary>
-        /// Updates the migration state for services grid columns and persists it to the configuration file.
+        /// Saves the services hidden columns string together with the completed Display Name column migration, in one
+        /// replacement of the configuration file.
         /// </summary>
-        public void SaveIsDisplayNameColumnMigrated(bool isMigrated)
+        /// <param name="servicesHiddenColumns">The services hidden columns string, which includes the Display Name column.</param>
+        /// <remarks>
+        /// <see cref="IsDisplayNameColumnMigrated"/> is set only when the write succeeds, so a failed write leaves the
+        /// migration pending and it is applied again on the next start, instead of a migrated flag being saved next to
+        /// a hidden columns string that does not hide the column.
+        /// </remarks>
+        public void SaveDisplayNameColumnMigration(string servicesHiddenColumns)
         {
-            IsDisplayNameColumnMigrated = isMigrated;
-            PersistSetting(IsDisplayNameColumnMigratedKey, isMigrated);
+            ServicesHiddenColumns = servicesHiddenColumns ?? string.Empty;
+            if (PersistDisplayNameColumnMigration(Path.Combine(AppFoldersHelper.GetAppDirectory(), AppSettingsFileName), ServicesHiddenColumns))
+            {
+                IsDisplayNameColumnMigrated = true;
+            }
+        }
+
+        /// <summary>
+        /// Writes the services hidden columns string and <c>IsDisplayNameColumnMigrated</c> = <c>true</c> (a JSON boolean)
+        /// into the JSON configuration file at <paramref name="configPath"/> in a single atomic replacement, keeping every
+        /// other key, so either both are saved or neither is.
+        /// </summary>
+        /// <param name="configPath">The full path of the JSON configuration file to update.</param>
+        /// <param name="servicesHiddenColumns">The services hidden columns string to store.</param>
+        /// <returns>
+        /// <see langword="true"/> when both settings were saved; <see langword="false"/> when the write failed and the
+        /// file still holds the previous values.
+        /// </returns>
+        /// <remarks>
+        /// Seam for unit testing: <see cref="SaveDisplayNameColumnMigration"/> forwards to this method unchanged with the
+        /// path of <c>appsettings.manager.json</c> next to the executable. Failures are logged as warnings and never thrown.
+        /// </remarks>
+        internal static bool PersistDisplayNameColumnMigration(string configPath, string servicesHiddenColumns)
+        {
+            try
+            {
+                SettingsFile.SetValues(
+                    configPath,
+                    new[] { new KeyValuePair<string, string>("ServicesHiddenColumns", servicesHiddenColumns) },
+                    new[] { new KeyValuePair<string, bool>(IsDisplayNameColumnMigratedKey, true) });
+                Logger.Info($"Saved ServicesHiddenColumns setting to {AppSettingsFileName}: {(string.IsNullOrWhiteSpace(servicesHiddenColumns) ? "<empty>" : servicesHiddenColumns)}");
+                Logger.Info($"Saved {IsDisplayNameColumnMigratedKey} setting to {AppSettingsFileName}: true");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Failed to save ServicesHiddenColumns setting to {AppSettingsFileName}", ex);
+                Logger.Warn($"Failed to save {IsDisplayNameColumnMigratedKey} setting to {AppSettingsFileName}", ex);
+                return false;
+            }
         }
 
         /// <summary>

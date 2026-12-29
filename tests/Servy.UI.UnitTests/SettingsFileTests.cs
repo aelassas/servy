@@ -103,7 +103,7 @@ namespace Servy.UI.UnitTests
 
         /// <summary>
         /// Verifies that an empty settings list still writes the file, as the remarks of
-        /// <see cref="SettingsFile.SetValues"/> say, so a missing file becomes an empty JSON object.
+        /// <see cref="SettingsFile.SetValues(string, IReadOnlyList{KeyValuePair{string, string}})"/> say, so a missing file becomes an empty JSON object.
         /// </summary>
         [Fact]
         public void SetValues_EmptySettingsAndNoFile_CreatesAnEmptyJsonObject()

@@ -12,8 +12,9 @@ namespace Servy.Manager.UnitTests
     /// counterpart <see cref="App.PersistSettings(string, IReadOnlyList{KeyValuePair{string, string}})"/>, and for
     /// <see cref="App.GetLayoutChanges"/>, which picks the window-layout settings <see cref="App.SaveWindowLayout"/> writes in that batch,
     /// and for the boolean settings: <see cref="App.PersistSetting(string, string, bool)"/>, which writes a JSON boolean,
-    /// <see cref="App.ReadIsDisplayNameColumnMigrated"/>, which also reads the strings earlier versions wrote, and
-    /// <see cref="App.ConvertBooleanSettings"/>, the startup conversion of those strings to JSON booleans.
+    /// <see cref="App.ReadIsDisplayNameColumnMigrated"/>, which also reads the strings earlier versions wrote,
+    /// <see cref="App.ConvertBooleanSettings"/>, the startup conversion of those strings to JSON booleans, and
+    /// <see cref="App.PersistDisplayNameColumnMigration"/>, which saves the hidden columns and the migration flag together.
     /// </summary>
     [Collection(AmbientTestCollection.Name)]
     public class AppPersistSettingTests : IDisposable
@@ -425,6 +426,45 @@ namespace Servy.Manager.UnitTests
             Assert.Equal(placementB, JObject.Parse(File.ReadAllText(configPath)).Value<string>("MainWindowPlacement"));
             Assert.Empty(savedThird);
             Assert.Equal(2, writes);
+        }
+
+        [Fact]
+        public void PersistDisplayNameColumnMigration_WriteFailsOnceThenSucceeds_KeepsTheFlagFalseThenSavesBothTogether()
+        {
+            // Arrange: the shipped first-start state (empty hidden columns, migration not run) and an unrelated key
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+            File.WriteAllText(configPath, "{\"RefreshIntervalInSeconds\": 7, \"ServicesHiddenColumns\": \"\", \"IsDisplayNameColumnMigrated\": false}");
+            (bool Result, string Log) whileLocked;
+
+            // Act: the migration save while another process holds the file, then the save on the next start
+            using (new FileStream(configPath, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                whileLocked = LogCapture.Run(() => App.PersistDisplayNameColumnMigration(configPath, "DisplayName,Pid"));
+            }
+
+            var configAfterFailure = new ConfigurationBuilder().AddJsonFile(configPath, optional: true, reloadOnChange: false).Build();
+            var migratedAfterFailure = App.ReadIsDisplayNameColumnMigrated(configAfterFailure);
+            var hiddenAfterFailure = configAfterFailure["ServicesHiddenColumns"];
+
+            var savedAfterRecovery = App.PersistDisplayNameColumnMigration(configPath, "DisplayName,Pid");
+            var configAfterRecovery = new ConfigurationBuilder().AddJsonFile(configPath, optional: true, reloadOnChange: false).Build();
+
+            // Assert: the failed write saved neither setting, so the migration runs again on the next start
+            Assert.False(whileLocked.Result);
+            Assert.Contains("Failed to save ServicesHiddenColumns setting to appsettings.manager.json", whileLocked.Log);
+            Assert.Contains("Failed to save IsDisplayNameColumnMigrated setting to appsettings.manager.json", whileLocked.Log);
+            Assert.False(migratedAfterFailure);
+            Assert.Equal(string.Empty, hiddenAfterFailure);
+
+            // Assert: the retry saved both in one file, the flag as a JSON boolean, and kept the unrelated key
+            Assert.True(savedAfterRecovery);
+            Assert.True(App.ReadIsDisplayNameColumnMigrated(configAfterRecovery));
+            Assert.Equal("DisplayName,Pid", configAfterRecovery["ServicesHiddenColumns"]);
+            var json = JObject.Parse(File.ReadAllText(configPath));
+            Assert.Equal(JTokenType.Boolean, json["IsDisplayNameColumnMigrated"]!.Type);
+            Assert.Equal(7, json.Value<int>("RefreshIntervalInSeconds"));
+            Assert.Equal(3, json.Properties().Count());
+            Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
         }
     }
 }
