@@ -232,6 +232,34 @@ namespace Servy.Helpers
         }
 
         /// <summary>
+        /// Decides what a height change of the window does: whether it schedules the debounced save of the height, and which
+        /// height markers the window keeps afterwards.
+        /// </summary>
+        /// <param name="height">The new height of the window in DIPs.</param>
+        /// <param name="isNormalState">
+        /// <see langword="true"/> when the window is neither minimized nor maximized, so <paramref name="height"/> is its normal height.
+        /// </param>
+        /// <param name="programmaticHeight">
+        /// The height the window code itself last gave the window, or <see langword="null"/> when the user has resized the window since.
+        /// </param>
+        /// <param name="resetHeight">
+        /// The height the "Reset window layout" menu item last gave the window, or <see langword="null"/> when it was not used or the
+        /// user has resized the window since.
+        /// </param>
+        /// <returns>
+        /// When <see cref="ShouldScheduleSave(double, bool, double?, double?)"/> accepts the change as one the user made, a save to
+        /// schedule and both markers retired (<see langword="null"/>), so a later return to the reset height is saved like any other
+        /// height; otherwise no save and both markers unchanged.
+        /// </returns>
+        public static (bool ScheduleSave, double? ProgrammaticHeight, double? ResetHeight) ApplyHeightChange(
+            double height, bool isNormalState, double? programmaticHeight, double? resetHeight)
+        {
+            return ShouldScheduleSave(height, isNormalState, programmaticHeight, resetHeight)
+                ? (true, (double?)null, (double?)null)
+                : (false, programmaticHeight, resetHeight);
+        }
+
+        /// <summary>
         /// Computes the default layout the "Reset window layout" menu item restores on a monitor.
         /// </summary>
         /// <param name="monitorHeight">The total vertical height of the monitor in DIPs.</param>
