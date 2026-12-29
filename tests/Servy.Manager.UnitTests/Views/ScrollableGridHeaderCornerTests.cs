@@ -888,15 +888,20 @@ namespace Servy.Manager.UnitTests.Views
                 // Arrange
                 var accent = GetBrushColor(grid, "AccentBrush");
                 grid.SelectedItem = grid.Items[1];
+                var row = GetRowContainer(grid, 1);
 
                 try
                 {
                     // Act
                     var selected = GetRowColors(root, grid, 1);
-                    MoveMouseOver(GetRowContainer(grid, 1));
+                    var wasMouseOver = row.IsMouseOver;
+                    MoveMouseOver(row);
+                    var isMouseOver = row.IsMouseOver;
                     var underTheMouse = GetRowColors(root, grid, 1);
 
                     // Assert
+                    Assert.False(wasMouseOver);
+                    Assert.True(isMouseOver);
                     Assert.Equal(accent, selected);
                     Assert.Equal(accent, underTheMouse);
                 }
@@ -924,15 +929,20 @@ namespace Servy.Manager.UnitTests.Views
                 var checkedColor = GetBrushColor(grid, "CheckedRowBackgroundBrush");
                 Assert.NotEqual(GetBrushColor(grid, "PanelBackgroundBrush"), checkedColor);
                 ((ServiceRowViewModel)grid.Items[1]).IsChecked = true;
+                var row = GetRowContainer(grid, 1);
 
                 try
                 {
                     // Act
                     var idle = GetRowColors(root, grid, 1);
-                    MoveMouseOver(GetRowContainer(grid, 1));
+                    var wasMouseOver = row.IsMouseOver;
+                    MoveMouseOver(row);
+                    var isMouseOver = row.IsMouseOver;
                     var underTheMouse = GetRowColors(root, grid, 1);
 
                     // Assert
+                    Assert.False(wasMouseOver);
+                    Assert.True(isMouseOver);
                     Assert.Equal(checkedColor, idle);
                     Assert.Equal(checkedColor, underTheMouse);
                 }
