@@ -280,5 +280,32 @@ namespace Servy.UI.UnitTests
             Assert.Equal(content, File.ReadAllText(configPath));
             Assert.Equal(new[] { configPath }, Directory.GetFiles(_directory));
         }
+
+        [Theory]
+        [InlineData(" /* note */", true)]
+        [InlineData(" /* note */ {}", false)]
+        public void SetValues_AfterAComment_StillChecksForMoreContent(string suffix, bool valid)
+        {
+            // Arrange: a trailing comment is accepted, but what follows it is still read
+            var configPath = Path.Combine(_directory, "appsettings.desktop.json");
+            var content = "{\"Theme\":\"light\"}" + suffix;
+            File.WriteAllText(configPath, content);
+            var settings = new[] { new KeyValuePair<string, string>("Theme", "dark") };
+
+            // Act
+            var ex = Record.Exception(() => SettingsFile.SetValues(configPath, settings));
+
+            // Assert
+            if (valid)
+            {
+                Assert.Null(ex);
+                Assert.Equal("dark", JObject.Parse(File.ReadAllText(configPath)).Value<string>("Theme"));
+            }
+            else
+            {
+                Assert.IsType<JsonReaderException>(ex);
+                Assert.Equal(content, File.ReadAllText(configPath));
+            }
+        }
     }
 }
