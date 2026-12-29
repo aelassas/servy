@@ -25,8 +25,8 @@ namespace Servy.Manager.UnitTests.Views
         private const string DisabledOpacity = "0.55";
 
         /// <summary>
-        /// Verifies that <c>ToolbarPillButtonStyle</c> in <c>src/Servy.Manager/App.xaml</c> has one
-        /// <c>IsEnabled=False</c> trigger, and that it sets the opacity of the pill border to the disabled-button opacity.
+        /// Verifies that <c>ToolbarPillButtonStyle</c> in <c>src/Servy.Manager/App.xaml</c> uses an
+        /// <c>IsEnabled=False</c> trigger to set the opacity of the pill border to the disabled-button opacity.
         /// </summary>
         [Fact]
         public void ToolbarPillButtonStyle_DimsTheBorderWhenDisabled()
@@ -50,7 +50,7 @@ namespace Servy.Manager.UnitTests.Views
 
         /// <summary>
         /// Verifies that <c>ToolbarPillButtonStyle</c> sets the hover brush while the mouse is over the pill and the pressed
-        /// brush while it is pressed, with the pressed trigger last so that it wins when both apply (issue #8861).
+        /// brush while it is pressed, with the pressed trigger after the hover trigger so it wins when both apply (issue #8861).
         /// </summary>
         [Fact]
         public void ToolbarPillButtonStyle_PressedBrushOverridesTheHoverBrush()
