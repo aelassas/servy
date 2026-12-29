@@ -760,7 +760,8 @@ namespace Servy.Manager.UnitTests.Views
         /// <summary>
         /// Verifies that the grid template of Servy Manager, <c>DataGridSelectionColorsStyle</c> in
         /// <c>src/Servy.Manager/App.xaml</c>, puts the column headers in the second column and the vertical scrollbar in the
-        /// third, below them, the arrangement the filled corner relies on (issue #8874).
+        /// third, below them, the arrangement the filled corner relies on (issue #8874), and that each scrollbar is bound to the
+        /// range, viewport, visibility and offset of its own axis (issue #8884).
         /// </summary>
         [Fact]
         public void ManagerGridTemplate_PlacesTheVerticalScrollBarAfterTheColumnHeaders()
@@ -778,14 +779,35 @@ namespace Servy.Manager.UnitTests.Views
                 .Single(element => (string?)element.Attribute(x + "Name") == "PART_ColumnHeadersPresenter");
             var scrollBar = style.Descendants(ns + "ScrollBar")
                 .Single(element => (string?)element.Attribute(x + "Name") == "PART_VerticalScrollBar");
+            var horizontalScrollBar = style.Descendants(ns + "ScrollBar")
+                .Single(element => (string?)element.Attribute(x + "Name") == "PART_HorizontalScrollBar");
 
             // Assert
+            AssertBoundToAxis(scrollBar, "Vertical", "Height");
+            AssertBoundToAxis(horizontalScrollBar, "Horizontal", "Width");
             Assert.Same(header.Parent, scrollBar.Parent);
             Assert.Equal("1", (string?)header.Attribute("Grid.Column"));
             Assert.Null(header.Attribute("Grid.ColumnSpan"));
             Assert.Null(header.Attribute("Grid.Row"));
             Assert.Equal("2", (string?)scrollBar.Attribute("Grid.Column"));
             Assert.Equal("1", (string?)scrollBar.Attribute("Grid.Row"));
+        }
+
+        /// <summary>
+        /// Asserts that a scrollbar of the grid template has the orientation of an axis and is bound to the values of that axis.
+        /// </summary>
+        /// <param name="scrollBar">The <c>ScrollBar</c> element.</param>
+        /// <param name="axis">The axis: <c>Vertical</c> or <c>Horizontal</c>.</param>
+        /// <param name="extent">The dimension along the axis: <c>Height</c> or <c>Width</c>.</param>
+        private static void AssertBoundToAxis(XElement scrollBar, string axis, string extent)
+        {
+            Assert.Equal(axis, (string?)scrollBar.Attribute("Orientation"));
+            Assert.Equal("{TemplateBinding Viewport" + extent + "}", (string?)scrollBar.Attribute("ViewportSize"));
+            Assert.Equal("{TemplateBinding Scrollable" + extent + "}", (string?)scrollBar.Attribute("Maximum"));
+            Assert.Equal("{TemplateBinding Computed" + axis + "ScrollBarVisibility}", (string?)scrollBar.Attribute("Visibility"));
+            Assert.Equal(
+                "{Binding " + axis + "Offset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}",
+                (string?)scrollBar.Attribute("Value"));
         }
 
         /// <summary>
