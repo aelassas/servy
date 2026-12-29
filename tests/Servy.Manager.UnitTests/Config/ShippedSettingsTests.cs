@@ -33,6 +33,26 @@ namespace Servy.Manager.UnitTests.Config
         }
 
         /// <summary>
+        /// Verifies that the settings file shipped with the Servy Desktop App loads with the JSON configuration provider the
+        /// application uses, which rejects a duplicate key that <see cref="JObject"/> keeps as two keys (issue #8891).
+        /// </summary>
+        [Fact]
+        public void ShippedDesktopSettings_LoadWithTheApplicationProvider()
+        {
+            // Arrange
+            var file = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy", "appsettings.desktop.json");
+
+            // Act
+            var configuration = new ConfigurationBuilder()
+                .AddJsonFile(file, optional: false, reloadOnChange: false)
+                .Build();
+            using var lifetime = configuration as IDisposable;
+
+            // Assert
+            Assert.True(bool.Parse(configuration["ShowInfoDialogs"]!));
+        }
+
+        /// <summary>
         /// Verifies that the cap on paused console states is shipped with its default value (issue #8634).
         /// </summary>
         [Fact]
