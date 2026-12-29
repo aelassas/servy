@@ -89,11 +89,11 @@
                 BorderBrush="{DynamicResource TabItemBorderBrush}"
                 BorderThickness="1"
                 CornerRadius="2"
-                Padding="2,1"
+                Padding="2,2,2,3"
                 UseLayoutRounding="True"
                 SnapsToDevicePixels="True">
           <Grid Grid.IsSharedSizeScope="True" UseLayoutRounding="True">
-            <ScrollViewer CanContentScroll="False"
+            <ScrollViewer CanContentScroll="True"
                           VerticalScrollBarVisibility="Auto">
               <StackPanel IsItemsHost="True"
                           KeyboardNavigation.DirectionalNavigation="Cycle" />
@@ -158,6 +158,7 @@
   <!-- SubmenuItem template (compact Aero dropdown row) -->
   <ControlTemplate x:Key="SubmenuItemMenuItemTemplate" TargetType="MenuItem">
     <Border x:Name="templateRoot"
+            Margin="0,0,0,1"
             Background="Transparent"
             BorderBrush="Transparent"
             BorderThickness="1"
@@ -245,6 +246,7 @@
   <ControlTemplate x:Key="SubmenuHeaderMenuItemTemplate" TargetType="MenuItem">
     <Grid SnapsToDevicePixels="True" UseLayoutRounding="True">
       <Border x:Name="templateRoot"
+              Margin="0,0,0,1"
               Background="Transparent"
               BorderBrush="Transparent"
               BorderThickness="1"
@@ -292,11 +294,11 @@
                 BorderBrush="{DynamicResource TabItemBorderBrush}"
                 BorderThickness="1"
                 CornerRadius="2"
-                Padding="2,1"
+                Padding="2,2,2,3"
                 UseLayoutRounding="True"
                 SnapsToDevicePixels="True">
           <Grid Grid.IsSharedSizeScope="True" UseLayoutRounding="True">
-            <ScrollViewer CanContentScroll="False"
+            <ScrollViewer CanContentScroll="True"
                           VerticalScrollBarVisibility="Auto">
               <StackPanel IsItemsHost="True"
                           KeyboardNavigation.DirectionalNavigation="Cycle" />
@@ -370,7 +372,7 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
     <Setter Property="FontSize" Value="12" />
-    <Setter Property="Padding" Value="2,1" />
+    <Setter Property="Padding" Value="2,2,2,3" />
     <Setter Property="HasDropShadow" Value="False" />
     <Setter Property="UseLayoutRounding" Value="True" />
     <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -395,7 +397,7 @@
                       SnapsToDevicePixels="True" />
 
               <ScrollViewer Panel.ZIndex="1"
-                            CanContentScroll="False"
+                            CanContentScroll="True"
                             VerticalScrollBarVisibility="Auto">
                 <StackPanel IsItemsHost="True"
                             KeyboardNavigation.DirectionalNavigation="Cycle" />
