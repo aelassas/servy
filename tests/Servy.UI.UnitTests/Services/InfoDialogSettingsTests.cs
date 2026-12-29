@@ -310,7 +310,8 @@ namespace Servy.UI.UnitTests.Services
                 .Returns(Task.CompletedTask);
 
             // Act
-            var selected = await InfoDialogSettings.ChangeAsync(_configPath, true, false, _messageBox.Object, Caption, false, Restart);
+            var (selected, log) = await LogCapture.RunAsync(
+                () => InfoDialogSettings.ChangeAsync(_configPath, true, false, _messageBox.Object, Caption, false, Restart));
 
             // Assert
             Assert.True(selected);
@@ -318,6 +319,7 @@ namespace Servy.UI.UnitTests.Services
             Assert.False(File.Exists(_managerPath));
             Assert.Equal(expected, shown);
             Assert.Equal(0, _restarts);
+            Assert.Contains("Failed to save the ShowInfoDialogs setting | Exception: JsonReaderException:", log);
             _messageBox.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), Caption), Times.Once);
         }
 
