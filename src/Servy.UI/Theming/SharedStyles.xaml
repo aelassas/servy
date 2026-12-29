@@ -89,7 +89,7 @@
                 BorderBrush="{DynamicResource TabItemBorderBrush}"
                 BorderThickness="1"
                 CornerRadius="2"
-                Padding="2"
+                Padding="2,1"
                 UseLayoutRounding="True"
                 SnapsToDevicePixels="True">
           <Grid Grid.IsSharedSizeScope="True" UseLayoutRounding="True">
@@ -292,7 +292,7 @@
                 BorderBrush="{DynamicResource TabItemBorderBrush}"
                 BorderThickness="1"
                 CornerRadius="2"
-                Padding="2"
+                Padding="2,1"
                 UseLayoutRounding="True"
                 SnapsToDevicePixels="True">
           <Grid Grid.IsSharedSizeScope="True" UseLayoutRounding="True">
@@ -370,7 +370,7 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
     <Setter Property="FontSize" Value="12" />
-    <Setter Property="Padding" Value="2" />
+    <Setter Property="Padding" Value="2,1" />
     <Setter Property="HasDropShadow" Value="False" />
     <Setter Property="UseLayoutRounding" Value="True" />
     <Setter Property="SnapsToDevicePixels" Value="True" />
