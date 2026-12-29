@@ -387,6 +387,30 @@ namespace Servy.Manager.UnitTests
         }
 
         [Fact]
+        public void SaveLayoutChanges_DifferentGridWidths_SavesBothUnderTheirOwnKeys()
+        {
+            // Arrange
+            var batches = new List<KeyValuePair<string, string>[]>();
+            var expected = new[]
+            {
+                new KeyValuePair<string, string>("ServicesColumnWidths", "Name=180"),
+                new KeyValuePair<string, string>("LogsColumnWidths", "Time=200"),
+            };
+
+            // Act
+            var saved = App.SaveLayoutChanges(string.Empty, null, "Name=100", "Name=180", "Time=80", "Time=200",
+                changes =>
+                {
+                    batches.Add(changes.ToArray());
+                    return true;
+                });
+
+            // Assert
+            Assert.Equal(expected, Assert.Single(batches));
+            Assert.Equal(expected, saved);
+        }
+
+        [Fact]
         public void SaveLayoutChanges_WriteFailedThenSamePlacementAfterRecovery_WritesItAgainAndThenNoMore()
         {
             // Arrange: placement A on disk and held, and a move to B
