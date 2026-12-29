@@ -273,7 +273,8 @@ namespace Servy.Manager.UnitTests.Views
 
         /// <summary>
         /// Verifies that the rows of the services list take the hover brush of the theme under the mouse, and that no
-        /// <c>RowBackground</c> on the grid overrides it (issue #8875).
+        /// <c>RowBackground</c> on the grid overrides it (issue #8875). The row style has no key, so that the grid applies it
+        /// to its rows (issue #8892).
         /// </summary>
         [Fact]
         public void SidebarRows_UseTheThemeHoverBrushUnderTheMouse()
@@ -284,6 +285,7 @@ namespace Servy.Manager.UnitTests.Views
             var root = XDocument.Load(path).Root;
             var ns = root.Name.Namespace;
             var grid = root.Descendants(ns + "DataGrid").Single();
+            XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
 
             // Act
             var rowStyle = grid.Element(ns + "DataGrid.Resources").Elements(ns + "Style")
@@ -294,6 +296,7 @@ namespace Servy.Manager.UnitTests.Views
                 .Single(setter => setter.Attribute("Property")?.Value == "Background");
 
             // Assert
+            Assert.Null(rowStyle.Attribute(x + "Key"));
             Assert.Null(grid.Attribute("RowBackground"));
             Assert.Equal("{StaticResource RowHoverBrush}", background.Attribute("Value")?.Value);
         }
