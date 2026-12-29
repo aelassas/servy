@@ -474,7 +474,7 @@ namespace Servy.UnitTests.Helpers
         public void ShouldScheduleSave_HeightTheResetGaveTheWindow_ReturnsFalse()
         {
             // Arrange
-            // The user resized the window since the reset (no programmatic height), then brought it back to the reset height.
+            // The window has the reset height while the reset marker is still set and no programmatic height is recorded.
             const double height = 810;
             const bool isNormalState = true;
             double? programmaticHeight = null;
@@ -504,6 +504,72 @@ namespace Servy.UnitTests.Helpers
 
             // Assert
             Assert.False(shouldSave);
+        }
+
+        [Theory]
+        [InlineData(true, 810, 810)]
+        [InlineData(false, 677, 810)]
+        public void ApplyHeightChange_ResetAlone_SchedulesNothingKeepsBothMarkersAndClosingSkipsTheSave(
+            bool isNormalState, double height, double restoreBoundsHeight)
+        {
+            // Arrange
+            // The reset gave the window 810; the size change it causes arrives in the normal state, or the user minimized the window.
+            double? programmaticHeight = 810;
+            double? resetHeight = 810;
+
+            // Act
+            var change = WindowHeightFitter.ApplyHeightChange(height, isNormalState, programmaticHeight, resetHeight);
+            var closingSkipsTheSave = WindowHeightFitter.IsResetHeight(height, restoreBoundsHeight, isNormalState, change.ResetHeight);
+
+            // Assert
+            Assert.False(change.ScheduleSave);
+            Assert.Equal(programmaticHeight, change.ProgrammaticHeight);
+            Assert.Equal(resetHeight, change.ResetHeight);
+            Assert.True(closingSkipsTheSave);
+        }
+
+        [Fact]
+        public void ApplyHeightChange_OneResizeAfterTheReset_SchedulesTheSaveAndRetiresBothMarkers()
+        {
+            // Arrange
+            const double height = 850;
+            const bool isNormalState = true;
+            double? programmaticHeight = 810;
+            double? resetHeight = 810;
+
+            // Act
+            var change = WindowHeightFitter.ApplyHeightChange(height, isNormalState, programmaticHeight, resetHeight);
+            var closingSkipsTheSave = WindowHeightFitter.IsResetHeight(height, height, isNormalState, change.ResetHeight);
+
+            // Assert
+            Assert.True(change.ScheduleSave);
+            Assert.Null(change.ProgrammaticHeight);
+            Assert.Null(change.ResetHeight);
+            Assert.False(closingSkipsTheSave);
+            Assert.Equal("850", WindowHeightFitter.FormatHeightToSave(height, height, isNormalState));
+        }
+
+        [Fact]
+        public void ApplyHeightChange_ResizeAwayAndBackToTheResetHeight_SchedulesBothSavesAndClosingSavesTheResetHeight()
+        {
+            // Arrange
+            // The reset gave the window 810, the user resized it to 850 and the delayed save stored 850, then the user resized it back to 810.
+            const double resetLayoutHeight = 810;
+            const double intermediateHeight = 850;
+            const bool isNormalState = true;
+            var first = WindowHeightFitter.ApplyHeightChange(intermediateHeight, isNormalState, resetLayoutHeight, resetLayoutHeight);
+
+            // Act
+            var second = WindowHeightFitter.ApplyHeightChange(resetLayoutHeight, isNormalState, first.ProgrammaticHeight, first.ResetHeight);
+            var closingSkipsTheSave = WindowHeightFitter.IsResetHeight(resetLayoutHeight, resetLayoutHeight, isNormalState, second.ResetHeight);
+
+            // Assert
+            Assert.True(first.ScheduleSave);
+            Assert.True(second.ScheduleSave);
+            Assert.Null(second.ProgrammaticHeight);
+            Assert.Null(second.ResetHeight);
+            Assert.False(closingSkipsTheSave);
+            Assert.Equal("810", WindowHeightFitter.FormatHeightToSave(resetLayoutHeight, resetLayoutHeight, isNormalState));
         }
 
         [Fact]

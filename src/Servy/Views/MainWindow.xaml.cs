@@ -43,8 +43,9 @@ namespace Servy.Views
         private readonly double _defaultHeight;
 
         /// <summary>
-        /// The height the "Reset window layout" menu item last gave the window, or <see langword="null"/> when it was not used.
-        /// While the window keeps that height, closing it does not persist it, so the default height applies at the next start.
+        /// The height the "Reset window layout" menu item last gave the window, or <see langword="null"/> when it was not used or
+        /// the user has resized the window since. While it is set and the window keeps that height, closing it does not persist
+        /// it, so the default height applies at the next start.
         /// </summary>
         private double? _resetHeight;
 
@@ -176,21 +177,28 @@ namespace Servy.Views
         /// </summary>
         /// <param name="sizeInfo">Details of the old and new size.</param>
         /// <remarks>
-        /// The decision is <see cref="WindowHeightFitter.ShouldScheduleSave(double, bool, double?, double?)"/>: nothing is scheduled
+        /// The decision is <see cref="WindowHeightFitter.ApplyHeightChange(double, bool, double?, double?)"/>: nothing is scheduled
         /// for a minimized or maximized window, for the height the window code itself gave the window, or for the height the
-        /// "Reset window layout" menu item gave it.
+        /// "Reset window layout" menu item gave it. The first height change the user makes retires both height markers, so a
+        /// later return to the reset height is saved too.
         /// </remarks>
         protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
         {
             base.OnRenderSizeChanged(sizeInfo);
 
-            if (!sizeInfo.HeightChanged
-                || !WindowHeightFitter.ShouldScheduleSave(Height, WindowState == WindowState.Normal, _programmaticHeight, _resetHeight))
+            if (!sizeInfo.HeightChanged)
             {
                 return;
             }
 
-            _programmaticHeight = null;
+            bool scheduleSave;
+            (scheduleSave, _programmaticHeight, _resetHeight) = WindowHeightFitter.ApplyHeightChange(
+                Height, WindowState == WindowState.Normal, _programmaticHeight, _resetHeight);
+            if (!scheduleSave)
+            {
+                return;
+            }
+
             _saveHeightTimer.Stop();
             _saveHeightTimer.Start();
         }
