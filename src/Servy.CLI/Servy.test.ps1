@@ -1333,7 +1333,7 @@ $longestValue = 'A=' + ('x' * ($maxLength - 2))
 $limitedParams = @('Params', 'EnvVars', 'FailureProgramParams', 'PreLaunchParams', 'PreLaunchEnv', 'PostLaunchParams', 'PreStopParams', 'PostStopParams')
 
 # The numeric parameters with the range both functions must enforce; kept here so a change to a [ValidateRange] attribute fails a check
-$numericRanges = [ordered]@{
+$numericRanges = @{
     StartTimeout               = 1, 86400
     StopTimeout                = 1, 86400
     RotationSize               = 1, 10240
