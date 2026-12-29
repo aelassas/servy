@@ -16,12 +16,6 @@ namespace Servy.Manager.UnitTests.Localization
     public class LanguageMenuOrderTests
     {
         /// <summary>
-        /// Matches the <see cref="AppLanguage"/> member each Language menu item passes as its command parameter.
-        /// </summary>
-        private static readonly Regex CommandParameterPattern =
-            new Regex(@"CommandParameter=""\{x:Static loc:AppLanguage\.(?<name>\w+)\}""", RegexOptions.Compiled);
-
-        /// <summary>
         /// Matches one self-closing Language <c>MenuItem</c> element whose command parameter is an <see cref="AppLanguage"/> member,
         /// capturing the member name and the whole attribute text (any whitespace before the closing <c>/&gt;</c> is absorbed).
         /// </summary>
@@ -31,7 +25,8 @@ namespace Servy.Manager.UnitTests.Localization
         /// <summary>
         /// Verifies that the production <c>src/Servy.Manager/Views/MainWindow.xaml</c> offers "Follow system language"
         /// first and then English, French, German, Spanish, Portuguese (Brazil), Portuguese (European), Italian,
-        /// Chinese (Simplified), Chinese (Traditional), Japanese and Korean, in that order.
+        /// Chinese (Simplified), Chinese (Traditional), Japanese and Korean, in that order, as direct children of the
+        /// Language menu (issue #8894).
         /// </summary>
         [Fact]
         public void LanguageMenu_ListsTheLanguagesInTheCanonicalOrder()
@@ -53,17 +48,18 @@ namespace Servy.Manager.UnitTests.Localization
                 AppLanguage.Korean,
             };
             var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.Manager", "Views", "MainWindow.xaml");
-            var xaml = ReadXamlWithoutComments(path);
+            var document = XDocument.Load(path);
+            var ns = document.Root.Name.Namespace;
+            var menu = document.Descendants(ns + "MenuItem")
+                .Single(item => (string)item.Attribute("AutomationProperties.AutomationId") == "LanguageMenu");
 
             // Act
-            var actual = CommandParameterPattern.Matches(xaml)
-                .Cast<Match>()
-                .Select(m => (AppLanguage)Enum.Parse(typeof(AppLanguage), m.Groups["name"].Value))
+            var actual = menu.Elements(ns + "MenuItem")
+                .Select(item => (string)item.Attribute("CommandParameter"))
                 .ToArray();
 
             // Assert
-            Assert.NotEmpty(actual);
-            Assert.Equal(expected, actual);
+            Assert.Equal(expected.Select(language => "{x:Static loc:AppLanguage." + language + "}").ToArray(), actual);
         }
 
         /// <summary>
