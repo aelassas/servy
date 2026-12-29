@@ -327,6 +327,18 @@
                     AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ServicesDataGrid_HelpText}"
                     Style="{StaticResource DataGridSelectionColorsStyle}">
             <DataGrid.Resources>
+              <Style x:Key="NonEmptyTextBlockToolTipStyle" TargetType="TextBlock">
+                <Setter Property="ToolTipService.IsEnabled" Value="True" />
+                <Style.Triggers>
+                  <Trigger Property="Text" Value="">
+                    <Setter Property="ToolTipService.IsEnabled" Value="False" />
+                  </Trigger>
+                  <Trigger Property="Text" Value="{x:Null}">
+                    <Setter Property="ToolTipService.IsEnabled" Value="False" />
+                  </Trigger>
+                </Style.Triggers>
+              </Style>
+              
               <ContextMenu x:Key="ColumnHeaderContextMenu" Opened="ColumnHeaderContextMenu_Opened"
                            AutomationProperties.AutomationId="ColumnHeaderContextMenu">
                 <MenuItem Header="{x:Static resx:Strings.Column_DisplayName}"
@@ -593,6 +605,7 @@
                   <DataTemplate>
                     <TextBlock Text="{Binding Name}"
                                ToolTip="{Binding Name}"
+                               Style="{StaticResource NonEmptyTextBlockToolTipStyle}"
                                VerticalAlignment="Center"
                                Margin="5,0,0,0"
                                TextWrapping="NoWrap"
@@ -622,6 +635,7 @@
                   <DataTemplate>
                     <TextBlock Text="{Binding DisplayName}"
                                ToolTip="{Binding DisplayName}"
+                               Style="{StaticResource NonEmptyTextBlockToolTipStyle}"
                                VerticalAlignment="Center"
                                Margin="5,0,0,0"
                                TextWrapping="NoWrap"
@@ -650,6 +664,7 @@
                   <DataTemplate>
                     <TextBlock Text="{Binding Description}"
                                ToolTip="{Binding Description}"
+                               Style="{StaticResource NonEmptyTextBlockToolTipStyle}"
                                VerticalAlignment="Center"
                                Margin="5,0,5,0"
                                TextWrapping="NoWrap"
@@ -723,6 +738,7 @@
                   <DataTemplate>
                     <TextBlock Text="{Binding LogOnAs}"
                                ToolTip="{Binding LogOnAs}"
+                               Style="{StaticResource NonEmptyTextBlockToolTipStyle}"
                                VerticalAlignment="Center"
                                Margin="5,0,0,0"
                                TextWrapping="NoWrap"
