@@ -419,6 +419,7 @@ jobs:
           files: CoverageMerged/fixed/coverage.cobertura.xml
           flags: aggregated_ci
           name: codecov-coverage-report
+          disable_search: true
           fail_ci_if_error: true   # let the action report failure
           verbose: false
           commit_parent: ${{ github.event.before }}
