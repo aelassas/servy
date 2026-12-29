@@ -157,10 +157,12 @@ namespace Servy.Manager.UnitTests
             File.WriteAllText(existingPath, content);
 
             // Act
-            App.PersistSettings(missingPath, Array.Empty<KeyValuePair<string, string>>());
-            App.PersistSettings(existingPath, Array.Empty<KeyValuePair<string, string>>());
+            var missingSaved = App.PersistSettings(missingPath, Array.Empty<KeyValuePair<string, string>>());
+            var existingSaved = App.PersistSettings(existingPath, Array.Empty<KeyValuePair<string, string>>());
 
-            // Assert: the existing file keeps its exact text, so it was not rewritten
+            // Assert: both report success, and the existing file keeps its exact text, so it was not rewritten
+            Assert.True(missingSaved);
+            Assert.True(existingSaved);
             Assert.False(File.Exists(missingPath));
             Assert.Equal(content, File.ReadAllText(existingPath));
             Assert.Equal(new[] { existingPath }, Directory.GetFiles(_directory));
