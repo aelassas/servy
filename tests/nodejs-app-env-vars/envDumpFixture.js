@@ -26,7 +26,6 @@ export const filePath = path.resolve(__dirname, "output.txt")
  * themselves never reach the console; only the two fixed marker lines do.
  */
 export function writeEnvDump(filePath) {
-  // Clear the file first (overwrite with empty string)
   fs.writeFileSync(filePath, '', "utf8")
 
   fs.appendFileSync(filePath, (new Date()).toISOString() + '\n', "utf8")
