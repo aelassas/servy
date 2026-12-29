@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using Servy.Testing;
 using Xunit;
 
 namespace Servy.UI.IntegrationTests.Localization
@@ -219,6 +220,30 @@ namespace Servy.UI.IntegrationTests.Localization
             Assert.Empty(missing);
         }
 
+        [Fact]
+        public void ReadResx_RepeatedKey_ThrowsInvalidDataException()
+        {
+            // Arrange
+            var path = Path.Combine(Path.GetTempPath(), "ServyResourceParityTests_" + Guid.NewGuid().ToString("N") + ".resx");
+            File.WriteAllText(path,
+                "<root><data name=\"Language_English\"><value>English</value></data>"
+                + "<data name=\"Language_English\"><value>duplicate</value></data></root>");
+            try
+            {
+                // Act
+                var thrown = Assert.Throws<InvalidDataException>(
+                    () => TestReflection.InvokeNonPublicStatic(typeof(ResourceParityTests), "ReadResx", path));
+
+                // Assert
+                Assert.Contains("Language_English", thrown.Message);
+                Assert.Contains(path, thrown.Message);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
         /// <summary>
         /// Reads a XAML file as text without its XML comments, so that commented-out markup does not count as live.
         /// </summary>
@@ -269,6 +294,12 @@ namespace Servy.UI.IntegrationTests.Localization
                 var value = data.Element("value")?.Value;
                 if (name != null && value != null)
                 {
+                    // The compiled resource can keep the first entry, so a repeated key would hide the shipped text
+                    if (result.ContainsKey(name))
+                    {
+                        throw new InvalidDataException($"Duplicate key {name} in {path}");
+                    }
+
                     result[name] = value;
                 }
             }
