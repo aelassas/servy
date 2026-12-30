@@ -5,7 +5,8 @@ namespace Servy.Manager.UnitTests.Views
 {
     /// <summary>
     /// Tests that the shared toolbar pill button style of Servy Manager dims a disabled pill, so the Dependencies tab
-    /// Refresh pill does not look clickable while its asynchronous command runs (issue #8548).
+    /// Refresh pill does not look clickable while its asynchronous command runs (issue #8548), and that its pressed brush
+    /// overrides its hover brush (issue #8861).
     /// </summary>
     public class ToolbarPillButtonStyleTests
     {
