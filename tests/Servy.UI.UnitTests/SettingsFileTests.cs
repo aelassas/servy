@@ -102,6 +102,28 @@ namespace Servy.UI.UnitTests
         }
 
         /// <summary>
+        /// Verifies that the overload that sets string and boolean keys names the null list it was given, and writes
+        /// nothing (issue #8897).
+        /// </summary>
+        [Fact]
+        public void SetValues_NullStringOrBooleanSettings_ThrowsArgumentNullExceptionAndCreatesNoFile()
+        {
+            // Arrange
+            var configPath = Path.Combine(_directory, "appsettings.manager.json");
+
+            // Act
+            var noSettings = Assert.Throws<ArgumentNullException>(() =>
+                SettingsFile.SetValues(configPath, null!, Array.Empty<KeyValuePair<string, bool>>()));
+            var noBooleans = Assert.Throws<ArgumentNullException>(() =>
+                SettingsFile.SetValues(configPath, Array.Empty<KeyValuePair<string, string>>(), null!));
+
+            // Assert
+            Assert.Equal("settings", noSettings.ParamName);
+            Assert.Equal("booleanSettings", noBooleans.ParamName);
+            Assert.False(File.Exists(configPath));
+        }
+
+        /// <summary>
         /// Verifies that an empty settings list still writes the file, as the remarks of
         /// <see cref="SettingsFile.SetValues(string, IReadOnlyList{KeyValuePair{string, string}})"/> say, so a missing file becomes an empty JSON object.
         /// </summary>
