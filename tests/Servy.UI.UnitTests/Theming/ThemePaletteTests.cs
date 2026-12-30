@@ -8,7 +8,10 @@ namespace Servy.UI.UnitTests.Theming
 {
     /// <summary>
     /// Tests that the light, dark and high-contrast palettes define the same resource keys, so a
-    /// <c>{DynamicResource}</c> that resolves in one theme never falls back to the Fluent default in another.
+    /// <c>{DynamicResource}</c> that resolves in one theme never falls back to the Fluent default in another, and that
+    /// their colors keep the states of a control apart and legible: the tab header hover, the borders of the console filter
+    /// box, the dependency statuses and the toolbar pill buttons. Also checks the grid lines of the performance graphs and
+    /// the system colors the high-contrast palette uses for the console error text and the selected dependency.
     /// </summary>
     public class ThemePaletteTests
     {
