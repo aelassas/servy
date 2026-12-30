@@ -231,9 +231,10 @@
         <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
       </Trigger>
       <Trigger Property="IsHighlighted" Value="True">
-        <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
-        <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource MenuItemHoverBackgroundBrush}" />
+        <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource MenuItemHoverBorderBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TabItemHoverForegroundBrush}" />
+        <!-- Keep this line in SubmenuItemMenuItemTemplate only -->
         <Setter TargetName="GlyphPath" Property="Stroke" Value="{DynamicResource TabItemHoverForegroundBrush}" />
       </Trigger>
       <Trigger Property="IsEnabled" Value="False">
@@ -323,8 +324,8 @@
         <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
       </Trigger>
       <Trigger Property="IsHighlighted" Value="True">
-        <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
-        <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource MenuItemHoverBackgroundBrush}" />
+        <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource MenuItemHoverBorderBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TabItemHoverForegroundBrush}" />
       </Trigger>
       <Trigger Property="IsEnabled" Value="False">

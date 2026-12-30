@@ -35,6 +35,9 @@
   <SolidColorBrush x:Key="TabItemHoverForegroundBrush" Color="#000000" />
   <SolidColorBrush x:Key="ProgressTrackBackgroundBrush" Color="#E6E6E6" />
   <SolidColorBrush x:Key="ProgressTrackBorderBrush" Color="#BCBCBC" />
+  <!-- Popup menu item hover (based on AccentBrush #1B7F9F) -->
+  <SolidColorBrush x:Key="MenuItemHoverBackgroundBrush" Color="#CBE6EE" />
+  <SolidColorBrush x:Key="MenuItemHoverBorderBrush" Color="#1B7F9F" />
 
   <!-- Data grids and trees -->
   <SolidColorBrush x:Key="RowHoverBrush" Color="#F5F5F5" />

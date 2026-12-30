@@ -448,6 +448,8 @@ namespace Servy.UI.Theming
                 ["TabItemBorderBrush"] = SystemColors.ControlDarkBrush,
                 ["TabItemHoverBackgroundBrush"] = SystemColors.HotTrackBrush,
                 ["TabItemHoverForegroundBrush"] = SystemColors.HighlightTextBrush,
+                ["MenuItemHoverBackgroundBrush"] = SystemColors.HotTrackBrush,
+                ["MenuItemHoverBorderBrush"] = SystemColors.HighlightBrush,
                 ["ProgressTrackBackgroundBrush"] = SystemColors.ControlBrush,
                 ["ProgressTrackBorderBrush"] = SystemColors.ControlDarkBrush,
                 ["GraphStrokeBrush"] = SystemColors.HighlightBrush,
