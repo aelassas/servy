@@ -527,6 +527,32 @@ namespace Servy.UnitTests.Helpers
             Assert.True(closingSkipsTheSave);
         }
 
+        /// <summary>
+        /// Verifies that a size change the window code caused, without a reset before it, schedules no save, keeps the
+        /// programmatic height marker and returns no reset height marker.
+        /// </summary>
+        /// <param name="isNormalState">Whether the window is in the normal state.</param>
+        /// <param name="height">The height of the window after the size change, in DIPs.</param>
+        [Theory]
+        [InlineData(true, 677)]
+        [InlineData(false, 1040)]
+        public void ApplyHeightChange_WithoutAReset_KeepsTheProgrammaticMarkerAndNoResetMarker(bool isNormalState, double height)
+        {
+            // Arrange
+            // The window opened at its fitted height, 677, and the menu item was not used. Its first size change arrives,
+            // or the user maximizes the window.
+            double? programmaticHeight = 677;
+            double? resetHeight = null;
+
+            // Act
+            var change = WindowHeightFitter.ApplyHeightChange(height, isNormalState, programmaticHeight, resetHeight);
+
+            // Assert
+            Assert.False(change.ScheduleSave);
+            Assert.Equal(programmaticHeight, change.ProgrammaticHeight);
+            Assert.Null(change.ResetHeight);
+        }
+
         [Fact]
         public void ApplyHeightChange_OneResizeAfterTheReset_SchedulesTheSaveAndRetiresBothMarkers()
         {
