@@ -30,7 +30,10 @@
     Also tests that the public functions pass -Quiet and their own error text
     to servy-cli, and Import-ServyServiceConfig its --config and --path (#8825).
     Also tests that Invoke-ServyCli passes the environment table and --quiet,
-    masks sensitive output, and honors the exit code and the timeout (#8826).
+    masks sensitive output, and honors the exit code and the timeout (#8826), that
+    it stops the process on a timeout and Set-ServyConfig -MaxBufferChars keeps the
+    timeout (#8905), and that it returns every line of the output and names a file
+    Windows cannot start (#8906).
     Also tests that Install-ServyService and Update-ServyService refuse a missing
     file or folder, a too long sensitive value and a malformed KEY=VALUE text before
     servy-cli runs, and the export and import functions a missing path (#8834), and
