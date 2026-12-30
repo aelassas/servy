@@ -1273,10 +1273,18 @@ try {
     catch { $timeoutError = $_.Exception.Message }
 
     # Assert
-    Assert-InstallForwarding -Condition ("$timeoutError" -like 'Process test: Operation timed out after 1 seconds*') `
-        -Description "Set-ServyConfig -TimeoutSeconds limits how long Invoke-ServyCli waits" -ActualArgs @($timeoutError)
+    Assert-InstallForwarding -Condition ("$timeoutError" -like 'Process test: Operation timed out after 1 seconds and was terminated.*') `
+        -Description "Set-ServyConfig -TimeoutSeconds limits how long Invoke-ServyCli waits, and the process is stopped" -ActualArgs @($timeoutError)
     Assert-InstallForwarding -Condition ("$timeoutError" -match 'Stdout: --password="\*\*\*"' -and "$timeoutError" -match 'Stderr: --password="\*\*\*"' -and "$timeoutError" -notmatch '-secret') `
         -Description "Invoke-ServyCli masks the partial output in the timeout error" -ActualArgs @($timeoutError)
+
+    # Act
+    Set-ServyConfig -MaxBufferChars 2048
+    $timeoutAfterOtherSetting = & $servyModule { $script:ServyTimeoutSeconds }
+
+    # Assert
+    Assert-InstallForwarding -Condition ($timeoutAfterOtherSetting -eq 1) `
+        -Description "Set-ServyConfig -MaxBufferChars keeps the timeout" -ActualArgs @($timeoutAfterOtherSetting)
 }
 catch {
     $script:TotalTests++
