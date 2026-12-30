@@ -426,8 +426,6 @@ namespace Servy.UI.Theming
                 ["WindowBackgroundBrush"] = SystemColors.WindowBrush,
                 ["PanelBackgroundBrush"] = SystemColors.WindowBrush,
                 ["AccentBrush"] = SystemColors.HighlightBrush,
-                ["AccentHoverBrush"] = SystemColors.HotTrackBrush,
-                ["AccentPressedBrush"] = SystemColors.HighlightBrush,
                 ["AccentTextBrush"] = SystemColors.HighlightBrush,
                 ["OnAccentTextBrush"] = SystemColors.HighlightTextBrush,
                 ["SelectionHighlightTextBrush"] = SystemColors.HighlightTextBrush,
