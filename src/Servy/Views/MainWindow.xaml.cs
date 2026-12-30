@@ -38,7 +38,8 @@ namespace Servy.Views
         private readonly IAppConfiguration _appConfig;
 
         /// <summary>
-        /// The height the window is declared with, restored by the "Reset window layout" menu item.
+        /// The height the window is declared with, the startup default when no height is persisted and the height the
+        /// "Reset window layout" menu item restores.
         /// </summary>
         private readonly double _defaultHeight;
 
@@ -128,10 +129,11 @@ namespace Servy.Views
         /// <param name="monitorHeight">The total vertical height of the monitor in WPF DIPs.</param>
         /// <returns>
         /// The persisted <see cref="IAppConfiguration.MainWindowHeight"/> when it is valid; otherwise the default from
-        /// <see cref="WindowHeightFitter.GetPreferredHeight(double, double)"/>.
+        /// <see cref="WindowHeightFitter.GetPreferredHeight(double, double)"/> for the declared height, so the second startup
+        /// pass does not start from the height the first pass fitted to the primary monitor.
         /// </returns>
         private double GetStartupPreferredHeight(double monitorHeight)
-            => WindowHeightFitter.GetStartupPreferredHeight(_appConfig.MainWindowHeight, monitorHeight, Height);
+            => WindowHeightFitter.GetStartupPreferredHeight(_appConfig.MainWindowHeight, monitorHeight, _defaultHeight);
 
         /// <summary>
         /// Handles the <see cref="System.Windows.Controls.MenuItem.Click"/> event of the "Reset window layout" menu item.
