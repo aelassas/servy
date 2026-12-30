@@ -27,7 +27,8 @@ namespace Servy.UI.UnitTests.Theming
     /// (issue #8600), and that every <c>StaticResource</c> key used by a XAML file is defined (issue #8612), and that the idle,
     /// hovered and focused borders of the console filter box take their colors from the palette (issue #8613), and that
     /// its focused border is as thin as the idle one (issue #8626), and that the arrow of a nested menu header takes the
-    /// text color of the item in every state (issue #8836).
+    /// text color of the item in every state (issue #8836), and that the focus or open-list opacity of the password box,
+    /// combo box, check box and radio button wins over the hover opacity (issue #8898).
     /// </summary>
     public class SharedStylesTests
     {
@@ -390,6 +391,40 @@ namespace Servy.UI.UnitTests.Theming
             Assert.True(opacity.IndexOf(hover) < opacity.IndexOf(focus));
             Assert.Equal("{DynamicResource ControlBorderHoverOpacity}", hover.Attribute("Value")?.Value);
             Assert.Equal("1", focus.Attribute("Value")?.Value);
+        }
+
+        /// <summary>
+        /// Verifies that a control keeps its full outline opacity while it is hovered and focused, or hovered and open:
+        /// the trigger of that state is declared after the hover trigger in the same collection, so it wins (issue #8898).
+        /// </summary>
+        /// <param name="targetType">The control type the style targets.</param>
+        /// <param name="outline">The name of the outline element in the template.</param>
+        /// <param name="state">The state that must win over the hover.</param>
+        [Theory]
+        [InlineData("PasswordBox", "RootBorder", "IsKeyboardFocused")]
+        [InlineData("ComboBox", "ComboBoxBorder", "IsKeyboardFocused")]
+        [InlineData("ComboBox", "ComboBoxBorder", "IsDropDownOpen")]
+        [InlineData("CheckBox", "CheckBoxBorder", "IsKeyboardFocused")]
+        [InlineData("RadioButton", "OuterCircleBorder", "IsKeyboardFocused")]
+        public void ControlStyle_HoveredAndActive_ActiveOpacityWinsOverHover(string targetType, string outline, string state)
+        {
+            // Arrange
+            var opacity = SharedImplicitStyle(targetType).Descendants(Presentation + "Trigger")
+                .Where(trigger => trigger.Attribute("Value")?.Value == "True")
+                .Elements(Presentation + "Setter")
+                .Where(setter => setter.Attribute("TargetName")?.Value == outline
+                                 && setter.Attribute("Property")?.Value == "Opacity")
+                .ToList();
+
+            // Act
+            var hover = opacity.Single(setter => setter.Parent!.Attribute("Property")?.Value == "IsMouseOver");
+            var active = opacity.Single(setter => setter.Parent!.Attribute("Property")?.Value == state);
+
+            // Assert
+            Assert.Same(hover.Parent!.Parent, active.Parent!.Parent);
+            Assert.True(opacity.IndexOf(hover) < opacity.IndexOf(active));
+            Assert.Equal("{DynamicResource ControlBorderHoverOpacity}", hover.Attribute("Value")?.Value);
+            Assert.Equal("1", active.Attribute("Value")?.Value);
         }
 
         /// <summary>
