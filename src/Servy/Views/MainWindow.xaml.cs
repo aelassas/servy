@@ -291,7 +291,8 @@ namespace Servy.Views
         /// <see cref="Window.Top"/> so the window keeps its preferred height while never exceeding the monitor's usable work area.
         /// </summary>
         /// <param name="preferredHeight">
-        /// The height the window would like to have in WPF DIPs, usually from <see cref="WindowHeightFitter.GetPreferredHeight(double, double)"/>.
+        /// The height the window would like to have in WPF DIPs: the result of <see cref="GetStartupPreferredHeight(double)"/> when
+        /// the window opens, or its current <see cref="FrameworkElement.Height"/> after a DPI change.
         /// </param>
         /// <param name="workAreaTop">The top coordinate of the usable work area in WPF DIPs.</param>
         /// <param name="workAreaHeight">The usable vertical height of the work area (excluding taskbars) in WPF DIPs.</param>
