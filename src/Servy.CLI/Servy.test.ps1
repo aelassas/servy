@@ -1264,6 +1264,44 @@ try {
     Assert-InstallForwarding -Condition ($maskedError -ceq 'Process test: Servy CLI exited with code 3. Details: --password="***"') `
         -Description "Invoke-ServyCli masks a sensitive value in the exit code error" -ActualArgs @($maskedError)
 
+    # Act
+    $lines = @(& $servyModule { Invoke-ServyCli -Command '/c' -Arguments @('echo first&echo.&echo third') -ErrorContext 'Process test' })
+    $linesWarning = @(& $servyModule {
+        Invoke-ServyCli -Command '/c' -Arguments @('(echo first&echo.&echo third)1>&2') -ErrorContext 'Process test' -WarningVariable cliWarnings -WarningAction SilentlyContinue | Out-Null
+        $cliWarnings
+    }) -join '|'
+    $linesError = $null
+    try { & $servyModule { Invoke-ServyCli -Command '/c' -Arguments @('(echo first&echo third)1>&2&exit 3') -ErrorContext 'Process test' -WarningAction SilentlyContinue } | Out-Null }
+    catch { $linesError = $_.Exception.Message }
+
+    # Assert
+    $twoLines = 'first' + [Environment]::NewLine + 'third'
+    Assert-InstallForwarding -Condition ($lines.Count -eq 3 -and ($lines -join '|') -ceq 'first||third') `
+        -Description "Invoke-ServyCli returns one string per line of stdout, blank lines included" -ActualArgs $lines
+    Assert-InstallForwarding -Condition ($linesWarning -ceq $twoLines) `
+        -Description "Invoke-ServyCli writes every line of stderr in one warning, without blank lines" -ActualArgs @($linesWarning)
+    Assert-InstallForwarding -Condition ($linesError -ceq "Process test: Servy CLI exited with code 3. Details: $twoLines") `
+        -Description "The exit code error holds every line of stderr" -ActualArgs @($linesError)
+
+    # Arrange
+    $notAProgram = [System.IO.Path]::GetTempFileName()
+
+    # Act
+    $startError = $null
+    try {
+        & $servyModule { param($path) $script:ServyCliPath = $path } $notAProgram
+        try { & $servyModule { Invoke-ServyCli -Command 'start' -ErrorContext 'Process test' } | Out-Null }
+        catch { $startError = $_.Exception.Message }
+    }
+    finally {
+        & $servyModule { param($path) $script:ServyCliPath = $path } $env:ComSpec
+        Remove-Item -LiteralPath $notAProgram -Force -ErrorAction SilentlyContinue
+    }
+
+    # Assert
+    Assert-InstallForwarding -Condition ("$startError" -match '^Process test: Failed to start Servy CLI: .+ \(Win32 error \d+\)\. Path: ' -and "$startError".EndsWith("Path: '$notAProgram'")) `
+        -Description "Invoke-ServyCli names the file and the Win32 error when Windows cannot start it" -ActualArgs @($startError)
+
     # Arrange
     Set-ServyConfig -TimeoutSeconds 1
 
