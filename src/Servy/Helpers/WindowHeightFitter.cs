@@ -158,7 +158,7 @@ namespace Servy.Helpers
         }
 
         /// <summary>
-        /// Returns the window height to persist when the window closes, in its persisted form.
+        /// Returns the window height to persist after a resize or when the window closes, in its persisted form.
         /// </summary>
         /// <param name="height">The current height of the window in DIPs.</param>
         /// <param name="restoreBoundsHeight">The height of the window's restore bounds in DIPs, its height in the normal state.</param>
@@ -182,8 +182,8 @@ namespace Servy.Helpers
         }
 
         /// <summary>
-        /// Tells whether the window still has the height the "Reset window layout" menu item gave it, so closing it must not
-        /// persist that height.
+        /// Tells whether the window still has the height the "Reset window layout" menu item gave it, so neither closing it nor
+        /// the debounced save may persist that height.
         /// </summary>
         /// <param name="height">The current height of the window in DIPs.</param>
         /// <param name="restoreBoundsHeight">The height of the window's restore bounds in DIPs, its height in the normal state.</param>
@@ -191,7 +191,8 @@ namespace Servy.Helpers
         /// <see langword="true"/> when the window is neither minimized nor maximized, so <paramref name="height"/> is its normal height.
         /// </param>
         /// <param name="resetHeight">
-        /// The height the "Reset window layout" menu item last gave the window, or <see langword="null"/> when it was not used.
+        /// The height the "Reset window layout" menu item last gave the window, or <see langword="null"/> when it was not used or the
+        /// user has resized the window since.
         /// </param>
         /// <returns>
         /// <see langword="true"/> when <paramref name="resetHeight"/> is set and equals the normal height of the window, which is
@@ -217,7 +218,8 @@ namespace Servy.Helpers
         /// menu item), or <see langword="null"/> when the user has resized the window since.
         /// </param>
         /// <param name="resetHeight">
-        /// The height the "Reset window layout" menu item last gave the window, or <see langword="null"/> when it was not used.
+        /// The height the "Reset window layout" menu item last gave the window, or <see langword="null"/> when it was not used or the
+        /// user has resized the window since.
         /// </param>
         /// <returns>
         /// <see langword="true"/> when the window is in the normal state, <paramref name="height"/> differs from
