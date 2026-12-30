@@ -33,7 +33,9 @@
     masks sensitive output, and honors the exit code and the timeout (#8826).
     Also tests that Install-ServyService and Update-ServyService refuse a missing
     file or folder, a too long sensitive value and a malformed KEY=VALUE text before
-    servy-cli runs, and the export and import functions a missing path (#8834).
+    servy-cli runs, and the export and import functions a missing path (#8834), and
+    that both ends of every numeric parameter range are accepted and the values just
+    outside it refused (#8876).
     Also tests the checks Invoke-ServyCli makes before it starts servy-cli, and the
     deprecation warning and precedence of -EnableRotation (#8835).
 
