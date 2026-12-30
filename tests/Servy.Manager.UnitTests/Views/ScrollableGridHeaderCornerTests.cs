@@ -28,10 +28,11 @@ namespace Servy.Manager.UnitTests.Views
     /// looks like the column headers in the light, dark and high-contrast themes, it has no divider of its own, and column
     /// headers that are scrolled out do not show in it. The last column header keeps its right border in the services grid
     /// (issue #8627) and has none in the logs grid. Also tests the background of the rows of both grids: idle, under the mouse,
-    /// selected and checked (issue #8638), and the separators both grids declare between their rows (issue #8844). Each grid
-    /// is loaded from the XAML of its view, and laid out and rendered to a bitmap without a window, on the thread of the shared
-    /// test <see cref="Application"/>. The high-contrast case uses the high-contrast dictionaries with the system colors of the
-    /// machine that runs the test.
+    /// selected and checked (issue #8638), the separators both grids declare between their rows (issue #8844), and the position
+    /// of the vertical scrollbar (issue #8874) and the bindings of both scrollbars (issue #8884) in the grid template of Servy
+    /// Manager. Each grid is loaded from the XAML of its view, and laid out and rendered to a bitmap without a window, on the
+    /// thread of the shared test <see cref="Application"/>. The high-contrast case uses the high-contrast dictionaries with the
+    /// system colors of the machine that runs the test.
     /// </summary>
     [Collection(AmbientTestCollection.Name)]
     public class ScrollableGridHeaderCornerTests
