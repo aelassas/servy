@@ -15,7 +15,8 @@ namespace Servy.UI.UnitTests.Services
 {
     /// <summary>
     /// Tests for <see cref="InfoDialogSettings"/>: the default of the <c>ShowInfoDialogs</c> setting, how it is read and
-    /// stored for both applications, and the gate that suppresses the state-change information dialog.
+    /// stored for both applications, the change from the Settings menu with its restart confirmation, and the gate that
+    /// suppresses the state-change information dialog.
     /// </summary>
     [Collection("StaticLogger")]
     public class InfoDialogSettingsTests : IDisposable
