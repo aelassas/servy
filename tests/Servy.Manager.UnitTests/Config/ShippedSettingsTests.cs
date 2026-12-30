@@ -7,7 +7,8 @@ namespace Servy.Manager.UnitTests.Config
 {
     /// <summary>
     /// Tests that the settings file shipped with Servy Manager, <c>appsettings.manager.json</c>, holds the documented defaults,
-    /// and that the boolean settings of it and of <c>appsettings.desktop.json</c> are shipped as JSON booleans.
+    /// and that it and <c>appsettings.desktop.json</c> load with the JSON configuration provider the applications use and ship
+    /// their boolean settings as JSON booleans.
     /// </summary>
     public class ShippedSettingsTests
     {
@@ -34,7 +35,7 @@ namespace Servy.Manager.UnitTests.Config
 
         /// <summary>
         /// Verifies that the settings file shipped with the Servy Desktop App loads with the JSON configuration provider the
-        /// application uses, which rejects a duplicate key that <see cref="JObject"/> keeps as two keys (issue #8891).
+        /// application uses, which rejects a key repeated in another letter case that <see cref="JObject"/> keeps as two keys (issue #8891).
         /// </summary>
         [Fact]
         public void ShippedDesktopSettings_LoadWithTheApplicationProvider()
