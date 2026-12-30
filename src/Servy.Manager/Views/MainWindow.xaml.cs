@@ -475,7 +475,7 @@ namespace Servy.Manager.Views
             }
 
             // Ctrl + A: Select all services in the DataGrid (Dashboard only)
-            if (e.Key == Key.A && Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && MainTab.IsSelected)
+            if (KeyboardShortcuts.IsSelectAll(e.Key, Keyboard.Modifiers) && MainTab.IsSelected)
             {
                 ServicesDataGrid.Focus();
                 ServicesDataGrid.SelectAll();

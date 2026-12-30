@@ -162,6 +162,7 @@
     <Compile Include="Utils\ColumnWidthsTests.cs" />
     <Compile Include="Utils\DataGridColumnWidthsTests.cs" />
     <Compile Include="Utils\HistoryResultTests.cs" />
+    <Compile Include="Utils\KeyboardShortcutsTests.cs" />
     <Compile Include="Utils\LogCheckpointTests.cs" />
     <Compile Include="Utils\LogLineSplitterTests.cs" />
     <Compile Include="Utils\LogTailerLogTests.cs" />
