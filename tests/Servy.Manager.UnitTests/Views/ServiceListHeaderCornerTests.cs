@@ -17,7 +17,8 @@ namespace Servy.Manager.UnitTests.Views
 {
     /// <summary>
     /// Tests that the corner above the vertical scrollbar of the services list looks like the "Service" column header next to
-    /// it in the light, dark and high-contrast themes (issue #8617), with no vertical divider between them (issue #8621). The
+    /// it in the light, dark and high-contrast themes (issue #8617), with no vertical divider between them (issue #8621). Also
+    /// tests the separators (issue #8858) and the hover brush (issue #8875) the XAML of the control declares for its rows. The
     /// control is laid out and rendered to a bitmap without a window, on the thread of the shared test
     /// <see cref="Application"/>. The high-contrast case uses the high-contrast dictionaries with the system colors of the
     /// machine that runs the test.
