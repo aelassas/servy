@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-29T10:13:37Z
+> Generated on: 2026-12-30T01:01:04Z
 
 ---
 
@@ -2055,10 +2055,10 @@ $Options = @{
 Update-ServyService @Options
 ```
 
-- A switch that is left out keeps the stored setting. The colon in `-EnableHealth:$false` is required.
-- An empty string or a string of spaces clears a text parameter, also when a `SERVY_*` environment variable is set for it. An empty `-Password` clears the stored password.
-- `-StartupType` is refused while the service preserves its state across system reboots. Use `-PreservedStartupType`, or pass `-PreserveServiceState:$false` in the same command.
-- Restart the service (`Restart-ServyService`) for process and runtime changes to take effect.
+* A switch that is left out keeps the stored setting. The colon in `-EnableHealth:$false` is required.
+* An empty string or a string of spaces clears a text parameter, also when a `SERVY_*` environment variable is set for it. An empty `-Password` clears the stored password.
+* `-StartupType` is refused while the service preserves its state across system reboots. Use `-PreservedStartupType`, or pass `-PreserveServiceState:$false` in the same command.
+* Restart the service (`Restart-ServyService`) for process and runtime changes to take effect.
 
 ### Show Service Configuration
 
