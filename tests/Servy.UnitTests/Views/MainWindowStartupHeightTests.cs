@@ -63,5 +63,26 @@ namespace Servy.UnitTests.Views
             Assert.True(firstPass >= 0, "The constructor's startup pass was not found in MainWindow.xaml.cs.");
             Assert.True(stored < firstPass, "_defaultHeight must be stored before the constructor's startup pass changes Height.");
         }
+
+        /// <summary>
+        /// Verifies that <c>OnSourceInitialized</c> takes its height from <c>GetStartupPreferredHeight</c> for the monitor that
+        /// hosts the window, and not from the current <c>Height</c>, which the constructor fitted to the primary monitor.
+        /// </summary>
+        [Fact]
+        public void OnSourceInitialized_StartsFromTheStartupHeightOfTheHostingMonitor()
+        {
+            // Arrange
+            var source = LoadMainWindowCodeBehind();
+
+            // Act
+            var match = Regex.Match(
+                source,
+                @"protected override void OnSourceInitialized\(EventArgs e\)\s*\{.*?AdjustWindowDimensionsForMonitor\(\s*([^;]*?),\s*workAreaTop,",
+                RegexOptions.Singleline);
+
+            // Assert
+            Assert.True(match.Success, "The startup pass of OnSourceInitialized was not found in MainWindow.xaml.cs.");
+            Assert.Equal("GetStartupPreferredHeight(monitorHeight)", match.Groups[1].Value);
+        }
     }
 }
