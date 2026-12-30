@@ -7,8 +7,9 @@ namespace Servy.UI.IntegrationTests.Localization
 {
     /// <summary>
     /// Guards the translated resource files (Simplified Chinese, French, German, Spanish, Japanese, Italian, European
-    /// Portuguese, Brazilian Portuguese, Korean and Traditional Chinese) against the mistakes a translation can make: a key the English file does
-    /// not have, an empty value, and a format placeholder that was dropped, added or escaped so that it prints literally.
+    /// Portuguese, Brazilian Portuguese, Korean and Traditional Chinese) against the mistakes a translation can make: a key
+    /// the English file does not have, a repeated key, an empty value, and a format placeholder that was dropped, added or
+    /// escaped so that it prints literally.
     /// It also keeps the language names in one place: the Language menus of Servy and Servy Manager and the
     /// restart confirmation of <c>LanguageSwitcher</c> all read the <c>Language_*</c> entries of Servy.UI.
     /// </summary>
