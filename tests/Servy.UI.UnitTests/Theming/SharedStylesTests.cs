@@ -30,7 +30,8 @@ namespace Servy.UI.UnitTests.Theming
     /// text color of the item in every state (issue #8836), and that the focus or open-list opacity of the password box,
     /// combo box, check box and radio button wins over the hover opacity (issue #8898),
     /// and that every <c>DynamicResource</c> key used by a XAML file of the desktop app or of Servy.UI is defined
-    /// (issue #8899).
+    /// (issue #8899), and that pressed and selected win over hover in the button, combo box item and tab templates
+    /// (issue #8907).
     /// </summary>
     public class SharedStylesTests
     {
@@ -427,6 +428,39 @@ namespace Servy.UI.UnitTests.Theming
             Assert.True(opacity.IndexOf(hover) < opacity.IndexOf(active));
             Assert.Equal("{DynamicResource ControlBorderHoverOpacity}", hover.Attribute("Value")?.Value);
             Assert.Equal("1", active.Attribute("Value")?.Value);
+        }
+
+        /// <summary>
+        /// Verifies that a pressed button, a selected combo box item and a selected tab keep their own background and text
+        /// color while the pointer is over them: the trigger of that state is declared after the hover trigger in the same
+        /// collection, so it wins (issue #8907).
+        /// </summary>
+        /// <param name="template">The <c>x:Key</c> of the control template, or its target type when it has no key.</param>
+        /// <param name="hover">The property of the hover trigger.</param>
+        /// <param name="state">The property of the trigger that must win over the hover.</param>
+        [Theory]
+        [InlineData("FlatButtonTemplate", "IsMouseOver", "IsPressed")]
+        [InlineData("ComboBoxItem", "IsHighlighted", "IsSelected")]
+        [InlineData("TabItem", "IsMouseOver", "IsSelected")]
+        public void ControlTemplate_HoveredAndActive_ActiveBackgroundWinsOverHover(string template, string hover, string state)
+        {
+            // Arrange
+            var triggers = LoadXaml("src", "Servy.UI", "Theming", "SharedStyles.xaml")
+                .Descendants(Presentation + "ControlTemplate")
+                .Single(element => (element.Attribute(Xaml + "Key") ?? element.Attribute("TargetType"))?.Value == template)
+                .Elements(Presentation + "ControlTemplate.Triggers")
+                .Elements(Presentation + "Trigger")
+                .Where(trigger => trigger.Attribute("Value")?.Value == "True")
+                .Select(trigger => trigger.Attribute("Property")?.Value)
+                .ToList();
+
+            // Act
+            var hoverIndex = triggers.IndexOf(hover);
+            var stateIndex = triggers.IndexOf(state);
+
+            // Assert
+            Assert.True(hoverIndex >= 0, $"{template} has no {hover} trigger.");
+            Assert.True(stateIndex > hoverIndex, $"The {state} trigger must come after the {hover} trigger, because the last active trigger wins.");
         }
 
         /// <summary>
