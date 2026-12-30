@@ -20,7 +20,8 @@ namespace Servy.Manager.UnitTests.Views
 {
     /// <summary>
     /// Tests that the corner above the vertical scrollbar of the services list looks like the "Service" column header next to
-    /// it (issue #8617), with no vertical divider between them (issue #8621). The control is laid out without a window, on
+    /// it (issue #8617), with no vertical divider between them (issue #8621). Also tests the separators (issue #8858) and the
+    /// hover brush (issue #8875) the XAML of the control declares for its rows. The control is laid out without a window, on
     /// the thread of the shared test <see cref="Application"/>, with the Windows theme of the machine that runs the test. It
     /// is not rendered to a bitmap: that sometimes kept the .NET Framework test host from exiting after the last test, so the
     /// recorded drawings are compared instead.
