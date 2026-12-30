@@ -52,7 +52,7 @@ namespace Servy.Helpers
         /// Returns the height the window would like to have on a monitor, before it is fitted to the work area.
         /// </summary>
         /// <param name="monitorHeight">The total vertical height of the monitor in DIPs.</param>
-        /// <param name="currentHeight">The current height of the window in DIPs.</param>
+        /// <param name="currentHeight">The height to keep on a smaller monitor in DIPs: the height the window is declared with.</param>
         /// <returns>
         /// <see cref="FullHdPreferredWindowHeight"/> when <paramref name="monitorHeight"/> is at least
         /// <see cref="FullHdScreenHeightThreshold"/>; otherwise <paramref name="currentHeight"/>.
@@ -144,7 +144,7 @@ namespace Servy.Helpers
         /// </summary>
         /// <param name="savedHeight">The height persisted by a previous session, see <see cref="TryParseSavedHeight(string, out double)"/>.</param>
         /// <param name="monitorHeight">The total vertical height of the monitor in DIPs.</param>
-        /// <param name="currentHeight">The current height of the window in DIPs.</param>
+        /// <param name="currentHeight">The height the window is declared with, in DIPs, not the height an earlier startup pass gave it.</param>
         /// <returns>
         /// The persisted height when it is valid; otherwise the default from <see cref="GetPreferredHeight(double, double)"/>.
         /// </returns>
