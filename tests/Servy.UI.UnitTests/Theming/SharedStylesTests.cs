@@ -28,7 +28,9 @@ namespace Servy.UI.UnitTests.Theming
     /// hovered and focused borders of the console filter box take their colors from the palette (issue #8613), and that
     /// its focused border is as thin as the idle one (issue #8626), and that the arrow of a nested menu header takes the
     /// text color of the item in every state (issue #8836), and that the focus or open-list opacity of the password box,
-    /// combo box, check box and radio button wins over the hover opacity (issue #8898).
+    /// combo box, check box and radio button wins over the hover opacity (issue #8898),
+    /// and that every <c>DynamicResource</c> key used by a XAML file of the desktop app or of Servy.UI is defined
+    /// (issue #8899).
     /// </summary>
     public class SharedStylesTests
     {
@@ -918,6 +920,48 @@ namespace Servy.UI.UnitTests.Theming
             var undefined = used
                 .Where(item => !sharedKeys.Contains(item.key) && !KeysOf(File.ReadAllText(item.path)).Contains(item.key))
                 .Select(item => Path.GetFileName(item.path) + ": " + item.key)
+                .ToArray();
+
+            // Assert
+            Assert.NotEmpty(used);
+            Assert.Empty(undefined);
+        }
+
+        /// <summary>
+        /// Verifies that every <c>DynamicResource</c> key a XAML file of the desktop app or of Servy.UI uses is defined in
+        /// that file, in the <c>App.xaml</c> of the project or in the shared theming dictionaries. An undefined key
+        /// compiles and loads, and the property silently keeps its default value (issue #8899).
+        /// </summary>
+        /// <param name="project">The project folder under <c>src</c>.</param>
+        [Theory]
+        [InlineData("Servy")]
+        [InlineData("Servy.UI")]
+        public void XamlFiles_DynamicResourceKeys_AreDefined(string project)
+        {
+            // Arrange
+            var root = AppConfig.FindRepoRoot(AppContext.BaseDirectory);
+            var use = new Regex("\\{DynamicResource ([A-Za-z0-9_]+)\\}");
+            string[] KeysOf(XDocument document) => document.Descendants().Attributes(Xaml + "Key")
+                .Select(attribute => attribute.Value).ToArray();
+            var appXaml = Path.Combine(root, "src", project, "App.xaml");
+            var sharedKeys = Directory.GetFiles(Path.Combine(root, "src", "Servy.UI", "Theming"), "*.xaml")
+                .Concat(File.Exists(appXaml) ? new[] { appXaml } : Array.Empty<string>())
+                .SelectMany(path => KeysOf(XDocument.Load(path)))
+                .ToArray();
+            var files = Directory.GetFiles(Path.Combine(root, "src", project), "*.xaml", SearchOption.AllDirectories)
+                .Where(path => !path.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)
+                    && !path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
+                .Select(path => (Name: Path.GetFileName(path), Document: XDocument.Load(path)))
+                .ToArray();
+
+            // Act
+            var used = files
+                .SelectMany(file => file.Document.Descendants().Attributes()
+                    .SelectMany(attribute => use.Matches(attribute.Value).Select(match => (file, Key: match.Groups[1].Value))))
+                .ToArray();
+            var undefined = used
+                .Where(item => !sharedKeys.Contains(item.Key) && !KeysOf(item.file.Document).Contains(item.Key))
+                .Select(item => item.file.Name + ": " + item.Key)
                 .ToArray();
 
             // Assert
