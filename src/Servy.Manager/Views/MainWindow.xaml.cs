@@ -466,8 +466,7 @@ namespace Servy.Manager.Views
                 && Helper.IsDescendantOf(focused, ServicesDataGrid))
             {
                 ServicesDataGrid.UnselectAll();
-                Keyboard.ClearFocus();
-                FocusManager.SetFocusedElement(this, null);
+                ClearControlFocus();
                 e.Handled = true;
             }
 
