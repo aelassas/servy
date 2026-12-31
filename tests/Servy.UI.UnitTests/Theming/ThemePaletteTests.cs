@@ -273,12 +273,15 @@ namespace Servy.UI.UnitTests.Theming
         }
 
         /// <summary>
-        /// Verifies that the high-contrast palette draws a hovered tab header with
-        /// <see cref="SystemColors.HotTrackBrush"/> and its text with <see cref="SystemColors.HighlightTextBrush"/>,
-        /// instead of the <see cref="SystemColors.ControlBrush"/> of an idle tab header (issue #8512).
+        /// Verifies that the high-contrast palette draws a hovered tab header and a highlighted popup menu row with
+        /// <see cref="SystemColors.HotTrackBrush"/> and their text with <see cref="SystemColors.HighlightTextBrush"/>,
+        /// instead of the <see cref="SystemColors.ControlBrush"/> of an idle tab header (issues #8512 and #8909).
         /// </summary>
-        [Fact]
-        public void HighContrastDictionary_TabItemHover_UsesHotTrackWithHighlightText()
+        /// <param name="background">The resource key of the hover background.</param>
+        [Theory]
+        [InlineData("TabItemHoverBackgroundBrush")]
+        [InlineData("MenuItemHoverBackgroundBrush")]
+        public void HighContrastDictionary_HoverBackground_UsesHotTrackWithHighlightText(string background)
         {
             // Arrange
             var expected = Helper.RunOnSTA(() => (SystemColors.HotTrackColor, SystemColors.HighlightTextColor));
@@ -287,7 +290,7 @@ namespace Servy.UI.UnitTests.Theming
             var actual = Helper.RunOnSTA(() =>
             {
                 var dictionary = (ResourceDictionary)TestReflection.InvokeNonPublicStatic(typeof(ThemeManager), "CreateHighContrastDictionary")!;
-                return (((System.Windows.Media.SolidColorBrush)dictionary["TabItemHoverBackgroundBrush"]).Color,
+                return (((System.Windows.Media.SolidColorBrush)dictionary[background]).Color,
                         ((System.Windows.Media.SolidColorBrush)dictionary["TabItemHoverForegroundBrush"]).Color);
             });
 

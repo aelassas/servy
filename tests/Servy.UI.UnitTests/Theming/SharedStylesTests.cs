@@ -153,12 +153,16 @@ namespace Servy.UI.UnitTests.Theming
         }
 
         /// <summary>
-        /// Verifies that every trigger that sets a <c>TabItemHoverBackgroundBrush</c> background also sets the
-        /// <c>TabItemHoverForegroundBrush</c> foreground, so the high-contrast palette never draws the window text color on
-        /// the hot-track color of a hovered button or a hovered or open top-level menu item (issue #8532).
+        /// Verifies that every trigger that sets a <c>TabItemHoverBackgroundBrush</c> or
+        /// <c>MenuItemHoverBackgroundBrush</c> background also sets the <c>TabItemHoverForegroundBrush</c> foreground, so
+        /// the high-contrast palette never draws the window text color on the hot-track color of a hovered button, a hovered
+        /// or open top-level menu item (issue #8532) or a highlighted popup menu row (issue #8909).
         /// </summary>
-        [Fact]
-        public void SharedStyles_HoverBackground_IsAlwaysPairedWithTheHoverForeground()
+        /// <param name="background">The resource key of the hover background.</param>
+        [Theory]
+        [InlineData("TabItemHoverBackgroundBrush")]
+        [InlineData("MenuItemHoverBackgroundBrush")]
+        public void SharedStyles_HoverBackground_IsAlwaysPairedWithTheHoverForeground(string background)
         {
             // Arrange
             var document = LoadXaml("src", "Servy.UI", "Theming", "SharedStyles.xaml");
@@ -166,7 +170,7 @@ namespace Servy.UI.UnitTests.Theming
             // Act
             var triggers = document.Descendants(Presentation + "Setter")
                 .Where(setter => setter.Attribute("Property")?.Value == "Background"
-                                 && setter.Attribute("Value")?.Value == "{DynamicResource TabItemHoverBackgroundBrush}")
+                                 && setter.Attribute("Value")?.Value == $"{{DynamicResource {background}}}")
                 .Select(setter => setter.Parent!)
                 .ToArray();
 
