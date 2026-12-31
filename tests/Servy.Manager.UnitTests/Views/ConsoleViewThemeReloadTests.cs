@@ -21,7 +21,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Helper = Servy.Testing.Helper;
 
@@ -1458,22 +1457,27 @@ namespace Servy.Manager.UnitTests.Views
         private static (Color Edge, Color Track, Color Thumb) GetScrollBarColors(ConsoleView view)
         {
             view.UpdateLayout();
-            var bitmap = new RenderTargetBitmap((int)ViewSize.Width, (int)ViewSize.Height, 96, 96, PixelFormats.Pbgra32);
-            bitmap.Render(view);
+            var dpi = VisualTreeHelper.GetDpi(view);
+            var bitmap = DpiRendering.Render(view, ViewSize);
 
             var scrollBar = GetLogScrollBar(view);
             var thumb = GetLogTrack(view).Thumb;
             var left = scrollBar.TranslatePoint(new Point(0, 0), view).X;
             var middle = thumb.TranslatePoint(new Point(thumb.ActualWidth / 2, thumb.ActualHeight / 2), view);
 
-            Color Read(double x)
+            Color Read(int column)
             {
                 var pixel = new byte[4];
-                bitmap.CopyPixels(new Int32Rect((int)x, (int)middle.Y, 1, 1), pixel, 4, 0);
+                bitmap.CopyPixels(new Int32Rect(column, DpiRendering.ToPixel(middle.Y, dpi.DpiScaleY), 1, 1), pixel, 4, 0);
                 return Color.FromArgb(pixel[3], pixel[2], pixel[1], pixel[0]);
             }
 
-            return (Read(left), Read(left + 1), Read(middle.X));
+            var edge = DpiRendering.ToPixel(left, dpi.DpiScaleX);
+
+            // The first device pixel that is wholly past the edge of one device-independent pixel
+            var besideEdge = edge + (int)Math.Ceiling(dpi.DpiScaleX);
+
+            return (Read(edge), Read(besideEdge), Read(DpiRendering.ToPixel(middle.X, dpi.DpiScaleX)));
         }
 
         /// <summary>

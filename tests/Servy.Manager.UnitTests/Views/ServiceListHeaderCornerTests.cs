@@ -8,7 +8,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using System.Xml.Linq;
 using Helper = Servy.Testing.Helper;
@@ -160,12 +159,12 @@ namespace Servy.Manager.UnitTests.Views
         /// <returns>The premultiplied ARGB value of each pixel, from top to bottom.</returns>
         private static string[] RenderLine(ServiceListControl control, double x, double top, double bottom)
         {
-            var bitmap = new RenderTargetBitmap((int)ControlSize.Width, (int)ControlSize.Height, 96, 96, PixelFormats.Pbgra32);
-            bitmap.Render(control);
+            var dpi = VisualTreeHelper.GetDpi(control);
+            var bitmap = DpiRendering.Render(control, ControlSize);
 
-            var firstRow = (int)Math.Round(top);
-            var pixels = new int[(int)Math.Round(bottom) - firstRow];
-            bitmap.CopyPixels(new Int32Rect((int)x, firstRow, 1, pixels.Length), pixels, sizeof(int), 0);
+            var firstRow = (int)Math.Round(top * dpi.DpiScaleY);
+            var pixels = new int[(int)Math.Round(bottom * dpi.DpiScaleY) - firstRow];
+            bitmap.CopyPixels(new Int32Rect(DpiRendering.ToPixel(x, dpi.DpiScaleX), firstRow, 1, pixels.Length), pixels, sizeof(int), 0);
             return pixels.Select(pixel => pixel.ToString("X8")).ToArray();
         }
 
@@ -179,12 +178,13 @@ namespace Servy.Manager.UnitTests.Views
         /// <returns>The premultiplied ARGB value of each pixel, from left to right.</returns>
         private static string[] RenderRow(ServiceListControl control, double y, double left, double right)
         {
-            var bitmap = new RenderTargetBitmap((int)ControlSize.Width, (int)ControlSize.Height, 96, 96, PixelFormats.Pbgra32);
-            bitmap.Render(control);
+            var dpi = VisualTreeHelper.GetDpi(control);
+            var bitmap = DpiRendering.Render(control, ControlSize);
 
-            var firstColumn = (int)Math.Round(left);
-            var pixels = new int[(int)Math.Round(right) - firstColumn];
-            bitmap.CopyPixels(new Int32Rect(firstColumn, (int)y, pixels.Length, 1), pixels, pixels.Length * sizeof(int), 0);
+            var firstColumn = (int)Math.Round(left * dpi.DpiScaleX);
+            var pixels = new int[(int)Math.Round(right * dpi.DpiScaleX) - firstColumn];
+            var row = DpiRendering.ToPixel(y, dpi.DpiScaleY);
+            bitmap.CopyPixels(new Int32Rect(firstColumn, row, pixels.Length, 1), pixels, pixels.Length * sizeof(int), 0);
             return pixels.Select(pixel => pixel.ToString("X8")).ToArray();
         }
 
@@ -237,7 +237,8 @@ namespace Servy.Manager.UnitTests.Views
 
                 // Act
                 var middleRow = RenderRow(control, header.Top + header.Height / 2, left, scrollBar.Right);
-                var bottomRow = RenderRow(control, header.Bottom - 1, left, scrollBar.Right);
+                var onePixel = 1 / VisualTreeHelper.GetDpi(control).DpiScaleY;
+                var bottomRow = RenderRow(control, header.Bottom - onePixel, left, scrollBar.Right);
 
                 static void AssertUniform(string name, string[] row, double left, double headerRight, double scrollBarRight)
                 {

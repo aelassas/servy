@@ -16,7 +16,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using System.Xml.Linq;
 using Helper = Servy.Testing.Helper;
@@ -253,7 +252,7 @@ namespace Servy.Manager.UnitTests.Views
         /// </summary>
         /// <param name="element">The element.</param>
         /// <param name="root">The rendered element.</param>
-        /// <returns>The bounds in device-independent pixels, which are bitmap pixels here.</returns>
+        /// <returns>The bounds in device-independent pixels.</returns>
         private static Rect GetBounds(FrameworkElement element, FrameworkElement root)
         {
             return new Rect(element.TranslatePoint(new Point(0, 0), root), element.RenderSize);
@@ -299,17 +298,38 @@ namespace Servy.Manager.UnitTests.Views
         /// Renders an element to a bitmap.
         /// </summary>
         /// <param name="root">The element.</param>
-        /// <returns>The premultiplied ARGB values, one array per row.</returns>
+        /// <returns>The premultiplied ARGB values of the device pixels, one array per row.</returns>
         private static int[][] Render(FrameworkElement root)
         {
-            var width = (int)root.Width;
-            var height = (int)root.Height;
-            var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
-            bitmap.Render(root);
+            var bitmap = DpiRendering.Render(root, new Size(root.Width, root.Height));
+            var width = bitmap.PixelWidth;
+            var height = bitmap.PixelHeight;
 
             var pixels = new int[width * height];
             bitmap.CopyPixels(pixels, width * sizeof(int), 0);
             return Enumerable.Range(0, height).Select(y => pixels.Skip(y * width).Take(width).ToArray()).ToArray();
+        }
+
+        /// <summary>
+        /// Converts a horizontal position or width to device pixels of the bitmap <see cref="Render"/> returns.
+        /// </summary>
+        /// <param name="root">The rendered element.</param>
+        /// <param name="value">The position or width in device-independent pixels.</param>
+        /// <returns>The position or width in bitmap pixels.</returns>
+        private static int PixelX(FrameworkElement root, double value)
+        {
+            return DpiRendering.ToPixel(value, VisualTreeHelper.GetDpi(root).DpiScaleX);
+        }
+
+        /// <summary>
+        /// Converts a vertical position or height to device pixels of the bitmap <see cref="Render"/> returns.
+        /// </summary>
+        /// <param name="root">The rendered element.</param>
+        /// <param name="value">The position or height in device-independent pixels.</param>
+        /// <returns>The position or height in bitmap pixels.</returns>
+        private static int PixelY(FrameworkElement root, double value)
+        {
+            return DpiRendering.ToPixel(value, VisualTreeHelper.GetDpi(root).DpiScaleY);
         }
 
         /// <summary>
@@ -349,7 +369,7 @@ namespace Servy.Manager.UnitTests.Views
                 .Select(cell => GetBounds(cell, root))
                 .ToArray();
             Assert.Equal(grid.Columns.Count(column => column.Visibility == Visibility.Visible), cells.Length);
-            return cells.Select(cell => pixels[(int)cell.Top + 3][(int)cell.Right - 4].ToString("X8")).Distinct().ToArray();
+            return cells.Select(cell => pixels[PixelY(root, cell.Top + 3)][PixelX(root, cell.Right - 4)].ToString("X8")).Distinct().ToArray();
         }
 
         /// <summary>
@@ -394,15 +414,21 @@ namespace Servy.Manager.UnitTests.Views
         /// the header keeps there.
         /// </summary>
         /// <param name="gridName">The name of the grid.</param>
+        /// <param name="root">The rendered element.</param>
         /// <param name="pixels">The bitmap.</param>
-        /// <param name="y">The row.</param>
-        /// <param name="lastHeaderRight">The right edge of the last column header.</param>
-        /// <param name="right">The column after the last one.</param>
+        /// <param name="y">The row, in bitmap pixels.</param>
+        /// <param name="lastHeaderRight">The right edge of the last column header, in device-independent pixels.</param>
+        /// <param name="right">The end of the range, in device-independent pixels.</param>
         /// <returns>The premultiplied ARGB value of each pixel, from left to right.</returns>
-        private static string[] GetRowAroundLastDivider(string gridName, int[][] pixels, int y, int lastHeaderRight, int right)
+        private static string[] GetRowAroundLastDivider(string gridName, FrameworkElement root, int[][] pixels, int y, double lastHeaderRight, double right)
         {
-            return GetRow(pixels, y, lastHeaderRight - 3, lastHeaderRight - GetLastDividerWidth(gridName))
-                .Concat(GetRow(pixels, y, lastHeaderRight, right))
+            var edge = PixelX(root, lastHeaderRight);
+
+            // Layout rounding rounds the width of the divider to whole device pixels the same way
+            var divider = (int)Math.Round(GetLastDividerWidth(gridName) * VisualTreeHelper.GetDpi(root).DpiScaleX);
+
+            return GetRow(pixels, y, edge - PixelX(root, 3), edge - divider)
+                .Concat(GetRow(pixels, y, edge, PixelX(root, right)))
                 .ToArray();
         }
 
@@ -433,10 +459,11 @@ namespace Servy.Manager.UnitTests.Views
 
                 // Act
                 var pixels = Render(root);
-                var rows = Enumerable.Range((int)lastHeader.Top, (int)lastHeader.Height)
-                    .Select(y => GetRowAroundLastDivider(gridName, pixels, y, (int)lastHeader.Right, right))
+                var rows = Enumerable.Range(PixelY(root, lastHeader.Top), PixelY(root, lastHeader.Height))
+                    .Select(y => GetRowAroundLastDivider(gridName, root, pixels, y, lastHeader.Right, right))
                     .ToArray();
-                var dividerPixel = GetRow(pixels, (int)(lastHeader.Top + lastHeader.Height / 2), (int)lastHeader.Right - 1, (int)lastHeader.Right).Single();
+                var lastHeaderEdge = PixelX(root, lastHeader.Right);
+                var dividerPixel = GetRow(pixels, PixelY(root, lastHeader.Top + lastHeader.Height / 2), lastHeaderEdge - 1, lastHeaderEdge).Single();
 
                 // Assert
                 Assert.All(rows, row => Assert.Single(row.Distinct()));
@@ -473,8 +500,8 @@ namespace Servy.Manager.UnitTests.Views
                     UpdateLayout(root);
                     offsets.Add(scrollViewer.HorizontalOffset);
                     var pixels = Render(root);
-                    return Enumerable.Range((int)headerRow.Top, (int)headerRow.Height)
-                        .SelectMany(y => GetRow(pixels, y, (int)scrollBar.Left, (int)scrollBar.Right))
+                    return Enumerable.Range(PixelY(root, headerRow.Top), PixelY(root, headerRow.Height))
+                        .SelectMany(y => GetRow(pixels, y, PixelX(root, scrollBar.Left), PixelX(root, scrollBar.Right)))
                         .ToArray();
                 }).ToArray();
 
@@ -508,19 +535,19 @@ namespace Servy.Manager.UnitTests.Views
                 // Arrange
                 var headers = GetColumnHeaders(grid).Select(header => GetBounds(header, root)).ToArray();
                 var scrollBar = GetBounds(GetVerticalScrollBar(grid), root);
-                var middle = (int)(headers[0].Top + headers[0].Height / 2);
-                var bottom = (int)headers[0].Bottom - 1;
+                var middle = PixelY(root, headers[0].Top + headers[0].Height / 2);
+                var bottom = PixelY(root, headers[0].Bottom) - 1;
                 Assert.True(scrollBar.Width > 0);
                 Assert.True(headers.Last().Right <= scrollBar.Left);
 
                 // Act
                 var pixels = Render(root);
                 var withDivider = headers.Take(headers.Length - 1 + GetLastDividerWidth(gridName)).ToArray();
-                var dividers = withDivider.Select(header => pixels[middle][(int)header.Right - 1]).ToArray();
-                var backgrounds = withDivider.Select(header => pixels[middle][(int)header.Right - 3]).ToArray();
-                var afterLastColumn = GetRowAroundLastDivider(gridName, pixels, middle, (int)headers.Last().Right, (int)scrollBar.Right);
-                var bottomLine = headers.Select(header => pixels[bottom][(int)header.Right - 3])
-                    .Append(pixels[bottom][(int)scrollBar.Right - 3])
+                var dividers = withDivider.Select(header => pixels[middle][PixelX(root, header.Right) - 1]).ToArray();
+                var backgrounds = withDivider.Select(header => pixels[middle][PixelX(root, header.Right - 3)]).ToArray();
+                var afterLastColumn = GetRowAroundLastDivider(gridName, root, pixels, middle, headers.Last().Right, scrollBar.Right);
+                var bottomLine = headers.Select(header => pixels[bottom][PixelX(root, header.Right - 3)])
+                    .Append(pixels[bottom][PixelX(root, scrollBar.Right - 3)])
                     .ToArray();
 
                 // Assert
@@ -598,7 +625,7 @@ namespace Servy.Manager.UnitTests.Views
                     var pixels = Render(root);
                     var headers = GetColumnHeaders(grid);
                     var lastBounds = GetBounds(headers.Last(), root);
-                    var middle = (int)(lastBounds.Top + lastBounds.Height / 2);
+                    var middle = PixelY(root, lastBounds.Top + lastBounds.Height / 2);
 
                     // The rounded border of the grid is drawn over the last pixels at the top right
                     var right = (int)GetBounds(corner, root).Right - 4;
@@ -607,10 +634,10 @@ namespace Servy.Manager.UnitTests.Views
                     lastColumns.Add(headers.Last().Column);
                     missingDividers.AddRange(headers.Where(header =>
                     {
-                        var edge = (int)GetBounds(header, root).Right;
-                        return pixels[middle][edge - 1] == pixels[middle][edge - 3];
+                        var edge = PixelX(root, GetBounds(header, root).Right);
+                        return pixels[middle][edge - 1] == pixels[middle][edge - PixelX(root, 3)];
                     }).Select(header => header.Column));
-                    afterLastColumn.Add(GetRowAroundLastDivider(ServicesGrid, pixels, middle, (int)lastBounds.Right, right));
+                    afterLastColumn.Add(GetRowAroundLastDivider(ServicesGrid, root, pixels, middle, lastBounds.Right, right));
                 }
 
                 // Act
