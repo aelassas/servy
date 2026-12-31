@@ -151,6 +151,8 @@ namespace Servy.Manager.UnitTests.Views
                 attribute.Name == "Click"
                 || attribute.Name == "Opened"
                 || attribute.Name == "KeyDown"
+                || attribute.Name == "PreviewKeyDown"
+                || attribute.Name == "PreviewMouseDown"
                 || attribute.Name == "PreviewMouseLeftButtonDown"
                 || attribute.Value.StartsWith("{x:Reference ", StringComparison.Ordinal)).Remove();
 

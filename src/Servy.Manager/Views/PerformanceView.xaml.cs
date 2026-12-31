@@ -34,6 +34,7 @@ namespace Servy.Manager.Views
             if (e.OriginalSource is DependencyObject source)
             {
                 ClearFocusOnClickOutside(source, PidBadge);
+                ServiceList.ClearSearchButtonFocusOnClickOutside(source);
             }
         }
     }

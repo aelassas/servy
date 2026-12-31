@@ -239,6 +239,20 @@ namespace Servy.Manager.UnitTests.Views
                 var middleRow = RenderRow(control, header.Top + header.Height / 2, left, scrollBar.Right);
                 var bottomRow = RenderRow(control, header.Bottom - 1, left, scrollBar.Right);
 
+                static void AssertUniform(string name, string[] row, double left, double headerRight, double scrollBarRight)
+                {
+                    var distinct = row.Distinct().ToArray();
+                    if (distinct.Length > 1)
+                    {
+                        var firstDiff = Array.FindIndex(row, px => px != row[0]);
+                        var x = Math.Round(left) + firstDiff;
+                        Assert.Fail($"{name}: expected 1 color, got [{string.Join(", ", distinct)}]. First diff at index {firstDiff}/{row.Length} (x={x}, header.Right={headerRight}, scrollBar.Right={scrollBarRight}).");
+                    }
+                }
+
+                AssertUniform("middleRow", middleRow, left, header.Right, scrollBar.Right);
+                AssertUniform("bottomRow", bottomRow, left, header.Right, scrollBar.Right);
+
                 // Assert
                 Assert.Single(middleRow.Distinct());
                 Assert.Single(bottomRow.Distinct());
@@ -246,6 +260,8 @@ namespace Servy.Manager.UnitTests.Views
                 Assert.Equal(Visibility.Collapsed, serviceHeader.SeparatorVisibility);
             });
         }
+
+
 
         /// <summary>
         /// Verifies that the header row covers the corner with the header background and bottom line brushes of the theme,

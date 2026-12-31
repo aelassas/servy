@@ -1,5 +1,6 @@
 using Servy.Manager.Utils;
 using Servy.Manager.ViewModels;
+using Servy.UI.Helpers;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Controls;
@@ -243,6 +244,92 @@ namespace Servy.Manager.Views
             {
                 grid.UnselectAll();
                 e.Handled = true;
+            }
+        }
+
+        /// <summary>
+        /// Clears keyboard and logical focus from the log filter controls (search button, date pickers, and level dropdown)
+        /// when the user clicks outside them, unless a dropdown or calendar popup is currently open.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data containing the original clicked element.</param>
+        private void RootGrid_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            var source = e.OriginalSource as DependencyObject;
+            if (source == null)
+            {
+                return;
+            }
+
+            // Don't clear focus when clicking inside a DatePicker calendar popup or ComboBox dropdown popup
+            if (LevelComboBox.IsDropDownOpen ||
+                FromDatePicker.IsDropDownOpen ||
+                ToDatePicker.IsDropDownOpen)
+            {
+                return;
+            }
+
+            ClearFocusOnClickOutside(source, LogsSearchButton);
+            ClearFocusOnClickOutside(source, FromDatePicker);
+            ClearFocusOnClickOutside(source, ToDatePicker);
+            ClearFocusOnClickOutside(source, LevelComboBox);
+        }
+
+        /// <summary>
+        /// Clears keyboard and logical focus from the log filter controls when the user presses <see cref="Key.Escape"/>,
+        /// allowing any open dropdown or calendar popup to close on the first press.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data containing the pressed key and handled state.</param>
+        private void LogsView_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Escape)
+            {
+                return;
+            }
+
+            // Let open dropdowns/calendars close on the first Escape press
+            if (LevelComboBox.IsDropDownOpen ||
+                FromDatePicker.IsDropDownOpen ||
+                ToDatePicker.IsDropDownOpen)
+            {
+                return;
+            }
+
+            if (LogsSearchButton.IsKeyboardFocused ||
+                FromDatePicker.IsKeyboardFocusWithin ||
+                ToDatePicker.IsKeyboardFocusWithin ||
+                LevelComboBox.IsKeyboardFocusWithin)
+            {
+                ClearControlFocus();
+                e.Handled = true;
+            }
+        }
+
+        /// <summary>
+        /// Clears keyboard and logical focus from <paramref name="target"/> if it has keyboard focus
+        /// and <paramref name="source"/> is outside it.
+        /// </summary>
+        /// <param name="source">The clicked element.</param>
+        /// <param name="target">The control whose focus should be cleared.</param>
+        private void ClearFocusOnClickOutside(DependencyObject source, UIElement target)
+        {
+            if (target.IsKeyboardFocusWithin && !Helper.IsDescendantOf(source, target))
+            {
+                ClearControlFocus();
+            }
+        }
+
+        /// <summary>
+        /// Clears keyboard focus and clears logical focus from the hosting window, if available.
+        /// </summary>
+        private void ClearControlFocus()
+        {
+            Keyboard.ClearFocus();
+            var window = Window.GetWindow(this);
+            if (window != null)
+            {
+                FocusManager.SetFocusedElement(window, null);
             }
         }
     }

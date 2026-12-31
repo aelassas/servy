@@ -1,9 +1,10 @@
+using Servy.Testing;
+using Servy.UI.Resources;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
-using Servy.Testing;
-using Servy.UI.Resources;
+using System.Windows.Media.Media3D;
 
 namespace Servy.UI.IntegrationTests.Helpers
 {
@@ -458,6 +459,169 @@ namespace Servy.UI.IntegrationTests.Helpers
                 var sep = CultureInfo.CurrentUICulture.NumberFormat.NumberGroupSeparator;
                 Assert.Equal($"Many: 1{sep}234 1\u00A0s", result);
             }
+        }
+
+        #endregion
+
+        #region IsDescendantOf Tests
+
+        [Fact]
+        public void IsDescendantOf_NullSource_ReturnsFalse()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                // Branch: source == null
+                var ancestor = new Border();
+
+                // Act
+                var result = UI.Helpers.Helper.IsDescendantOf(null!, ancestor);
+
+                // Assert
+                Assert.False(result);
+            });
+        }
+
+        [Fact]
+        public void IsDescendantOf_NullAncestor_ReturnsFalse()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                // Branch: source != null && ancestor == null
+                var source = new Border();
+
+                // Act
+                var result = UI.Helpers.Helper.IsDescendantOf(source, null!);
+
+                // Assert
+                Assert.False(result);
+            });
+        }
+
+        [Fact]
+        public void IsDescendantOf_SameElement_ReturnsTrue()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                // Branch: ReferenceEquals(current, ancestor) is true on the first iteration
+                var border = new Border();
+
+                // Act
+                var result = UI.Helpers.Helper.IsDescendantOf(border, border);
+
+                // Assert
+                Assert.True(result);
+            });
+        }
+
+        [Fact]
+        public void IsDescendantOf_TemplateChild_ReturnsTrue()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                // Branch: current is Visual -> VisualTreeHelper.GetParent
+                // A template child has no logical parent, so only the visual tree leads to the button.
+                var button = new Button
+                {
+                    Template = new ControlTemplate(typeof(Button))
+                    {
+                        VisualTree = new FrameworkElementFactory(typeof(Border))
+                    }
+                };
+                button.ApplyTemplate();
+                var border = UI.Helpers.Helper.GetVisualChild<Border>(button);
+                Assert.NotNull(border);
+
+                // Act
+                var result = UI.Helpers.Helper.IsDescendantOf(border, button);
+
+                // Assert
+                Assert.True(result);
+            });
+        }
+
+        [Fact]
+        public void IsDescendantOf_Visual3DChild_ReturnsTrue()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                // Branch: current is not Visual, current is Visual3D -> VisualTreeHelper.GetParent
+                var parent = new ModelVisual3D();
+                var child = new ModelVisual3D();
+                parent.Children.Add(child);
+
+                // Act
+                var result = UI.Helpers.Helper.IsDescendantOf(child, parent);
+
+                // Assert
+                Assert.True(result);
+            });
+        }
+
+        [Fact]
+        public void IsDescendantOf_RunInsideTextBlock_ReturnsTrue()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                // Branch: neither Visual nor Visual3D -> LogicalTreeHelper.GetParent
+                var run = new Run("text");
+                var textBlock = new TextBlock(run);
+                var grid = new Grid();
+                grid.Children.Add(textBlock);
+
+                // Act
+                var result = UI.Helpers.Helper.IsDescendantOf(run, grid);
+
+                // Assert
+                Assert.True(result);
+            });
+        }
+
+        [Fact]
+        public void IsDescendantOf_HyperlinkInsideTextBlock_ReturnsTrue()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                // Branch: multiple logical-tree hops (Run -> Hyperlink -> TextBlock -> Grid)
+                var run = new Run("text");
+                var hyperlink = new Hyperlink(run);
+                var textBlock = new TextBlock(hyperlink);
+                var grid = new Grid();
+                grid.Children.Add(textBlock);
+
+                // Act
+                var result = UI.Helpers.Helper.IsDescendantOf(run, grid);
+
+                // Assert
+                Assert.True(result);
+            });
+        }
+
+        [Fact]
+        public void IsDescendantOf_UnrelatedElement_ReturnsFalse()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                // Branch: loop exits when current reaches null without finding ancestor
+                var grid = new Grid();
+                var source = new Border();
+                var sibling = new Border();
+                grid.Children.Add(source);
+                grid.Children.Add(sibling);
+
+                // Act
+                var result = UI.Helpers.Helper.IsDescendantOf(source, sibling);
+
+                // Assert
+                Assert.False(result);
+            });
         }
 
         #endregion

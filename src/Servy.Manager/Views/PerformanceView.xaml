@@ -17,7 +17,8 @@
       <ColumnDefinition Width="4*" />
     </Grid.ColumnDefinitions>
 
-    <controls:ServiceListControl Grid.Column="0"
+    <controls:ServiceListControl x:Name="ServiceList"
+                                 Grid.Column="0"
                                  Services="{Binding Services}"
                                  SelectedService="{Binding SelectedService}"
                                  SearchText="{Binding SearchText}"

@@ -10,6 +10,7 @@
              UseLayoutRounding="True"
              SnapsToDevicePixels="True"
              Loaded="LogsView_Loaded"
+             PreviewKeyDown="LogsView_PreviewKeyDown"
              AutomationProperties.Name="{x:Static resx:Strings.Automation_LogsViewRoot_Name}"
              AutomationProperties.AutomationId="LogsView"
              AutomationProperties.HelpText="{x:Static resx:Strings.Automation_LogsViewRoot_HelpText}">
@@ -29,6 +30,8 @@
     </Grid.RowDefinitions>
 
     <StackPanel Grid.Row="0"
+                Background="Transparent"
+                PreviewMouseDown="RootGrid_PreviewMouseDown"
                 Orientation="Horizontal"
                 Margin="0,0,0,10"
                 Focusable="True"
@@ -39,7 +42,8 @@
                  Margin="0,0,5,0"
                  AutomationProperties.Name="{x:Static resx:Strings.Label_Level}" />
 
-      <ComboBox Width="120"
+      <ComboBox x:Name="LevelComboBox"
+                Width="120"
                 SelectedItem="{Binding SelectedLevel}"
                 ItemsSource="{Binding LogLevels}"
                 Margin="0,0,10,0"
@@ -63,7 +67,8 @@
                  Margin="0,0,5,0"
                  AutomationProperties.Name="{x:Static resx:Strings.Label_From}" />
 
-      <DatePicker SelectedDate="{Binding FromDate}"
+      <DatePicker x:Name="FromDatePicker"
+                  SelectedDate="{Binding FromDate}"
                   DisplayDateEnd="{Binding FromDateMaxDate}"
                   Width="150"
                   Margin="0,0,10,0"
@@ -76,7 +81,8 @@
                  Margin="0,0,5,0"
                  AutomationProperties.Name="{x:Static resx:Strings.Label_To}" />
 
-      <DatePicker SelectedDate="{Binding ToDate}"
+      <DatePicker x:Name="ToDatePicker"
+                  SelectedDate="{Binding ToDate}"
                   DisplayDateStart="{Binding ToDateMinDate}"
                   Width="150"
                   Margin="0,0,10,0"
@@ -101,7 +107,8 @@
         </TextBox.InputBindings>
       </TextBox>
 
-      <Button Content="{Binding SearchButtonText}"
+      <Button x:Name="LogsSearchButton"
+              Content="{Binding SearchButtonText}"
               Command="{Binding SearchCommand}"
               MinWidth="80"
               Height="26"
