@@ -441,18 +441,34 @@ namespace Servy.Manager.Views
         }
 
         /// <summary>
-        /// Handles the PreviewKeyDown event on the window to provide global keyboard shortcuts.
-        /// Handles synchronous shortcuts directly and fire-and-forgets asynchronous refresh logic.
+        /// Handles the PreviewKeyDown event on the window to provide global keyboard shortcuts:
+        /// <list type="bullet">
+        /// <item><description><c>Esc</c>: clears focus from the Services search button, or unselects all rows and clears focus from a focused button or checkbox inside <see cref="ServicesDataGrid"/>.</description></item>
+        /// <item><description><c>Ctrl+A</c>: selects all services in <see cref="ServicesDataGrid"/> when the Services tab is active.</description></item>
+        /// <item><description><c>F5</c>: triggers an asynchronous refresh of the active tab.</description></item>
+        /// </list>
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The event data containing the key and modifiers.</param>
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            // Esc: Clear focus from the Services search button when the Services tab is active
             if (e.Key == Key.Escape && MainTab.IsSelected && ServicesSearchButton.IsKeyboardFocused)
             {
                 ClearControlFocus();
                 e.Handled = true;
                 return;
+            }
+
+            // Esc: Unselect all rows and clear focus from a focused button or checkbox inside the Services DataGrid
+            if (e.Key == Key.Escape
+                && Keyboard.FocusedElement is ButtonBase focused
+                && Helper.IsDescendantOf(focused, ServicesDataGrid))
+            {
+                ServicesDataGrid.UnselectAll();
+                Keyboard.ClearFocus();
+                FocusManager.SetFocusedElement(this, null);
+                e.Handled = true;
             }
 
             // Ctrl + A: Select all services in the DataGrid (Dashboard only)
@@ -466,6 +482,7 @@ namespace Servy.Manager.Views
                 return;
             }
 
+            // F5: Refresh the active tab asynchronously
             if (e.Key == Key.F5)
             {
                 _ = RunAsync(RefreshActiveTabAsync);
