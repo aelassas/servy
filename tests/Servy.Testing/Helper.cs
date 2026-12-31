@@ -2,9 +2,11 @@ using Servy.Core.Config;
 using Servy.Core.Native;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 
 namespace Servy.Testing
@@ -18,6 +20,14 @@ namespace Servy.Testing
         private static readonly object _applicationLock = new object();
         private static volatile bool _applicationCreated;
         private static Thread? _persistentAppThread;
+
+        // WPF builds its shared BAML schema context in the static constructor of DataGrid without thread safety, so test
+        // threads that start WPF concurrently can make it throw, and the runtime then caches that failure (issue #8920)
+        private static readonly Lazy<bool> _wpfTypes = new Lazy<bool>(() =>
+        {
+            RuntimeHelpers.RunClassConstructor(typeof(DataGrid).TypeHandle);
+            return true;
+        });
 
         /// <summary>
         /// Ensures a WPF <see cref="Application"/> instance exists in the current AppDomain to support
@@ -46,6 +56,8 @@ namespace Servy.Testing
                                 {
                                     try
                                     {
+                                        _ = _wpfTypes.Value;
+
                                         // Explicitly force OnExplicitShutdown process-wide lifecycle behavior
                                         // to prevent transient test window closures from tearing down the shared test host.
                                         _ = new Application
@@ -121,6 +133,8 @@ namespace Servy.Testing
             {
                 try
                 {
+                    _ = _wpfTypes.Value;
+
                     if (createApp)
                         EnsureApplication();
 
@@ -164,6 +178,8 @@ namespace Servy.Testing
                     {
                         try
                         {
+                            _ = _wpfTypes.Value;
+
                             if (createApp)
                                 EnsureApplication();
 
