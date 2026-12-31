@@ -537,8 +537,11 @@ namespace Servy.Manager.UnitTests.Views
                 var scrollBar = GetBounds(GetVerticalScrollBar(grid), root);
                 var middle = PixelY(root, headers[0].Top + headers[0].Height / 2);
                 var bottom = PixelY(root, headers[0].Bottom) - 1;
+                var onePixel = 1 / VisualTreeHelper.GetDpi(root).DpiScaleX;
                 Assert.True(scrollBar.Width > 0);
-                Assert.True(headers.Last().Right <= scrollBar.Left);
+                // Layout rounding snaps the position and the width of the last header to device pixels separately, so its right
+                // edge can end up one device pixel further (issue #8919)
+                Assert.True(headers.Last().Right - scrollBar.Left <= onePixel + 0.001, "The last column header reaches under the corner.");
 
                 // Act
                 var pixels = Render(root);
