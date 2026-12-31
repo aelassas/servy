@@ -94,14 +94,13 @@ namespace Servy.UI.Controls
         /// <param name="e">The key event arguments.</param>
         private static void OnPreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (sender is not DataGrid grid) return;
-
+            // Only OnTrackKeyboardFocusChanged subscribes this handler, and only on a DataGrid, so the cast cannot fail
             if (e.Key is Key.Tab
                 or Key.Up or Key.Down or Key.Left or Key.Right
                 or Key.Home or Key.End
                 or Key.PageUp or Key.PageDown)
             {
-                SetShowKeyboardFocusCue(grid, true);
+                SetShowKeyboardFocusCue((DataGrid)sender, true);
             }
         }
 
@@ -112,8 +111,8 @@ namespace Servy.UI.Controls
         /// <param name="e">The mouse button event arguments.</param>
         private static void OnPreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
-            if (sender is DataGrid grid)
-                SetShowKeyboardFocusCue(grid, false);
+            // Only OnTrackKeyboardFocusChanged subscribes this handler, and only on a DataGrid, so the cast cannot fail
+            SetShowKeyboardFocusCue((DataGrid)sender, false);
         }
     }
 }

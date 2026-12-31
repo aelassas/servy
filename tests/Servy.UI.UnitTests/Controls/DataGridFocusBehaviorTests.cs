@@ -1,14 +1,31 @@
+using Servy.Core.Config;
 using Servy.Testing;
 using Servy.UI.Controls;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Xml.Linq;
 
 namespace Servy.UI.UnitTests.Controls
 {
     public class DataGridFocusBehaviorTests
     {
+        /// <summary>
+        /// The WPF presentation namespace that holds <c>Style</c>, <c>MultiTrigger</c> and <c>Condition</c>.
+        /// </summary>
+        private static readonly XNamespace Presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+
+        /// <summary>
+        /// The XAML language namespace that holds the <c>x:Key</c> attribute.
+        /// </summary>
+        private static readonly XNamespace Xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+        /// <summary>
+        /// The pack URI both <c>App.xaml</c> files use to merge the shared styles.
+        /// </summary>
+        private static readonly Uri SharedStylesUri = new("pack://application:,,,/Servy.UI;component/Theming/SharedStyles.xaml");
+
         [Fact]
         public void AttachedProperties_DefaultToFalse()
         {
@@ -99,15 +116,20 @@ namespace Servy.UI.UnitTests.Controls
         [InlineData(Key.Space)]
         [InlineData(Key.Enter)]
         [InlineData(Key.A)]
+        [InlineData(Key.Escape)]
+        [InlineData(Key.System)]
         public void PreviewKeyDown_NonNavigationKey_DoesNotSetShowKeyboardFocusCue(Key key)
         {
             Helper.RunOnSTA(() =>
             {
+                // Arrange
                 var grid = new DataGrid();
                 DataGridFocusBehavior.SetTrackKeyboardFocus(grid, true);
 
+                // Act
                 RaisePreviewKeyDown(grid, key);
 
+                // Assert
                 Assert.False(DataGridFocusBehavior.GetShowKeyboardFocusCue(grid));
             });
         }
@@ -126,6 +148,92 @@ namespace Servy.UI.UnitTests.Controls
 
                 Assert.False(DataGridFocusBehavior.GetShowKeyboardFocusCue(grid));
             });
+        }
+
+        /// <summary>
+        /// Verifies that a right or middle button press clears the cue too, not only the left button, so opening the
+        /// context menu of a row with the mouse does not leave the keyboard cue on the focused cell.
+        /// </summary>
+        /// <param name="button">The pressed mouse button.</param>
+        [Theory]
+        [InlineData(MouseButton.Right)]
+        [InlineData(MouseButton.Middle)]
+        public void PreviewMouseDown_NonLeftButton_ClearsShowKeyboardFocusCue(MouseButton button)
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                var grid = new DataGrid();
+                DataGridFocusBehavior.SetTrackKeyboardFocus(grid, true);
+                RaisePreviewKeyDown(grid, Key.Down);
+
+                // Act
+                RaisePreviewMouseDown(grid, button);
+
+                // Assert
+                Assert.False(DataGridFocusBehavior.GetShowKeyboardFocusCue(grid));
+            });
+        }
+
+        /// <summary>
+        /// Verifies that the implicit <see cref="DataGrid"/> style of <c>SharedStyles.xaml</c>, loaded from its pack URI,
+        /// turns tracking on and so subscribes the key handler, which also proves that the same-assembly
+        /// <c>xmlns:controls="clr-namespace:Servy.UI.Controls"</c> declaration resolves when the dictionary loads.
+        /// </summary>
+        [Fact]
+        public void SharedStyles_ImplicitDataGridStyle_EnablesTracking()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                var styles = new ResourceDictionary { Source = SharedStylesUri };
+                var grid = new DataGrid { Style = (Style)styles[typeof(DataGrid)] };
+
+                // Act
+                RaisePreviewKeyDown(grid, Key.Tab);
+
+                // Assert
+                Assert.True(DataGridFocusBehavior.GetTrackKeyboardFocus(grid));
+                Assert.True(DataGridFocusBehavior.GetShowKeyboardFocusCue(grid));
+            }, createApp: true);
+        }
+
+        /// <summary>
+        /// Verifies the two focus-cue triggers of the shared <see cref="DataGridCell"/> template: both need keyboard focus
+        /// within the cell and the cue, the unselected one uses <c>SecondaryTextBrush</c>, and the selected one uses
+        /// <c>OnAccentTextBrush</c> and comes after it, because the later of two matching triggers wins.
+        /// </summary>
+        [Fact]
+        public void SharedStyles_DataGridCellFocusTriggers_SelectedTriggerComesLast()
+        {
+            // Arrange
+            var path = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.UI", "Theming", "SharedStyles.xaml");
+            var cellStyle = XDocument.Load(path)
+                .Descendants(Presentation + "Style")
+                .Single(style => style.Attribute(Xaml + "Key") == null && style.Attribute("TargetType")?.Value == "DataGridCell");
+
+            // Act
+            var triggers = cellStyle.Descendants(Presentation + "MultiTrigger")
+                .Select(trigger => (
+                    Conditions: trigger.Descendants(Presentation + "Condition")
+                        .Select(condition => $"{condition.Attribute("Property")?.Value}={condition.Attribute("Value")?.Value}")
+                        .OrderBy(condition => condition, StringComparer.Ordinal)
+                        .ToArray(),
+                    Setter: trigger.Elements(Presentation + "Setter")
+                        .Select(setter => $"{setter.Attribute("TargetName")?.Value}.{setter.Attribute("Property")?.Value}={setter.Attribute("Value")?.Value}")
+                        .Single()))
+                .ToArray();
+
+            // Assert
+            Assert.Equal(2, triggers.Length);
+            Assert.Equal(
+                new[] { "IsKeyboardFocusWithin=True", "controls:DataGridFocusBehavior.ShowKeyboardFocusCue=True" },
+                triggers[0].Conditions);
+            Assert.Equal("FocusBorder.Stroke={DynamicResource SecondaryTextBrush}", triggers[0].Setter);
+            Assert.Equal(
+                new[] { "IsKeyboardFocusWithin=True", "IsSelected=True", "controls:DataGridFocusBehavior.ShowKeyboardFocusCue=True" },
+                triggers[1].Conditions);
+            Assert.Equal("FocusBorder.Stroke={DynamicResource OnAccentTextBrush}", triggers[1].Setter);
         }
 
         [Fact]
