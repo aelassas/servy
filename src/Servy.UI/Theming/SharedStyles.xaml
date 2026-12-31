@@ -235,7 +235,7 @@
         <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource MenuItemHoverBackgroundBrush}" />
         <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource MenuItemHoverBorderBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TabItemHoverForegroundBrush}" />
-        <!-- Keep this line in SubmenuItemMenuItemTemplate only -->
+        <!-- GlyphPath (the check mark) exists only in this template, so do not copy this setter to SubmenuHeaderMenuItemTemplate -->
         <Setter TargetName="GlyphPath" Property="Stroke" Value="{DynamicResource TabItemHoverForegroundBrush}" />
       </Trigger>
       <Trigger Property="IsEnabled" Value="False">
