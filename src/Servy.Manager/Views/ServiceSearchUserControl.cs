@@ -65,7 +65,7 @@ namespace Servy.Manager.Views
         /// <param name="element">The element that loses the focus.</param>
         protected static void ClearFocusOnClickOutside(DependencyObject source, UIElement element)
         {
-            if (Helper.IsSelfOrDescendantOf(source, element))
+            if (Helper.IsDescendantOf(source, element))
             {
                 return;
             }
@@ -78,7 +78,7 @@ namespace Servy.Manager.Views
             // Keyboard.ClearFocus leaves the focused element of the focus scope unchanged, and WPF gives the keyboard
             // focus back to that element when the window is activated again (issues #8613 and #8625).
             var scope = FocusManager.GetFocusScope(element);
-            if (Helper.IsSelfOrDescendantOf(FocusManager.GetFocusedElement(scope) as DependencyObject, element))
+            if (Helper.IsDescendantOf(FocusManager.GetFocusedElement(scope) as DependencyObject, element))
             {
                 FocusManager.SetFocusedElement(scope, null);
             }

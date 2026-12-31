@@ -27,8 +27,8 @@ namespace Servy.Manager.Utils
         /// </returns>
         public static bool ClearOnClickOutside(DependencyObject? source, DependencyObject tabContent, DataGrid grid)
         {
-            if (!UiHelper.IsSelfOrDescendantOf(source, tabContent)
-                || UiHelper.IsSelfOrDescendantOf(source, grid))
+            if (!UiHelper.IsDescendantOf(source, tabContent)
+                || UiHelper.IsDescendantOf(source, grid))
             {
                 return false;
             }

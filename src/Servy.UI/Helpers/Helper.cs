@@ -33,34 +33,6 @@ namespace Servy.UI.Helpers
         }
 
         /// <summary>
-        /// Determines whether <paramref name="source"/> is <paramref name="ancestor"/> itself or lies inside its tree.
-        /// </summary>
-        /// <param name="source">The element to start from, for example the original source of a mouse event.</param>
-        /// <param name="ancestor">The element to look for.</param>
-        /// <returns>
-        /// <see langword="true"/> if the walk up from <paramref name="source"/> reaches <paramref name="ancestor"/>;
-        /// otherwise, <see langword="false"/>, also when <paramref name="source"/> is <see langword="null"/>.
-        /// </returns>
-        /// <remarks>
-        /// A content element such as a <see cref="System.Windows.Documents.Run"/> is not a visual, and
-        /// <see cref="VisualTreeHelper.GetParent"/> throws for it, so its parent comes from the logical tree.
-        /// </remarks>
-        public static bool IsSelfOrDescendantOf(DependencyObject? source, DependencyObject ancestor)
-        {
-            while (source != null)
-            {
-                if (ReferenceEquals(source, ancestor))
-                    return true;
-
-                source = (source is Visual || source is Visual3D)
-                    ? VisualTreeHelper.GetParent(source)
-                    : LogicalTreeHelper.GetParent(source);
-            }
-
-            return false;
-        }
-
-        /// <summary>
         /// Formats a <see cref="TimeSpan"/> into a human-readable string, omitting zero-value components.
         /// Prepends a negative sign <c>-</c> for negative durations.
         /// </summary>
@@ -189,7 +161,7 @@ namespace Servy.UI.Helpers
         /// <see langword="true"/> if <paramref name="source"/> is <paramref name="ancestor"/> or a descendant of it;
         /// otherwise <see langword="false"/>.
         /// </returns>
-        public static bool IsDescendantOf(DependencyObject source, DependencyObject ancestor)
+        public static bool IsDescendantOf(DependencyObject? source, DependencyObject ancestor)
         {
             if (source == null || ancestor == null)
             {
