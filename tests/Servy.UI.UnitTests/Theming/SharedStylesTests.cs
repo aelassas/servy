@@ -229,7 +229,8 @@ namespace Servy.UI.UnitTests.Theming
             {
                 var setters = trigger.Elements(Presentation + "Setter").ToArray();
                 var keepsHover = setters.Any(setter => setter.Attribute("Property")?.Value == "Background"
-                                                       && setter.Attribute("Value")?.Value == "{DynamicResource TabItemHoverBackgroundBrush}");
+                                       && (setter.Attribute("Value")?.Value == "{DynamicResource TabItemHoverBackgroundBrush}"
+                                           || setter.Attribute("Value")?.Value == "{DynamicResource MenuItemHoverBackgroundBrush}"));
                 var expected = keepsHover
                     ? "{DynamicResource TabItemHoverForegroundBrush}"
                     : "{DynamicResource PrimaryTextBrush}";

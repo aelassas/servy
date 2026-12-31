@@ -20,7 +20,7 @@
   <!-- Application surfaces and text -->
   <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FFFFFF" />
   <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="PrimaryTextBrush" Color="#000000" />
+  <SolidColorBrush x:Key="PrimaryTextBrush" Color="#1F1F1F" />
   <SolidColorBrush x:Key="SecondaryTextBrush" Color="#6D6D6D" />
   <SolidColorBrush x:Key="ErrorTextBrush" Color="#C42B1C" />
   <SolidColorBrush x:Key="SeparatorBrush" Color="#F0F0F0" />
@@ -32,7 +32,7 @@
   <SolidColorBrush x:Key="TabItemBackgroundBrush" Color="#F0F0F0" />
   <SolidColorBrush x:Key="TabItemBorderBrush" Color="#ACACAC" />
   <SolidColorBrush x:Key="TabItemHoverBackgroundBrush" Color="#E5F1FB" />
-  <SolidColorBrush x:Key="TabItemHoverForegroundBrush" Color="#000000" />
+  <SolidColorBrush x:Key="TabItemHoverForegroundBrush" Color="#1F1F1F" />
   <SolidColorBrush x:Key="ProgressTrackBackgroundBrush" Color="#E6E6E6" />
   <SolidColorBrush x:Key="ProgressTrackBorderBrush" Color="#BCBCBC" />
   <!-- Popup menu item hover (based on AccentBrush #1B7F9F) -->

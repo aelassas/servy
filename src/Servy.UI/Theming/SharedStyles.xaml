@@ -116,13 +116,13 @@
     </Grid>
     <ControlTemplate.Triggers>
       <Trigger Property="IsHighlighted" Value="True">
-        <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
-        <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource MenuItemHoverBackgroundBrush}" />
+        <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource MenuItemHoverBorderBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TabItemHoverForegroundBrush}" />
       </Trigger>
       <Trigger Property="IsSubmenuOpen" Value="True">
-        <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
-        <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource MenuItemHoverBackgroundBrush}" />
+        <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource MenuItemHoverBorderBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TabItemHoverForegroundBrush}" />
       </Trigger>
       <Trigger Property="IsEnabled" Value="False">
@@ -147,8 +147,8 @@
     </Border>
     <ControlTemplate.Triggers>
       <Trigger Property="IsHighlighted" Value="True">
-        <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource TabItemHoverBackgroundBrush}" />
-        <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter TargetName="templateRoot" Property="Background" Value="{DynamicResource MenuItemHoverBackgroundBrush}" />
+        <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource MenuItemHoverBorderBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TabItemHoverForegroundBrush}" />
       </Trigger>
       <Trigger Property="IsEnabled" Value="False">
@@ -374,11 +374,9 @@
     <Setter Property="BorderBrush" Value="{DynamicResource TabItemBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-    <Setter Property="FontSize" Value="12" />
     <Setter Property="Padding" Value="2,2,2,3" />
     <Setter Property="HasDropShadow" Value="False" />
-    <Setter Property="UseLayoutRounding" Value="True" />
-    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="FontSize" Value="12" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
@@ -640,8 +638,6 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="SnapsToDevicePixels" Value="True" />
     <Setter Property="UseLayoutRounding" Value="True" />
-    <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
-    <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TextBox">
@@ -708,8 +704,6 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="SnapsToDevicePixels" Value="True" />
     <Setter Property="UseLayoutRounding" Value="True" />
-    <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
-    <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="PasswordBox">

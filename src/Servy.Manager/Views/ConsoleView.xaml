@@ -111,8 +111,6 @@
                      VerticalContentAlignment="Center"
                      SnapsToDevicePixels="True"
                      UseLayoutRounding="True"
-                     TextOptions.TextFormattingMode="Display"
-                     TextOptions.TextRenderingMode="ClearType"
                      AutomationProperties.Name="{x:Static resx:Strings.Automation_ConsoleFilterTextBox_Name}"
                      AutomationProperties.AutomationId="ConsoleFilterTextBox"
                      AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ConsoleFilterTextBox_HelpText}">
