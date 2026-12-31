@@ -139,7 +139,8 @@
               AutomationProperties.HelpText="{x:Static resx:Strings.Automation_LogsDataGrid_HelpText}"
               GridLinesVisibility="Horizontal"
               HorizontalGridLinesBrush="#F0F0F0"
-              Style="{StaticResource DataGridSelectionColorsStyle}">
+              Style="{StaticResource DataGridSelectionColorsStyle}"
+              KeyDown="DataGrid_KeyDown">
       <DataGrid.Resources>
         <ContextMenu x:Key="ColumnHeaderContextMenu" Opened="ColumnHeaderContextMenu_Opened"
                      AutomationProperties.AutomationId="LogsColumnHeaderContextMenu">

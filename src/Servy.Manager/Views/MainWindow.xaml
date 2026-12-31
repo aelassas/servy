@@ -292,7 +292,8 @@
                     AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ServicesDataGrid_HelpText}"
                     GridLinesVisibility="Horizontal"
                     HorizontalGridLinesBrush="#F0F0F0"
-                    Style="{StaticResource DataGridSelectionColorsStyle}">
+                    Style="{StaticResource DataGridSelectionColorsStyle}"
+                    KeyDown="DataGrid_KeyDown">
             <DataGrid.Resources>
               <Style x:Key="NonEmptyTextBlockToolTipStyle" TargetType="TextBlock">
                 <Setter Property="ToolTipService.IsEnabled" Value="True" />

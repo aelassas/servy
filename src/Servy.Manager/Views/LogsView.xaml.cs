@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Servy.Manager.Views
 {
@@ -231,6 +232,22 @@ namespace Servy.Manager.Views
             LogsDataGrid.UpdateLayout();
 
             LogsDataGrid.ScrollIntoView(LogsDataGrid.Items[0]);
+        }
+
+        /// <summary>
+        /// Handles the <see cref="UIElement.KeyDown"/> event on a <see cref="DataGrid"/>.
+        /// Clears all selected rows when the user presses <see cref="Key.Escape"/> and at least one item is selected,
+        /// marking the event as handled.
+        /// </summary>
+        /// <param name="sender">The source of the event, expected to be a <see cref="DataGrid"/>.</param>
+        /// <param name="e">The <see cref="KeyEventArgs"/> instance containing the key event data.</param>
+        private void DataGrid_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape && sender is DataGrid grid && grid.SelectedItems.Count > 0)
+            {
+                grid.UnselectAll();
+                e.Handled = true;
+            }
         }
     }
 }
