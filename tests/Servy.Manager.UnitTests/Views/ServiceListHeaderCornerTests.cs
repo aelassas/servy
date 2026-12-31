@@ -205,6 +205,7 @@ namespace Servy.Manager.UnitTests.Views
                 var header = GetServiceHeader(control);
                 var filler = GetDescendants<DataGridColumnHeader>(control).Single(columnHeader => columnHeader.Column == null);
                 var rows = GetDescendants<ScrollContentPresenter>(control).Single(presenter => presenter.Content is ItemsPresenter);
+                var onePixel = 1 / VisualTreeHelper.GetDpi(control).DpiScaleX;
 
                 // Act
                 var headerRow = GetBounds(GetDescendants<DataGridColumnHeadersPresenter>(control).Single(), control);
@@ -214,7 +215,8 @@ namespace Servy.Manager.UnitTests.Views
                 // Assert
                 Assert.Equal(scrollBar.Right, headerRow.Right, 3);
                 Assert.Equal(scrollBar.Top, headerRow.Bottom, 3);
-                Assert.True(GetBounds(filler, control).Right >= scrollBar.Right, "The filler header does not reach the corner.");
+                // Layout rounding snaps the two edges to device pixels separately, so they can differ by one (issue #8919)
+                Assert.True(scrollBar.Right - GetBounds(filler, control).Right <= onePixel + 0.001, "The filler header does not reach the corner.");
                 Assert.Equal(header.ActualHeight, filler.ActualHeight, 3);
                 Assert.NotEmpty(headerBackground);
                 Assert.Equal(headerBackground, cornerBackground);
