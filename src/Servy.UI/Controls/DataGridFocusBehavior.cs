@@ -12,7 +12,7 @@ namespace Servy.UI.Controls
     {
         /// <summary>
         /// Identifies the inheritable <c>ShowKeyboardFocusCue</c> attached dependency property.
-        /// Set to <see langword="true"/> on keyboard navigation keys and cleared on mouse button presses.
+        /// Set to <see langword="true"/> on keyboard navigation keys and cleared on <see cref="Key.Escape"/> and on mouse button presses.
         /// </summary>
         public static readonly DependencyProperty ShowKeyboardFocusCueProperty =
             DependencyProperty.RegisterAttached(
