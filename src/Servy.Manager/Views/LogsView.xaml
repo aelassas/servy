@@ -140,7 +140,8 @@
               AutomationProperties.Name="{x:Static resx:Strings.Automation_LogsDataGrid_Name}"
               AutomationProperties.AutomationId="LogsDataGrid"
               AutomationProperties.HelpText="{x:Static resx:Strings.Automation_LogsDataGrid_HelpText}"
-              Style="{StaticResource DataGridSelectionColorsStyle}">
+              Style="{StaticResource DataGridSelectionColorsStyle}"
+              KeyDown="DataGrid_KeyDown">
       <DataGrid.Resources>
         <ContextMenu x:Key="ColumnHeaderContextMenu" Opened="ColumnHeaderContextMenu_Opened"
                      AutomationProperties.AutomationId="LogsColumnHeaderContextMenu">
