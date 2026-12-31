@@ -262,8 +262,6 @@ namespace Servy.Manager.UnitTests.Views
             });
         }
 
-
-
         /// <summary>
         /// Verifies that the header row covers the corner with the header background and bottom line brushes of the theme,
         /// that the "Service" column stays exactly as wide as the rows, and that the search box keeps its shared style.
