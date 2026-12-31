@@ -3138,6 +3138,36 @@ namespace Servy.Manager.UnitTests.ViewModels
             }, createApp: true);
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task ApplyShowInfoDialogs_ProductionSeam_SetsTheProcessWideSetting(bool enabled)
+        {
+            // Arrange
+            await Helper.RunOnSTA(() =>
+            {
+                var original = InfoDialogSettings.IsEnabled;
+                var vm = CreateViewModel(Dispatcher.CurrentDispatcher);
+
+                try
+                {
+                    InfoDialogSettings.IsEnabled = !enabled;
+
+                    // Act
+                    vm.ApplyShowInfoDialogs(enabled);
+
+                    // Assert
+                    Assert.Equal(enabled, InfoDialogSettings.IsEnabled);
+                }
+                finally
+                {
+                    InfoDialogSettings.IsEnabled = original;
+                }
+
+                return Task.CompletedTask;
+            }, createApp: true);
+        }
+
         [Fact]
         public async Task SetThemeCommand_UserConfirmsTheRestart_StoresTheThemeChecksItsMenuItemAndRestarts()
         {

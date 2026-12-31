@@ -2553,6 +2553,30 @@ namespace Servy.UnitTests.ViewModels
             }
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void ApplyShowInfoDialogs_ProductionSeam_SetsTheProcessWideSetting(bool enabled)
+        {
+            // Arrange
+            var original = InfoDialogSettings.IsEnabled;
+
+            try
+            {
+                InfoDialogSettings.IsEnabled = !enabled;
+
+                // Act
+                _viewModel.ApplyShowInfoDialogs(enabled);
+
+                // Assert
+                Assert.Equal(enabled, InfoDialogSettings.IsEnabled);
+            }
+            finally
+            {
+                InfoDialogSettings.IsEnabled = original;
+            }
+        }
+
         private static Dictionary<string, bool> ThemeMenuState(MainViewModel viewModel)
         {
             return new Dictionary<string, bool>

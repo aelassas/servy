@@ -1273,6 +1273,31 @@ namespace Servy.UnitTests.Services
             _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void ShowInfoDialogs_ProductionSeam_FollowsTheProcessWideSetting(bool enabled)
+        {
+            // Arrange
+            var original = InfoDialogSettings.IsEnabled;
+            var showInfoDialogs = TestReflection.GetField<Func<bool>>(CreateSut(), "_showInfoDialogs");
+
+            try
+            {
+                InfoDialogSettings.IsEnabled = enabled;
+
+                // Act
+                var shown = showInfoDialogs();
+
+                // Assert
+                Assert.Equal(enabled, shown);
+            }
+            finally
+            {
+                InfoDialogSettings.IsEnabled = original;
+            }
+        }
+
         #endregion
 
         #region IsServiceNameValid Conditional Branch Tests

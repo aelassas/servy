@@ -1455,6 +1455,31 @@ namespace Servy.Manager.UnitTests.Services
             Assert.False(result);
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void ShowInfoDialogs_ProductionSeam_FollowsTheProcessWideSetting(bool enabled)
+        {
+            // Arrange
+            var original = InfoDialogSettings.IsEnabled;
+            var showInfoDialogs = TestReflection.GetField<Func<bool>>(CreateServiceCommands(), "_showInfoDialogs");
+
+            try
+            {
+                InfoDialogSettings.IsEnabled = enabled;
+
+                // Act
+                var shown = showInfoDialogs();
+
+                // Assert
+                Assert.Equal(enabled, shown);
+            }
+            finally
+            {
+                InfoDialogSettings.IsEnabled = original;
+            }
+        }
+
         [Fact]
         public async Task StartServiceAsync_InfoDialogsTurnedOff_StartsWithoutTheInfoDialog()
         {
