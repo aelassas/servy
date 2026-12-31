@@ -135,6 +135,25 @@ namespace Servy.UI.UnitTests.Controls
         }
 
         [Fact]
+        public void PreviewKeyDown_Escape_ClearsShowKeyboardFocusCue()
+        {
+            Helper.RunOnSTA(() =>
+            {
+                // Arrange
+                var grid = new DataGrid();
+                DataGridFocusBehavior.SetTrackKeyboardFocus(grid, true);
+                RaisePreviewKeyDown(grid, Key.Tab);
+                Assert.True(DataGridFocusBehavior.GetShowKeyboardFocusCue(grid));
+
+                // Act
+                RaisePreviewKeyDown(grid, Key.Escape);
+
+                // Assert
+                Assert.False(DataGridFocusBehavior.GetShowKeyboardFocusCue(grid));
+            });
+        }
+
+        [Fact]
         public void PreviewMouseDown_ClearsShowKeyboardFocusCue()
         {
             Helper.RunOnSTA(() =>

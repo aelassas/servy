@@ -87,7 +87,9 @@ namespace Servy.UI.Controls
         }
 
         /// <summary>
-        /// Enables <see cref="ShowKeyboardFocusCueProperty"/> when a keyboard navigation key is pressed inside the <see cref="DataGrid"/>.
+        /// Updates <see cref="ShowKeyboardFocusCueProperty"/> when a key is pressed inside the <see cref="DataGrid"/>:
+        /// clears it on <see cref="Key.Escape"/> and enables it on keyboard navigation keys (<see cref="Key.Tab"/>,
+        /// arrow keys, <see cref="Key.Home"/>, <see cref="Key.End"/>, <see cref="Key.PageUp"/>, and <see cref="Key.PageDown"/>).
         /// Modifier keys (such as Ctrl, Shift, and Alt) are ignored so Ctrl+Click interactions do not trigger the focus cue.
         /// </summary>
         /// <param name="sender">The <see cref="DataGrid"/> that raised the event.</param>
@@ -95,6 +97,12 @@ namespace Servy.UI.Controls
         private static void OnPreviewKeyDown(object sender, KeyEventArgs e)
         {
             // Only OnTrackKeyboardFocusChanged subscribes this handler, and only on a DataGrid, so the cast cannot fail
+            if (e.Key == Key.Escape)
+            {
+                SetShowKeyboardFocusCue((DataGrid)sender, false);
+                return;
+            }
+
             if (e.Key is Key.Tab
                 or Key.Up or Key.Down or Key.Left or Key.Right
                 or Key.Home or Key.End
