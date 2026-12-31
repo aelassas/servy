@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -113,6 +114,26 @@ namespace Servy.Manager.Views
                 ["DependencyCycleBrush"] = new SolidColorBrush(Color.FromRgb(0x5F, 0x4A, 0x00)),
                 ["DependencyUnavailableBrush"] = new SolidColorBrush(Color.FromRgb(0x8F, 0x3A, 0x00)),
             };
+        }
+
+        /// <summary>
+        /// Clears the current selection in the dependency tree view when the user presses the Escape key,
+        /// restoring the node's status-specific icon and text colors.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data containing the pressed key and handled state.</param>
+        private void DependencyTreeView_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Escape || DependencyTreeView.SelectedItem == null)
+            {
+                return;
+            }
+
+            if (Keyboard.FocusedElement is TreeViewItem item && item.IsSelected)
+            {
+                item.IsSelected = false;
+                e.Handled = true;
+            }
         }
     }
 }

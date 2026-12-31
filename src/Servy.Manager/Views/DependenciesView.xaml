@@ -134,7 +134,8 @@
                 BorderBrush="#A0A0A0"
                 BorderThickness="1"
                 Background="White">
-          <TreeView ItemsSource="{Binding DependencyTree}"
+          <TreeView x:Name="DependencyTreeView"
+                    ItemsSource="{Binding DependencyTree}"
                     BorderThickness="0"
                     Background="Transparent"
                     Padding="5"
@@ -142,6 +143,7 @@
                     VirtualizingStackPanel.VirtualizationMode="Recycling"
                     VirtualizingPanel.IsVirtualizingWhenGrouping="True"
                     VirtualizingStackPanel.ScrollUnit="Pixel"
+                    KeyDown="DependencyTreeView_KeyDown"
                     AutomationProperties.Name="{x:Static resx:Strings.Automation_DependenciesTreeView_Name}"
                     AutomationProperties.AutomationId="DependencyTreeView"
                     AutomationProperties.HelpText="{x:Static resx:Strings.Automation_DependenciesTreeView_HelpText}">
