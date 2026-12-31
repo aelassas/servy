@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-30T01:01:04Z
+> Generated on: 2026-12-31T12:14:39Z
 
 ---
 
@@ -1121,6 +1121,10 @@ Servy Manager is distributed in multiple editions to cover modern and older syst
 | `F5` | Logs | Re-runs the current log search. |
 | `F5` | Dependencies | Refreshes the dependency tree. |
 | `Ctrl` + `A` | Services | Selects every service in the list. Works even when the search box has focus, where it replaces the usual select-all-text behaviour. |
+| `Esc` | Services, Logs | Clears the row selection when the list has focus. On the Services tab, checked services stay checked. |
+| `Esc` | Dependencies | Clears the selected node of the dependency tree when the tree has focus. |
+| `Esc` | Console | Clears the selected log lines when the log list has focus. |
+| `Ctrl` + `C` | Console | Copies the selected log lines to the clipboard when the log list has focus. |
 
 `F5` has no effect on the Console tab, which streams continuously.
 
