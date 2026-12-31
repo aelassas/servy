@@ -199,6 +199,33 @@ namespace Servy.UI.UnitTests.Controls
         }
 
         /// <summary>
+        /// Verifies that the grid style of the Manager <c>App.xaml</c> is based on the implicit <see cref="DataGrid"/>
+        /// style and that all three grids under <c>Views</c> use it. Without either link no Manager grid would track the
+        /// keyboard and the focused cell would show no focus cue.
+        /// </summary>
+        [Fact]
+        public void ManagerGrids_UseAStyleBasedOnTheImplicitDataGridStyle()
+        {
+            // Arrange
+            var manager = Path.Combine(AppConfig.FindRepoRoot(AppContext.BaseDirectory), "src", "Servy.Manager");
+            var gridStyle = XDocument.Load(Path.Combine(manager, "App.xaml"))
+                .Descendants(Presentation + "Style")
+                .Single(style => style.Attribute(Xaml + "Key")?.Value == "DataGridSelectionColorsStyle");
+
+            // Act
+            var basedOn = gridStyle.Attribute("BasedOn")?.Value;
+            var gridStyles = Directory.GetFiles(Path.Combine(manager, "Views"), "*.xaml", SearchOption.AllDirectories)
+                .SelectMany(path => XDocument.Load(path).Descendants(Presentation + "DataGrid"))
+                .Select(grid => grid.Attribute("Style")?.Value)
+                .ToArray();
+
+            // Assert
+            Assert.Equal("{StaticResource {x:Type DataGrid}}", basedOn);
+            Assert.Equal(3, gridStyles.Length);
+            Assert.All(gridStyles, style => Assert.Equal("{StaticResource DataGridSelectionColorsStyle}", style));
+        }
+
+        /// <summary>
         /// Verifies the two focus-cue triggers of the shared <see cref="DataGridCell"/> template: both need keyboard focus
         /// within the cell and the cue, the unselected one uses <c>SecondaryTextBrush</c>, and the selected one uses
         /// <c>OnAccentTextBrush</c> and comes after it, because the later of two matching triggers wins.
