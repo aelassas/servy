@@ -2338,6 +2338,25 @@ namespace Servy.UnitTests.Services
             _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
         }
 
+        [Fact]
+        public async Task ImportJsonConfig_PathsDoNotExist_UserConfirms_LoadsThePathsAsTheyAre()
+        {
+            // Arrange
+            var content = "{\"Name\":\"MovedService\",\"ExecutablePath\":\"" + NotDeployedExe.Replace(@"\", @"\\") + "\"," +
+                          "\"StartupDirectory\":\"" + NotDeployedDir.Replace(@"\", @"\\") + "\"}";
+
+            // Act
+            var (bound, prompt) = await ImportWherePathsDoNotExistAsync("json", content, confirm: true);
+
+            // Assert
+            var expectedList = "- executable path: " + NotDeployedExe + Environment.NewLine + "- startup directory: " + NotDeployedDir;
+            Assert.Equal(string.Format(Core.Resources.Strings.Msg_ImportPathsNotFoundConfirmation, expectedList), prompt);
+            Assert.NotNull(bound);
+            Assert.Equal(NotDeployedExe, bound.ExecutablePath);
+            Assert.Equal(NotDeployedDir, bound.StartupDirectory);
+            _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        }
+
         #endregion
 
         #region InstallServiceAsync Paths That Do Not Exist (#8464)
