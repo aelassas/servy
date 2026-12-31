@@ -20,6 +20,7 @@
         SnapsToDevicePixels="True"
         Loaded="Window_Loaded"
         PreviewKeyDown="Window_PreviewKeyDown"
+        PreviewMouseDown="MainWindow_PreviewMouseDown"
         MouseDown="Window_MouseDown"
         AutomationProperties.Name="{x:Static resx:Strings.Automation_MainWindow_Name}"
         AutomationProperties.AutomationId="MainWindow"
@@ -256,7 +257,8 @@
               </TextBox.InputBindings>
             </TextBox>
 
-            <Button Grid.Column="1"
+            <Button x:Name="ServicesSearchButton"
+                    Grid.Column="1"
                     Content="{Binding SearchButtonText}"
                     MinWidth="80"
                     Padding="8,0"

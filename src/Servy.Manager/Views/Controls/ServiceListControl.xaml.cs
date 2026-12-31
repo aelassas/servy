@@ -1,4 +1,5 @@
 using Servy.Manager.Models;
+using Servy.UI.Helpers;
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -138,5 +139,58 @@ namespace Servy.Manager.Views.Controls
                 nameof(SearchCommand),
                 typeof(ICommand),
                 typeof(ServiceListControl));
+
+        /// <summary>
+        /// Clears keyboard and logical focus from the search button if <paramref name="source"/> is outside it.
+        /// </summary>
+        public void ClearSearchButtonFocusOnClickOutside(DependencyObject source)
+        {
+            if (!SearchButton.IsKeyboardFocused || Helper.IsDescendantOf(source, SearchButton))
+            {
+                return;
+            }
+
+            ClearSearchButtonFocus();
+        }
+
+        /// <summary>
+        /// Clears keyboard and logical focus from the search button when it has keyboard focus.
+        /// </summary>
+        /// <returns><see langword="true"/> if focus was cleared; otherwise <see langword="false"/>.</returns>
+        public bool ClearSearchButtonFocusOnEscape()
+        {
+            if (!SearchButton.IsKeyboardFocused)
+            {
+                return false;
+            }
+
+            ClearSearchButtonFocus();
+            return true;
+        }
+
+        /// <summary>
+        /// Clears keyboard focus and clears logical focus from the hosting window, if available.
+        /// </summary>
+        private void ClearSearchButtonFocus()
+        {
+            Keyboard.ClearFocus();
+            if (Window.GetWindow(this) is Window window)
+            {
+                FocusManager.SetFocusedElement(window, null);
+            }
+        }
+
+        /// <summary>
+        /// Clears keyboard and logical focus from the search button when the user presses <see cref="Key.Escape"/>.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data containing the pressed key and handled state.</param>
+        private void ServiceListControl_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape && ClearSearchButtonFocusOnEscape())
+            {
+                e.Handled = true;
+            }
+        }
     }
 }

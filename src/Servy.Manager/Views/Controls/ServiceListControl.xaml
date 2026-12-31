@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:converters="clr-namespace:Servy.UI.Converters;assembly=Servy.UI"
              xmlns:resx="clr-namespace:Servy.Manager.Resources"
+             PreviewKeyDown="ServiceListControl_PreviewKeyDown"
              UseLayoutRounding="True"
              SnapsToDevicePixels="True">
 
@@ -18,9 +19,10 @@
       </Grid.RowDefinitions>
 
       <DockPanel Margin="0,6"
-                 FocusVisualStyle="{StaticResource ToolbarFocusVisualStyle}"
-                 Focusable="True">
-        <Button MinWidth="92"
+                 Focusable="True"
+                 FocusVisualStyle="{StaticResource ToolbarFocusVisualStyle}">
+        <Button x:Name="SearchButton"
+                MinWidth="92"
                 Padding="8,0"
                 Height="24"
                 DockPanel.Dock="Right"

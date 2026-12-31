@@ -181,5 +181,36 @@ namespace Servy.UI.Helpers
             // Pass the formatted count and the duration to the plural template
             return string.Format(manyFormat, countText, durationText);
         }
+
+        /// <summary>
+        /// Determines whether <paramref name="source"/> is <paramref name="ancestor"/> or a visual descendant of it.
+        /// </summary>
+        /// <param name="source">The element to test.</param>
+        /// <param name="ancestor">The potential ancestor element.</param>
+        /// <returns>
+        /// <see langword="true"/> if <paramref name="source"/> is <paramref name="ancestor"/> or a descendant of it;
+        /// otherwise <see langword="false"/>.
+        /// </returns>
+        public static bool IsDescendantOf(DependencyObject source, DependencyObject ancestor)
+        {
+            if (source == null || ancestor == null)
+            {
+                return false;
+            }
+
+            for (DependencyObject current = source; current != null;)
+            {
+                if (ReferenceEquals(current, ancestor))
+                {
+                    return true;
+                }
+
+                current = (current is Visual || current is Visual3D)
+                    ? VisualTreeHelper.GetParent(current)
+                    : LogicalTreeHelper.GetParent(current);
+            }
+
+            return false;
+        }
     }
 }

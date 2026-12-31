@@ -19,6 +19,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Helper = Servy.UI.Helpers.Helper;
 
 namespace Servy.Manager.Views
 {
@@ -441,37 +442,17 @@ namespace Servy.Manager.Views
 
         /// <summary>
         /// Handles the PreviewKeyDown event on the window to provide global keyboard shortcuts.
-        /// Acts as a synchronous entry point that fire-and-forgets the asynchronous shortcut logic.
+        /// Handles synchronous shortcuts directly and fire-and-forgets asynchronous refresh logic.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The event data containing the key and modifiers.</param>
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
-            => _ = RunAsync(() => Window_PreviewKeyDownAsync(sender, e));
-
-        /// <summary>
-        /// Asynchronously processes global keyboard shortcuts.
-        /// Supports F5 for contextual refreshing across different tabs and Ctrl+A for service selection.
-        /// </summary>
-        /// <param name="sender">The source of the event.</param>
-        /// <param name="e">The event data containing the key and modifiers.</param>
-        /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
-        private async Task Window_PreviewKeyDownAsync(object sender, KeyEventArgs e)
         {
-            // F5: Context-aware refresh logic based on the active tab
-            if (e.Key == Key.F5)
+            if (e.Key == Key.Escape && MainTab.IsSelected && ServicesSearchButton.IsKeyboardFocused)
             {
-                if (MainTab.IsSelected && DataContext is MainViewModel vm && vm.SearchCommand.CanExecute(null))
-                {
-                    await vm.SearchCommand.ExecuteAsync(null);
-                }
-                else if (LogsTab.IsSelected && LogsTab.Content is LogsView logsView && logsView.DataContext is LogsViewModel lvm && lvm.SearchCommand.CanExecute(null))
-                {
-                    await lvm.SearchCommand.ExecuteAsync(null);
-                }
-                else if (DependenciesTab.IsSelected && DependenciesTab.Content is DependenciesView dependenciesView && dependenciesView.DataContext is DependenciesViewModel dvm)
-                {
-                    await dvm.RefreshCommand.ExecuteAsync(null);
-                }
+                ClearControlFocus();
+                e.Handled = true;
+                return;
             }
 
             // Ctrl + A: Select all services in the DataGrid (Dashboard only)
@@ -482,7 +463,57 @@ namespace Servy.Manager.Views
 
                 // Mark event as handled to prevent standard text-box 'Select All' if a search field has focus
                 e.Handled = true;
+                return;
             }
+
+            if (e.Key == Key.F5)
+            {
+                _ = RunAsync(RefreshActiveTabAsync);
+            }
+        }
+
+        /// <summary>
+        /// Asynchronously refreshes the active tab when the user presses <see cref="Key.F5"/>.
+        /// </summary>
+        /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+        private async Task RefreshActiveTabAsync()
+        {
+            if (MainTab.IsSelected && DataContext is MainViewModel vm && vm.SearchCommand.CanExecute(null))
+            {
+                await vm.SearchCommand.ExecuteAsync(null);
+            }
+            else if (LogsTab.IsSelected && LogsTab.Content is LogsView logsView && logsView.DataContext is LogsViewModel lvm && lvm.SearchCommand.CanExecute(null))
+            {
+                await lvm.SearchCommand.ExecuteAsync(null);
+            }
+            else if (DependenciesTab.IsSelected && DependenciesTab.Content is DependenciesView dependenciesView && dependenciesView.DataContext is DependenciesViewModel dvm)
+            {
+                await dvm.RefreshCommand.ExecuteAsync(null);
+            }
+        }
+
+        /// <summary>
+        /// Clears keyboard and logical focus from the Services tab search button when the user clicks outside it.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data containing the original clicked element.</param>
+        private void MainWindow_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.OriginalSource is DependencyObject source &&
+                ServicesSearchButton.IsKeyboardFocused &&
+                !Helper.IsDescendantOf(source, ServicesSearchButton))
+            {
+                ClearControlFocus();
+            }
+        }
+
+        /// <summary>
+        /// Clears keyboard and logical focus from the currently focused element in the window.
+        /// </summary>
+        private void ClearControlFocus()
+        {
+            Keyboard.ClearFocus();
+            FocusManager.SetFocusedElement(this, null);
         }
 
         /// <summary>

@@ -124,6 +124,7 @@ namespace Servy.Manager.Views
             {
                 ClearFocusOnClickOutside(source, ConsoleFilterTextBox);
                 ClearFocusOnClickOutside(source, PidBadge);
+                ServiceList.ClearSearchButtonFocusOnClickOutside(source);
             }
         }
 

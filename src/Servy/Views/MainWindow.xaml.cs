@@ -14,6 +14,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Helper = Servy.UI.Helpers.Helper;
 
 namespace Servy.Views
 {
@@ -376,7 +377,7 @@ namespace Servy.Views
         {
             if (e.OriginalSource is DependencyObject source &&
                 ActionButtonsPanel.IsKeyboardFocusWithin &&
-                !IsDescendantOf(source, ActionButtonsPanel))
+                !Helper.IsDescendantOf(source, ActionButtonsPanel))
             {
                 ClearActionButtonFocus();
             }
@@ -403,25 +404,6 @@ namespace Servy.Views
         {
             Keyboard.ClearFocus();
             FocusManager.SetFocusedElement(this, null);
-        }
-
-        /// <summary>
-        /// Determines whether <paramref name="source"/> is <paramref name="ancestor"/> or a visual descendant of it.
-        /// </summary>
-        /// <param name="source">The element to test.</param>
-        /// <param name="ancestor">The potential ancestor element.</param>
-        /// <returns><see langword="true"/> if <paramref name="source"/> is inside <paramref name="ancestor"/>; otherwise <see langword="false"/>.</returns>
-        private static bool IsDescendantOf(DependencyObject source, DependencyObject ancestor)
-        {
-            for (var current = source; current != null; current = VisualTreeHelper.GetParent(current))
-            {
-                if (ReferenceEquals(current, ancestor))
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         /// <summary>
