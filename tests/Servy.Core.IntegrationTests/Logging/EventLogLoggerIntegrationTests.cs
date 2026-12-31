@@ -843,6 +843,9 @@ namespace Servy.Core.IntegrationTests.Logging
         /// write succeeded (#8385), so an access-denied <see cref="Win32Exception"/> raised while reading is
         /// retried like a not-yet-flushed entry. It is rethrown on the last attempt, so a denial that
         /// persists for the whole retry budget still surfaces.
+        /// When the denial hits the opening of the log, <see cref="EventLog"/> reports it as an
+        /// <see cref="InvalidOperationException"/> whose message ends with the system text of that error code, with no
+        /// inner exception (#8916). It is retried under the same last-attempt rule.
         /// The entries are read by index while other processes write to the same log. When the log drops entries in
         /// between, <see cref="EventLog"/> reports the index as out of bounds with an <see cref="ArgumentException"/>
         /// (#8734). The next attempt starts again from the new entry count, under the same last-attempt rule.
@@ -850,6 +853,7 @@ namespace Servy.Core.IntegrationTests.Logging
         /// <returns>The newest matching entry, or <c>null</c> when none appeared within the retry budget.</returns>
         /// <exception cref="Win32Exception">The read was still denied on the last attempt.</exception>
         /// <exception cref="ArgumentException">The index was still out of bounds on the last attempt.</exception>
+        /// <exception cref="InvalidOperationException">Opening the log was still denied on the last attempt.</exception>
         private static EventLogEntry? PollForNewestEntry(EventLog eventLog, Func<EventLogEntry, bool> matches)
         {
             int delayMs = EventLogReadBackFirstDelayMs;
@@ -870,6 +874,10 @@ namespace Servy.Core.IntegrationTests.Logging
                 catch (Win32Exception ex) when (ex.NativeErrorCode == EventLogReadAccessDeniedErrorCode && attempt < EventLogReadBackMaxRetries - 1)
                 {
                     // Transient ERROR_ACCESS_DENIED on the read side: fall through to the backoff and read again.
+                }
+                catch (InvalidOperationException ex) when (ex.Message.Contains(new Win32Exception(EventLogReadAccessDeniedErrorCode).Message) && attempt < EventLogReadBackMaxRetries - 1)
+                {
+                    // The same transient denial, raised while the log is being opened: fall through to the backoff and read again.
                 }
                 catch (ArgumentException) when (attempt < EventLogReadBackMaxRetries - 1)
                 {
