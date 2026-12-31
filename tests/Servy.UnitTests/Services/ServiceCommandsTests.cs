@@ -21,6 +21,16 @@ using Xunit;
 
 namespace Servy.UnitTests.Services
 {
+    /// <summary>
+    /// Serializes the desktop tests that read or change the process-global <see cref="InfoDialogSettings.IsEnabled"/> flag.
+    /// </summary>
+    [CollectionDefinition(Name)]
+    public class InfoDialogSettingsCollection
+    {
+        public const string Name = "InfoDialogSettings (Servy.UnitTests)";
+    }
+
+    [Collection(InfoDialogSettingsCollection.Name)]
     public class ServiceCommandsTests : IDisposable
     {
         private readonly string _wrapperPath = Core.Config.AppConfig.GetServyUIServicePath();
@@ -1277,6 +1287,31 @@ namespace Servy.UnitTests.Services
             Assert.False(result);
             _messageBoxServiceMock.Verify(m => m.ShowErrorAsync(Resources.Strings.Msg_ServiceDisabledError, UiAppConfig.Caption), Times.Once);
             _messageBoxServiceMock.Verify(m => m.ShowInfoAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void ShowInfoDialogs_ProductionSeam_FollowsTheProcessWideSetting(bool enabled)
+        {
+            // Arrange
+            var original = InfoDialogSettings.IsEnabled;
+            var showInfoDialogs = TestReflection.GetField<Func<bool>>(CreateSut(), "_showInfoDialogs");
+
+            try
+            {
+                InfoDialogSettings.IsEnabled = enabled;
+
+                // Act
+                var shown = showInfoDialogs();
+
+                // Assert
+                Assert.Equal(enabled, shown);
+            }
+            finally
+            {
+                InfoDialogSettings.IsEnabled = original;
+            }
         }
 
         #endregion

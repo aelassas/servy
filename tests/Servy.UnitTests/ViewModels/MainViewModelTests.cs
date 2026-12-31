@@ -23,6 +23,7 @@ using static Servy.Core.Config.AppConfig;
 
 namespace Servy.UnitTests.ViewModels
 {
+    [Collection(Services.InfoDialogSettingsCollection.Name)]
     public class MainViewModelTests : IDisposable
     {
         private readonly Mock<IFileDialogService> _dialogServiceMock;
@@ -2422,6 +2423,30 @@ namespace Servy.UnitTests.ViewModels
             finally
             {
                 Directory.Delete(directory, true);
+            }
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void ApplyShowInfoDialogs_ProductionSeam_SetsTheProcessWideSetting(bool enabled)
+        {
+            // Arrange
+            var original = InfoDialogSettings.IsEnabled;
+
+            try
+            {
+                InfoDialogSettings.IsEnabled = !enabled;
+
+                // Act
+                _viewModel.ApplyShowInfoDialogs(enabled);
+
+                // Assert
+                Assert.Equal(enabled, InfoDialogSettings.IsEnabled);
+            }
+            finally
+            {
+                InfoDialogSettings.IsEnabled = original;
             }
         }
 
