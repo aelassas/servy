@@ -10,7 +10,9 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace Servy.Views
@@ -364,6 +366,63 @@ namespace Servy.Views
         /// <returns>A task representing the asynchronous load operation.</returns>
         public Task LoadServiceConfigurationAsync(string serviceName)
             => _mainViewModel.LoadServiceConfigurationAsync(serviceName);
+
+        /// <summary>
+        /// Clears keyboard and logical focus from an action button when the user clicks outside the action button panel.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data containing the original clicked element.</param>
+        private void RootPanel_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.OriginalSource is DependencyObject source &&
+                ActionButtonsPanel.IsKeyboardFocusWithin &&
+                !IsDescendantOf(source, ActionButtonsPanel))
+            {
+                ClearActionButtonFocus();
+            }
+        }
+
+        /// <summary>
+        /// Clears keyboard and logical focus from an action button when the user presses Escape.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data containing the pressed key and handled state.</param>
+        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape && ActionButtonsPanel.IsKeyboardFocusWithin)
+            {
+                ClearActionButtonFocus();
+                e.Handled = true;
+            }
+        }
+
+        /// <summary>
+        /// Clears keyboard and logical focus from the currently focused element in the window.
+        /// </summary>
+        private void ClearActionButtonFocus()
+        {
+            Keyboard.ClearFocus();
+            FocusManager.SetFocusedElement(this, null);
+        }
+
+        /// <summary>
+        /// Determines whether <paramref name="source"/> is <paramref name="ancestor"/> or a visual descendant of it.
+        /// </summary>
+        /// <param name="source">The element to test.</param>
+        /// <param name="ancestor">The potential ancestor element.</param>
+        /// <returns><see langword="true"/> if <paramref name="source"/> is inside <paramref name="ancestor"/>; otherwise <see langword="false"/>.</returns>
+        private static bool IsDescendantOf(DependencyObject source, DependencyObject ancestor)
+        {
+            for (var current = source; current != null; current = VisualTreeHelper.GetParent(current))
+            {
+                if (ReferenceEquals(current, ancestor))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         /// <summary>
         /// Handles the <see cref="Window.Closed"/> event.

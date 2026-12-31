@@ -15,6 +15,7 @@
         ResizeMode="CanResize"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
+        PreviewKeyDown="Window_PreviewKeyDown"
         AutomationProperties.Name="{x:Static resx:Strings.Automation_ConfigMainWindow_Name}"
         AutomationProperties.AutomationId="ConfigMainWindow"
         AutomationProperties.HelpText="{x:Static resx:Strings.Automation_ConfigMainWindow_HelpText}">
@@ -143,7 +144,7 @@
     </Style>
   </Window.Resources>
 
-  <DockPanel>
+  <DockPanel Background="Transparent" PreviewMouseDown="RootPanel_PreviewMouseDown">
     <Menu DockPanel.Dock="Top"
           Height="28"
           IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBooleanConverter}}"
@@ -1655,7 +1656,8 @@
                    AutomationProperties.Name="{x:Static resx:Strings.Automation_RequiredFieldsNote_Name}"
                    AutomationProperties.AutomationId="RequiredFieldsNote" />
 
-        <UniformGrid Grid.Column="1"
+        <UniformGrid x:Name="ActionButtonsPanel"
+                     Grid.Column="1"
                      Rows="1" Columns="5"
                      Margin="0,0,10,0">
           <Button Content="{x:Static resx:Strings.Button_Install}"
