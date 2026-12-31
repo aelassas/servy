@@ -124,9 +124,10 @@ namespace Servy.Manager.UnitTests.Views
 
             var grid = view.Descendants(presentation + "DataGrid").Single(element => element.Attribute(language + "Name")?.Value == gridName);
             grid.Descendants(presentation + "EventSetter").Remove();
-            grid.Descendants().Attributes().Where(attribute =>
+            grid.DescendantsAndSelf().Attributes().Where(attribute =>
                 attribute.Name == "Click"
                 || attribute.Name == "Opened"
+                || attribute.Name == "KeyDown"
                 || attribute.Name == "PreviewMouseLeftButtonDown"
                 || attribute.Value.StartsWith("{x:Reference ", StringComparison.Ordinal)).Remove();
 
