@@ -131,7 +131,8 @@
                 CornerRadius="2"
                 Background="{DynamicResource PanelBackgroundBrush}"
                 SnapsToDevicePixels="True">
-          <TreeView ItemsSource="{Binding DependencyTree}"
+          <TreeView x:Name="DependencyTreeView"
+                    ItemsSource="{Binding DependencyTree}"
                     Foreground="{DynamicResource PrimaryTextBrush}"
                     BorderThickness="0"
                     Background="Transparent"
@@ -140,6 +141,7 @@
                     VirtualizingStackPanel.VirtualizationMode="Recycling"
                     VirtualizingPanel.IsVirtualizingWhenGrouping="True"
                     VirtualizingStackPanel.ScrollUnit="Pixel"
+                    KeyDown="DependencyTreeView_KeyDown"
                     AutomationProperties.Name="{x:Static resx:Strings.Automation_DependenciesTreeView_Name}"
                     AutomationProperties.AutomationId="DependencyTreeView"
                     AutomationProperties.HelpText="{x:Static resx:Strings.Automation_DependenciesTreeView_HelpText}">
