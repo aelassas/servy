@@ -19,7 +19,7 @@
     CompanyName       = 'Akram El Assas'
 
     # Copyright statement for this module
-    Copyright         = 'Copyright © 2026 Akram El Assas. All rights reserved.'
+    Copyright         = 'Copyright © 2027 Akram El Assas. All rights reserved.'
 
     # Description of the functionality provided by this module
     Description       = 'PowerShell module to manage Windows services using the Servy CLI. Provides functions to install, update, uninstall, start, stop, restart, export and import configurations, check the status of Windows services, and show a service''s configuration or list all services. Works with both installed and portable versions of Servy.'
