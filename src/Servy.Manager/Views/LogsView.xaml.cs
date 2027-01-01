@@ -249,7 +249,8 @@ namespace Servy.Manager.Views
 
         /// <summary>
         /// Clears keyboard and logical focus from the log filter controls (search button, date pickers, and level dropdown)
-        /// when the user clicks outside them, unless a dropdown or calendar popup is currently open.
+        /// when the user clicks outside them, and from the filter row itself, which takes the focus when the search button
+        /// is disabled, when the user clicks outside the row, unless a dropdown or calendar popup is currently open.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The event data containing the original clicked element.</param>
@@ -273,10 +274,15 @@ namespace Servy.Manager.Views
             ClearFocusOnClickOutside(source, FromDatePicker);
             ClearFocusOnClickOutside(source, ToDatePicker);
             ClearFocusOnClickOutside(source, LevelComboBox);
+
+            if (LogsSearchRow.IsKeyboardFocused && !Helper.IsDescendantOf(source, LogsSearchRow))
+            {
+                ClearControlFocus();
+            }
         }
 
         /// <summary>
-        /// Clears keyboard and logical focus from the log filter controls when the user presses <see cref="Key.Escape"/>,
+        /// Clears keyboard and logical focus from the log filter controls, or from the filter row itself, when the user presses <see cref="Key.Escape"/>,
         /// allowing any open dropdown or calendar popup to close on the first press.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
@@ -297,6 +303,7 @@ namespace Servy.Manager.Views
             }
 
             if (LogsSearchButton.IsKeyboardFocused ||
+                LogsSearchRow.IsKeyboardFocused ||
                 FromDatePicker.IsKeyboardFocusWithin ||
                 ToDatePicker.IsKeyboardFocusWithin ||
                 LevelComboBox.IsKeyboardFocusWithin)
