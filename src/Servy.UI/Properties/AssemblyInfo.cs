@@ -11,7 +11,7 @@ using System.Windows;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
 [assembly: AssemblyProduct("Servy.UI")]
-[assembly: AssemblyCopyright("Copyright © 2026 Akram El Assas. All rights reserved.")]
+[assembly: AssemblyCopyright("Copyright © 2027 Akram El Assas. All rights reserved.")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
