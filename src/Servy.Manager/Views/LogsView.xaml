@@ -20,7 +20,9 @@
     <converters:LogLevelConverter x:Key="LogLevelConverter" />
   </UserControl.Resources>
 
-  <Grid Margin="10">
+  <Grid Margin="10"
+        Background="Transparent"
+        PreviewMouseDown="RootGrid_PreviewMouseDown">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="*" MinHeight="180" />
@@ -30,8 +32,6 @@
     </Grid.RowDefinitions>
 
     <StackPanel Grid.Row="0"
-                Background="Transparent"
-                PreviewMouseDown="RootGrid_PreviewMouseDown"
                 Orientation="Horizontal"
                 Margin="0,0,0,10"
                 Focusable="True"
