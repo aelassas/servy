@@ -519,11 +519,14 @@ namespace Servy.Manager.Views
         /// <param name="e">The event data containing the original clicked element.</param>
         private void MainWindow_PreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.OriginalSource is DependencyObject source &&
-                ((ServicesSearchButton.IsKeyboardFocused && !Helper.IsDescendantOf(source, ServicesSearchButton)) ||
-                 (ServicesSearchRow.IsKeyboardFocused && !Helper.IsDescendantOf(source, ServicesSearchRow))))
+            if (e.OriginalSource is DependencyObject source)
             {
-                ClearControlFocus();
+                ServiceSearchUserControl.ClearFocusOnClickOutside(source, ServicesSearchButton);
+
+                if (ServicesSearchRow.IsKeyboardFocused && !Helper.IsDescendantOf(source, ServicesSearchRow))
+                {
+                    ClearControlFocus();
+                }
             }
         }
 
