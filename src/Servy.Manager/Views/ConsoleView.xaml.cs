@@ -113,8 +113,8 @@ namespace Servy.Manager.Views
         }
 
         /// <summary>
-        /// Clears keyboard and logical focus from the console filter box, and from the Copy PID button of the PID badge,
-        /// when the user clicks outside them.
+        /// Clears keyboard and logical focus from the console filter box, from the Copy PID button of the PID badge, and
+        /// from the search button of the service list, when the user clicks outside them.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The event data containing the original clicked element.</param>
