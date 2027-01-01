@@ -155,14 +155,18 @@ namespace Servy.UI.Helpers
         }
 
         /// <summary>
-        /// Determines whether <paramref name="source"/> is <paramref name="ancestor"/> or a visual descendant of it.
+        /// Determines whether <paramref name="source"/> is <paramref name="ancestor"/> itself or lies inside its tree.
         /// </summary>
         /// <param name="source">The element to test.</param>
         /// <param name="ancestor">The potential ancestor element.</param>
         /// <returns>
         /// <see langword="true"/> if <paramref name="source"/> is <paramref name="ancestor"/> or a descendant of it;
-        /// otherwise <see langword="false"/>.
+        /// otherwise <see langword="false"/>, also when either argument is <see langword="null"/>.
         /// </returns>
+        /// <remarks>
+        /// A content element such as a <see cref="System.Windows.Documents.Run"/> is not a visual, and
+        /// <see cref="VisualTreeHelper.GetParent"/> throws for it, so its parent comes from the logical tree.
+        /// </remarks>
         public static bool IsDescendantOf(DependencyObject source, DependencyObject ancestor)
         {
             if (source == null || ancestor == null)
