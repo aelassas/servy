@@ -270,10 +270,10 @@ namespace Servy.Manager.Views
                 return;
             }
 
-            ClearFocusOnClickOutside(source, LogsSearchButton);
-            ClearFocusOnClickOutside(source, FromDatePicker);
-            ClearFocusOnClickOutside(source, ToDatePicker);
-            ClearFocusOnClickOutside(source, LevelComboBox);
+            ServiceSearchUserControl.ClearFocusOnClickOutside(source, LogsSearchButton);
+            ServiceSearchUserControl.ClearFocusOnClickOutside(source, FromDatePicker);
+            ServiceSearchUserControl.ClearFocusOnClickOutside(source, ToDatePicker);
+            ServiceSearchUserControl.ClearFocusOnClickOutside(source, LevelComboBox);
 
             if (LogsSearchRow.IsKeyboardFocused && !Helper.IsDescendantOf(source, LogsSearchRow))
             {
@@ -310,20 +310,6 @@ namespace Servy.Manager.Views
             {
                 ClearControlFocus();
                 e.Handled = true;
-            }
-        }
-
-        /// <summary>
-        /// Clears keyboard and logical focus from <paramref name="target"/> if it has keyboard focus
-        /// and <paramref name="source"/> is outside it.
-        /// </summary>
-        /// <param name="source">The clicked element.</param>
-        /// <param name="target">The control whose focus should be cleared.</param>
-        private void ClearFocusOnClickOutside(DependencyObject source, UIElement target)
-        {
-            if (target.IsKeyboardFocusWithin && !Helper.IsDescendantOf(source, target))
-            {
-                ClearControlFocus();
             }
         }
 
