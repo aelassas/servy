@@ -18,7 +18,8 @@
         <RowDefinition Height="*" />
       </Grid.RowDefinitions>
 
-      <DockPanel Margin="0,6"
+      <DockPanel x:Name="SearchRow"
+                 Margin="0,6"
                  Focusable="True"
                  FocusVisualStyle="{StaticResource ToolbarFocusVisualStyle}">
         <Button x:Name="SearchButton"

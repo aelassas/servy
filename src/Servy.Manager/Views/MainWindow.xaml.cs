@@ -443,7 +443,7 @@ namespace Servy.Manager.Views
         /// <summary>
         /// Handles the PreviewKeyDown event on the window to provide global keyboard shortcuts:
         /// <list type="bullet">
-        /// <item><description><c>Esc</c>: clears focus from the Services search button, or unselects all rows and clears focus from a focused button or checkbox inside <see cref="ServicesDataGrid"/>.</description></item>
+        /// <item><description><c>Esc</c>: clears focus from the Services search button or its search row, or unselects all rows and clears focus from a focused button or checkbox inside <see cref="ServicesDataGrid"/>.</description></item>
         /// <item><description><c>Ctrl+A</c>: selects all services in <see cref="ServicesDataGrid"/> when the Services tab is active.</description></item>
         /// <item><description><c>F5</c>: triggers an asynchronous refresh of the active tab.</description></item>
         /// </list>
@@ -452,8 +452,8 @@ namespace Servy.Manager.Views
         /// <param name="e">The event data containing the key and modifiers.</param>
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            // Esc: Clear focus from the Services search button when the Services tab is active
-            if (e.Key == Key.Escape && MainTab.IsSelected && ServicesSearchButton.IsKeyboardFocused)
+            // Esc: Clear focus from the Services search button, or from its search row, when the Services tab is active
+            if (e.Key == Key.Escape && MainTab.IsSelected && (ServicesSearchButton.IsKeyboardFocused || ServicesSearchRow.IsKeyboardFocused))
             {
                 ClearControlFocus();
                 e.Handled = true;
@@ -509,15 +509,16 @@ namespace Servy.Manager.Views
         }
 
         /// <summary>
-        /// Clears keyboard and logical focus from the Services tab search button when the user clicks outside it.
+        /// Clears keyboard and logical focus from the Services tab search button when the user clicks outside it, and from
+        /// its search row, which takes the focus when the button is disabled, when the user clicks outside the row.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The event data containing the original clicked element.</param>
         private void MainWindow_PreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
             if (e.OriginalSource is DependencyObject source &&
-                ServicesSearchButton.IsKeyboardFocused &&
-                !Helper.IsDescendantOf(source, ServicesSearchButton))
+                ((ServicesSearchButton.IsKeyboardFocused && !Helper.IsDescendantOf(source, ServicesSearchButton)) ||
+                 (ServicesSearchRow.IsKeyboardFocused && !Helper.IsDescendantOf(source, ServicesSearchRow))))
             {
                 ClearControlFocus();
             }

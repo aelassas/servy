@@ -229,7 +229,8 @@
             <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
 
-          <Grid Grid.Row="0"
+          <Grid x:Name="ServicesSearchRow"
+                Grid.Row="0"
                 Margin="0,0,0,10"
                 VerticalAlignment="Center"
                 Focusable="True"

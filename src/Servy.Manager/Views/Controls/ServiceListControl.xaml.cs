@@ -141,11 +141,15 @@ namespace Servy.Manager.Views.Controls
                 typeof(ServiceListControl));
 
         /// <summary>
-        /// Clears keyboard and logical focus from the search button if <paramref name="source"/> is outside it.
+        /// Clears keyboard and logical focus from the search button if <paramref name="source"/> is outside it, and from the
+        /// search row, which takes the focus when the button is disabled, if <paramref name="source"/> is outside the row.
         /// </summary>
+        /// <param name="source">The clicked element.</param>
         public void ClearSearchButtonFocusOnClickOutside(DependencyObject source)
         {
-            if (!SearchButton.IsKeyboardFocused || Helper.IsDescendantOf(source, SearchButton))
+            var buttonClickedOutside = SearchButton.IsKeyboardFocused && !Helper.IsDescendantOf(source, SearchButton);
+            var rowClickedOutside = SearchRow.IsKeyboardFocused && !Helper.IsDescendantOf(source, SearchRow);
+            if (!buttonClickedOutside && !rowClickedOutside)
             {
                 return;
             }
@@ -154,12 +158,12 @@ namespace Servy.Manager.Views.Controls
         }
 
         /// <summary>
-        /// Clears keyboard and logical focus from the search button when it has keyboard focus.
+        /// Clears keyboard and logical focus from the search button, or from the search row, when it has keyboard focus.
         /// </summary>
         /// <returns><see langword="true"/> if focus was cleared; otherwise <see langword="false"/>.</returns>
         public bool ClearSearchButtonFocusOnEscape()
         {
-            if (!SearchButton.IsKeyboardFocused)
+            if (!SearchButton.IsKeyboardFocused && !SearchRow.IsKeyboardFocused)
             {
                 return false;
             }
