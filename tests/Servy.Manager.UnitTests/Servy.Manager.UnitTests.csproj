@@ -200,6 +200,7 @@
     <Compile Include="Views\ServicesGridAutoFitTests.cs" />
     <Compile Include="Views\ServicesGridToolTipTests.cs" />
     <Compile Include="Views\ServiceSearchUserControlTests.cs" />
+    <Compile Include="Views\SharedClickOutsideFocusTests.cs" />
     <Compile Include="Views\ToolbarPillButtonStyleTests.cs" />
   </ItemGroup>
   <ItemGroup>

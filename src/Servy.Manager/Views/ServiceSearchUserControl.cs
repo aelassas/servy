@@ -66,7 +66,11 @@ namespace Servy.Manager.Views
         /// </summary>
         /// <param name="source">The original clicked element.</param>
         /// <param name="element">The element that loses the focus.</param>
-        protected static void ClearFocusOnClickOutside(DependencyObject source, UIElement element)
+        /// <remarks>
+        /// Shared by the search-capable views, <see cref="LogsView"/> and <see cref="Controls.ServiceListControl"/>, so a
+        /// click outside an element clears its focus the same way everywhere.
+        /// </remarks>
+        internal static void ClearFocusOnClickOutside(DependencyObject source, UIElement element)
         {
             if (Helper.IsDescendantOf(source, element))
             {

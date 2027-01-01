@@ -147,14 +147,12 @@ namespace Servy.Manager.Views.Controls
         /// <param name="source">The clicked element.</param>
         public void ClearSearchButtonFocusOnClickOutside(DependencyObject source)
         {
-            var buttonClickedOutside = SearchButton.IsKeyboardFocused && !Helper.IsDescendantOf(source, SearchButton);
-            var rowClickedOutside = SearchRow.IsKeyboardFocused && !Helper.IsDescendantOf(source, SearchRow);
-            if (!buttonClickedOutside && !rowClickedOutside)
-            {
-                return;
-            }
+            ServiceSearchUserControl.ClearFocusOnClickOutside(source, SearchButton);
 
-            ClearSearchButtonFocus();
+            if (SearchRow.IsKeyboardFocused && !Helper.IsDescendantOf(source, SearchRow))
+            {
+                ClearSearchButtonFocus();
+            }
         }
 
         /// <summary>
