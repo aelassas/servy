@@ -1,7 +1,7 @@
 # Servy - Full Documentation Context
 
 > Auto-generated full documentation context compiled from the Servy Wiki.
-> Generated on: 2026-12-31T12:14:39Z
+> Generated on: 2027-01-01T20:19:01Z
 
 ---
 
@@ -1176,7 +1176,7 @@ To get started, open an elevated Command Prompt or PowerShell window and run:
 ```text
 PS> servy-cli help
 Servy.CLI <version>+<commit>
-Copyright © 2026 Akram El Assas. All rights reserved.
+Copyright © <year> Akram El Assas. All rights reserved.
 
   install      Install a Windows service.
 
@@ -1214,7 +1214,7 @@ For detailed help on any command, append `--help` after the command name. For ex
 ```text
 PS> servy-cli start --help
 Servy.CLI <version>+<commit>
-Copyright © 2026 Akram El Assas. All rights reserved.
+Copyright © <year> Akram El Assas. All rights reserved.
 
   -n, --name     Required. Name of the service to start.
 
@@ -1243,7 +1243,7 @@ Here is its detailed usage:
 ```text
 PS> servy-cli install --help
 Servy.CLI <version>+<commit>
-Copyright © 2026 Akram El Assas. All rights reserved.
+Copyright © <year> Akram El Assas. All rights reserved.
 
   -n, --name                      Required. Unique service name to install.
 
@@ -1704,7 +1704,7 @@ The `show` command prints the service configuration held in Servy's database in 
 ```text
 PS> servy-cli show --help
 Servy.CLI <version>+<commit>
-Copyright © 2026 Akram El Assas. All rights reserved.
+Copyright © <year> Akram El Assas. All rights reserved.
 
   -n, --name      Name of the service to show. When omitted, all services are
                   listed.
