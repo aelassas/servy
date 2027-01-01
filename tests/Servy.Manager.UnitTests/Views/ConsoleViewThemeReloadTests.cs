@@ -30,8 +30,9 @@ namespace Servy.Manager.UnitTests.Views
     /// Tests that the console log list keeps its scroll position and paused state when a live theme change rebuilds its
     /// template and so replaces its inner <see cref="ScrollViewer"/> (issue #8599), and which scroll events pause the console
     /// (issue #8601), that a click outside the console filter box takes its logical focus away for good (issue #8613),
-    /// that a click outside the PID badge does the same for its Copy PID button (issue #8625), that no blank space is
-    /// left below the last log line (issue #8615), that a pause ends with a switch to another service (issue #8628),
+    /// that a click outside the PID badge does the same for its Copy PID button (issue #8625) and a click outside the search
+    /// button of the service list for that button (issue #8926), that no blank space is left below the last log line
+    /// (issue #8615), that a pause ends with a switch to another service (issue #8628),
     /// and that a return to the paused service restores its scroll position, selected lines and Resume button (issue #8633),
     /// also after repeated switches between several paused services (issue #8637), unless its state was evicted or its log
     /// was cleared (issue #8634). Also tests that the scrollbar of the log list is visible without the mouse over it in the
