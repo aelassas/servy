@@ -190,6 +190,7 @@
     <Compile Include="Views\DependencyStatusBrushesTests.cs" />
     <Compile Include="Views\EscapeSelectionTests.cs" />
     <Compile Include="Views\FocusablePanelTabStopTests.cs" />
+    <Compile Include="Views\LogsViewClickOutsideTests.cs" />
     <Compile Include="Views\PerformanceGraphAutomationTests.cs" />
     <Compile Include="Views\PidBadgeClickOutsideTests.cs" />
     <Compile Include="Views\ScrollableGridHeaderCornerTests.cs" />
