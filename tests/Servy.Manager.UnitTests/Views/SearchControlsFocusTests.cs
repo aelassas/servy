@@ -13,7 +13,8 @@ namespace Servy.Manager.UnitTests.Views
 {
     /// <summary>
     /// Tests that Esc and a click elsewhere take the keyboard focus from the search button of the Services tab, from the
-    /// filter controls of the Logs tab and, for Esc, from a button inside the services grid.
+    /// filter controls of the Logs tab and, for Esc, from a button inside the services grid. A click elsewhere also clears
+    /// the logical focus of the Services search button when it no longer has the keyboard focus.
     /// </summary>
     public class SearchControlsFocusTests
     {
@@ -301,6 +302,38 @@ namespace Servy.Manager.UnitTests.Views
 
                 // Assert
                 Assert.Equal(expectedCleared, !keepsFocus);
+            });
+        }
+
+        /// <summary>
+        /// Verifies that a click outside the Services search button also clears its logical focus when the button no longer
+        /// has the keyboard focus, and that a click on the button keeps it (issue #8927).
+        /// </summary>
+        /// <param name="clicked">The clicked control.</param>
+        /// <param name="expectedCleared">Whether the logical focus is expected to be cleared.</param>
+        [Theory]
+        [InlineData("Grid", true)]
+        [InlineData("SearchButton", false)]
+        public void MainWindowPreviewMouseDown_WithoutKeyboardFocus_OnlyAClickOutsideClearsTheLogicalFocusOfTheSearchButton(string clicked, bool expectedCleared)
+        {
+            RunOnUiThread(() =>
+            {
+                // Arrange
+                var controls = new Controls();
+                var window = CreateMainWindow(controls);
+                var scope = new StackPanel();
+                FocusManager.SetIsFocusScope(scope, true);
+                scope.Children.Add(controls.SearchButton);
+                scope.Children.Add(controls.Grid);
+                FocusManager.SetFocusedElement(scope, controls.SearchButton);
+                Assert.Same(controls.SearchButton, FocusManager.GetFocusedElement(scope));
+                Assert.False(controls.SearchButton.IsKeyboardFocusWithin);
+
+                // Act
+                Click(window, "MainWindow_PreviewMouseDown", Get(controls, clicked));
+
+                // Assert
+                Assert.Same(expectedCleared ? null : controls.SearchButton, FocusManager.GetFocusedElement(scope));
             });
         }
 
