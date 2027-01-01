@@ -8,14 +8,14 @@
 # Then commits and pushes any changes back to each target.
 #
 # Triggers:
-# - Automatically each year on January 1st at 00:00 UTC via schedule.
+# - Automatically each year on January 1st at 02:37 UTC via schedule.
 # - Manually via workflow_dispatch with an optional 4-digit year input.
 # ==========================================================================================
 name: update-year
 
 on:
   schedule:
-    - cron: '0 0 1 1 *' # Runs every January 1st at 00:00 UTC
+    - cron: '37 2 1 1 *' # Runs every January 1st at 02:37 UTC
   workflow_dispatch:
     inputs:
       year:
