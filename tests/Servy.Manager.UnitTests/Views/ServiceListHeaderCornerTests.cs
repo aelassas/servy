@@ -240,23 +240,24 @@ namespace Servy.Manager.UnitTests.Views
                 var onePixel = 1 / VisualTreeHelper.GetDpi(control).DpiScaleY;
                 var bottomRow = RenderRow(control, header.Bottom - onePixel, left, scrollBar.Right);
 
-                static void AssertUniform(string name, string[] row, double left, double headerRight, double scrollBarRight)
+                var dpiScaleX = VisualTreeHelper.GetDpi(control).DpiScaleX;
+
+                static void AssertUniform(string name, string[] row, double left, double dpiScaleX, double headerRight, double scrollBarRight)
                 {
                     var distinct = row.Distinct().ToArray();
                     if (distinct.Length > 1)
                     {
                         var firstDiff = Array.FindIndex(row, px => px != row[0]);
-                        var x = Math.Round(left) + firstDiff;
+
+                        // The row is in device pixels, the bounds are in device-independent pixels
+                        var x = left + firstDiff / dpiScaleX;
                         Assert.Fail($"{name}: expected 1 color, got [{string.Join(", ", distinct)}]. First diff at index {firstDiff}/{row.Length} (x={x}, header.Right={headerRight}, scrollBar.Right={scrollBarRight}).");
                     }
                 }
 
-                AssertUniform("middleRow", middleRow, left, header.Right, scrollBar.Right);
-                AssertUniform("bottomRow", bottomRow, left, header.Right, scrollBar.Right);
-
                 // Assert
-                Assert.Single(middleRow.Distinct());
-                Assert.Single(bottomRow.Distinct());
+                AssertUniform("middleRow", middleRow, left, dpiScaleX, header.Right, scrollBar.Right);
+                AssertUniform("bottomRow", bottomRow, left, dpiScaleX, header.Right, scrollBar.Right);
                 Assert.NotEqual(middleRow[0], bottomRow[0]);
                 Assert.Equal(Visibility.Collapsed, serviceHeader.SeparatorVisibility);
             });
