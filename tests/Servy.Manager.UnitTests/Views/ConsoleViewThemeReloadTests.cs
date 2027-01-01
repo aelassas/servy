@@ -739,6 +739,35 @@ namespace Servy.Manager.UnitTests.Views
         }
 
         /// <summary>
+        /// Verifies that a click outside the search button of the service list clears its logical focus and is not
+        /// swallowed, and that a click on the button itself keeps the focus (issue #8926).
+        /// </summary>
+        /// <param name="clickButton">Whether the click lands on the search button, instead of on the header of the tab.</param>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ClickOutsideServiceListSearchButton_ClearsItsLogicalFocus(bool clickButton)
+        {
+            OnConsoleView((view, vm) =>
+            {
+                // Arrange
+                var button = view.ServiceList.SearchButton;
+                var scope = FocusManager.GetFocusScope(button);
+                FocusManager.SetFocusedElement(scope, button);
+                Assert.True(button.IsFocused);
+                var target = clickButton ? button : (UIElement)LogicalTreeHelper.GetParent(view.PidBadge);
+
+                // Act
+                var args = RaisePreviewMouseDown(target);
+
+                // Assert
+                Assert.False(args.Handled);
+                Assert.Equal(clickButton, button.IsFocused);
+                Assert.Equal(clickButton ? button : null, FocusManager.GetFocusedElement(scope));
+            });
+        }
+
+        /// <summary>
         /// Creates the content of a log file with as many lines as the view shows at most, so that a service switch
         /// replaces the lines without changing their number.
         /// </summary>
