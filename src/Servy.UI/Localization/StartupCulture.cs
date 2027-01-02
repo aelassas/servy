@@ -83,7 +83,7 @@ namespace Servy.UI.Localization
             {
                 if (LocalizationCulture.TryParse(value, out var requested))
                 {
-                    if (GetSettingsFiles(configPath).Any(path => ReadLanguage(path) != requested))
+                    if (GetSettingsFiles(configPath).Any(path => ReadLanguage(path, out var unsupported) != requested || unsupported != null))
                     {
                         try
                         {
