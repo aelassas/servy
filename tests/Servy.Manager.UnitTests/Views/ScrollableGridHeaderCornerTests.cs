@@ -451,7 +451,10 @@ namespace Servy.Manager.UnitTests.Views
                 var lastHeader = GetBounds(GetColumnHeaders(grid).Last(), root);
                 var scrollBar = GetBounds(GetVerticalScrollBar(grid), root);
                 Assert.True(scrollBar.Width > 4);
-                Assert.InRange(lastHeader.Right, scrollBar.Left - scrollBar.Width, scrollBar.Left);
+
+                // Above 100% the edges are not whole numbers, so they match only within floating-point error (issue #8935)
+                const double tolerance = 0.001;
+                Assert.InRange(lastHeader.Right, scrollBar.Left - scrollBar.Width - tolerance, scrollBar.Left + tolerance);
                 Assert.Equal(lastHeader.Bottom, scrollBar.Top, 3);
 
                 // The rounded border of the grid is drawn over the last pixels at the top right

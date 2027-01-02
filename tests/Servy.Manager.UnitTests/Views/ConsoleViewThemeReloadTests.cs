@@ -1513,7 +1513,9 @@ namespace Servy.Manager.UnitTests.Views
                 return Color.FromArgb(pixel[3], pixel[2], pixel[1], pixel[0]);
             }
 
-            var edge = DpiRendering.ToPixel(left, dpi.DpiScaleX);
+            // The first device pixel that starts inside the scrollbar: above 100% the left of the scrollbar can be inside a
+            // device pixel, which the border does not cover (issue #8935)
+            var edge = (int)Math.Ceiling(left * dpi.DpiScaleX - 0.001);
 
             // The first device pixel that is wholly past the edge of one device-independent pixel
             var besideEdge = edge + (int)Math.Ceiling(dpi.DpiScaleX);
