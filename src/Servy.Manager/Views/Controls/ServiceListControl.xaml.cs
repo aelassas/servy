@@ -183,7 +183,8 @@ namespace Servy.Manager.Views.Controls
         }
 
         /// <summary>
-        /// Clears keyboard and logical focus from the search button when the user presses <see cref="Key.Escape"/>.
+        /// Clears keyboard and logical focus from the search button, or from the search row, when the user presses
+        /// <see cref="Key.Escape"/>.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The event data containing the pressed key and handled state.</param>
