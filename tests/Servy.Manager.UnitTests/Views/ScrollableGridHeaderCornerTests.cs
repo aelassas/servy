@@ -372,7 +372,9 @@ namespace Servy.Manager.UnitTests.Views
                 var cornerBackground = DescribeBackground(corner);
 
                 // Assert
-                Assert.InRange(headerBounds.Right, scrollBar.Left - scrollBar.Width, scrollBar.Left);
+                // Above 100% the edges are not whole numbers, so they match only within floating-point error (issue #8935)
+                const double tolerance = 0.001;
+                Assert.InRange(headerBounds.Right, scrollBar.Left - scrollBar.Width - tolerance, scrollBar.Left + tolerance);
                 Assert.Equal(scrollBar.Left, cornerBounds.Left, 3);
                 Assert.Equal(headerBounds.Top, cornerBounds.Top, 3);
                 Assert.Equal(headerBounds.Bottom, cornerBounds.Bottom, 3);
