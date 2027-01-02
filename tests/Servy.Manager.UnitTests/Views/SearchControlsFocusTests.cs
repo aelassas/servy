@@ -399,6 +399,40 @@ namespace Servy.Manager.UnitTests.Views
         }
 
         /// <summary>
+        /// Verifies that Esc and a click leave the focus alone while the calendar of a date filter is open, so the first Esc
+        /// only closes it.
+        /// </summary>
+        /// <param name="field">The field of the date picker whose calendar is open.</param>
+        [Theory]
+        [InlineData("FromDatePicker")]
+        [InlineData("ToDatePicker")]
+        public void LogsView_OpenCalendar_KeepsTheFilterFocus(string field)
+        {
+            RunOnUiThread(() =>
+            {
+                // Arrange
+                // The open date picker is not hosted: it has no template, so no popup opens and takes the focus
+                var controls = new Controls();
+                var view = CreateLogsView(controls);
+                var open = new DatePicker { IsDropDownOpen = true };
+                Assert.True(open.IsDropDownOpen);
+                TestReflection.SetField(view, field, open);
+                var handled = true;
+
+                // Act
+                var keepsFocus = KeepsFocus(controls, controls.SearchButton, source =>
+                {
+                    handled = PressKey(view, "LogsView_PreviewKeyDown", source, Key.Escape);
+                    Click(view, "RootGrid_PreviewMouseDown", controls.Other);
+                });
+
+                // Assert
+                Assert.False(handled);
+                Assert.True(keepsFocus);
+            });
+        }
+
+        /// <summary>
         /// Verifies that a click clears the focus of a Logs filter control only when it lands outside that control.
         /// </summary>
         /// <param name="focused">The control that has the focus.</param>
