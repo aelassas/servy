@@ -342,7 +342,7 @@
                   </Trigger>
                 </Style.Triggers>
               </Style>
-              
+
               <ContextMenu x:Key="ColumnHeaderContextMenu" Opened="ColumnHeaderContextMenu_Opened"
                            AutomationProperties.AutomationId="ColumnHeaderContextMenu">
                 <MenuItem Header="{x:Static resx:Strings.Column_DisplayName}"
