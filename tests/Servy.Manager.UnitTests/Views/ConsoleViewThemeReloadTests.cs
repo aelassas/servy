@@ -333,7 +333,18 @@ namespace Servy.Manager.UnitTests.Views
         /// <returns>The log line.</returns>
         private static LogLine CreateLine(int number, bool wrapped)
         {
-            return new LogLine("new " + number + (wrapped ? new string('x', number * 7 % 23 * 40) : string.Empty), LogType.StdOut);
+            return new LogLine("new " + number + CreateFiller(number, wrapped), LogType.StdOut);
+        }
+
+        /// <summary>
+        /// Creates the text that makes a numbered log line wrap.
+        /// </summary>
+        /// <param name="number">The number of the line.</param>
+        /// <param name="wrapped"><see langword="true"/> for a length that varies with the number, <see langword="false"/> for no text.</param>
+        /// <returns>The text to append to the line.</returns>
+        private static string CreateFiller(int number, bool wrapped)
+        {
+            return wrapped ? new string('x', number * 7 % 23 * 40) : string.Empty;
         }
 
         /// <summary>
@@ -764,7 +775,7 @@ namespace Servy.Manager.UnitTests.Views
         private static string CreateLog(string service, bool wrapped = false)
         {
             return string.Concat(Enumerable.Range(1, LineCount).Select(
-                i => service + " line " + i + (wrapped ? new string('x', i * 7 % 23 * 40) : string.Empty) + Environment.NewLine));
+                i => service + " line " + i + CreateFiller(i, wrapped) + Environment.NewLine));
         }
 
         /// <summary>
