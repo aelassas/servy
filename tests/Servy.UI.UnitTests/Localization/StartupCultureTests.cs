@@ -732,10 +732,6 @@ namespace Servy.UI.UnitTests.Localization
         [InlineData("it-CH", "it")]
         [InlineData("ko", "ko")]
         [InlineData("ko-KR", "ko")]
-        [InlineData("zh-TW", "zh-TW")]
-        [InlineData("zh-HK", "zh-TW")]
-        [InlineData("zh-MO", "zh-TW")]
-        [InlineData("zh-Hant", "zh-TW")]
         public void Apply_SystemOnATranslatedDisplayLanguage_AppliesTheNeutralCultureOfThatLanguage(string systemCulture, string expected)
         {
             // Arrange
@@ -796,18 +792,24 @@ namespace Servy.UI.UnitTests.Localization
             Assert.Equal(expected, StartupCulture.ReadLanguage(_configPath));
         }
 
-        [Fact]
-        public void Apply_SystemOnASimplifiedChineseDisplayLanguage_AppliesZhCn()
+        [Theory]
+        [InlineData("zh-SG", "zh-CN")]
+        [InlineData("zh-TW", "zh-TW")]
+        [InlineData("zh-HK", "zh-TW")]
+        [InlineData("zh-MO", "zh-TW")]
+        [InlineData("zh-Hant", "zh-TW")]
+        public void Apply_SystemOnAChineseDisplayLanguage_AppliesTheMatchingChineseCulture(string systemCulture, string expected)
         {
             // Arrange
             var applied = new List<CultureInfo>();
 
             // Act
-            var result = StartupCulture.Apply(_configPath, null, Culture("zh-SG"), applied.Add);
+            var result = StartupCulture.Apply(_configPath, null, Culture(systemCulture), applied.Add);
 
             // Assert
             Assert.Equal(AppLanguage.System, result.Language);
-            Assert.Equal("zh-CN", Assert.Single(applied).Name);
+            Assert.Equal(expected, Assert.Single(applied).Name);
+            Assert.Equal(expected, result.Culture?.Name);
         }
 
         [Fact]
