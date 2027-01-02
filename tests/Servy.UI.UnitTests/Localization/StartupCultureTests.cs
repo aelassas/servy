@@ -636,6 +636,27 @@ namespace Servy.UI.UnitTests.Localization
             Assert.Equal(AppLanguage.ChineseSimplified, StartupCulture.ReadLanguage(_configPath));
         }
 
+        [Theory]
+        [InlineData("fr_FR", "system")]
+        [InlineData("system", "fr_FR")]
+        public void Apply_SystemOptionWithAnUnsupportedStoredValue_ReplacesTheValueInBothFiles(string own, string other)
+        {
+            // Arrange: the unsupported value reads as system, so it equals the option
+            var managerPath = Path.Combine(_directory, "Servy.Manager.exe.config");
+            File.WriteAllText(_configPath, Config("Language", own));
+            File.WriteAllText(managerPath, Config("Language", other));
+
+            // Act
+            var result = StartupCulture.Apply(_configPath, new[] { "--lang", "system" }, Culture("en-US"), _ => { });
+
+            // Assert
+            Assert.Equal(AppLanguage.System, result.Language);
+            Assert.Null(result.RejectedSetting);
+            Assert.Null(result.SyncError);
+            Assert.Equal("system", ReadSettings(_configPath)["Language"]);
+            Assert.Equal("system", ReadSettings(managerPath)["Language"]);
+        }
+
         [Fact]
         public void Apply_OptionCannotBeWrittenToTheSettingsFile_StillAppliesItAndReportsTheFailure()
         {
